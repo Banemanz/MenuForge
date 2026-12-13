@@ -12,12 +12,12 @@ func widgetLayout(p Page, v VisualPage) []byte {
 	if v.PauseMap != nil && v.PauseMap.Enabled {
 		count = 16
 	}
-	if v.MapEffects != nil && ((v.PauseMap != nil && v.PauseMap.Enabled) || (p.ID == 5 && v.Map != nil && v.Map.Enabled)) { count = 17; if v.MapEffects.ReplacementColor != "" { count = 18 } }
+	if v.MapEffects != nil && ((v.PauseMap != nil && v.PauseMap.Enabled) || (p.ID == 5 && v.Map != nil && v.Map.Enabled)) { count = 17; if v.MapEffects.ReplacementColor != "" { count = 18 }; if v.MapEffects.Viewport {count=19} }
 	b := make([]byte, 16+count*32)
 	copy(b, "HWR2")
 	if count == 16 {
 		copy(b, "HWR3")
-	} else if count == 17 { copy(b, "HWR4") } else if count == 18 { copy(b, "HWR5") }
+	} else if count == 17 { copy(b, "HWR4") } else if count == 18 { copy(b, "HWR5") } else if count==19 {copy(b,"HWR6")}
 	le.PutUint32(b[4:], uint32(p.ID))
 	le.PutUint32(b[8:], uint32(count))
 	put := func(i int, n uint32) { le.PutUint32(b[i:], n) }
@@ -120,7 +120,7 @@ func widgetLayout(p Page, v VisualPage) []byte {
  if count >= 17 {
   e := v.MapEffects
   flags := uint32(0)
-  if e.Stretch { flags |= 1 }; if e.KeyWater { flags |= 2 }; if count == 18 { flags |= 4; put(560,color(e.ReplacementColor)&0xffffff) }
+  if e.Stretch { flags |= 1 }; if e.KeyWater { flags |= 2 }; if e.ReplacementColor!="" { flags |= 4; put(560,color(e.ReplacementColor)&0xffffff) }; if count==19 {flags|=8;z,x,y:=e.cropValues();put(592,uint32(z));put(596,uint32(x));put(600,uint32(y))}
   tol, alpha := 8, 0
   if e.Tolerance != nil { tol = *e.Tolerance }; if e.WaterAlpha != nil { alpha = *e.WaterAlpha }
   if e.WaterColor == "" { e0 := *e; e0.WaterColor = "#728cb0"; e = &e0 }
@@ -234,6 +234,10 @@ func pauseMapMarkup(m *PauseMapWidget) string {
 // Omitting it preserves original HWR2/HWR3 records and presets.
 type MapEffects struct {
  Stretch bool `json:"stretch,omitempty"`
+ Viewport bool `json:"viewport,omitempty"`
+ Zoom int `json:"zoom,omitempty"`
+ PanX *int `json:"pan_x,omitempty"`
+ PanY *int `json:"pan_y,omitempty"`
  KeyWater bool `json:"key_water,omitempty"`
  WaterColor string `json:"water_color,omitempty"`
  ReplacementColor string `json:"replacement_color,omitempty"`
@@ -244,9 +248,11 @@ type MapEffects struct {
  Top int `json:"top,omitempty"`
  Bottom int `json:"bottom,omitempty"`
 }
+func (e *MapEffects) cropValues()(z,x,y int){z,x,y=180,50,50;if e.Zoom!=0{z=e.Zoom};if e.PanX!=nil{x=*e.PanX};if e.PanY!=nil{y=*e.PanY};return}
 func (e *MapEffects) valid(p int) bool {
  if e == nil { return true }
  if p != 5 && (!fullStatic(p)||liveRows(p)) {return false}
+ z,x,y:=e.cropValues();if e.Viewport&&(p==5||e.Stretch)||z<50||z>400||x<0||x>100||y<0||y>100{return false}
  if !optionalColor(e.WaterColor)||!optionalColor(e.ReplacementColor)||(e.Tolerance!=nil&&(*e.Tolerance<0||*e.Tolerance>64))||(e.WaterAlpha!=nil&&(*e.WaterAlpha<0||*e.WaterAlpha>100)){return false}
  for _,v:=range []int{e.Left,e.Right,e.Top,e.Bottom}{if v<0||v>50{return false}}
  return true

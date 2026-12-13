@@ -90,6 +90,14 @@ function fitMap(el,r){
  widgetRect(el.querySelector('.map-frame'),{x:50-50*w/r.w,y:50-50*w/r.h,w:100*w/r.w,h:100*w/r.h})
 }
 function fitPausePreview(el,r){
+ const e=q().map_effects||{},im=el.querySelector('.map-frame img');
+ if(e.viewport){
+  widgetRect(el.querySelector('.map-frame'),{x:0,y:0,w:100,h:100});
+  const side=Math.max((e.zoom||180)*9/100,r.w*16/100,r.h*9/100),w=r.w*16/100,h=r.h*9/100;
+  if(im){im.style.objectFit='fill';im.style.width=100*side/w+'%';im.style.height=100*side/h+'%';im.style.left=-(side-w)/w*(e.pan_x??50)+'%';im.style.top=-(side-h)/h*(e.pan_y??50)+'%';im.style.maskImage='none';applyMapEdgeMask(el.querySelector('.map-frame'),e)}
+  return
+ }
+ if(im){im.style.width='100%';im.style.height='100%';im.style.left='0';im.style.top='0'}
  const image=el.querySelector('.map-frame img');if(image)image.style.objectFit=q().map_effects?.stretch?'fill':'contain';
  if(q().map_effects?.stretch){widgetRect(el.querySelector('.map-frame'),{x:0,y:0,w:100,h:100});return}
  const side=Math.min(r.w*16,r.h*9);
@@ -125,7 +133,7 @@ function drawWidget(stage,key){
   el.onpointermove=e=>{
    const dx=(e.clientX-ev.clientX)/bounds.width*100,dy=(e.clientY-ev.clientY)/bounds.height*100;
    if(!moved&&Math.abs(dx)+Math.abs(dy)<.18)return;
-   if(!moved){remember();moved=true;q()[key]={...start,enabled:true};if(resize&&(key==='map_widget'||key==='pause_map_widget'))q().map_effects={...q().map_effects,stretch:true}}
+   if(!moved){remember();moved=true;q()[key]={...start,enabled:true};if(resize&&key==='pause_map_widget')q().map_effects={...q().map_effects,stretch:false,viewport:true};else if(resize&&key==='map_widget')q().map_effects={...q().map_effects,stretch:true}}
    const v=q()[key];
    if(resize){
     v.w=Math.max(spec.min,Math.min(100-v.x,start.w+dx));v.h=Math.max(spec.minH,Math.min(100-v.y,start.h+dy))
@@ -196,7 +204,7 @@ function renderElements(){
   remember();const v={...r,...p,enabled:true};
   v.w=Math.max(spec.min,Math.min(100,v.w));v.h=Math.max(spec.minH,Math.min(100,v.h));
   v.x=Math.min(spec.max,100-v.w,Math.max(0,v.x));v.y=Math.min(spec.max,100-v.h,Math.max(0,v.y));
-  q()[k]=v;if((k==='map_widget'||k==='pause_map_widget')&&(p.w!==undefined||p.h!==undefined))q().map_effects={...q().map_effects,stretch:true};render()
+  q()[k]=v;if((p.w!==undefined||p.h!==undefined)&&k==='pause_map_widget')q().map_effects={...q().map_effects,stretch:false,viewport:true};else if((p.w!==undefined||p.h!==undefined)&&k==='map_widget')q().map_effects={...q().map_effects,stretch:true};render()
  }
  const grid=document.createElement('div');grid.className='widget-grid';
  for(const [key,name] of Object.entries({x:'Left %',y:'Top %',w:'Width %',h:'Height %'})){
@@ -207,9 +215,10 @@ function renderElements(){
  d.append(grid);
  if(k==='map_widget'||k==='pause_map_widget'){
   const stretch=!!q().map_effects?.stretch;
-  const mode=(value)=>{remember();q().map_effects={...q().map_effects,stretch:value};render()};
-  d.append(button('Fill rectangle (free aspect)',()=>mode(true),stretch),button('Fit original aspect',()=>mode(false),!stretch));
-  const aspect=document.createElement('small');aspect.textContent=stretch?'Free aspect: map fills the entire rectangle.':'Fit original: changing width or height switches to free aspect.';d.append(aspect)
+  const mode=(value)=>{remember();q().map_effects={...q().map_effects,stretch:value===1,viewport:value===2};render()};
+  if(k==='pause_map_widget')d.append(button('Expand viewport (no distortion)',()=>mode(2),!!q().map_effects?.viewport));
+  d.append(button('Stretch texture',()=>mode(1),stretch),button('Fit whole map',()=>mode(0),!stretch&&!q().map_effects?.viewport));
+  const aspect=document.createElement('small');aspect.textContent=q().map_effects?.viewport?'Viewport: widening reveals more map at the same scale.':stretch?'Stretch: map fills the rectangle with distortion.':'Fit: show the whole original map.';d.append(aspect)
  }
  for(const factor of [.9,1.1])d.append(button(factor<1?'−10%':'+10%',()=>{
   const w=Math.min(100,r.w*factor),h=Math.min(100,r.h*factor);
@@ -297,15 +306,16 @@ function mapEffectControls(d){
  const fields=[['key_water','Color-key water','checkbox',false],['water_color','Water key color','color','#728cb0'],['replacement_color','Replace matched water color','color','#25394a'],['tolerance','RGB tolerance (0–64)','number',8,0,64],['water_alpha','Water opacity %','number',0,0,100],['left','Left fade %','number',0,0,50],['right','Right fade %','number',0,0,50],['top','Top fade %','number',0,0,50],['bottom','Bottom fade %','number',0,0,50]];
  // Proxy permits the existing inspector helper to commit the first change.
  const model=new Proxy(e,{set(o,k,v){q().map_effects=o;o[k]=v;return true},deleteProperty(o,k){delete o[k];return true}});
+ if(q().pause_map_widget&&e.viewport)fields.unshift(['zoom','World scale (% canvas height)','number',180,50,400],['pan_x','Horizontal pan %','number',50,0,100],['pan_y','Vertical pan %','number',50,0,100]);
  makeStyleFields(details,model,fields);
  const preset=(l,r,t,b)=>{remember();q().map_effects={...e,left:l,right:r,top:t,bottom:b};render()};
- details.append(button('Left / right fade',()=>preset(15,15,0,0)),button('Top / bottom fade',()=>preset(0,0,15,15)),button('All sides fade',()=>preset(15,15,15,15)),button('Clear fades',()=>preset(0,0,0,0)),button('Reset map effects',()=>{remember();q().map_effects=e.stretch?{stretch:true}:undefined;render()}));
+ details.append(button('Left / right fade',()=>preset(15,15,0,0)),button('Top / bottom fade',()=>preset(0,0,15,15)),button('All sides fade',()=>preset(15,15,15,15)),button('Clear fades',()=>preset(0,0,0,0)),button('Reset map effects',()=>{remember();q().map_effects=e.viewport?{viewport:true,zoom:e.zoom,pan_x:e.pan_x,pan_y:e.pan_y}:e.stretch?{stretch:true}:undefined;render()}));
  const note=document.createElement('small');note.textContent='Water key matches rendered RGB; set a replacement color for recoloring even when transparency is off. Adjust key and tolerance for modded maps or tints. Edge fades are independent of map opacity. Preview markers remain visible. Runtime uses the actual native map.';details.append(note);d.append(details)
 }
 
 function addLivePreview(){
  if(!staticMapTilePage(pid)||q().pause_map_widget)return;
- remember();q().pause_map_widget={x:65,y:18,w:30,h:60,enabled:true,player:true,waypoint:true,blips:true};q().map_effects={...q().map_effects,stretch:true};selectedWidget='pause_map_widget';render();state('Live map preview added. Position it away from native buttons.')
+ remember();q().pause_map_widget={x:65,y:18,w:30,h:60,enabled:true,player:true,waypoint:true,blips:true};q().map_effects={...q().map_effects,stretch:false,viewport:true};selectedWidget='pause_map_widget';render();state('Live map preview added. Position it away from native buttons.')
 }
 function renderElementPicker(){
  const picker=$('add-element-picker');if(!picker)return;picker.replaceChildren();
