@@ -2,8 +2,8 @@
 // Read-only world position projection for the stock overview texture.
 // Source geometry is the baked 16:9 page, not the current D3D viewport.
 struct MapDot {float x=0,y=0,radius=0;u32 color=0xff4deeff;bool valid=false;};
-inline MapDot mapOverviewDot(const Surface& s,View v,float worldX,float worldY,u32 percent,u32 color,u32 border,bool centered=true){
- if(s.page!=41||!s.w||!s.h||!(v.w>0&&v.h>0)||percent<1||percent>8||border>100||
+inline MapDot mapOverviewDot(const Surface& s,View v,float worldX,float worldY,u32 percent,u32 color,u32 border,bool centered=true,u32 zoom=100,u32 panX=50,u32 panY=50){
+ if(s.page!=41||!s.w||!s.h||!(v.w>0&&v.h>0)||percent<1||percent>8||border>100||zoom<100||zoom>400||panX>100||panY>100||
     !(worldX>=-2990.f&&worldX<=2990.f&&worldY>=-2990.f&&worldY<=2990.f))return {};
  for(u32 i=0;i<s.count;i++){
   const auto& q=s.regions[i];if(q.slot!=2)continue;
@@ -16,7 +16,13 @@ inline MapDot mapOverviewDot(const Surface& s,View v,float worldX,float worldY,u
   float half=side*.5f,dx=v.w/s.w,dy=v.h/s.h,scale=dx<dy?dx:dy;
   float radius=side*scale*float(percent)*.005f;
   if(radius<1)radius=1;
-  float u=worldX/2990.f,t=-worldY/2990.f;
+  // CSS background-position uses a fraction of the overflow, not a world center.
+  // Compute exactly the same normalized coordinates as the square image crop.
+  float z=zoom*.01f;
+  float u=(worldX/5980.f+.5f)*z-(z-1.f)*panX*.01f;
+  float t=(.5f-worldY/5980.f)*z-(z-1.f)*panY*.01f;
+  if(!(u>=0&&u<=1&&t>=0&&t<=1))return {};
+  u=u*2.f-1.f;t=t*2.f-1.f;
   float x=v.x+(cx+u*half)*dx,y=v.y+(cy+t*half)*dy;
   float left=v.x+(cx-half)*dx+radius,right=v.x+(cx+half)*dx-radius;
   float top=v.y+(cy-half)*dy+radius,bottom=v.y+(cy+half)*dy-radius;

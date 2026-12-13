@@ -87,7 +87,7 @@ struct CursorGuard{bool owns=false;void* m;explicit CursorGuard(void* self):m(se
 bool loadText(u32 p){if(!textEnabled||p>=44)return false;if(textPage==p)return textPixels!=nullptr;clearText();textPage=p;wchar_t fn[260];u32 n=0;u8* meta=nullptr;if(path(fn,L"text.hat",p))meta=readfile(fn,16384,n);bool ok=meta&&readTextAtlas(meta,n,p,textAtlasData);freebuf(meta);if(!ok)return false;if(path(fn,L"text.txd",p))textPixels=readfile(fn,67109000,n);ok=textPixels&&atlasSurface(textAtlasData,textPixels,n,textSurface);if(!ok){freebuf(textPixels);textPixels=nullptr;detail("Hudimizer: invalid text atlas ","page",p);}return ok;}
 bool init(){wchar_t fn[260];u32 n;if(!path(fn,L"menu_table.bin"))return false;u8* data=readfile(fn,sizeof(kNativeTable),n);bool ok=data&&n==sizeof(kNativeTable)&&equalbytes(data,kNativeTable,n);if(!ok)detail("Hudimizer: workspace ","menu_table.bin size",n);freebuf(data);return ok;}
 bool workspaceOK(){if(!initialized){initialized=true;if(!init()){disabled=true;invalidate();debug("Hudimizer: workspace native table mismatch; use a complete exported hudimizer folder; vanilla retained\n");}}return !disabled;}
-void loadStyle(u32 p){if(p>=44||stylesRead[p])return;stylesRead[p]=true;wchar_t fn[260];u32 n=0;if(path(fn,L"style.hst",p)){u8* b=readfile(fn,128,n);if(b&&!readStyle(b,n,p,styles[p]))detail("Hudimizer: invalid style record ","page",p);freebuf(b);}if(path(fn,L"labels.hlt",p)){u8* b=readfile(fn,12+13*104,n);if(b&&!readLabels(b,n,p,labels[p]))detail("Hudimizer: invalid label record ","page",p);freebuf(b);}if(path(fn,L"widgets.hwr",p)){u8* b=readfile(fn,16+15*32,n);if(b&&!readWidgetLayout(b,n,p,widgetLayouts[p]))detail("Hudimizer: invalid widget layout ","page",p);freebuf(b);}}
+void loadStyle(u32 p){if(p>=44||stylesRead[p])return;stylesRead[p]=true;wchar_t fn[260];u32 n=0;if(path(fn,L"style.hst",p)){u8* b=readfile(fn,144,n);if(b&&!readStyle(b,n,p,styles[p]))detail("Hudimizer: invalid style record ","page",p);freebuf(b);}if(path(fn,L"labels.hlt",p)){u8* b=readfile(fn,12+13*104,n);if(b&&!readLabels(b,n,p,labels[p]))detail("Hudimizer: invalid label record ","page",p);freebuf(b);}if(path(fn,L"widgets.hwr",p)){u8* b=readfile(fn,16+15*32,n);if(b&&!readWidgetLayout(b,n,p,widgetLayouts[p]))detail("Hudimizer: invalid widget layout ","page",p);freebuf(b);}}
 void loadScene(u32 p,u32 layer,const u8* meta,u32 ms){
  if((layer!=0&&layer!=2)||p==7||p==33)return;
  wchar_t fn[260];u32 n=0;
@@ -272,7 +272,7 @@ MapDot currentOverviewDot(u32 p,const LiveStyle& style,View v){
  if(!*(u32*)0xb7cd98||*(u32*)0xb72914||*(u8*)0xa444a1||*(u8*)0xa444a4)return {};
  float pos[3]{};
  ((void(__cdecl*)(float*,int))0x56e010)(pos,0);
- return mapOverviewDot(surface,v,pos[0],pos[1],style.overviewSize,style.overviewColor,style.overviewBorder,(style.overviewFlags&8)!=0);
+ return mapOverviewDot(surface,v,pos[0],pos[1],style.overviewSize,style.overviewColor,style.overviewBorder,(style.overviewFlags&8)!=0,style.overviewZoom,style.overviewPanX,style.overviewPanY);
 }
 MapDot currentWaypointDot(u32 p,const LiveStyle& style,View v){
  if(p!=41||!(style.overviewFlags&2)||!style.overviewSize||!mapEnabled)return {};
@@ -290,7 +290,7 @@ MapDot currentWaypointDot(u32 p,const LiveStyle& style,View v){
  u8 trace[40];copybytes(trace,(void*)address,40);
  float x=0,y=0;
  if(!decodeWaypoint(handle,trace,40,x,y))return {};
- return mapOverviewDot(surface,v,x,y,style.overviewSize,style.overviewWaypointColor,style.overviewBorder,(style.overviewFlags&8)!=0);
+ return mapOverviewDot(surface,v,x,y,style.overviewSize,style.overviewWaypointColor,style.overviewBorder,(style.overviewFlags&8)!=0,style.overviewZoom,style.overviewPanX,style.overviewPanY);
 }
 const MapDotList* currentOverviewBlips(u32 p,const LiveStyle& style,View v){
  if(p!=41||!(style.overviewFlags&4)||!mapEnabled)return nullptr;
@@ -320,7 +320,7 @@ const MapDotList* currentOverviewBlips(u32 p,const LiveStyle& style,View v){
   if(!visibleSprite[b.sprite])visibleSprite[b.sprite]=((char(__cdecl*)(int,signed char))0x583b40)(int(b.sprite),-99)?1:2;
   if(visibleSprite[b.sprite]!=1)continue;
   if(b.revealGate&&!allZones&&(!zoneReady||!((char(__cdecl*)(float,float))0x572130)(b.x,b.y)))continue;
-  points.add(mapOverviewDot(surface,v,b.x,b.y,style.overviewBlipSize,style.overviewBlipColor,style.overviewBorder,(style.overviewFlags&8)!=0));
+  points.add(mapOverviewDot(surface,v,b.x,b.y,style.overviewBlipSize,style.overviewBlipColor,style.overviewBorder,(style.overviewFlags&8)!=0,style.overviewZoom,style.overviewPanX,style.overviewPanY));
  }
  return &points;
 }
@@ -409,4 +409,4 @@ bool install(){if((u32)GetModuleHandleW(nullptr)!=0x400000||!readable(table,size
  {0x57FD5F,{0xe8,0x9c,0xa9,0x19,0x00},(u32)&specialKeyHelpHook,0}};u32 count=0;for(auto& q:textSites)if(readable(q.site,5)&&equalbytes((void*)q.site,q.before,5)&&VirtualProtect((void*)q.site,5,0x40,&q.prot)){u8 code[5]={0xe8};u32 rel=q.dest-q.site-5;copybytes(code+1,&rel,4);copybytes((void*)q.site,code,5);FlushInstructionCache(GetCurrentProcess(),(void*)q.site,5);DWORD tmp;VirtualProtect((void*)q.site,5,q.prot,&tmp);count++;}detail("Hudimizer: special text callsites ","installed",count);}
  return true;}
 }
-extern "C" BOOL WIN DllMain(HINSTANCE h,DWORD reason,void*){if(reason==1){wchar_t module[260];DWORD n=GetModuleFileNameW(h,module,260);if(!n||n>=260)return 1;while(n&&module[n-1]!=L'\\')n--;if(!n)return 1;const wchar_t sub[]=L"hudimizer\\";if(n+sizeof(sub)/2>=260)return 1;copybytes(root,module,n*2);copybytes(root+n,sub,sizeof(sub));rootLen=n+sizeof(sub)/2-1;wchar_t ini[260];if(!path(ini,L"hudimizer.ini")||!path(logPath,L"Hudimizer.log"))return 1;toggleVK=GetPrivateProfileIntW(L"Hudimizer",L"ToggleVK",0,ini);if(toggleVK>255)toggleVK=0;cacheEnabled=GetPrivateProfileIntW(L"Hudimizer",L"TextureCache",1,ini)!=0;extendedMenus=GetPrivateProfileIntW(L"Hudimizer",L"FullStaticMenus",1,ini)!=0;backgroundEnabled=GetPrivateProfileIntW(L"Hudimizer",L"NativeContentBackgrounds",0,ini)!=0;liveEnabled=GetPrivateProfileIntW(L"Hudimizer",L"LiveNativeStyles",1,ini)!=0;rowEnabled=GetPrivateProfileIntW(L"Hudimizer",L"LiveRows",1,ini)!=0;textEnabled=GetPrivateProfileIntW(L"Hudimizer",L"LiveTextAtlas",1,ini)!=0;radioDirect=GetPrivateProfileIntW(L"Hudimizer",L"DirectRadioSelection",1,ini)!=0;hideOSCursor=GetPrivateProfileIntW(L"Hudimizer",L"HideWindowsCursor",1,ini)!=0;keepCursorShadow=GetPrivateProfileIntW(L"Hudimizer",L"NativeCursorShadow",0,ini)!=0;mapEnabled=GetPrivateProfileIntW(L"Hudimizer",L"ExperimentalMapWidget",1,ini)!=0;if(GetPrivateProfileIntW(L"Hudimizer",L"Enabled",0,ini))debug(install()?"Hudimizer: Hoodlum map overview hooks installed\n":"Hudimizer: hook signature or executable mapping mismatch; vanilla retained\n");}return 1;}
+extern "C" BOOL WIN DllMain(HINSTANCE h,DWORD reason,void*){if(reason==1){wchar_t module[260];DWORD n=GetModuleFileNameW(h,module,260);if(!n||n>=260)return 1;while(n&&module[n-1]!=L'\\')n--;if(!n)return 1;const wchar_t sub[]=L"hudimizer\\";if(n+sizeof(sub)/2>=260)return 1;copybytes(root,module,n*2);copybytes(root+n,sub,sizeof(sub));rootLen=n+sizeof(sub)/2-1;wchar_t ini[260];if(!path(ini,L"hudimizer.ini")||!path(logPath,L"Hudimizer.log"))return 1;toggleVK=GetPrivateProfileIntW(L"Hudimizer",L"ToggleVK",0,ini);if(toggleVK>255)toggleVK=0;cacheEnabled=GetPrivateProfileIntW(L"Hudimizer",L"TextureCache",1,ini)!=0;extendedMenus=GetPrivateProfileIntW(L"Hudimizer",L"FullStaticMenus",1,ini)!=0;backgroundEnabled=GetPrivateProfileIntW(L"Hudimizer",L"NativeContentBackgrounds",0,ini)!=0;liveEnabled=GetPrivateProfileIntW(L"Hudimizer",L"LiveNativeStyles",1,ini)!=0;rowEnabled=GetPrivateProfileIntW(L"Hudimizer",L"LiveRows",1,ini)!=0;textEnabled=GetPrivateProfileIntW(L"Hudimizer",L"LiveTextAtlas",1,ini)!=0;radioDirect=GetPrivateProfileIntW(L"Hudimizer",L"DirectRadioSelection",1,ini)!=0;hideOSCursor=GetPrivateProfileIntW(L"Hudimizer",L"HideWindowsCursor",1,ini)!=0;keepCursorShadow=GetPrivateProfileIntW(L"Hudimizer",L"NativeCursorShadow",0,ini)!=0;mapEnabled=GetPrivateProfileIntW(L"Hudimizer",L"ExperimentalMapWidget",1,ini)!=0;if(GetPrivateProfileIntW(L"Hudimizer",L"Enabled",0,ini))debug(install()?"Hudimizer: Hoodlum map crop hooks installed\n":"Hudimizer: hook signature or executable mapping mismatch; vanilla retained\n");}return 1;}

@@ -37,6 +37,9 @@ type EntryStyle struct {
 	ValueItalic    bool    `json:"value_italic,omitempty"`
 }
 type PageStyle struct {
+	MapOverviewZoom int `json:"map_overview_zoom,omitempty"`
+	MapOverviewPanX *int `json:"map_overview_pan_x,omitempty"`
+	MapOverviewPanY *int `json:"map_overview_pan_y,omitempty"`
 	MapOverviewBlips bool `json:"map_overview_blips,omitempty"`
 	MapOverviewBlipColor string `json:"map_overview_blip_color,omitempty"`
 	MapOverviewBlipSize int `json:"map_overview_blip_size,omitempty"`
@@ -417,6 +420,7 @@ func styleRecord(p int, v VisualPage) []byte {
 		}
 	}
 	if p == 41 && s != nil && (s.MapOverviewPlayer || s.MapOverviewWaypoint || s.MapOverviewBlips) {
+		zoom, panX, panY := s.overviewCrop()
 		b = append(b, make([]byte, 96-len(b))...)
 		var flags uint32
 		if s.MapOverviewPlayer { flags |= 1 }
@@ -430,11 +434,11 @@ func styleRecord(p int, v VisualPage) []byte {
 		put(88, rgb(s.MapOverviewColor, 0x4deeff))
 		a := v.Entries["2"]
 		if a.Style != nil && a.Style.Border != "" { put(92, uint32(math.Round(a.Style.BorderWidth*100))) }
-		if s.MapOverviewWaypoint || s.MapOverviewBlips || s.MapOverviewCentered {
+		if s.MapOverviewWaypoint || s.MapOverviewBlips || s.MapOverviewCentered || zoom > 100 {
 			b = append(b, make([]byte,16)...)
 			put(96, rgb(s.MapOverviewWaypointColor,0xffb44d))
 		}
-		if s.MapOverviewBlips || s.MapOverviewCentered {
+		if s.MapOverviewBlips || s.MapOverviewCentered || zoom > 100 {
 			b = append(b, make([]byte,16)...)
 			put(112, rgb(s.MapOverviewBlipColor,0xd9e7ef))
 			size := s.MapOverviewBlipSize
@@ -444,6 +448,10 @@ func styleRecord(p int, v VisualPage) []byte {
 			put(120, low)
 			put(124, high)
 		}
+		if zoom > 100 {
+			b = append(b, make([]byte,16)...)
+			put(128,uint32(zoom));put(132,uint32(panX));put(136,uint32(panY))
+		}
 	}
 	return b
 }
@@ -451,6 +459,16 @@ func styleRecord(p int, v VisualPage) []byte {
 // Empty sprite allow-list uses all supported coordinate sprite IDs; CODEWAY
 // belongs to the separately configurable waypoint. Model validation rejects
 // duplicates and unsupported IDs before exporting.
+func (s *PageStyle) overviewCrop() (zoom, x, y int) {
+	zoom, x, y = 100, 50, 50
+	if s != nil {
+		if s.MapOverviewZoom != 0 { zoom = s.MapOverviewZoom }
+		if s.MapOverviewPanX != nil { x = *s.MapOverviewPanX }
+		if s.MapOverviewPanY != nil { y = *s.MapOverviewPanY }
+	}
+	return
+}
+
 func overviewSpriteMasks(ids []int) (uint32, uint32) {
 	if len(ids)==0 { return 0xfffffffe, 0xfffffdff }
 	var low, high uint32

@@ -2,16 +2,16 @@
 // HST1/HLT1: explicit, bounded presentation-only workspace data. Old workspaces
 // with no records use defaults. Native action identity is never writable here.
 struct LiveStyle {
- u32 selection=0xffffcc66,fade=0,font=0,scale=100,tint=0xffffff,map=0,x=0,y=0,w=0,h=0,fill=0,empty=0,sliderHeight=100,bakedTitle=0,marker=0,hover=0,pressed=0,focusTint=0,revealMS=0,mapFlags=0,mapIconScale=100,mapIconTint=0xffffff,mapBackground=0,overviewSize=0,overviewColor=0x4deeff,overviewBorder=0,overviewFlags=0,overviewWaypointColor=0xffb44d,legendX=0xffffffffu,legendY=0xffffffffu,legendFill=0,legendFlags=0,terrainTint=0xffffff,waterColor=0,unrevealedColor=0,terrainFlags=0,overviewBlipColor=0xd9e7ef,overviewBlipSize=2,overviewMaskLow=0xfffffffeu,overviewMaskHigh=0xfffffdffu;
+ u32 selection=0xffffcc66,fade=0,font=0,scale=100,tint=0xffffff,map=0,x=0,y=0,w=0,h=0,fill=0,empty=0,sliderHeight=100,bakedTitle=0,marker=0,hover=0,pressed=0,focusTint=0,revealMS=0,mapFlags=0,mapIconScale=100,mapIconTint=0xffffff,mapBackground=0,overviewSize=0,overviewColor=0x4deeff,overviewBorder=0,overviewFlags=0,overviewWaypointColor=0xffb44d,legendX=0xffffffffu,legendY=0xffffffffu,legendFill=0,legendFlags=0,terrainTint=0xffffff,waterColor=0,unrevealedColor=0,terrainFlags=0,overviewBlipColor=0xd9e7ef,overviewBlipSize=2,overviewMaskLow=0xfffffffeu,overviewMaskHigh=0xfffffdffu,overviewZoom=100,overviewPanX=50,overviewPanY=50;
 };
 inline bool readStyle(const u8* b,u32 n,u32 p,LiveStyle& out){
- if(!b||(n!=64&&n!=80&&n!=96&&n!=112&&n!=128)||p>=44||rd(b)!=0x31545348||rd(b+4)!=p||rd(b+60)>1)return false;
+ if(!b||(n!=64&&n!=80&&n!=96&&n!=112&&n!=128&&n!=144)||p>=44||rd(b)!=0x31545348||rd(b+4)!=p||rd(b+60)>1)return false;
  LiveStyle s{rd(b+8),rd(b+12),rd(b+16),rd(b+20),rd(b+24),rd(b+28),rd(b+32),rd(b+36),rd(b+40),rd(b+44),rd(b+48),rd(b+52),rd(b+56),rd(b+60)};
  if(n>=80){
   s.hover=rd(b+64);s.pressed=rd(b+68);s.focusTint=rd(b+72);s.revealMS=rd(b+76);
   if((s.hover&&s.hover>>24!=255)||(s.pressed&&s.pressed>>24!=255)||s.focusTint>60||s.revealMS>1000)return false;
  }
- if(n==128&&p!=5&&p!=41)return false;
+ if((n==128&&p!=5&&p!=41)||(n==144&&p!=41))return false;
  if(n>=96){
   if(p==5){
    s.mapFlags=rd(b+80);s.mapIconScale=rd(b+84);s.mapIconTint=rd(b+88);s.mapBackground=rd(b+92);
@@ -30,12 +30,16 @@ inline bool readStyle(const u8* b,u32 n,u32 p,LiveStyle& out){
   s.legendX=rd(b+96);s.legendY=rd(b+100);s.legendFill=rd(b+104);s.legendFlags=rd(b+108);
   if((s.legendX>10000&&s.legendX!=0xffffffffu)||(s.legendY>10000&&s.legendY!=0xffffffffu)||s.legendFill>0xffffff||s.legendFlags>0x3ff||(!(s.legendFlags&0x100)&&s.legendFill)||(!(s.legendFlags&0x200)&&(s.legendFlags&255)))return false;
  }
- if(n==128&&p==41){
+ if(n>=128&&p==41){
   s.overviewBlipColor=rd(b+112);s.overviewBlipSize=rd(b+116);s.overviewMaskLow=rd(b+120);s.overviewMaskHigh=rd(b+124);
   if(s.overviewBlipColor>0xffffff||s.overviewBlipSize<1||s.overviewBlipSize>8||(s.overviewMaskLow&1)||(s.overviewMaskHigh&0x200)||!(s.overviewMaskLow|s.overviewMaskHigh))return false;
  }else if(n==128){
   s.terrainTint=rd(b+112);s.waterColor=rd(b+116);s.unrevealedColor=rd(b+120);s.terrainFlags=rd(b+124);
   if(s.terrainTint>0xffffff||s.waterColor>0xffffff||s.unrevealedColor>0xffffff||s.terrainFlags>0x7ff||(!(s.terrainFlags&0x100)&&s.waterColor)||(!(s.terrainFlags&0x200)&&s.unrevealedColor)||(!(s.terrainFlags&0x400)&&(s.terrainFlags&255)))return false;
+ }
+ if(n==144){
+  s.overviewZoom=rd(b+128);s.overviewPanX=rd(b+132);s.overviewPanY=rd(b+136);
+  if(s.overviewZoom<101||s.overviewZoom>400||s.overviewPanX>100||s.overviewPanY>100||rd(b+140))return false;
  }
  s.marker=s.fade>>18;s.fade&=0x3ffff;
  if(s.marker>5||(s.selection>>24)!=255||(s.fade&65535)>1000||(s.fade>>16)>3||s.font>4||s.scale<75||s.scale>125||s.tint>0xffffff||s.map>1||s.sliderHeight<30||s.sliderHeight>100||(s.fill&&(s.fill>>24)!=255)||(s.empty&&(s.empty>>24)!=255))return false;

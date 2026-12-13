@@ -237,9 +237,11 @@ func validOverviewSpriteIDs(ids []int) bool {
 func validOverviewMarker(p int, v VisualPage) bool {
 	s := v.Style
 	if s == nil { return true }
-	if !(s.MapOverviewPlayer || s.MapOverviewWaypoint || s.MapOverviewBlips || s.MapOverviewCentered || s.MapOverviewSize != 0 || s.MapOverviewColor != "" || s.MapOverviewWaypointColor != "" || s.MapOverviewBlipColor != "" || s.MapOverviewBlipSize != 0 || len(s.MapOverviewSpriteIDs) != 0) { return true }
+	if !(s.MapOverviewZoom != 0 || s.MapOverviewPanX != nil || s.MapOverviewPanY != nil || s.MapOverviewPlayer || s.MapOverviewWaypoint || s.MapOverviewBlips || s.MapOverviewCentered || s.MapOverviewSize != 0 || s.MapOverviewColor != "" || s.MapOverviewWaypointColor != "" || s.MapOverviewBlipColor != "" || s.MapOverviewBlipSize != 0 || len(s.MapOverviewSpriteIDs) != 0) { return true }
 	if p != 41 || (s.MapOverviewSize != 0 && (s.MapOverviewSize < 1 || s.MapOverviewSize > 8)) || !optionalColor(s.MapOverviewColor) || !optionalColor(s.MapOverviewWaypointColor) || !optionalColor(s.MapOverviewBlipColor) || (s.MapOverviewBlipSize != 0 && (s.MapOverviewBlipSize < 1 || s.MapOverviewBlipSize > 8)) || !validOverviewSpriteIDs(s.MapOverviewSpriteIDs) { return false }
-	if !s.MapOverviewPlayer && !s.MapOverviewWaypoint && !s.MapOverviewBlips { return true }
+	zoom, x, y := s.overviewCrop()
+	if zoom < 100 || zoom > 400 || x < 0 || x > 100 || y < 0 || y > 100 { return false }
+	if !s.MapOverviewPlayer && !s.MapOverviewWaypoint && !s.MapOverviewBlips && zoom == 100 { return true }
 	a, ok := v.Entries["2"]
 	if !ok || a.Style == nil || a.Style.ButtonHeight == 0 || a.Style.LabelImage == "" { return false }
 	ext, b, err := assetData(a.Style.LabelImage, imageTypes)
@@ -454,6 +456,13 @@ func pageHTML(p Page, v VisualPage, dir string) (string, error) {
 			pos := "left"
 			if p.ID == 41 && e.Slot == 2 && v.Style != nil && v.Style.MapOverviewCentered { pos = "center" }
 			fmt.Fprintf(&css, "#slot-%d .label-image{position:absolute;inset:8%% 3%%;background-size:contain;background-repeat:no-repeat;background-position:%s center;pointer-events:none}\n", e.Slot,pos)
+			if zoom, x, y := v.Style.overviewCrop(); p.ID == 41 && e.Slot == 2 && zoom > 100 && a.Style.ButtonHeight > 0 {
+				// A square viewport fits inside the original label-image area on the 16:9 canvas.
+				side := math.Min(a.W*.94,a.Style.ButtonHeight*9/16*.84)
+				left := "3%"
+				if v.Style.MapOverviewCentered { left = fmt.Sprintf("calc(50%% - %.6fcqw)",side/2) }
+				fmt.Fprintf(&css,"#slot-%d .label-image{inset:auto;left:%s;top:50%%;transform:translateY(-50%%);width:%.6fcqw;height:%.6fcqw;background-size:%d%% %d%%;background-position:%d%% %d%%}\n",e.Slot,left,side,side,zoom,zoom,x,y)
+			}
 		}
 		fmt.Fprintf(&items, `<button id="slot-%d" class="entry" data-page="%d" data-slot="%d" data-action-id="%d" data-gxt-key="%s" data-target-page="%d" data-entry-type="%d" data-x="%d" data-y="%d" data-align="%d" disabled>%s</button>`, e.Slot, p.ID, e.Slot, e.Action, esc(e.Key), e.Target, e.Type, e.X, e.Y, e.Align, label)
 	}

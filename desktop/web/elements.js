@@ -23,10 +23,10 @@ async function mapArtwork(){
  if(!response.ok)throw Error('Map texture unavailable; import fronten2.txd again.');
  return await new Promise((resolve,reject)=>{response.blob().then(blob=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob)},reject)})
 }
-async function addMapOverview(clickable){
+async function addMapOverview(clickable,providedImage){
  const current=theme,page=pid;
  try{
-  const image=await mapArtwork();
+  const image=providedImage||await mapArtwork();
   if(current!==theme||page!==pid)return;
   if(clickable){
    const mapSlot=nativeMapSlot(page);
@@ -141,13 +141,27 @@ function renderElements(){
  const spec=groups.find(s=>s.key===selectedWidget);
  $('widget-inspector').hidden=!spec;
  if(pid!==5)list.append(button('Add map overview',()=>addMapOverview(false)));
- if(staticMapTilePage(pid)&&nativeMapSlot(pid)!==undefined)list.append(button('Create clickable map tile',()=>addMapOverview(true)));
+ if(staticMapTilePage(pid)&&nativeMapSlot(pid)!==undefined){
+  list.append(button('Create clickable map tile',()=>addMapOverview(true)));
+  const upload=button('Create tile from PNG',()=>{
+   const file=document.createElement('input');file.type='file';file.accept='image/png';
+   const page=pid,original=theme;
+   file.onchange=async()=>{try{
+    const image=file.files?.[0];if(!image)return;
+    if(image.type!=='image/png'||image.size>12000000)throw Error('Choose a PNG under 12 MB.');
+    const data=await new Promise((resolve,reject)=>{const rd=new FileReader();rd.onload=()=>resolve(rd.result);rd.onerror=reject;rd.readAsDataURL(image)});
+    const pic=new Image();pic.src=data;await pic.decode();if(!pic.naturalWidth||pic.naturalWidth!==pic.naturalHeight)throw Error('Choose a square north-up full-world map PNG.');
+    if(page===pid&&original===theme)await addMapOverview(true,data);
+   }catch(err){state(String(err))}};file.click()
+  });list.append(upload)
+ }
  if(pid===41&&(q().style?.map_overview_player||q().style?.map_overview_waypoint||q().style?.map_overview_blips||(q().entries['2']?.style?.button_height&&q().entries['2'].style.label_image))){
   list.append(button('Map tile marker',()=>{selectedWidget='map_overview';renderElements()}));
   if(selectedWidget==='map_overview'){
    $('widget-inspector').hidden=false;$('widget-heading').textContent='Live map markers';
    const style=q().style||(q().style={});
-   makeStyleFields(d,style,[['map_overview_player','Show live player position','checkbox',false],['map_overview_waypoint','Show current waypoint','checkbox',false],['map_overview_waypoint_color','Waypoint color','color','#ffb44d'],['map_overview_size','Marker size % of map','number',3,1,8],['map_overview_color','Player marker color','color','#4deeff'],['map_overview_blips','Show live coordinate blips','checkbox',false],['map_overview_blip_color','Coordinate blip color','color','#d9e7ef'],['map_overview_blip_size','Coordinate blip size %','number',2,1,8],['map_overview_centered','Center map artwork','checkbox',false]]);
+   makeStyleFields(d,style,[['map_overview_player','Show live player position','checkbox',false],['map_overview_waypoint','Show current waypoint','checkbox',false],['map_overview_waypoint_color','Waypoint color','color','#ffb44d'],['map_overview_size','Marker size % of map','number',3,1,8],['map_overview_color','Player marker color','color','#4deeff'],['map_overview_blips','Show live coordinate blips','checkbox',false],['map_overview_blip_color','Coordinate blip color','color','#d9e7ef'],['map_overview_blip_size','Coordinate blip size %','number',2,1,8],['map_overview_centered','Center map artwork','checkbox',false],['map_overview_zoom','Map zoom %','number',100,100,400],['map_overview_pan_x','Map pan horizontal %','number',50,0,100],['map_overview_pan_y','Map pan vertical %','number',50,0,100]]);
+   d.append(button('Reset map crop',()=>{remember();delete style.map_overview_zoom;delete style.map_overview_pan_x;delete style.map_overview_pan_y;render()}));
    const ids=document.createElement('label');ids.textContent='Coordinate sprite allow-list (blank = all)';
    const idsInput=document.createElement('input');idsInput.type='text';idsInput.placeholder='e.g. 8, 12, 15, 24';idsInput.value=(style.map_overview_sprite_ids||[]).join(', ');
    idsInput.onchange=()=>{const raw=idsInput.value.trim();const values=raw?raw.split(/[ ,]+/).map(Number):[];
@@ -155,7 +169,7 @@ function renderElements(){
     remember();if(values.length)style.map_overview_sprite_ids=values;else delete style.map_overview_sprite_ids;render()};
    ids.append(idsInput);d.append(ids);
    const note=document.createElement('small');note.textContent='Requires a square, north-up PNG of the whole SA map. Coordinate blips use the native visibility and discovery filters, rendered as generic diamonds. Entity blips and contact points are excluded. Preview markers are examples, not actual game coordinates.';d.append(note);
-   d.append(button('Disable markers',()=>{remember();delete style.map_overview_player;delete style.map_overview_waypoint;delete style.map_overview_waypoint_color;delete style.map_overview_blips;delete style.map_overview_blip_color;delete style.map_overview_blip_size;delete style.map_overview_sprite_ids;delete style.map_overview_centered;delete style.map_overview_size;delete style.map_overview_color;selectedWidget='';render()}));
+   d.append(button('Disable markers',()=>{remember();delete style.map_overview_player;delete style.map_overview_waypoint;delete style.map_overview_waypoint_color;delete style.map_overview_blips;delete style.map_overview_blip_color;delete style.map_overview_blip_size;delete style.map_overview_sprite_ids;delete style.map_overview_centered;delete style.map_overview_zoom;delete style.map_overview_pan_x;delete style.map_overview_pan_y;delete style.map_overview_size;delete style.map_overview_color;selectedWidget='';render()}));
    return;
   }
  }
