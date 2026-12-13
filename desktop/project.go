@@ -636,7 +636,7 @@ func compileWorkspace(ctx context.Context, browser, parent string, t Theme, impo
 	if e != nil {
 		return "", e
 	}
-	defer cleanup()
+	defer func(){ cleanup() }()
 	if e = exportCursor(c, t.Cursor, dest); e != nil {
 		return "", e
 	}
@@ -650,6 +650,12 @@ func compileWorkspace(ctx context.Context, browser, parent string, t Theme, impo
 	var index strings.Builder
 	index.WriteString("<!doctype html><meta charset=utf-8><title>Hudimizer workspace</title><h1>Hudimizer pages</h1><p>Offline previews only</p><ul>")
 	for _, p := range native.Pages {
+		// Bound renderer lifetime so Chromium does not accumulate page/atlas state.
+		if p.ID > 0 && p.ID%11 == 0 {
+			cleanup()
+			c, cleanup, e = openRenderer(ctx, browser, w, h)
+			if e != nil { cleanup = func(){}; return "", e }
+		}
 		if e = ctx.Err(); e != nil {
 			return "", e
 		}
