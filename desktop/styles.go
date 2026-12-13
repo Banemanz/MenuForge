@@ -37,6 +37,11 @@ type EntryStyle struct {
 	ValueItalic    bool    `json:"value_italic,omitempty"`
 }
 type PageStyle struct {
+	MapHideLegend bool    `json:"map_hide_legend,omitempty"`
+	MapHideBlips  bool    `json:"map_hide_blips,omitempty"`
+	MapHideGangs  bool    `json:"map_hide_gangs,omitempty"`
+	MapIconScale  int     `json:"map_icon_scale,omitempty"`
+	MapIconTint   string  `json:"map_icon_tint,omitempty"`
 	Hover       string   `json:"hover,omitempty"`
 	Pressed     string   `json:"pressed,omitempty"`
 	FocusTint   int      `json:"focus_tint,omitempty"`
@@ -193,6 +198,16 @@ func (s *EntryStyle) valid() bool {
 func (s *PageStyle) valid(fontData FontSources) bool {
 	return s == nil || (optionalColor(s.Hover) && optionalColor(s.Pressed) && s.FocusTint >= 0 && s.FocusTint <= 60 && s.RevealMS >= 0 && s.RevealMS <= 1000 && oneOf(s.Marker, "", "underline", "rail", "corners", "none", "top") && validImageAsset(s.TitleImage) && validImageAsset(s.HelperImage) && len([]rune(s.HelperText)) <= 512 && (s.TitleImageW == 0 || num(s.TitleImageW, 1, 100)) && (s.TitleImageH == 0 || num(s.TitleImageH, 1, 100)) && validLiveFont(s.PanelFont, fontData) && validLiveFont(s.HelperFont, fontData) && optionalColor(s.PanelColor) && optionalColor(s.HelperColor) && (s.PanelSize == 0 || num(s.PanelSize, .5, 12)) && (s.HelperSize == 0 || num(s.HelperSize, .5, 12)) && weight(s.PanelWeight) && weight(s.HelperWeight) && optionalColor(s.PanelFill) && optionalColor(s.Gradient) && optionalColor(s.Selection) && optionalColor(s.NativeTint) && optionalColor(s.SliderFill) && optionalColor(s.SliderEmpty) && (s.SliderHeight == 0 || (s.SliderHeight >= 30 && s.SliderHeight <= 100)) && s.Angle >= 0 && s.Angle <= 360 && oneOf(s.ImageFit, "", "cover", "contain", "stretch") && optNum(s.ImageX, 0, 100) && optNum(s.ImageY, 0, 100) && optNum(s.TitleX, 0, 95) && optNum(s.TitleY, 0, 95) && (s.TitleSize == 0 || num(s.TitleSize, .5, 12)) && (s.TitleFont == "" || fonts[s.TitleFont] != "") && validLiveFont(s.TitleFont, fontData) && weight(s.TitleWeight) && oneOf(s.FadeCurve, "", "smooth", "in", "out") && s.FadeMS >= 0 && s.FadeMS <= 1000 && s.NativeFont >= 0 && s.NativeFont <= 4 && (s.NativeScale == 0 || (s.NativeScale >= 75 && s.NativeScale <= 125)))
 }
+func (s *PageStyle) mapAppearance(p int) bool {
+	if s == nil {
+		return true
+	}
+	if !(s.MapHideLegend || s.MapHideBlips || s.MapHideGangs || s.MapIconScale != 0 || s.MapIconTint != "") {
+		return true
+	}
+	return p == 5 && (s.MapIconScale == 0 || (s.MapIconScale >= 50 && s.MapIconScale <= 200)) && optionalColor(s.MapIconTint)
+}
+
 func (m *MapWidget) valid(p int) bool {
 	return m == nil || (p == 5 && num(m.X, 0, 80) && num(m.Y, 0, 80) && num(m.W, 20, 100) && num(m.H, 20, 100) && m.X+m.W <= 100.00001 && m.Y+m.H <= 100.00001)
 }
@@ -340,6 +355,18 @@ func styleRecord(p int, v VisualPage) []byte {
 		for i, f := range []float64{m.X, m.Y, m.W, m.H} {
 			put(32+i*4, uint32(math.Round(f*100)))
 		}
+	}
+	if p == 5 && v.Map != nil && v.Map.Enabled && s != nil && (s.MapHideLegend || s.MapHideBlips || s.MapHideGangs || s.MapIconScale != 0 || s.MapIconTint != "") {
+		b = append(b, make([]byte, 96-len(b))...)
+		var flags uint32
+		if s.MapHideLegend { flags |= 1 }
+		if s.MapHideBlips { flags |= 2 }
+		if s.MapHideGangs { flags |= 4 }
+		put(80, flags)
+		scale := s.MapIconScale
+		if scale == 0 { scale = 100 }
+		put(84, uint32(scale))
+		put(88, rgb(s.MapIconTint, 0xffffff))
 	}
 	return b
 }

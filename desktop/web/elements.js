@@ -186,7 +186,21 @@ function renderElements(){
  }else if(k==='map_widget'){
   info.textContent='The inner frame preserves the screen aspect ratio. Keep Back outside the box.';
   d.append(button('Wide map',()=>change({x:7,y:15,w:86,h:69})),button('Compact map',()=>change({x:35,y:15,w:60,h:60})),button('Native full screen',()=>{remember();q()[k]={...r,enabled:false};render()}));
-  d.append(button('Fit 16:9',()=>{const side=Math.min(r.w,r.h);change({w:side,h:side,x:r.x+(r.w-side)/2,y:r.y+(r.h-side)/2})}))
+  d.append(button('Fit 16:9',()=>{const side=Math.min(r.w,r.h);change({w:side,h:side,x:r.x+(r.w-side)/2,y:r.y+(r.h-side)/2})}));
+  const style=q().style||(q().style={});
+  const appearance=document.createElement('details');appearance.open=true;
+  const summary=document.createElement('summary');summary.textContent='Native map appearance';appearance.append(summary);
+  makeStyleFields(appearance,style,[
+   ['map_hide_legend','Hide legend','checkbox',false],
+   ['map_hide_blips','Hide native blips','checkbox',false],
+   ['map_hide_gangs','Hide gang territories','checkbox',false],
+   ['map_icon_scale','Radar sprite scale %','number',100,50,200],
+   ['map_icon_tint','Radar sprite tint','color','#ffffff'],
+   ['panel_fill','Viewport background','color',q().background]
+  ]);
+  appearance.append(button('Reset map appearance',()=>{remember();for(const key of ['map_hide_legend','map_hide_blips','map_hide_gangs','map_icon_scale','map_icon_tint','panel_fill'])delete style[key];render()}));
+  const note=document.createElement('small');note.textContent='Applies only to the live Map viewport. Icon scaling/tint affects native radar sprites, not triangle markers or the player arrow. Preview artwork is static.';appearance.append(note);
+  d.append(appearance)
  }
  d.append(info)
 }

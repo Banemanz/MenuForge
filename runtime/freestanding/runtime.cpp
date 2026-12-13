@@ -86,7 +86,7 @@ struct CursorGuard{bool owns=false;void* m;explicit CursorGuard(void* self):m(se
 bool loadText(u32 p){if(!textEnabled||p>=44)return false;if(textPage==p)return textPixels!=nullptr;clearText();textPage=p;wchar_t fn[260];u32 n=0;u8* meta=nullptr;if(path(fn,L"text.hat",p))meta=readfile(fn,16384,n);bool ok=meta&&readTextAtlas(meta,n,p,textAtlasData);freebuf(meta);if(!ok)return false;if(path(fn,L"text.txd",p))textPixels=readfile(fn,67109000,n);ok=textPixels&&atlasSurface(textAtlasData,textPixels,n,textSurface);if(!ok){freebuf(textPixels);textPixels=nullptr;detail("Hudimizer: invalid text atlas ","page",p);}return ok;}
 bool init(){wchar_t fn[260];u32 n;if(!path(fn,L"menu_table.bin"))return false;u8* data=readfile(fn,sizeof(kNativeTable),n);bool ok=data&&n==sizeof(kNativeTable)&&equalbytes(data,kNativeTable,n);if(!ok)detail("Hudimizer: workspace ","menu_table.bin size",n);freebuf(data);return ok;}
 bool workspaceOK(){if(!initialized){initialized=true;if(!init()){disabled=true;invalidate();debug("Hudimizer: workspace native table mismatch; use a complete exported hudimizer folder; vanilla retained\n");}}return !disabled;}
-void loadStyle(u32 p){if(p>=44||stylesRead[p])return;stylesRead[p]=true;wchar_t fn[260];u32 n=0;if(path(fn,L"style.hst",p)){u8* b=readfile(fn,80,n);if(b&&!readStyle(b,n,p,styles[p]))detail("Hudimizer: invalid style record ","page",p);freebuf(b);}if(path(fn,L"labels.hlt",p)){u8* b=readfile(fn,12+13*104,n);if(b&&!readLabels(b,n,p,labels[p]))detail("Hudimizer: invalid label record ","page",p);freebuf(b);}if(path(fn,L"widgets.hwr",p)){u8* b=readfile(fn,16+15*32,n);if(b&&!readWidgetLayout(b,n,p,widgetLayouts[p]))detail("Hudimizer: invalid widget layout ","page",p);freebuf(b);}}
+void loadStyle(u32 p){if(p>=44||stylesRead[p])return;stylesRead[p]=true;wchar_t fn[260];u32 n=0;if(path(fn,L"style.hst",p)){u8* b=readfile(fn,96,n);if(b&&!readStyle(b,n,p,styles[p]))detail("Hudimizer: invalid style record ","page",p);freebuf(b);}if(path(fn,L"labels.hlt",p)){u8* b=readfile(fn,12+13*104,n);if(b&&!readLabels(b,n,p,labels[p]))detail("Hudimizer: invalid label record ","page",p);freebuf(b);}if(path(fn,L"widgets.hwr",p)){u8* b=readfile(fn,16+15*32,n);if(b&&!readWidgetLayout(b,n,p,widgetLayouts[p]))detail("Hudimizer: invalid widget layout ","page",p);freebuf(b);}}
 void loadScene(u32 p,u32 layer,const u8* meta,u32 ms){
  if((layer!=0&&layer!=2)||p==7||p==33)return;
  wchar_t fn[260];u32 n=0;
@@ -198,9 +198,29 @@ void __cdecl specialKeyValueHook(float x,float y,char* t){specialPrint(x,y,t,.42
 void __cdecl specialKeyHeadingHook(float x,float y,char* t){specialPrint(x,y,t,.42f,2);}
 void __cdecl specialKeyHelpHook(float x,float y,char* t){specialPrint(x,y,t,.65f,3);}
 void fallbackSpecialText(){u8 prev[fontBytes];copybytes(prev,(void*)fontState,fontBytes);for(u32 i=0;i<specialText.count;i++){auto& q=specialText.saved[i];copybytes((void*)fontState,q.font,fontBytes);((Print)0x71A700)(q.x,q.y,q.text);}((Flush)0x71A210)();copybytes((void*)fontState,prev,fontBytes);}
+// Only the verified PrintMap capture may enable these presentation changes.
+const LiveStyle* mapAppearance=nullptr;
+struct ScopedMapAppearance{
+ void* m;u8 legend;const LiveStyle* prev;
+ ScopedMapAppearance(void* self,const LiveStyle* style):m(self),legend(field<u8>(self,0x4a)),prev(mapAppearance){
+  mapAppearance=style;
+  if(style&&(style->mapFlags&1))field<u8>(m,0x4a)=0;
+ }
+ ~ScopedMapAppearance(){if(mapAppearance&&(mapAppearance->mapFlags&1))field<u8>(m,0x4a)=legend;mapAppearance=prev;}
+};
+void __cdecl mapBlipsHook(){if(!mapAppearance||!(mapAppearance->mapFlags&2))((void(__cdecl*)())0x588050)();}
+void __cdecl mapGangsHook(bool always){if(!mapAppearance||!(mapAppearance->mapFlags&4))((void(__cdecl*)(bool))0x586650)(always);}
+void __fastcall mapRadarIconHook(void* sprite,void*,const LiveRect* r,const u32* c){
+ using DrawSprite=void(__thiscall*)(void*,const LiveRect*,const u32*);
+ auto native=(DrawSprite)0x728350;
+ if(!mapAppearance||!r||!c){native(sprite,r,c);return;}
+ LiveRect rect=scaleMapIcon(*r,mapAppearance->mapIconScale);
+ u32 color=tintRGBA(*c,mapAppearance->mapIconTint);
+ native(sprite,&rect,&color);
+}
 void captureSpecial(void* m,u32 p,NativeContent native){if(field<u8>(m,0x15d)!=p||!mapEnabled||mapCaptureFailed[p==38]||disabled||!preview||!active(m)||!workspaceOK()||!(p==5?mapInputInstalled:keyInputInstalled)||!compatible(menuTable(),p)){native(m);return;}loadStyle(p);auto& style=styles[p];auto& box=widgetLayouts[p].box[14];if((p==5&&!style.map)||(p==38&&!box.placed())||!load(p,3)){native(m);return;}Com* d=getDevice();auto pr=probe(d);if(pr.error||pr.viewport.X||pr.viewport.Y||pr.viewport.Width!=*(u32*)0xC17044||pr.viewport.Height!=*(u32*)0xC17048){native(m);return;}View v{0,0,float(pr.viewport.Width),float(pr.viewport.Height)};View dest=p==5?mapView(v,style):fitViewport(v,box.rect(v));if(!(dest.w>0&&dest.h>0)){native(m);return;}((Flush)0x71A210)();DrawStatus textStatus{};FrameTexture tf{};if(loadText(p))tf=textCache.acquire(d,textSurface,&textStatus,cacheEnabled);auto result=captureMap(d,pr.viewport,dest,[&](){capturedOrder.n=0;
  if(p==38&&tf.texture)capturedOrder.build(textAtlasData,field<u8>(m,0xb7),field<u8>(m,0xd0)!=0);
- ScopedPointer ptr(m,v,dest,&capturedOrder);specialText.active=tf.texture!=nullptr;specialText.bounds=v;specialText.count=0;textQueue=specialText.active;textBatch.reset();native(m);specialText.active=false;textQueue=false;((Flush)0x71A210)();if(tf.texture&&!drawTextBatch(d,tf.texture,textBatch,&textStatus)&&!textStatus.restoreFailed)fallbackSpecialText();},&specialTexture,box.color?box.color:0xff16191du);tf.finish();if(textStatus.restoreFailed){disabled=true;reportHR("special text state restoration",textStatus.hr);}if(result.restoreFailed){disabled=true;reportHR("special target restoration",result.hr);return;}if(!result.invoked){native(m);return;}if(result.drawn&&specialTexture){specialCaptured=p;specialSource=v;specialDest=dest;}else{mapCaptureFailed[p==38]=true;reportHR("special capture",result.hr);}}
+ ScopedPointer ptr(m,v,dest,&capturedOrder);specialText.active=tf.texture!=nullptr;specialText.bounds=v;specialText.count=0;textQueue=specialText.active;textBatch.reset();{ScopedMapAppearance appearance(m,p==5?&style:nullptr);native(m);}specialText.active=false;textQueue=false;((Flush)0x71A210)();if(tf.texture&&!drawTextBatch(d,tf.texture,textBatch,&textStatus)&&!textStatus.restoreFailed)fallbackSpecialText();},&specialTexture,box.color?box.color:0xff16191du);tf.finish();if(textStatus.restoreFailed){disabled=true;reportHR("special text state restoration",textStatus.hr);}if(result.restoreFailed){disabled=true;reportHR("special target restoration",result.hr);return;}if(!result.invoked){native(m);return;}if(result.drawn&&specialTexture){specialCaptured=p;specialSource=v;specialDest=dest;}else{mapCaptureFailed[p==38]=true;reportHR("special capture",result.hr);}}
 void __fastcall mapHook(void* m,void*){captureSpecial(m,5,(NativeContent)0x575130);}
 void __fastcall controlHook(void* m,void*){captureSpecial(m,38,(NativeContent)0x57F300);}
 bool finishSpecial(void* m,u32 p){if(specialCaptured!=p||!specialTexture)return false;Com* d=getDevice();if(!d)return false;((Flush)0x71A210)();DrawStatus st{};auto f=textureCache.acquire(d,surface,&st,cacheEnabled);bool mouse=field<u8>(m,0xb8)!=0;int mx=mouse?field<int>(m,0xbc):-1,my=mouse?field<int>(m,0xc0):-1;int selected=p==5&&hit(surface,specialSource,float(mx),float(my),1)==0?0:-1;bool ok=f.texture&&draw(d,f.texture,specialSource,surface,selected,mx,my,&st,styles[p].selection);f.finish();Surface panel{};panel.w=u32(specialSource.w);panel.h=u32(specialSource.h);PanelBand bands[30];u32 count=p==38?capturedOrder.slices(bands):0;
@@ -263,6 +283,11 @@ bool install(){if((u32)GetModuleHandleW(nullptr)!=0x400000||!readable(table,size
  bool cursorOK=true;for(auto& q:cursors)if(!readable(q.site,5)||!equalbytes((void*)q.site,q.before,5))cursorOK=false;
  if(cursorOK){u32 n=0;for(auto& q:cursors){if(!VirtualProtect((void*)q.site,5,0x40,&q.prot)){cursorOK=false;break;}n++;}if(cursorOK){for(auto& q:cursors){u8 code[5]={0xe8};u32 rel=q.dest-q.site-5;copybytes(code+1,&rel,4);copybytes((void*)q.site,code,5);FlushInstructionCache(GetCurrentProcess(),(void*)q.site,5);}cursorHooks=true;}while(n){auto& q=cursors[--n];DWORD tmp;VirtualProtect((void*)q.site,5,q.prot,&tmp);}}
  debug(cursorHooks?"Hudimizer: cursor hooks installed (native foreground; shadow optional)\n":"Hudimizer: cursor hooks unavailable; native cursor retained\n");
+ if(mapEnabled){Patch mapSites[]={
+ {0x575B44,{0xe8,0x07,0x25,0x01,0x00},(u32)&mapBlipsHook,0},
+ {0x5759E4,{0xe8,0x67,0x0c,0x01,0x00},(u32)&mapGangsHook,0},
+ {0x5860F7,{0xe8,0x54,0x22,0x1a,0x00},(u32)&mapRadarIconHook,0}};
+ u32 count=0;for(auto& q:mapSites)if(readable(q.site,5)&&equalbytes((void*)q.site,q.before,5)&&VirtualProtect((void*)q.site,5,0x40,&q.prot)){u8 code[5]={0xe8};u32 rel=q.dest-q.site-5;copybytes(code+1,&rel,4);copybytes((void*)q.site,code,5);FlushInstructionCache(GetCurrentProcess(),(void*)q.site,5);DWORD tmp;VirtualProtect((void*)q.site,5,q.prot,&tmp);count++;}detail("Hudimizer: map appearance callsites ","installed",count);}
  if(textEnabled){Patch textSites[]={
  {0x57F877,{0xe8,0xe4,0x82,0x1a,0},(u32)&keyPanelRect,0},
  {0x57EAD7,{0xe8,0x84,0x90,0x1a,0},(u32)&keyHighlightRect,0},

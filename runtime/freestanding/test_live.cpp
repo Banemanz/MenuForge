@@ -24,6 +24,14 @@ u8 b[64]{};copybytes(b,"HST1",4);put(b+4,5);put(b+8,0xff12ab34);put(b+12,200);pu
  LiveStyle fx;assert(readStyle(ext,80,5,fx));assert(!readStyle(ext,79,5,fx));
  assert(focusColor(fx,true,true)==0xff556677&&focusColor(fx,true,false)==0xff112233&&focusColor(fx,false,true)==fx.selection);
  put(ext+72,61);assert(!readStyle(ext,80,5,fx));
+ u8 mapExt[96]{};copybytes(mapExt,ext,80);put(mapExt+72,20);
+ put(mapExt+80,7);put(mapExt+84,150);put(mapExt+88,0x44aaff);
+ assert(readStyle(mapExt,96,5,fx)&&fx.mapFlags==7&&fx.mapIconScale==150&&fx.mapIconTint==0x44aaff);
+ assert(!readStyle(mapExt,95,5,fx));put(mapExt+80,8);assert(!readStyle(mapExt,96,5,fx));put(mapExt+80,7);
+ put(mapExt+84,201);assert(!readStyle(mapExt,96,5,fx));put(mapExt+84,50);
+ put(mapExt+92,1);assert(!readStyle(mapExt,96,5,fx));put(mapExt+92,0);
+ put(mapExt+28,0);assert(!readStyle(mapExt,96,5,fx));put(mapExt+28,1);
+ auto icon=scaleMapIcon({10,30,30,10},150);assert(icon.x1==5&&icon.y1==35&&icon.x2==35&&icon.y2==5);
  FocusMotion motion;assert(motion.update(41,1,0xfffffff0,100)==0);
  assert(motion.update(41,1,34,100)==.875f&&motion.update(41,1,100,100)==1&&motion.update(41,2,105,100)==0);
  u8 labels[116]{};copybytes(labels,"HLT1",4);put(labels+4,41);put(labels+8,1);copybytes(labels+12,kNativeTable+41*226+11,8);copybytes(labels+20,"Return",7);LabelSet l;assert(readLabels(labels,116,41,l));assert(equalbytes(lookupLabel(l,(char*)labels+12),"Return",7));labels[20]='~';assert(!readLabels(labels,116,41,l));labels[20]='R';labels[12]='!';assert(!readLabels(labels,116,41,l));

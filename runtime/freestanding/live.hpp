@@ -2,14 +2,18 @@
 // HST1/HLT1: explicit, bounded presentation-only workspace data. Old workspaces
 // with no records use defaults. Native action identity is never writable here.
 struct LiveStyle {
- u32 selection=0xffffcc66,fade=0,font=0,scale=100,tint=0xffffff,map=0,x=0,y=0,w=0,h=0,fill=0,empty=0,sliderHeight=100,bakedTitle=0,marker=0,hover=0,pressed=0,focusTint=0,revealMS=0;
+ u32 selection=0xffffcc66,fade=0,font=0,scale=100,tint=0xffffff,map=0,x=0,y=0,w=0,h=0,fill=0,empty=0,sliderHeight=100,bakedTitle=0,marker=0,hover=0,pressed=0,focusTint=0,revealMS=0,mapFlags=0,mapIconScale=100,mapIconTint=0xffffff;
 };
 inline bool readStyle(const u8* b,u32 n,u32 p,LiveStyle& out){
- if(!b||(n!=64&&n!=80)||p>=44||rd(b)!=0x31545348||rd(b+4)!=p||rd(b+60)>1)return false;
+ if(!b||(n!=64&&n!=80&&n!=96)||p>=44||rd(b)!=0x31545348||rd(b+4)!=p||rd(b+60)>1)return false;
  LiveStyle s{rd(b+8),rd(b+12),rd(b+16),rd(b+20),rd(b+24),rd(b+28),rd(b+32),rd(b+36),rd(b+40),rd(b+44),rd(b+48),rd(b+52),rd(b+56),rd(b+60)};
- if(n==80){
+ if(n>=80){
   s.hover=rd(b+64);s.pressed=rd(b+68);s.focusTint=rd(b+72);s.revealMS=rd(b+76);
   if((s.hover&&s.hover>>24!=255)||(s.pressed&&s.pressed>>24!=255)||s.focusTint>60||s.revealMS>1000)return false;
+ }
+ if(n==96){
+  s.mapFlags=rd(b+80);s.mapIconScale=rd(b+84);s.mapIconTint=rd(b+88);
+  if(p!=5||s.map!=1||s.mapFlags>7||s.mapIconScale<50||s.mapIconScale>200||s.mapIconTint>0xffffff||rd(b+92))return false;
  }
  s.marker=s.fade>>18;s.fade&=0x3ffff;
  if(s.marker>5||(s.selection>>24)!=255||(s.fade&65535)>1000||(s.fade>>16)>3||s.font>4||s.scale<75||s.scale>125||s.tint>0xffffff||s.map>1||s.sliderHeight<30||s.sliderHeight>100||(s.fill&&(s.fill>>24)!=255)||(s.empty&&(s.empty>>24)!=255))return false;
@@ -34,6 +38,10 @@ inline u32 tintRGBA(u32 rgba,u32 rgb){return (rgba&0xff000000)|((rgba&255)*((rgb
 inline u32 rgbToRGBA(u32 rgb,u32 alpha){return (alpha&0xff000000)|((rgb>>16)&255)|(rgb&0xff00)|((rgb&255)<<16);}
 inline u32 sliderRGBA(u32 orig,const LiveStyle& s){if((orig&0xffffff)==0xf1cbac&&s.fill)return rgbToRGBA(s.fill,orig);if((orig&0xffffff)==0x6b5a4a&&s.empty)return rgbToRGBA(s.empty,orig);return orig;}
 struct LiveRect {float x1,y1,x2,y2;};
+inline LiveRect scaleMapIcon(LiveRect r,u32 percent){
+ float cx=(r.x1+r.x2)*.5f,cy=(r.y1+r.y2)*.5f,f=float(percent)*.01f;
+ return {cx+(r.x1-cx)*f,cy+(r.y1-cy)*f,cx+(r.x2-cx)*f,cy+(r.y2-cy)*f};
+}
 inline LiveRect resizeSegment(LiveRect r,u32 percent){float f=float(percent)*.01f;if(r.y1>r.y2)r.y2=r.y1+(r.y2-r.y1)*f;else r.y1=r.y2+(r.y1-r.y2)*f;return r;}
 inline View mapView(View v,const LiveStyle& s){View q{v.x+v.w*s.x*.0001f,v.y+v.h*s.y*.0001f,v.w*s.w*.0001f,v.h*s.h*.0001f};if(q.w*v.h>q.h*v.w){float w=q.h*v.w/v.h;q.x+=(q.w-w)*.5f;q.w=w;}else{float h=q.w*v.h/v.w;q.y+=(q.h-h)*.5f;q.h=h;}return q;}
 inline u32 fadeAlpha(u32 elapsed,u32 duration){u32 curve=duration>>16;duration&=65535;
