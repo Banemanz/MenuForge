@@ -29,3 +29,14 @@ inline bool decodeWaypoint(u32 handle,const u8* trace,u32 n,float& x,float& y){
  if(!(px>=-2990.f&&px<=2990.f&&py>=-2990.f&&py<=2990.f))return false;
  x=px;y=py;return true;
 }
+
+// Only ordinary coordinate sprites, not moving entities, contact points,
+// entry/exit transformed points or the separately decoded CODEWAY waypoint.
+struct OverviewBlip {float x=0,y=0;u32 sprite=0;bool revealGate=false;};
+inline bool decodeOverviewBlip(const u8* trace,u32 n,u32 low,u32 high,OverviewBlip& out){
+ if(!trace||n!=40||!(trace[37]&2)||((trace[38]>>2)&15)!=4||(trace[38]&3)<2||rd(trace+32))return false;
+ u32 id=trace[36];if(!id||id>=64||id==41||!((id<32?low:high)&(1u<<(id&31))))return false;
+ float x=0,y=0;copybytes(&x,trace+8,4);copybytes(&y,trace+12,4);
+ if(!(x>=-2990.f&&x<=2990.f&&y>=-2990.f&&y<=2990.f))return false;
+ out={x,y,id,(trace[37]&4)!=0};return true;
+}

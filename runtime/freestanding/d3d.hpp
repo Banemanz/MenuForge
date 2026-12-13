@@ -63,7 +63,7 @@ struct TextureCache {
 };
 // Normalized destination and source bands for a captured controls panel.
 struct PanelBand {float top,bottom,srcTop,srcBottom;};
-inline bool draw(Com* d,Com* gpu,View v,const Surface& s,int selected,int mx,int my,DrawStatus* status=nullptr,u32 selection=0xffffcc66,u32 alpha=255,const u8* bars=nullptr,const u8* segments=nullptr,u32 fill=0,u32 empty=0,const PanelBand* bands=nullptr,u32 count=0,u32 marker=0,u32 focusTint=0,float progress=1.f,Com* scene=nullptr,View crop={},MapDot dot={},MapDot waypoint={}){
+inline bool draw(Com* d,Com* gpu,View v,const Surface& s,int selected,int mx,int my,DrawStatus* status=nullptr,u32 selection=0xffffcc66,u32 alpha=255,const u8* bars=nullptr,const u8* segments=nullptr,u32 fill=0,u32 empty=0,const PanelBand* bands=nullptr,u32 count=0,u32 marker=0,u32 focusTint=0,float progress=1.f,Com* scene=nullptr,View crop={},MapDot dot={},MapDot waypoint={},const MapDotList* points=nullptr){
  auto failure=[&](const char* name,HRESULT h){if(status)status->fail(name,h);};
  Com* state=nullptr;HRESULT hr=call(d,59,1u,&state);if(failed(hr)||!state){failure("CreateStateBlock",failed(hr)?hr:-1);return false;}
  hr=call(state,4);if(failed(hr)){failure("StateBlock Capture",hr);release(state);return false;}
@@ -131,13 +131,11 @@ inline bool draw(Com* d,Com* gpu,View v,const Surface& s,int selected,int mx,int
  }
 }}
  if(ok&&bars&&segments)for(u32 i=0;i<s.count;i++){auto& q=s.regions[i];if(segments[q.slot]!=16)continue;float x=v.x+q.l*v.w/s.w,y=v.y+q.t*v.h/s.h,w=(q.r-q.l)*v.w/s.w,h=(q.b-q.t)*v.h/s.h;for(u32 j=0;j<16;j++){float l=x+w*.56f+w*.025f*j,r=l+w*.019f,t=y+h*.32f,b=y+h*.68f;DWORD c=j<bars[q.slot]?(fill?fill:0xffaccbf1):(empty?empty:0xff4a5a6b);CV a[]={{l,t,0,1,c},{r,t,0,1,c},{l,b,0,1,c},{r,b,0,1,c}};set(call(d,83,5u,2u,(void*)a,u32(sizeof(CV))));}}
- if(ok&&alpha==255){
-  auto diamond=[&](MapDot point,float radius,u32 color){
-   CV a[]={{point.x,point.y-radius,0,1,color},{point.x-radius,point.y,0,1,color},{point.x+radius,point.y,0,1,color},{point.x,point.y+radius,0,1,color}};
-   set(call(d,83,5u,2u,(void*)a,u32(sizeof(CV))));
-  };
-  if(waypoint.valid){diamond(waypoint,waypoint.radius,0xff080b10);if(ok)diamond(waypoint,waypoint.radius*.72f,waypoint.color);if(ok)diamond(waypoint,waypoint.radius*.28f,0xff080b10);}
-  if(ok&&dot.valid){diamond(dot,dot.radius,0xff080b10);if(ok)diamond(dot,dot.radius*.67f,dot.color);}
+ if(ok&&alpha==255&&(dot.valid||waypoint.valid||(points&&points->count))){
+  // Static scratch avoids a large Win32 stack frame and an extra GPU buffer.
+  // All map markers share the existing compositor state block and one draw.
+  static MapMarkerBatch batch{};batch.build(points,dot,waypoint);
+  if(batch.count)set(call(d,83,4u,batch.count/3,(void*)batch.vertices,u32(sizeof(MapMarkerVertex))));
  }
  (void)mx;(void)my;} // Cursor is handled by the deferred native cursor hook.
  hr=call(state,5);if(failed(hr)){ok=false;if(status)status->restoreFailed=true;failure("StateBlock Apply",hr);}release(state);return ok;

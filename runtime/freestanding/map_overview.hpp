@@ -2,17 +2,17 @@
 // Read-only world position projection for the stock overview texture.
 // Source geometry is the baked 16:9 page, not the current D3D viewport.
 struct MapDot {float x=0,y=0,radius=0;u32 color=0xff4deeff;bool valid=false;};
-inline MapDot mapOverviewDot(const Surface& s,View v,float worldX,float worldY,u32 percent,u32 color,u32 border){
+inline MapDot mapOverviewDot(const Surface& s,View v,float worldX,float worldY,u32 percent,u32 color,u32 border,bool centered=true){
  if(s.page!=41||!s.w||!s.h||!(v.w>0&&v.h>0)||percent<1||percent>8||border>100||
     !(worldX>=-2990.f&&worldX<=2990.f&&worldY>=-2990.f&&worldY<=2990.f))return {};
  for(u32 i=0;i<s.count;i++){
   const auto& q=s.regions[i];if(q.slot!=2)continue;
-  float cx=(q.l+q.r)*.5f,cy=(q.t+q.b)*.5f;
-  float inset=float(s.w)*border*.0001f;
-  // Chromium: label-image inset 3% horizontally, 8% vertically,
-  // with contain/center for square artwork. Border thickness is in cqw.
-  float w=(q.r-q.l-2*inset)*.94f,h=(q.b-q.t-2*inset)*.84f;
+  // Border is an inset box-shadow, not a CSS border. It does not alter the
+  // label-image containing block. Legacy exports use left center; newer
+  // explicitly centered tiles use center center. Both use contain.
+  float w=(q.r-q.l)*.94f,h=(q.b-q.t)*.84f;
   float side=w<h?w:h;if(!(side>4))return {};
+  float cx=centered?(q.l+q.r)*.5f:q.l+(q.r-q.l)*.03f+side*.5f,cy=(q.t+q.b)*.5f;
   float half=side*.5f,dx=v.w/s.w,dy=v.h/s.h,scale=dx<dy?dx:dy;
   float radius=side*scale*float(percent)*.005f;
   if(radius<1)radius=1;
@@ -26,3 +26,31 @@ inline MapDot mapOverviewDot(const Surface& s,View v,float worldX,float worldY,u
  }
  return {};
 }
+
+// At most 175 native traces, plus the separately styled player and waypoint.
+struct MapDotList {
+ static constexpr u32 Capacity=175;
+ MapDot dots[Capacity]{};u32 count=0;
+ void clear(){count=0;}
+ bool add(MapDot p){if(!p.valid||count>=Capacity)return false;dots[count++]=p;return true;}
+};
+struct MapMarkerVertex{float x,y,z,rhw;u32 color;};
+struct MapMarkerBatch{
+ static constexpr u32 Capacity=MapDotList::Capacity*12+30;
+ MapMarkerVertex vertices[Capacity];u32 count=0;
+ void diamond(MapDot p,float scale,u32 color){
+  if(!p.valid||count+6>Capacity||!(p.radius>0))return;
+  float r=p.radius*scale,x=p.x-.5f,y=p.y-.5f;
+  MapMarkerVertex a[]={ {x,y-r,0,1,color},{x-r,y,0,1,color},{x+r,y,0,1,color},
+                        {x-r,y,0,1,color},{x,y+r,0,1,color},{x+r,y,0,1,color} };
+  copybytes(vertices+count,a,sizeof(a));count+=6;
+ }
+ void build(const MapDotList* points,MapDot player,MapDot waypoint){
+  count=0;
+  if(points&&points->count<=MapDotList::Capacity)for(u32 i=0;i<points->count;i++){
+   auto p=points->dots[i];diamond(p,1,0xff080b10);diamond(p,.68f,p.color);
+  }
+  diamond(waypoint,1,0xff080b10);diamond(waypoint,.72f,waypoint.color);diamond(waypoint,.28f,0xff080b10);
+  diamond(player,1,0xff080b10);diamond(player,.67f,player.color);
+ }
+};
