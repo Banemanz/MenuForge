@@ -46,3 +46,6 @@ Exclusive custom static/live-row input: native early hover bypass and slider lat
 
 
 v0.24 — reusable live map preview on 16 static pages; + Add Element picker; map-only PS2 stretch, alpha key, independent recolor, four edge fade controls; HWR4/HWR5; current AI authoring guides and actual compiled editor/runtime.
+
+
+v0.24.1 — free-aspect map resizing by default, explicit fit/fill controls, placeholder fades, fixed-function map edge fade mesh and water-shader failure fallback with HRESULT. No presets or record format changes.

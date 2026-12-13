@@ -1,3 +1,6 @@
+# CURRENT v0.24.1
+Read the latest section of `new chat/CURRENT.md` first. Use the full development archive and matching editor/ASI. No GitHub Actions or preset changes.
+
 # CURRENT v0.24
 Read `new chat/CURRENT.md` and `desktop/web/For AI HTML/WORKFLOW.md` first. Preserve presets and native actions; source-only GitHub, no Actions. Build matching ASI and editor and supply update + full development ZIPs.
 
