@@ -1,0 +1,27 @@
+#pragma once
+// HST1/HLT1: explicit, bounded presentation-only workspace data. Old workspaces
+// with no records use defaults. Native action identity is never writable here.
+struct LiveStyle {
+ u32 selection=0xffffcc66,fade=0,font=0,scale=100,tint=0xffffff,map=0,x=0,y=0,w=0,h=0,fill=0,empty=0,sliderHeight=100;
+};
+inline bool readStyle(const u8* b,u32 n,u32 p,LiveStyle& out){
+ if(!b||n!=64||p>=44||rd(b)!=0x31545348||rd(b+4)!=p||rd(b+60))return false;
+ LiveStyle s{rd(b+8),rd(b+12),rd(b+16),rd(b+20),rd(b+24),rd(b+28),rd(b+32),rd(b+36),rd(b+40),rd(b+44),rd(b+48),rd(b+52),rd(b+56)};
+ if((s.selection>>24)!=255||s.fade>1000||s.font>4||s.scale<75||s.scale>125||s.tint>0xffffff||s.map>1||s.sliderHeight<30||s.sliderHeight>100||(s.fill&&(s.fill>>24)!=255)||(s.empty&&(s.empty>>24)!=255))return false;
+ if(s.map){if(p!=5||s.x>8000||s.y>8000||s.w<2000||s.h<2000||s.w>10000||s.h>10000||s.x+s.w>10000||s.y+s.h>10000)return false;}
+ else if(s.x||s.y||s.w||s.h)return false;
+ out=s;return true;
+}
+inline u32 tintRGBA(u32 rgba,u32 rgb){return (rgba&0xff000000)|((rgba&255)*((rgb>>16)&255)/255)|((((rgba>>8)&255)*((rgb>>8)&255)/255)<<8)|((((rgba>>16)&255)*(rgb&255)/255)<<16);}
+inline u32 rgbToRGBA(u32 rgb,u32 alpha){return (alpha&0xff000000)|((rgb>>16)&255)|(rgb&0xff00)|((rgb&255)<<16);}
+inline u32 sliderRGBA(u32 orig,const LiveStyle& s){if((orig&0xffffff)==0xf1cbac&&s.fill)return rgbToRGBA(s.fill,orig);if((orig&0xffffff)==0x6b5a4a&&s.empty)return rgbToRGBA(s.empty,orig);return orig;}
+struct LiveRect {float x1,y1,x2,y2;};
+inline LiveRect resizeSegment(LiveRect r,u32 percent){float f=float(percent)*.01f;if(r.y1>r.y2)r.y2=r.y1+(r.y2-r.y1)*f;else r.y1=r.y2+(r.y1-r.y2)*f;return r;}
+inline View mapView(View v,const LiveStyle& s){View q{v.x+v.w*s.x*.0001f,v.y+v.h*s.y*.0001f,v.w*s.w*.0001f,v.h*s.h*.0001f};if(q.w*v.h>q.h*v.w){float w=q.h*v.w/v.h;q.x+=(q.w-w)*.5f;q.w=w;}else{float h=q.w*v.h/v.w;q.y+=(q.h-h)*.5f;q.h=h;}return q;}
+inline u32 fadeAlpha(u32 elapsed,u32 duration){return !duration||elapsed>=duration?255u:elapsed*255u/duration;}
+struct LabelRow{char key[8];char text[96];};
+struct LabelSet{u32 count=0;LabelRow rows[13]{};};
+inline bool sameKey(const char* a,const char* b){for(u32 i=0;i<8;i++){if(a[i]!=b[i])return false;if(!a[i])return true;}return false;}
+inline bool validLabelKey(u32 p,const char* k){if(!k[0]||k[7])return false;const u8* base=kNativeTable+p*226;if(sameKey((const char*)base,k))return true;for(u32 i=0;i<12;i++){const u8* e=base+10+i*18;if(e[0]&&sameKey((const char*)e+1,k))return true;}return false;}
+inline bool readLabels(const u8* b,u32 n,u32 p,LabelSet& out){if(!b||n<12||p>=44||rd(b)!=0x31544c48||rd(b+4)!=p)return false;u32 count=rd(b+8);if(count>13||n!=12+104*count)return false;LabelSet l{};l.count=count;for(u32 i=0;i<count;i++){auto& row=l.rows[i];copybytes(&row,b+12+i*104,104);if(!validLabelKey(p,row.key)||!row.text[0]||row.text[95])return false;for(u32 j=0;j<i;j++)if(sameKey(row.key,l.rows[j].key))return false;for(u32 j=0;row.text[j];j++){u8 c=u8(row.text[j]);if(c<32||c>126||c=='~')return false;}}out=l;return true;}
+inline char* lookupLabel(LabelSet& set,const char* key){if(!key)return nullptr;for(u32 i=0;i<set.count;i++)if(sameKey(set.rows[i].key,key))return set.rows[i].text;return nullptr;}
