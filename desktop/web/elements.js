@@ -54,6 +54,7 @@ function widgetSpecs(){
   const max=key==='content_widget'&&pid!==33||key==='map_widget'?80:95;
   groups.push({key,name,min,minH,max,defaults:{x,y,w,h,enabled:true}})
  }
+ if(pid===41&&q().pause_map_widget)add('pause_map_widget','Live map preview',[65,18,30,60],5);
  if(pid===3)add('radio_widget','Radio stations',[5,87,90,10],5);
  if(pid===5)add('map_widget','Map viewport',[7,15,86,69]);
  if(pid===0)add('content_widget','Statistics panel',[42,12,53,76]);
@@ -86,6 +87,10 @@ function fitMap(el,r){
  const w=Math.min(r.w,r.h);
  widgetRect(el.querySelector('.map-frame'),{x:50-50*w/r.w,y:50-50*w/r.h,w:100*w/r.w,h:100*w/r.h})
 }
+function fitPausePreview(el,r){
+ const side=Math.min(r.w*16,r.h*9);
+ widgetRect(el.querySelector('.map-frame'),{x:50-50*side/(r.w*16),y:50-50*side/(r.h*9),w:100*side/(r.w*16),h:100*side/(r.h*9)})
+}
 function drawWidget(stage,key){
  const spec=widgetSpecs().find(s=>s.key===key);if(!spec)return;
  const radio=key==='radio_widget',r=q()[key]||spec.defaults;
@@ -101,9 +106,9 @@ function drawWidget(stage,key){
  }else{
   const frame=document.createElement('div');frame.className='map-frame';
   if(window.HUDI_MAP_PREVIEW){const im=new Image();im.src=window.HUDI_MAP_PREVIEW;im.alt='Imported map reference';frame.append(im)}
-  const caption=document.createElement('span');caption.textContent=r.enabled?'Live map · fitted viewport':'Native full screen · drag to enable';frame.append(caption);el.append(frame)
+  const caption=document.createElement('span');caption.textContent=key==='pause_map_widget'?'Native map preview · reference artwork':r.enabled?'Live map · fitted viewport':'Native full screen · drag to enable';frame.append(caption);el.append(frame)
  }
- const layout=radio?layoutStations:fitMap;
+ const layout=radio?layoutStations:key==='pause_map_widget'?fitPausePreview:fitMap;
  layout(el,r);
  const handle=document.createElement('b');handle.className='map-handle';handle.title='Resize '+spec.name;el.append(handle);stage.append(el);
  el.onpointerdown=ev=>{
@@ -140,6 +145,9 @@ function renderElements(){
  list.replaceChildren();d.replaceChildren();
  const spec=groups.find(s=>s.key===selectedWidget);
  $('widget-inspector').hidden=!spec;
+ if(pid===41&&!q().pause_map_widget)list.append(button('Add live map preview (SkyUI style)',()=>{
+  remember();q().pause_map_widget={x:65,y:18,w:30,h:60,enabled:true,player:true,waypoint:true,blips:true};selectedWidget='pause_map_widget';render();state('Live map preview added. Position it away from native buttons.')
+ }));
  if(pid!==5)list.append(button('Add map overview',()=>addMapOverview(false)));
  if(staticMapTilePage(pid)&&nativeMapSlot(pid)!==undefined){
   list.append(button('Create clickable map tile',()=>addMapOverview(true)));
@@ -215,6 +223,13 @@ function renderElements(){
     render()
    }))
   }
+ }else if(k==='pause_map_widget'){
+  info.textContent='Native full-world map texture, live markers, no extra map action. Drag or resize; keep clear of native buttons. Open Map normally for interaction.';
+  makeStyleFields(d,r,[['player','Show player','checkbox',true],['waypoint','Show waypoint','checkbox',true],['blips','Show coordinate blips','checkbox',true]]);
+  d.append(button('Make room on left',()=>{
+   const entries=Object.values(q().entries),right=r.x-2;if(right<20){state('Move preview to the right first.');return}
+   remember();for(const a of entries){a.x=7;a.w=Math.min(a.w,right-7)}render()
+  }),button('Remove live map preview',()=>{remember();delete q().pause_map_widget;selectedWidget='';render()}));
  }else if(k==='map_widget'){
   info.textContent='The inner frame preserves the screen aspect ratio. Keep Back outside the box.';
   d.append(button('Wide map',()=>change({x:7,y:15,w:86,h:69})),button('Compact map',()=>change({x:35,y:15,w:60,h:60})),button('Native full screen',()=>{remember();q()[k]={...r,enabled:false};render()}));

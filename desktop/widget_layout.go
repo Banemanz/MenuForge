@@ -1,16 +1,24 @@
 package main
 
 import (
+	"fmt"
 	"math"
 	"strconv"
 )
 
 // HWR2 is independent of native action identity. 12 slots, title, radio strip and data panel.
 func widgetLayout(p Page, v VisualPage) []byte {
-	b := make([]byte, 16+15*32)
+	count := 15
+	if p.ID == 41 && v.PauseMap != nil && v.PauseMap.Enabled {
+		count = 16
+	}
+	b := make([]byte, 16+count*32)
 	copy(b, "HWR2")
+	if count == 16 {
+		copy(b, "HWR3")
+	}
 	le.PutUint32(b[4:], uint32(p.ID))
-	le.PutUint32(b[8:], 15)
+	le.PutUint32(b[8:], uint32(count))
 	put := func(i int, n uint32) { le.PutUint32(b[i:], n) }
 	norm := func(f float64) uint32 { return uint32(math.Round(math.Max(0, math.Min(100, f)) * 100)) }
 	color := func(s string) uint32 {
@@ -92,6 +100,22 @@ func widgetLayout(p Page, v VisualPage) []byte {
 			rect(14, 7, 18, 86, 60)
 		}
 	}
+	if count == 16 {
+		q := v.PauseMap
+		rect(15, q.X, q.Y, q.W, q.H)
+		put(16+15*32+16, 0xffffffff)
+		var flags uint32
+		if q.Player {
+			flags |= 1
+		}
+		if q.Waypoint {
+			flags |= 2
+		}
+		if q.Blips {
+			flags |= 4
+		}
+		put(16+15*32+28, flags)
+	}
 	return b
 }
 func radioValid(r *MapWidget, p int) bool {
@@ -168,4 +192,30 @@ func radioIconsValid(icons map[string]string, p int) bool {
 		}
 	}
 	return true
+}
+
+// Independent read-only native map widget; absent by default and never a new action.
+type PauseMapWidget struct {
+	MapWidget
+	Player   bool `json:"player,omitempty"`
+	Waypoint bool `json:"waypoint,omitempty"`
+	Blips    bool `json:"blips,omitempty"`
+}
+
+func (m *PauseMapWidget) valid(p int) bool {
+	return m == nil || (p == 41 && num(m.X, 0, 95) && num(m.Y, 0, 95) && num(m.W, 5, 100) && num(m.H, 5, 100) && m.X+m.W <= 100.00001 && m.Y+m.H <= 100.00001)
+}
+func pauseMapLayoutClear(sfm []byte, m *PauseMapWidget) bool {
+	if m == nil || !m.Enabled {
+		return true
+	}
+	return mapLayoutClear(sfm, &m.MapWidget)
+}
+func pauseMapMarkup(m *PauseMapWidget) string {
+	if m == nil || !m.Enabled {
+		return ""
+	}
+	// Baked fallback deliberately uses no map or placeholder text: the native
+	// texture is drawn independently at runtime and never appears in theme assets.
+	return fmt.Sprintf(`<div aria-hidden="true" style="position:absolute;left:%g%%;top:%g%%;width:%g%%;height:%g%%;pointer-events:none"></div>`, m.X, m.Y, m.W, m.H)
 }
