@@ -173,6 +173,7 @@ func serve(browser string, listener net.Listener, token string, stop chan struct
 	var mu sync.Mutex
 	var imp Imported
 	var busy bool
+	var target saveTarget
 	var gameRoots []string
 	root := "/" + token + "/"
 	mux := http.NewServeMux()
@@ -228,7 +229,7 @@ func serve(browser string, listener net.Listener, token string, stop chan struct
 		}
 		busy = true
 		mu.Unlock()
-		// A workspace is an editing source, not a game install. Never mutate it.
+		// Opening is read-only. Explicit save uses a server-bound target.
 		cleanPath := strings.Trim(strings.TrimSpace(req.Path), `"`)
 		if req.Kind == "workspace" || (req.Kind == "" && isWorkspace(cleanPath)) {
 			if !isWorkspace(cleanPath) && isWorkspace(filepath.Join(cleanPath, "hudimizer")) {
@@ -243,14 +244,15 @@ func serve(browser string, listener net.Listener, token string, stop chan struct
 			busy = false
 			if e == nil {
 				imp = restored
+				target, _ = bindSaveTarget(cleanPath)
 			}
+			bound := target
 			mu.Unlock()
 			if e != nil {
 				fail(w, e)
 				return
 			}
-			restored.Warnings = append(restored.Warnings, "Workspace opened read-only; export a new copy.")
-			jsonReply(w, map[string]any{"workspace": true, "theme": t, "assets": restored.Assets, "warnings": restored.Warnings})
+			jsonReply(w, map[string]any{"workspace": true, "target": bound.Root, "theme": t, "assets": restored.Assets, "warnings": restored.Warnings})
 			return
 		}
 		if req.Kind == "vanilla" && !isGameImport(cleanPath) {
@@ -276,6 +278,7 @@ func serve(browser string, listener net.Listener, token string, stop chan struct
 			return
 		}
 		if v.GameRoot != "" {
+			target = saveTarget{}
 			gameRoots = append(gameRoots, v.GameRoot)
 			imp = v
 		} else {
@@ -346,6 +349,41 @@ func serve(browser string, listener net.Listener, token string, stop chan struct
 		http.NotFound(w, r)
 	})
 	var lastExport string
+	mux.HandleFunc(root+"api/save", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != "POST" {
+			http.Error(w, "POST only", 405)
+			return
+		}
+		var req struct {
+			Theme    Theme
+			Expected string
+		}
+		if e := readRequest(w, r, &req); e != nil {
+			fail(w, e)
+			return
+		}
+		mu.Lock()
+		if busy || target.Root == "" || req.Expected != target.Root {
+			mu.Unlock()
+			fail(w, errors.New("open the intended workspace first or wait for export"))
+			return
+		}
+		busy = true
+		dest, v := target, imp
+		mu.Unlock()
+		defer func() { mu.Lock(); busy = false; mu.Unlock() }()
+		ctx, cancel := context.WithTimeout(r.Context(), 10*time.Minute)
+		defer cancel()
+		backup, err := saveWorkspace(ctx, browser, dest, req.Theme, v)
+		if err != nil {
+			fail(w, err)
+			return
+		}
+		mu.Lock()
+		target, _ = bindSaveTarget(dest.Root)
+		mu.Unlock()
+		jsonReply(w, map[string]any{"path": dest.Root, "backup": backup})
+	})
 	mux.HandleFunc(root+"api/export", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "POST" {
 			http.Error(w, "POST only", 405)
@@ -394,6 +432,7 @@ func serve(browser string, listener net.Listener, token string, stop chan struct
 		}
 		mu.Lock()
 		lastExport = path
+		target, _ = bindSaveTarget(path)
 		mu.Unlock()
 		if runtime.GOOS == "windows" {
 			if exe, err := os.Executable(); err == nil {
@@ -454,7 +493,7 @@ func serve(browser string, listener net.Listener, token string, stop chan struct
 			name = "index.html"
 		}
 		switch name {
-		case "index.html", "editor.js", "data.js", "desktop.js", "studio.js", "layers.js", "themes.js":
+		case "index.html", "editor.js", "data.js", "desktop.js", "studio.js", "layers.js", "themes.js", "elements.js":
 		default:
 			http.NotFound(w, r)
 			return

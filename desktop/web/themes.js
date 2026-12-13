@@ -126,6 +126,8 @@ function styleScene(v,id,n,single=false){
  const art=[];
  function box(name,x,y,w,h,color,opacity=1){art.push({kind:'panel',name,x,y,w,h,color,opacity})}
  function caption(text,x,y,w,h,size,color=ink,opts={}){art.push({kind:'text',name:text,text,x,y,w,h,color,opacity:1,size,font,weight:700,...opts})}
+ if(hero)v.motion={mode:west?'zoom':coast?'horizontal':'diagonal',period:west?24:20,amount:west?6:8};
+ else delete v.motion;
  v.image=hero||options?landscape(id):'';v.background=bg;v.title_color=ink;
  v.style={...v.style,marker:west?'rail':coast?'top':'underline',focus_tint:west?24:coast?20:12,reveal_ms:170,selection:accent,hover:'#ffffff',pressed:west?'#fa4826':coast?'#22db90':'#ffad31',fade_ms:240,fade_curve:'out',slider_fill:accent,slider_empty:'#464547',native_tint:ink,panel_color:ink,panel_fill:bg,gradient:west?'#4d1913':coast?'#234153':'#30383c',angle:135,image_fit:'cover'};
  for(const e of Object.values(v.entries)){
@@ -210,7 +212,7 @@ function showTheme(){
   styleScene(q(),$('preset').value,page,single);renderStage();
   const view=$('stage').cloneNode(true);view.id='theme-screen';
   view.querySelectorAll('.art-box').forEach(el=>el.remove());
-  $('preview-body').replaceChildren(view);
+  $('preview-body').replaceChildren(view);animateScene(view,q().motion);
   view.querySelectorAll('.marker').forEach(m=>m.remove());
   paintMarker(view);
   for(const b of view.querySelectorAll('.entry')){b.style.cursor='pointer';b.onpointerup=()=>b.onpointerenter()}
@@ -238,4 +240,45 @@ function initThemes(){
    ev.preventDefault();$(ev.shiftKey||ev.key.toLowerCase()==='y'?'redo':'undo').click()
   }
  })
+}
+
+// Match scene.hpp's normalized UV rectangle. Only the background moves.
+function animateScene(stage,m){
+ const plane=stage.querySelector('.motion-plane');
+ if(!plane||!m)return;
+ const keys=[];
+ for(let i=0;i<=60;i++){
+  let t=i/30;if(t>1)t=2-t;t=t*t*(3-2*t);
+  const z=m.amount*.01*(m.mode==='zoom'?t:1),s=1/(1-z);
+  const x=z*(['horizontal','diagonal'].includes(m.mode)?t:.5);
+  const y=z*(m.mode==='vertical'?t:m.mode==='diagonal'?1-t:.5);
+  keys.push({transform:'translate('+(-x*s*100)+'%,'+(-y*s*100)+'%) scale('+s+')'})
+ }
+ plane.animate(keys,{duration:m.period*1000,iterations:Infinity})
+}
+function scenePlane(stage){
+ if(!q().motion)return;
+ const plane=document.createElement('div');plane.className='motion-plane';
+ Object.assign(plane.style,{position:'absolute',inset:0,pointerEvents:'none',transformOrigin:'0 0',backgroundImage:stage.style.backgroundImage,backgroundSize:stage.style.backgroundSize,backgroundPosition:stage.style.backgroundPosition,backgroundColor:q().background});
+ stage.style.backgroundImage='none';stage.prepend(plane);animateScene(stage,q().motion)
+}
+function sceneEditor(){
+ const panel=$('scene-tools'),dest=$('scene-settings');
+ panel.hidden=[5,7,33,38,42,43].includes(pid);dest.replaceChildren();
+ if(panel.hidden)return;
+ const p=q(),label=document.createElement('label'),sel=document.createElement('select');
+ label.textContent='Background motion';
+ for(const [id,title] of [['','Still'],['zoom','Slow zoom'],['horizontal','Pan horizontally'],['vertical','Pan vertically'],['diagonal','Diagonal drift']])sel.add(new Option(title,id));
+ sel.value=p.motion?.mode||'';
+ sel.onchange=()=>{
+  remember();
+  if(sel.value)p.motion={period:18,amount:8,...p.motion,mode:sel.value};
+  else delete p.motion;
+  render()
+ };
+ label.append(sel);dest.append(label);
+ if(p.motion){
+  makeStyleFields(dest,p.motion,[['period','Loop seconds','number',18,2,120],['amount','Maximum crop %','number',8,1,25]]);
+  const tip=document.createElement('small');tip.textContent='Moves the page background image and gradient. Buttons and visual layers stay fixed. Two extra textures are exported.';dest.append(tip)
+ }
 }

@@ -51,7 +51,8 @@ type VisualEntry struct {
 	Style   *EntryStyle `json:"style,omitempty"`
 }
 type VisualPage struct {
-	Layers       []Layer `json:"layers,omitempty"`
+	Motion       *SceneMotion `json:"motion,omitempty"`
+	Layers       []Layer      `json:"layers,omitempty"`
 	stock        StockFaces
 	Background   string                 `json:"background"`
 	Image        string                 `json:"image"`
@@ -248,7 +249,7 @@ func (t Theme) validate() error {
 	for _, p := range native.Pages {
 		v, ok := t.Pages[strconv.Itoa(p.ID)]
 		v.stock = t.StockFonts
-		if !ok || !v.validLayers() || !colorRE.MatchString(v.Background) || !colorRE.MatchString(v.TitleColor) || len([]rune(v.Title)) > 512 || !v.validFontFiles() || !v.Style.valid(v.fontSources()) || !v.Map.valid(p.ID) || !radioValid(v.Radio, p.ID) || !radioIconsValid(v.RadioIcons, p.ID) || !contentValid(v.Content, p.ID) || !helperValid(v.Helper, p.ID) || !briefValid(v.BriefBlocks, p.ID, v.fontSources()) || !rolesValid(v.ContentRoles, p.ID, v.fontSources()) || !keyRowsValid(v.KeyRows, p.ID, v.fontSources()) {
+		if !ok || !v.Motion.valid(p.ID) || !v.validLayers() || !colorRE.MatchString(v.Background) || !colorRE.MatchString(v.TitleColor) || len([]rune(v.Title)) > 512 || !v.validFontFiles() || !v.Style.valid(v.fontSources()) || !v.Map.valid(p.ID) || !radioValid(v.Radio, p.ID) || !radioIconsValid(v.RadioIcons, p.ID) || !contentValid(v.Content, p.ID) || !helperValid(v.Helper, p.ID) || !briefValid(v.BriefBlocks, p.ID, v.fontSources()) || !rolesValid(v.ContentRoles, p.ID, v.fontSources()) || !keyRowsValid(v.KeyRows, p.ID, v.fontSources()) {
 			return fmt.Errorf("invalid page %d", p.ID)
 		}
 		if _, _, e := assetData(v.Image, imageTypes); e != nil {
@@ -443,6 +444,9 @@ type bakeInfo struct {
 }
 
 func raster(c *cdp, doc string, p Page, w, h int, strict ...bool) ([]byte, []byte, []byte, error) {
+	return rasterPass(c, doc, p, w, h, false, len(strict) > 0 && strict[0])
+}
+func rasterPass(c *cdp, doc string, p Page, w, h int, transparent, strict bool) ([]byte, []byte, []byte, error) {
 	var frame struct {
 		FrameTree struct {
 			Frame struct {
@@ -483,11 +487,11 @@ func raster(c *cdp, doc string, p Page, w, h int, strict ...bool) ([]byte, []byt
 	for y := 0; y < sh; y++ {
 		for x := 0; x < sw; x++ {
 			r, g, b, a := im.At(x+im.Bounds().Min.X, y+im.Bounds().Min.Y).RGBA()
-			if a != 65535 {
+			if !transparent && a != 65535 {
 				return nil, nil, nil, errors.New("unexpected translucent stage")
 			}
 			i := (y*sw + x) * 4
-			pixels[i], pixels[i+1], pixels[i+2], pixels[i+3] = byte(b>>8), byte(g>>8), byte(r>>8), 255
+			pixels[i], pixels[i+1], pixels[i+2], pixels[i+3] = byte(b>>8), byte(g>>8), byte(r>>8), byte(a>>8)
 		}
 	}
 	meta := make([]byte, 24, 24+20*len(info.Regions))
@@ -508,7 +512,7 @@ func raster(c *cdp, doc string, p Page, w, h int, strict ...bool) ([]byte, []byt
 			meta = le.AppendUint32(meta, uint32(n))
 		}
 	}
-	if fullStatic(p.ID) || (len(strict) > 0 && strict[0]) {
+	if fullStatic(p.ID) || strict {
 		for i, r := range info.Regions {
 			for _, q := range info.Regions[i+1:] {
 				if r.L < q.R && q.L < r.R && r.T < q.B && q.T < r.B {
@@ -541,6 +545,9 @@ func under(path, root string) bool {
 	return e == nil && r != ".." && !strings.HasPrefix(r, ".."+string(os.PathSeparator))
 }
 func exportWorkspace(ctx context.Context, browser, parent string, t Theme, imported Imported, w, h int) (string, error) {
+	return compileWorkspace(ctx, browser, parent, t, imported, w, h, false)
+}
+func compileWorkspace(ctx context.Context, browser, parent string, t Theme, imported Imported, w, h int, staging bool) (string, error) {
 	if e := t.validate(); e != nil {
 		return "", e
 	}
@@ -555,15 +562,17 @@ func exportWorkspace(ctx context.Context, browser, parent string, t Theme, impor
 	if e != nil {
 		return "", e
 	}
-	if imported.GameRoot != "" && under(parent, imported.GameRoot) {
-		return "", errors.New("export outside original game folder, then copy the completed workspace manually")
-	}
-	for dir := parent; ; dir = filepath.Dir(dir) {
-		if _, e = os.Stat(filepath.Join(dir, "gta_sa.exe")); e == nil {
-			return "", errors.New("export outside GTA installation")
+	if !staging {
+		if imported.GameRoot != "" && under(parent, imported.GameRoot) {
+			return "", errors.New("export outside original game folder, then copy the completed workspace manually")
 		}
-		if filepath.Dir(dir) == dir {
-			break
+		for dir := parent; ; dir = filepath.Dir(dir) {
+			if _, e = os.Stat(filepath.Join(dir, "gta_sa.exe")); e == nil {
+				return "", errors.New("export outside GTA installation")
+			}
+			if filepath.Dir(dir) == dir {
+				break
+			}
 		}
 	}
 	final := filepath.Join(parent, "hudimizer")
@@ -638,6 +647,7 @@ func exportWorkspace(ctx context.Context, browser, parent string, t Theme, impor
 		if p.ID == 5 && !mapLayoutClear(layout, t.Pages[strconv.Itoa(p.ID)].Map) {
 			return "", fmt.Errorf("page 05: keep the Back button outside the interactive map viewport")
 		}
+		motionDoc, motionLayout := doc, layout
 		if liveRows(p.ID) {
 			liveDoc := strings.Replace(doc, "</style>", `.stage .entry .stock-label,.stage .label-image{visibility:hidden!important}.stage .entry{color:transparent!important;text-shadow:none!important;white-space:nowrap!important;overflow:hidden!important;line-height:1.05!important;padding:.25cqw .6cqw!important}.stage .entry[data-action-id="1"]{visibility:hidden!important}</style>`, 1)
 			v := t.Pages[strconv.Itoa(p.ID)]
@@ -660,6 +670,7 @@ func exportWorkspace(ctx context.Context, browser, parent string, t Theme, impor
 			if err != nil {
 				return "", fmt.Errorf("page %s live row layout: %w", name, err)
 			}
+			motionDoc, motionLayout = liveDoc, lm
 			if p.ID == 33 && !extensionLayoutClear(lm, widgetLayout(p, t.Pages[strconv.Itoa(p.ID)])) {
 				return "", fmt.Errorf("page 33: reserve a nonoverlapping extension area for Mod Loader")
 			}
@@ -703,6 +714,11 @@ func exportWorkspace(ctx context.Context, browser, parent string, t Theme, impor
 					return "", err
 				}
 				record[a.key] = hash(b)
+			}
+		}
+		if m := t.Pages[strconv.Itoa(p.ID)].Motion; m != nil {
+			if err := exportMotion(c, p, *m, motionDoc, dir, w, h, motionLayout, record); err != nil {
+				return "", err
 			}
 		}
 		manifest = append(manifest, record)

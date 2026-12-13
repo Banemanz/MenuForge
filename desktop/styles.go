@@ -459,6 +459,7 @@ func widgetRecords(p Page, v VisualPage) map[string]any {
 // Key row overrides are presentation-only: foot rows 0..27, vehicle rows 28..52.
 // Native action identity, order, input rectangles and binding values stay in GTA.
 type KeyRowStyle struct {
+	Height  int             `json:"height,omitempty"`
 	Slot    int             `json:"slot,omitempty"`
 	LabelX  int             `json:"label_x,omitempty"`
 	Columns [4]int          `json:"columns,omitempty"`
@@ -483,7 +484,7 @@ func keyRowsValid(rows []KeyRowStyle, p int, data FontSources) bool {
 		if slot == 0 {
 			slot = i - start + 1
 		}
-		if slot < 1 || slot > count || used[start+slot-1] || r.LabelX < -30 || r.LabelX > 100 {
+		if (r.Height != 0 && (r.Height < 50 || r.Height > 250)) || slot < 1 || slot > count || used[start+slot-1] || r.LabelX < -30 || r.LabelX > 100 {
 			return false
 		}
 		used[start+slot-1] = true

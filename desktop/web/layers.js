@@ -141,7 +141,7 @@ function pauseDesign(id){
  function type(text,x,y,w,h,size,color,extra={}){shape(text,x,y,w,h,color,{kind:'text',text,size,weight:700,...extra})}
  function sun(x,y,d,color,more={}){shape('Sun',x,y,d,d*16/9,color,{kind:'ellipse',...more})}
  const metro=id==='metro',west=id==='range',ink=west?'#f9e5bd':'#f3f5f4',accent=metro?'#55e1bf':west?'#ffb153':'#ff3b39';
- v.layers=a;v.image='';v.background=metro?'#101b2e':west?'#391716':'#090b0e';
+ v.layers=a;delete v.motion;v.image='';v.background=metro?'#101b2e':west?'#391716':'#090b0e';
  v.title='';v.style={baked_title:true,fade_ms:260,fade_curve:'out',selection:accent,marker:metro?'top':west?'rail':'corners',gradient:metro?'#35465e':west?'#120e0b':'#281115',angle:155};
  const names=['Resume','Start Game','Map','Statistics','Brief','Options','Quit Game'];
  Object.keys(v.entries).forEach((key,i)=>{

@@ -1,4 +1,5 @@
 #include "core.hpp"
+#include "scene.hpp"
 #include <cassert>
 #include <vector>
 #include <iostream>
@@ -59,6 +60,18 @@ int main(){bind(dv,9,creation);bind(dv,48,viewport);bind(dv,23,create);bind(tv,2
  bind(dv,23,mapCreate);bind(dv,38,getRT);bind(dv,40,getDS);bind(tv,18,getSurface);bind(dv,37,setRT);bind(dv,39,setDS);bind(dv,47,setVP);bind(dv,43,clearRT);
  auto native=[&](){assert(currentTarget==&mapTarget&&currentDepth==nullptr);nativeCalls++;};auto m=captureMap(&dev,currentVP,{10,10,80,80},native);assert(m.invoked&&m.drawn&&!m.restoreFailed&&nativeCalls==1&&currentTarget==&oldTarget&&currentDepth==&oldDepth);mapFailCreate=1;m=captureMap(&dev,currentVP,{10,10,80,80},native);assert(!m.invoked&&!m.drawn&&!m.restoreFailed&&nativeCalls==1);mapFailCreate=0;failDraw=1;m=captureMap(&dev,currentVP,{10,10,80,80},native);assert(m.invoked&&!m.drawn&&!m.restoreFailed&&nativeCalls==2&&currentTarget==&oldTarget);failDraw=0;mapFailRestore=1;m=captureMap(&dev,currentVP,{10,10,80,80},native);assert(m.invoked&&!m.drawn&&m.restoreFailed&&nativeCalls==3);mapFailRestore=0;currentTarget=&oldTarget;currentDepth=&oldDepth;Com* deferred=nullptr;m=captureMap(&dev,currentVP,{10,10,80,80},native,&deferred);assert(m.invoked&&m.drawn&&deferred==&gpu&&currentTarget==&oldTarget);release(deferred);View srcView{0,0,1920,1080},box{100,100,1600,800};auto fitted=fitViewport(srcView,box);int xx=-1,yy=-1;assert(inversePointer(srcView,fitted,int(fitted.x+fitted.w*.5f),int(fitted.y+fitted.h*.5f),xx,yy)&&xx>=959&&xx<=960&&yy==540);assert(!inversePointer(srcView,fitted,0,0,xx,yy));SpecialPresentation sp{5,100,srcView,fitted};assert(sp.valid(5,599)&&!sp.valid(5,600)&&!sp.valid(38,101));std::cout<<"Deferred special capture and inverse pointer passed\n";std::cout<<"Map capture invocation and restoration/failure tests passed\n";
  static TextBatch text;TextAtlas atlas{};atlas.width=2048;atlas.height=192;assert(text.quad(atlas,{0,0,20,20},{0,0,64,64},0xffeeeeee));DrawStatus txt{};int before=draws,restore=applied;assert(drawTextBatch(&dev,&gpu,text,&txt)&&draws==before+1&&applied==restore+1);failDraw=1;assert(!drawTextBatch(&dev,&gpu,text,&txt)&&applied==restore+2);failDraw=0;failCapture=1;assert(!drawTextBatch(&dev,&gpu,text,&txt)&&applied==restore+2);failCapture=0;failApply=1;assert(!drawTextBatch(&dev,&gpu,text,&txt)&&txt.restoreFailed);failApply=0;std::cout<<"Batched font drawing and state restoration passed\n";
+ SceneSpec motion;u32 hdr[]={0x314f4d48,41,1,8000,12};
+ for(u32 i=1;i<=4;i++){
+  hdr[2]=i;assert(motion.parse((u8*)hdr,20,41));
+  for(u32 t=0;t<=8000;t+=8){
+   auto uv=motion.crop(t);
+   assert(uv.x>=0&&uv.y>=0&&uv.w>=.88f&&uv.x+uv.w<1.0001f&&uv.y+uv.h<1.0001f);
+  }
+ }
+ assert(!motion.parse((u8*)hdr,19,41));hdr[3]=0;assert(!motion.parse((u8*)hdr,20,41));
+ int sceneDraws=draws;
+ assert(draw(&dev,&gpu,{0,0,100,100},s,-1,-1,-1,nullptr,0xffffffff,255,nullptr,nullptr,0,0,nullptr,0,0,0,1,&gpu,{.05f,.05f,.9f,.9f}));
+ assert(draws==sceneDraws+2);
  int n0=draws;
  assert(draw(&dev,&gpu,{0,0,100,100},s,0,-1,-1,nullptr,0xffaa1122,255,nullptr,nullptr,0,0,nullptr,0,2,25,.5f));
  assert(draws==n0+3);

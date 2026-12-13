@@ -1,0 +1,142 @@
+'use strict';
+let selectedWidget='';
+function widgetSpecs(){
+ const groups=[];
+ function add(key,name,values,min=20,minH=min){
+  const [x,y,w,h]=values;
+  groups.push({key,name,min,minH,defaults:{x,y,w,h,enabled:true}})
+ }
+ if(pid===3)add('radio_widget','Radio stations',[5,87,90,10],5);
+ if(pid===5)add('map_widget','Map viewport',[7,15,86,69]);
+ if(pid===0)add('content_widget','Statistics panel',[42,12,53,76]);
+ if(pid===2)add('content_widget','Brief panel',[7,18,86,60]);
+ if(pid===33)add('content_widget','Extension rows',[7,87,86,10],5);
+ if(pid===38)add('content_widget','Key bindings',[5,15,90,80]);
+ if(liveTextPages.includes(pid))add('helper_widget','Control hints',[45,93,52,6],5,3);
+ return groups
+}
+function widgetRect(el,v){
+ Object.assign(el.style,{left:v.x+'%',top:v.y+'%',width:v.w+'%',height:v.h+'%'})
+}
+function gridShape(w,h){
+ let best=0,columns=0,rows=0;
+ for(let c=1;c<=12;c++){
+  const r=Math.ceil(12/c),side=Math.min(w/c,h/r);
+  if(side>best+.001||(side>=best-.001&&c*r<columns*rows)){best=side;columns=c;rows=r}
+ }
+ return {columns,rows,cell:best}
+}
+function layoutStations(el,r){
+ const w=r.w*16,h=r.h*9,{columns,rows,cell}=gridShape(w,h);
+ el.dataset.grid=columns+' × '+rows;
+ el.querySelectorAll('[data-station]').forEach((sp,i)=>{
+  const row=Math.floor(i/columns),used=Math.min(columns,12-row*columns);
+  widgetRect(sp,{x:50+(i%columns-used/2+.04)*cell*100/w,y:50+(row-rows/2+.04)*cell*100/h,w:92*cell/w,h:92*cell/h})
+ })
+}
+function fitMap(el,r){
+ const w=Math.min(r.w,r.h);
+ widgetRect(el.querySelector('.map-frame'),{x:50-50*w/r.w,y:50-50*w/r.h,w:100*w/r.w,h:100*w/r.h})
+}
+function drawWidget(stage,key){
+ const spec=widgetSpecs().find(s=>s.key===key);if(!spec)return;
+ const radio=key==='radio_widget',r=q()[key]||spec.defaults;
+ const el=document.createElement('div');el.dataset.widget=key;el.className='map-widget '+(radio?'station-grid':'map-bounds');widgetRect(el,r);
+ if(radio){
+  for(let i=1;i<=12;i++){
+   const sp=document.createElement('span');sp.dataset.station=i;sp.title='Station '+i+' · double-click for artwork';
+   if(q().radio_icons?.[i]){const img=new Image();img.src=q().radio_icons[i];sp.append(img)}
+   else sp.textContent=String(i).padStart(2,'0');
+   sp.ondblclick=()=>openStation(i);
+   el.append(sp)
+  }
+ }else{
+  const frame=document.createElement('div');frame.className='map-frame';
+  if(window.HUDI_MAP_PREVIEW){const im=new Image();im.src=window.HUDI_MAP_PREVIEW;im.alt='Imported map reference';frame.append(im)}
+  const caption=document.createElement('span');caption.textContent=r.enabled?'Live map · fitted viewport':'Native full screen · drag to enable';frame.append(caption);el.append(frame)
+ }
+ const layout=radio?layoutStations:fitMap;
+ layout(el,r);
+ const handle=document.createElement('b');handle.className='map-handle';handle.title='Resize '+spec.name;el.append(handle);stage.append(el);
+ el.onpointerdown=ev=>{
+  if(ev.button!==0)return;
+  ev.preventDefault();ev.stopPropagation();
+  const bounds=stage.getBoundingClientRect(),resize=ev.target===handle,start={...r};
+  let moved=false;
+  (ev.target.closest("[data-station]")||el).setPointerCapture(ev.pointerId);
+  el.onpointermove=e=>{
+   const dx=(e.clientX-ev.clientX)/bounds.width*100,dy=(e.clientY-ev.clientY)/bounds.height*100;
+   if(!moved&&Math.abs(dx)+Math.abs(dy)<.18)return;
+   if(!moved){remember();moved=true;q()[key]={...start,enabled:true}}
+   const v=q()[key];
+   if(resize){
+    v.w=Math.max(spec.min,Math.min(100-v.x,start.w+dx));v.h=Math.max(spec.minH,Math.min(100-v.y,start.h+dy))
+   }else{
+    v.x=Math.max(0,Math.min(100-v.w,start.x+dx));v.y=Math.max(0,Math.min(100-v.h,start.y+dy))
+   }
+   widgetRect(el,v);layout(el,v)
+  };
+  el.onpointerup=el.onpointercancel=()=>{
+   el.onpointermove=null;selectedWidget=key;
+   if(moved)render();else renderElements()
+  }
+ }
+}
+function openStation(i){
+ radioArtIndex=i;render();
+ const d=[...$('text-page-props').querySelectorAll('details')].find(d=>d.querySelector('summary')?.textContent.includes('Individual radio'));
+ if(d){d.open=true;d.scrollIntoView({block:'start'})}
+}
+function renderElements(){
+ const groups=widgetSpecs(),list=$('widget-list'),d=$('widget-fields');
+ list.replaceChildren();d.replaceChildren();
+ const spec=groups.find(s=>s.key===selectedWidget);
+ $('widget-inspector').hidden=!spec;
+ for(const s of groups)list.append(button(s.name,()=>{
+  selectedWidget=s.key;artPanel.open=false;render();$('widget-inspector').parentElement.scrollTop=0
+ },s===spec));
+ for(const el of $('stage').querySelectorAll('[data-widget]'))el.classList.toggle('selected',el.dataset.widget===selectedWidget);
+ if(!spec)return;
+ const k=spec.key,r=q()[k]||spec.defaults;
+ $('widget-heading').textContent=spec.name;
+ function change(p){
+  remember();const v={...r,...p,enabled:true};
+  v.w=Math.max(spec.min,Math.min(100,v.w));v.h=Math.max(spec.minH,Math.min(100,v.h));
+  v.x=Math.min(100-v.w,Math.max(0,v.x));v.y=Math.min(95,100-v.h,Math.max(0,v.y));
+  q()[k]=v;render()
+ }
+ const grid=document.createElement('div');grid.className='widget-grid';
+ for(const [key,name] of Object.entries({x:'Left %',y:'Top %',w:'Width %',h:'Height %'})){
+  const label=document.createElement('label'),i=document.createElement('input');label.textContent=name;
+  i.type='number';i.step='.1';i.min=key==='w'?spec.min:key==='h'?spec.minH:0;i.max=100;
+  i.value=Math.round(r[key]*100)/100;i.onchange=()=>change({[key]:Number(i.value)});label.append(i);grid.append(label)
+ }
+ d.append(grid);
+ for(const factor of [.9,1.1])d.append(button(factor<1?'−10%':'+10%',()=>{
+  const w=Math.min(100,r.w*factor),h=Math.min(100,r.h*factor);
+  change({w,h,x:r.x+(r.w-w)/2,y:r.y+(r.h-h)/2})
+ }));
+ d.append(button('Center',()=>change({x:(100-r.w)/2,y:(100-r.h)/2})),button('Reset box',()=>change(spec.defaults)));
+ const info=document.createElement('small');info.style.display='block';
+ if(k==='radio_widget'){
+  const g=gridShape(r.w*16,r.h*9);
+  info.textContent=g.columns+' columns × '+g.rows+' rows · automatic wrap';
+  d.append(button('Bottom strip',()=>change(spec.defaults)),button('Right grid',()=>change({x:75,y:18,w:22,h:67})),button('Station artwork',()=>openStation(radioArtIndex)))
+  const rows=Object.values(q().entries);
+  if(r.x>=35&&rows.some(t=>t.x+t.w>r.x-2)){
+   info.textContent+=' · check row overlap';
+   d.append(button('Fit rows to left',()=>{
+    const left=Math.min(...rows.map(t=>t.x)),right=Math.max(...rows.map(t=>t.x+t.w));
+    const start=Math.min(5,left),scale=(r.x-2-start)/(right-left);
+    if(rows.some(t=>t.w*scale<5)){state('Make more room for the audio rows first.');return}
+    remember();
+    for(const t of rows){t.x=start+(t.x-left)*scale;t.w*=scale}
+    render()
+   }))
+  }
+ }else if(k==='map_widget'){
+  info.textContent='The inner frame preserves the screen aspect ratio. Keep Back outside the box.';
+  d.append(button('Fit 16:9',()=>{const side=Math.min(r.w,r.h);change({w:side,h:side,x:r.x+(r.w-side)/2,y:r.y+(r.h-side)/2})}))
+ }
+ d.append(info)
+}

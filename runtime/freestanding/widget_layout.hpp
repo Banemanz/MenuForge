@@ -15,6 +15,28 @@ inline bool readWidgetLayout(const u8* b,u32 n,u32 p,WidgetLayout& out){
  }out=s;return true;
 }
 struct RadioSprite{void* self;float x,y,w,h;u32 color;};
+// Maximize square logo size, then prefer the grid with fewer vacant cells.
+// Placement follows the sprite identity, independent of native draw order.
+struct StationGrid {
+ View box{};u32 columns=0,rows=0;float cell=0;
+ explicit StationGrid(View v):box(v){
+  for(u32 c=1;c<=12;c++){
+   u32 r=(12+c-1)/c;
+   float size=v.w/c;if(v.h/r<size)size=v.h/r;
+   if(size>cell+.001f||(size>=cell-.001f&&c*r<columns*rows)){
+    cell=size;columns=c;rows=r;
+   }
+  }
+ }
+ View at(u32 id)const{
+  if(id<1||id>12||!columns)return {};
+  u32 row=(id-1)/columns,col=(id-1)%columns,used=12-row*columns;
+  if(used>columns)used=columns;
+  float margin=cell*.04f;
+  return {box.x+(box.w-cell*used)*.5f+col*cell+margin,
+          box.y+(box.h-cell*rows)*.5f+row*cell+margin,cell-2*margin,cell-2*margin};
+ }
+};
 struct RadioFrame{RadioSprite sprites[12]{};u32 count=0;bool bad=false;void reset(){count=0;bad=false;}
  void add(void* p,float x,float y,float w,float h,u32 c){if(count>=12||!p||!(w>0&&h>0&&w<4096&&h<4096&&x>-4096&&x<8192&&y>-4096&&y<8192)){bad=true;return;}sprites[count++]={p,x,y,w,h,c};}
  bool complete()const{return !bad&&count==12;}

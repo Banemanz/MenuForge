@@ -18,6 +18,7 @@ func TestKeyRowsAndCursor(t *testing.T) {
 	v := theme.Pages["38"]
 	v.KeyRows = make([]KeyRowStyle, 53)
 	v.KeyRows[0].Slot, v.KeyRows[1].Slot = 2, 1
+	v.KeyRows[0].Height = 180
 	v.KeyRows[0].Columns = [4]int{-8, 4, 6, 8}
 	v.KeyRows[0].Label = ContentTextRole{Font: "serif", Color: "#efcd9c", Text: "Fire override"}
 	v.KeyRows[28].Value = ContentTextRole{Font: "mono", Color: "#ccffaa", Size: 1.2}

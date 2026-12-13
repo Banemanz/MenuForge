@@ -1,3 +1,7 @@
+# Hudimizer v0.23
+
+[Element controls, workspace saves and background motion](UPDATE_v23.md) • [Technical handoff](new%20chat/V23_HANDOFF.md)
+
 # Hudimizer v0.22
 
 [Preset gallery, editor and selection effects](UPDATE_v22.md) • [Technical handoff](new%20chat/V22_HANDOFF.md)

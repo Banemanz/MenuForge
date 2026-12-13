@@ -36,9 +36,12 @@ func reopenWorkspace(root string) (Theme, error) {
 		CursorSHA       string `json:"cursor.txd_sha256"`
 		CursorLayoutSHA string `json:"cursor.hcr_sha256"`
 		Pages           []struct {
-			Page   int    `json:"page"`
-			Text   string `json:"text_sha256"`
-			Layout string `json:"text_layout_sha256"`
+			Page    int    `json:"page"`
+			Scene   string `json:"scene.txd_sha256"`
+			Overlay string `json:"overlay.txd_sha256"`
+			Motion  string `json:"motion.hmo_sha256"`
+			Text    string `json:"text_sha256"`
+			Layout  string `json:"text_layout_sha256"`
 		} `json:"pages"`
 	}
 	if b, err := boundedFile(filepath.Join(root, "manifest.json"), 1<<20); err == nil {
@@ -73,6 +76,17 @@ func reopenWorkspace(root string) (Theme, error) {
 			return t, fmt.Errorf("page %s native identity differs", name)
 		}
 		v := t.page(p.ID)
+		if v.Motion != nil {
+			var bg, fg, meta string
+			for _, a := range manifest.Pages {
+				if a.Page == p.ID {
+					bg, fg, meta = a.Scene, a.Overlay, a.Motion
+				}
+			}
+			if err := verifyMotion(dir, p.ID, *v.Motion, bg, fg, meta); err != nil {
+				return t, err
+			}
+		}
 		for _, r := range []struct {
 			name string
 			data []byte
@@ -94,13 +108,24 @@ func reopenWorkspace(root string) (Theme, error) {
 				}
 			}
 			req, rec := atlasPlan(p, v)
-			h := len(req.Fonts)*192 + (len(req.Images)+3)/4*128
+			meta, err := boundedFile(filepath.Join(dir, "text.hat"), 16384)
+			stride, glyphs := 192, 95
+			extended := len(meta) >= 4 && string(meta[:4]) == "HTA2"
+			if extended {
+				stride, glyphs = atlasGeometry(req)
+				if glyphs != 143 {
+					return t, fmt.Errorf("page %s incompatible extended atlas", name)
+				}
+			}
+			h := len(req.Fonts)*stride + (len(req.Images)+3)/4*128
 			if h < 64 {
 				h = 64
 			}
 			want := atlasHeader(p, v, req, rec, h)
-			meta, err := boundedFile(filepath.Join(dir, "text.hat"), 16384)
-			if err != nil || len(meta) != len(want)+len(req.Fonts)*95*4 || !bytes.HasPrefix(meta, want) || hash(meta) != layoutSHA {
+			if extended {
+				want[3] = '2'
+			}
+			if err != nil || len(meta) != len(want)+len(req.Fonts)*glyphs*4 || !bytes.HasPrefix(meta, want) || hash(meta) != layoutSHA {
 				return t, fmt.Errorf("page %s text layout differs", name)
 			}
 			for i := len(want); i < len(meta); i += 4 {

@@ -2,6 +2,7 @@
 #include "win.hpp"
 #include "d3d.hpp"
 #include "live.hpp"
+#include "scene.hpp"
 #include "rows.hpp"
 #include "widget_layout.hpp"
 #include "dynamic_rows.hpp"
@@ -29,7 +30,18 @@ void clearText(){textCache.clear();freebuf(textPixels);textPixels=nullptr;textPa
 SpecialPresentation specialShown{};Com* specialTexture=nullptr;View specialSource{},specialDest{};u32 specialCaptured=44;bool mapInputInstalled=false,keyInputInstalled=false;
 FocusMotion motion{};
 void hide(){motion.page=44;radioTargets.clear();radioClick.clear();specialShown.clear();presentedDynamic=false;presentedMask=0;visibleRows=false;visible=44;pointer.clear();}
-void invalidate(){hide();textureCache.clear();clearText();lastPresented=44;}
+struct SceneCache {
+ SceneSpec spec{};
+ TextureCache bgCache{},fgCache{};
+ Surface bg{},fg{};
+ u8 *background=nullptr,*overlay=nullptr;
+ bool ready=false;
+ void clear(){
+  bgCache.clear();fgCache.clear();freebuf(background);freebuf(overlay);
+  background=overlay=nullptr;ready=false;
+ }
+} scene;
+void invalidate(){hide();loaded=44;scene.clear();textureCache.clear();clearText();lastPresented=44;}
 void debug(const char* s){OutputDebugStringA(s);if(!logPath[0])return;HANDLE f=CreateFileW(logPath,4,3,nullptr,4,0x80,nullptr);if(f==(HANDLE)-1)return;DWORD n=0,len=0;while(s[len])len++;WriteFile(f,s,len,&n,nullptr);CloseHandle(f);}
 void report(const char* s){if(s!=lastMsg){lastMsg=s;lastHR=0;debug(s);}}
 void detail(const char* prefix,const char* name,u32 value){char msg[160];u32 n=0;auto append=[&](const char* p){while(*p&&n<140)msg[n++]=*p++;};append(prefix);append(name);append(" 0x");for(int i=28;i>=0;i-=4)msg[n++]="0123456789ABCDEF"[(value>>i)&15];msg[n++]='\n';msg[n]=0;debug(msg);}
@@ -75,7 +87,21 @@ bool loadText(u32 p){if(!textEnabled||p>=44)return false;if(textPage==p)return t
 bool init(){wchar_t fn[260];u32 n;if(!path(fn,L"menu_table.bin"))return false;u8* data=readfile(fn,sizeof(kNativeTable),n);bool ok=data&&n==sizeof(kNativeTable)&&equalbytes(data,kNativeTable,n);if(!ok)detail("Hudimizer: workspace ","menu_table.bin size",n);freebuf(data);return ok;}
 bool workspaceOK(){if(!initialized){initialized=true;if(!init()){disabled=true;invalidate();debug("Hudimizer: workspace native table mismatch; use a complete exported hudimizer folder; vanilla retained\n");}}return !disabled;}
 void loadStyle(u32 p){if(p>=44||stylesRead[p])return;stylesRead[p]=true;wchar_t fn[260];u32 n=0;if(path(fn,L"style.hst",p)){u8* b=readfile(fn,80,n);if(b&&!readStyle(b,n,p,styles[p]))detail("Hudimizer: invalid style record ","page",p);freebuf(b);}if(path(fn,L"labels.hlt",p)){u8* b=readfile(fn,12+13*104,n);if(b&&!readLabels(b,n,p,labels[p]))detail("Hudimizer: invalid label record ","page",p);freebuf(b);}if(path(fn,L"widgets.hwr",p)){u8* b=readfile(fn,16+15*32,n);if(b&&!readWidgetLayout(b,n,p,widgetLayouts[p]))detail("Hudimizer: invalid widget layout ","page",p);freebuf(b);}}
-bool load(u32 p,u32 bg=0){if(loaded==p&&loadedBackground==bg&&pageData)return true;if(failedPage==p&&failedBackground==bg)return false;failedPage=p;failedBackground=bg;textureCache.clear();freebuf(composedPixels);composedPixels=nullptr;composedPlan=RowPlan{};freebuf(pageData);pageData=nullptr;loaded=44;wchar_t fn[260];u32 n=0,m=0;if(!path(fn,bg==2?L"live.txd":bg==1?L"background.txd":L"menu.txd",p))return false;u8* data=readfile(fn,67109000,n);if(!data)return false;if(!path(fn,bg==2?L"live.sfm":bg==1?L"background.sfm":L"layout.sfm",p)){freebuf(data);return false;}u8* meta=readfile(fn,264,m);Surface next{};bool ok=meta&&decode(data,n,meta,m,p,next)&&(bg==2?rowReady(next,p):bg==1?backgroundReady(next,p):bg==3?specialReady(next,p):ready(next,p));freebuf(meta);if(!ok){freebuf(data);return false;}pageData=data;sourceSurface=surface=next;loaded=p;loadedBackground=bg;failedPage=44;return true;}
+void loadScene(u32 p,u32 layer,const u8* meta,u32 ms){
+ if((layer!=0&&layer!=2)||p==7||p==33)return;
+ wchar_t fn[260];u32 n=0;
+ if(!path(fn,L"motion.hmo",p))return;
+ u8* b=readfile(fn,20,n);bool valid=scene.spec.parse(b,n,p);freebuf(b);
+ if(!valid)return;
+ auto get=[&](const wchar_t* file,u8*& bytes,Surface& target){
+  if(!path(fn,file,p))return false;
+  bytes=readfile(fn,67109000,n);
+  return bytes&&decode(bytes,n,meta,ms,p,target);
+ };
+ scene.ready=get(L"scene.txd",scene.background,scene.bg)&&get(L"overlay.txd",scene.overlay,scene.fg);
+ if(!scene.ready)scene.clear();
+}
+bool load(u32 p,u32 bg=0){if(loaded==p&&loadedBackground==bg&&pageData)return true;if(failedPage==p&&failedBackground==bg)return false;failedPage=p;failedBackground=bg;scene.clear();textureCache.clear();freebuf(composedPixels);composedPixels=nullptr;composedPlan=RowPlan{};freebuf(pageData);pageData=nullptr;loaded=44;wchar_t fn[260];u32 n=0,m=0;if(!path(fn,bg==2?L"live.txd":bg==1?L"background.txd":L"menu.txd",p))return false;u8* data=readfile(fn,67109000,n);if(!data)return false;if(!path(fn,bg==2?L"live.sfm":bg==1?L"background.sfm":L"layout.sfm",p)){freebuf(data);return false;}u8* meta=readfile(fn,264,m);Surface next{};bool ok=meta&&decode(data,n,meta,m,p,next)&&(bg==2?rowReady(next,p):bg==1?backgroundReady(next,p):bg==3?specialReady(next,p):ready(next,p));if(ok)loadScene(p,bg,meta,m);freebuf(meta);if(!ok){freebuf(data);return false;}pageData=data;sourceSurface=surface=next;loaded=p;loadedBackground=bg;failedPage=44;return true;}
 template<class T>T& field(void* m,u32 off){return *(T*)((u8*)m+off);}
 bool active(void* m){return (u32)m==manager&&field<u8>(m,0x5c)&&field<u8>(m,0x15c)&&!field<u8>(m,0x32)&&!field<u8>(m,0x1aea)&&!field<u8>(m,0x1aeb);}
 const u8* menuTable(){constexpr u32 a=0x5798D4,b=0x57B4EF,c=0x57B586;if(!readable(a,6)||!readable(b,7)||!readable(c,6))return nullptr;u32 base=resolveTableOperands((const u8*)a,(const u8*)b,(const u8*)c);if(!base||!readable(base,sizeof(kNativeTable))){if(!tableFailureLogged){tableFailureLogged=true;debug("Hudimizer: live menu table operands disagree; native retained\n");}return nullptr;}return (const u8*)base;}
@@ -129,7 +155,9 @@ void replayPanel(View v){u32 p=rows.page;if((p!=0&&p!=2)||!panel.complete(p))ret
  if(textQueue&&i<4){WidgetBox wb{};wb.color=st.color;float x=box.x+(st.align==2?box.w:st.align==1?box.w*.5f:0);replayText(q,x,box.y,box.w,box.h,st.align==1?0:st.align==2?2:1,&wb);continue;}}
  if(textQueue&&p!=2){auto st=textAtlasData.extraCount==2?textAtlasData.extras[panel.roles[i]].style:textAtlasData.styles[14];float y=tr.y(q.y),h=v.w*st.size*.000016f;float maxH=tr.dst.y+tr.dst.h-y;if(p==2){h*=3;for(u32 j=0;j<panel.textCount;j++)if(panel.texts[j].y>q.y+2){float gap=tr.y(panel.texts[j].y)-y;if(gap<maxH)maxH=gap;}}else{for(u32 j=0;j<panel.textCount;j++)if(panel.texts[j].y>q.y+2){float gap=tr.y(panel.texts[j].y)-y;if(gap<maxH)maxH=gap;}}if(h>maxH)h=maxH;int align=0;auto box=anchoredTextBox(q,tr.dst,tr.x(q.x),y,h,align);if(queueStyle(q,st,box,v.w,false,align,false))continue;}copybytes((void*)fontState,q.font,fontBytes);float sx,sy,wrap,centre,right;copybytes(&sx,q.font+4,4);copybytes(&sy,q.font+8,4);copybytes(&wrap,q.font+40,4);copybytes(&centre,q.font+44,4);copybytes(&right,q.font+48,4);((void(__cdecl*)(float,float))0x719380)(tr.sx(sx),tr.sy(sy));((void(__cdecl*)(float))0x7194D0)(tr.x(wrap));((void(__cdecl*)(float))0x7194E0)(tr.sx(centre));((void(__cdecl*)(float))0x7194F0)(tr.x(right));auto& st=widgetLayouts[p].box[14];if(st.color){u32 c=rgbToRGBA(st.color,rd(q.font));copybytes((void*)fontState,&c,4);((void(__cdecl*)(int))0x719590)(0);}if(st.font)((void(__cdecl*)(int))0x719490)(int(st.font-1));if(st.scale)((void(__cdecl*)(float,float))0x719380)(tr.sx(sx)*st.scale*.01f,tr.sy(sy)*st.scale*.01f);((Print)0x71A700)(tr.x(q.x),tr.y(q.y),q.text);}
  ((Flush)0x71A210)();copybytes((void*)fontState,previous,fontBytes);}
-void replayRadio(View v){if(rows.page!=3||!radio.complete())return;radioTargets.clear();auto& b=widgetLayouts[3].box[13];for(u32 i=0;i<radio.count;i++){auto q=b.placed()?radio.fitted(i,b.rect(v)):radio.sprites[i];u32 off=(u32)q.self-manager;bool valid=off>=0xfc&&off<=0x128&&!(off&3);u32 station=valid?1+(off-0xfc)/4:0;View rect{q.x,q.y,q.w,q.h};if(!textQueue||!textBatch.radioIcon(textAtlasData,station,rect,q.color))((RadioDraw)0x7282C0)(q.self,q.x,q.y,q.w,q.h,&q.color);if(valid)radioTargets.add(station,rect);else radioTargets.bad=true;}}
+void replayRadio(View v){if(rows.page!=3||!radio.complete())return;radioTargets.clear();auto& b=widgetLayouts[3].box[13];StationGrid grid(b.rect(v));for(u32 i=0;i<radio.count;i++){auto q=radio.sprites[i];u32 off=(u32)q.self-manager;bool valid=off>=0xfc&&off<=0x128&&!(off&3);u32 station=valid?1+(off-0xfc)/4:0;View rect{q.x,q.y,q.w,q.h};
+ if(valid&&b.placed())rect=grid.at(station);
+ if(!textQueue||!textBatch.radioIcon(textAtlasData,station,rect,q.color))((RadioDraw)0x7282C0)(q.self,rect.x,rect.y,rect.w,rect.h,&q.color);if(valid)radioTargets.add(station,rect);else radioTargets.bad=true;}}
 void replayPlaced(RowText& t,View v,const WidgetBox& b,u32 slot){if(!t.valid)return;if(b.placed()){auto r=b.rect(v);if(queueText(t,slot,r,v.w,false,false,-1,true))return;replayText(t,r.x,r.y,r.w,r.h,1,&b);}else{int a=0;auto r=anchoredTextBox(t,v,t.x,t.y,v.h*.10f,a);if(!queueText(t,slot,r,v.w,false,false,a,true))replayText(t,t.x,t.y,0,0,-1,&b);}}
 void replayRowsNative(View v){u8 previous[fontBytes];copybytes(previous,(void*)fontState,fontBytes);auto& wl=widgetLayouts[rows.page];if(!styles[rows.page].bakedTitle)replayPlaced(rows.title,v,wl.box[12],12);u32 infoSlot=12;for(u32 i=0;i<12;i++)if(rowAction(rows.page,i)==1){infoSlot=i;break;}if(infoSlot<12)replayPlaced(rows.info,v,wl.box[infoSlot],infoSlot);else replayText(rows.info,rows.info.x,rows.info.y,0,0,-1);
  for(u32 i=0;i<surface.count;i++){auto& q=surface.regions[i];u32 styleSlot=q.slot;if(rows.page==33&&composedPixels)styleSlot=composedPlan.styleSlot[i];float x=v.x+q.l*v.w/surface.w,y=v.y+q.t*v.h/surface.h,w=(q.r-q.l)*v.w/surface.w,h=(q.b-q.t)*v.h/surface.h;bool split=rows.value[q.slot].valid||rows.segments[q.slot];bool extension=rows.page==33&&composedPixels&&!(composedPlan.stockMask&(1u<<q.slot));if(!queueText(rows.name[q.slot],styleSlot,{x+w*.025f,y,w*(split?.52f:.95f),h},v.w,false,extension))replayText(rows.name[q.slot],x+w*.025f,y+h*.14f,w*(split?.52f:.93f),h,1,&wl.box[styleSlot]);if(!queueText(rows.value[q.slot],styleSlot,{x+w*.57f,y,w*.405f,h},v.w,true,extension,2))replayText(rows.value[q.slot],x+w*.975f,y+h*.14f,w*.40f,h,2,&wl.box[styleSlot]);}
@@ -188,7 +216,19 @@ char __fastcall drawHook(void* m,void*){OSCursorFrame os(m);cursorFrame.custom=f
  bool over=hover>=0&&hover==selected;
  u32 accent=focusColor(appearance,over,over&&appearance.pressed&&*(u8*)0xB73418!=0);
  float progress=motion.update(p,selected,GetTickCount(),appearance.revealMS);
- DrawStatus status{};auto frame=textureCache.acquire(d,surface,&status,cacheEnabled);bool ok=frame.texture&&draw(d,frame.texture,v,surface,selected,mouse?field<int>(m,0xbc):-1,mouse?field<int>(m,0xc0):-1,&status,accent,useRows?255:fadeAlpha(u32(GetTickCount()-fadeStart),styles[p].fade),useRows?rows.bars:nullptr,useRows?rows.segments:nullptr,styles[p].fill,styles[p].empty,nullptr,0,appearance.marker,appearance.focusTint,progress);frame.finish();
+ DrawStatus status{};
+ u32 elapsed=GetTickCount()-fadeStart;
+ u32 alpha=useRows?255:fadeAlpha(elapsed,appearance.fade);
+ FrameTexture back{},frame{};
+ if(scene.ready&&alpha==255){
+  back=scene.bgCache.acquire(d,scene.bg,nullptr,cacheEnabled);
+  frame=scene.fgCache.acquire(d,scene.fg,nullptr,cacheEnabled);
+  if(!back.texture||!frame.texture){back.finish();frame.finish();scene.clear();}
+  else textureCache.clear();
+ }
+ if(!frame.texture)frame=textureCache.acquire(d,surface,&status,cacheEnabled);
+ View uv=back.texture?scene.spec.crop(elapsed-(useRows?0:(appearance.fade&65535))):View{};
+ bool ok=frame.texture&&draw(d,frame.texture,v,surface,selected,mouse?field<int>(m,0xbc):-1,mouse?field<int>(m,0xc0):-1,&status,accent,alpha,useRows?rows.bars:nullptr,useRows?rows.segments:nullptr,styles[p].fill,styles[p].empty,nullptr,0,appearance.marker,appearance.focusTint,progress,back.texture,uv);frame.finish();back.finish();
  if(!ok){reportHR(status.stage?status.stage:"D3D9 upload/draw failed",status.hr);if(status.restoreFailed){disabled=true;debug("Hudimizer: state restoration failed; custom rendering disabled until restart\n");}invalidate();return result;}
  if(useRows){replayRows(d,v);lastRowFallback=44;}else if(textPage!=p)clearText();if(p!=3){radioTargets.clear();radioClick.clear();}if(visible!=p||visibleRows!=useRows){if(useRows)detail("Hudimizer: live rows rendered ","page",p);debug(!cacheEnabled?"Hudimizer: transient upload mode\n":textureCache.managed?"Hudimizer: managed page cache\n":"Hudimizer: system-memory page cache\n");char msg[]="Hudimizer: page 00: custom page rendered\n";msg[16]=char('0'+p/10);msg[17]=char('0'+p%10);debug(msg);lastMsg=nullptr;}visible=p;visibleRows=useRows;presentedMask=useRows?required:mask(p);presentedDynamic=useRows&&dynamic;if(presentedDynamic){auto* t=livePage(p);if(t)copybytes(presentedPage,t,226);else hide();}stamp=GetTickCount();view=v;pointer.selected=selected;cursorFrame.custom=true;return result;}
 void __fastcall inputHook(void* m,void*,int down,int up,int enter,int exit,int wheel){auto native=(Process)inputAddr;if((u32)m!=manager){native(m,down,up,enter,exit,wheel);return;}u32 p=field<u8>(m,0x15d);if(specialShown.valid(p,GetTickCount())&&specialPage(p)){if(p==5&&field<u8>(m,0xb8)&&focused(getDevice())){int h=hit(surface,view,float(field<int>(m,0xbc)),float(field<int>(m,0xc0)),1);bool now=*(u8*)0xB73418!=0,old=*(u8*)0xB7342C!=0;if(now&&!old)pointer.pressed=h;if(!now&&old){if(h==0&&pointer.pressed==0){exit=1;enter=0;}pointer.pressed=-1;}}native(m,down,up,enter,exit,wheel);if(field<u8>(m,0x15d)!=p)hide();return;}if(!disabled&&presentedMask&&visible==p&&u32(GetTickCount()-stamp)<500&&(eligible(m,p)||(visibleRows&&rowEligible(m,p)))&&(!presentedDynamic||sameSemanticPage(livePage(p),presentedPage))&&loaded==p&&pageData){Com* d=getDevice();
@@ -238,4 +278,4 @@ bool install(){if((u32)GetModuleHandleW(nullptr)!=0x400000||!readable(table,size
  {0x57FD5F,{0xe8,0x9c,0xa9,0x19,0x00},(u32)&specialKeyHelpHook,0}};u32 count=0;for(auto& q:textSites)if(readable(q.site,5)&&equalbytes((void*)q.site,q.before,5)&&VirtualProtect((void*)q.site,5,0x40,&q.prot)){u8 code[5]={0xe8};u32 rel=q.dest-q.site-5;copybytes(code+1,&rel,4);copybytes((void*)q.site,code,5);FlushInstructionCache(GetCurrentProcess(),(void*)q.site,5);DWORD tmp;VirtualProtect((void*)q.site,5,q.prot,&tmp);count++;}detail("Hudimizer: special text callsites ","installed",count);}
  return true;}
 }
-extern "C" BOOL WIN DllMain(HINSTANCE h,DWORD reason,void*){if(reason==1){wchar_t module[260];DWORD n=GetModuleFileNameW(h,module,260);if(!n||n>=260)return 1;while(n&&module[n-1]!=L'\\')n--;if(!n)return 1;const wchar_t sub[]=L"hudimizer\\";if(n+sizeof(sub)/2>=260)return 1;copybytes(root,module,n*2);copybytes(root+n,sub,sizeof(sub));rootLen=n+sizeof(sub)/2-1;wchar_t ini[260];if(!path(ini,L"hudimizer.ini")||!path(logPath,L"Hudimizer.log"))return 1;toggleVK=GetPrivateProfileIntW(L"Hudimizer",L"ToggleVK",0,ini);if(toggleVK>255)toggleVK=0;cacheEnabled=GetPrivateProfileIntW(L"Hudimizer",L"TextureCache",1,ini)!=0;extendedMenus=GetPrivateProfileIntW(L"Hudimizer",L"FullStaticMenus",1,ini)!=0;backgroundEnabled=GetPrivateProfileIntW(L"Hudimizer",L"NativeContentBackgrounds",0,ini)!=0;liveEnabled=GetPrivateProfileIntW(L"Hudimizer",L"LiveNativeStyles",1,ini)!=0;rowEnabled=GetPrivateProfileIntW(L"Hudimizer",L"LiveRows",1,ini)!=0;textEnabled=GetPrivateProfileIntW(L"Hudimizer",L"LiveTextAtlas",1,ini)!=0;radioDirect=GetPrivateProfileIntW(L"Hudimizer",L"DirectRadioSelection",1,ini)!=0;hideOSCursor=GetPrivateProfileIntW(L"Hudimizer",L"HideWindowsCursor",1,ini)!=0;keepCursorShadow=GetPrivateProfileIntW(L"Hudimizer",L"NativeCursorShadow",0,ini)!=0;mapEnabled=GetPrivateProfileIntW(L"Hudimizer",L"ExperimentalMapWidget",1,ini)!=0;if(GetPrivateProfileIntW(L"Hudimizer",L"Enabled",0,ini))debug(install()?"Hudimizer: Hoodlum v0.22 hooks installed\n":"Hudimizer: hook signature or executable mapping mismatch; vanilla retained\n");}return 1;}
+extern "C" BOOL WIN DllMain(HINSTANCE h,DWORD reason,void*){if(reason==1){wchar_t module[260];DWORD n=GetModuleFileNameW(h,module,260);if(!n||n>=260)return 1;while(n&&module[n-1]!=L'\\')n--;if(!n)return 1;const wchar_t sub[]=L"hudimizer\\";if(n+sizeof(sub)/2>=260)return 1;copybytes(root,module,n*2);copybytes(root+n,sub,sizeof(sub));rootLen=n+sizeof(sub)/2-1;wchar_t ini[260];if(!path(ini,L"hudimizer.ini")||!path(logPath,L"Hudimizer.log"))return 1;toggleVK=GetPrivateProfileIntW(L"Hudimizer",L"ToggleVK",0,ini);if(toggleVK>255)toggleVK=0;cacheEnabled=GetPrivateProfileIntW(L"Hudimizer",L"TextureCache",1,ini)!=0;extendedMenus=GetPrivateProfileIntW(L"Hudimizer",L"FullStaticMenus",1,ini)!=0;backgroundEnabled=GetPrivateProfileIntW(L"Hudimizer",L"NativeContentBackgrounds",0,ini)!=0;liveEnabled=GetPrivateProfileIntW(L"Hudimizer",L"LiveNativeStyles",1,ini)!=0;rowEnabled=GetPrivateProfileIntW(L"Hudimizer",L"LiveRows",1,ini)!=0;textEnabled=GetPrivateProfileIntW(L"Hudimizer",L"LiveTextAtlas",1,ini)!=0;radioDirect=GetPrivateProfileIntW(L"Hudimizer",L"DirectRadioSelection",1,ini)!=0;hideOSCursor=GetPrivateProfileIntW(L"Hudimizer",L"HideWindowsCursor",1,ini)!=0;keepCursorShadow=GetPrivateProfileIntW(L"Hudimizer",L"NativeCursorShadow",0,ini)!=0;mapEnabled=GetPrivateProfileIntW(L"Hudimizer",L"ExperimentalMapWidget",1,ini)!=0;if(GetPrivateProfileIntW(L"Hudimizer",L"Enabled",0,ini))debug(install()?"Hudimizer: Hoodlum v0.23 hooks installed\n":"Hudimizer: hook signature or executable mapping mismatch; vanilla retained\n");}return 1;}

@@ -17,7 +17,21 @@ import (
 // 0..11 native labels; 12 title, 13 helper, 14 content; 15..26 live values.
 const textCell = 64
 const textAtlasWidth = 2048
-const textGlyphs = 95
+
+// Extended atlases retain the native byte - 32 indexing, including the
+// unused 0x7f cell. Keep legacy geometry for older faces or very dense pages.
+func atlasGeometry(req atlasRequest) (stride, glyphs int) {
+	if len(req.Fonts) == 0 || len(req.Fonts)*320+(len(req.Images)+3)/4*128 > 4096 {
+		return 192, 95
+	}
+	for _, font := range req.Fonts {
+		if face, ok := req.Stock[font.Family]; ok && len(face.Advances) != 143 {
+			return 192, 95
+		}
+	}
+	return 320, 143
+}
+
 const textStyleRows = 3
 const textRecords = 27
 
@@ -45,6 +59,8 @@ type extraTextRecord struct {
 	Leading uint32
 }
 type atlasRequest struct {
+	Stride    int               `json:"stride"`
+	Latin     string            `json:"latin"`
 	Extra     []extraTextRecord `json:"-"`
 	Fonts     []atlasFont       `json:"fonts"`
 	Images    []atlasImage      `json:"images"`
@@ -363,6 +379,7 @@ func atlasPlan(p Page, v VisualPage) (atlasRequest, [textRecords]atlasRecord) {
 				var geom [4]uint32
 				if i == 0 {
 					geom[0] = uint32(row.Slot)
+					geom[2] = uint32(row.Height)
 					if row.LabelX != 0 {
 						geom[1] = uint32(128 + row.LabelX)
 					}
@@ -394,6 +411,11 @@ func textAtlas(c *cdp, p Page, v VisualPage, dir string) error {
 	if len(req.Fonts) > 15 || len(req.Images) > 27 {
 		return fmt.Errorf("page exceeds 15 distinct live font styles or 27 text/image substitutions; reuse a font style")
 	}
+	stride, glyphs := atlasGeometry(req)
+	req.Stride = stride
+	if glyphs == 143 {
+		req.Latin = stockLatin
+	}
 	args, _ := json.Marshal(req)
 	if len(args) > 48<<20 {
 		return fmt.Errorf("page text assets exceed 48 MiB; reduce image sizes")
@@ -401,16 +423,16 @@ func textAtlas(c *cdp, p Page, v VisualPage, dir string) error {
 	// FontFace.load is awaited explicitly: document.fonts.ready alone may resolve
 	// before a canvas references an otherwise unused font. Use actual browser
 	// glyph metrics and no network resources. White RGB + straight alpha.
-	js := `(async()=>{const r=` + string(args) + `;if(r.custom){const f=new FontFace('AtlasCustom','url("'+r.custom+'")');await f.load();document.fonts.add(f)}for(const [k,data] of Object.entries(r.font_files||{})){const f=new FontFace('AtlasCustom'+k.slice(6),'url(\"'+data+'\")');await f.load();document.fonts.add(f)}const c=document.createElement('canvas');c.width=2048;c.height=Math.max(64,r.fonts.length*192+Math.ceil(r.images.length/4)*128);const x=c.getContext('2d');x.fillStyle='white';x.textBaseline='alphabetic';x.textAlign='left';const a=[];for(let j=0;j<r.fonts.length;j++){const f=r.fonts[j];if(r.stock?.[f.family]){const face=r.stock[f.family],im=new Image();im.src=face.sheet;await im.decode();if(im.naturalWidth!==2048||!((im.naturalHeight===192&&face.advances.length===95)||(im.naturalHeight===320&&face.advances.length===143)))throw Error("Invalid stock font");x.drawImage(im,0,0,2048,192,0,j*192,2048,192);a.push(...face.advances.slice(0,95));continue}x.font=(f.italic?'italic ':'')+f.weight+' 40px '+f.family;for(let i=0;i<95;i++){const s=String.fromCharCode(i+32),l=i%32*64,t=j*192+Math.floor(i/32)*64,m=x.measureText(s);if(m.actualBoundingBoxLeft>8||m.actualBoundingBoxRight>55||m.actualBoundingBoxAscent>47||m.actualBoundingBoxDescent>15||m.width>60)throw Error('Font glyph exceeds supported atlas cell: '+s);x.save();x.beginPath();x.rect(l,t,64,64);x.clip();x.fillText(s,l+8,t+47);x.restore();a.push(Math.max(1,Math.round(m.width*64)))}}for(let i=0;i<r.images.length;i++){const a=r.images[i],l=i%4*512,t=r.fonts.length*192+Math.floor(i/4)*128;if(a.data){const im=new Image();im.src=a.data;await im.decode();if(!im.naturalWidth||!im.naturalHeight)throw Error('Empty replacement image');const f=Math.min((a.square?128:512)/im.naturalWidth,128/im.naturalHeight),w=im.naturalWidth*f,h=im.naturalHeight*f;x.drawImage(im,l+(512-w)/2,t+(128-h)/2,w,h)}else{x.save();x.beginPath();x.rect(l,t,512,128);x.clip();x.fillStyle=a.color;x.font=(a.italic?'italic ':'')+a.weight+' 80px '+a.family;x.textBaseline='middle';x.textAlign='center';if(a.wrap){let fs=44,lines=[],step=0;for(;fs>=10;fs-=2){x.font=(a.italic?'italic ':'')+a.weight+' '+fs+'px '+a.family;lines=[];for(const para of a.text.split(/\r?\n/)){let line='';for(const ch of para){if(line&&x.measureText(line+ch).width>496){lines.push(line);line=''}line+=ch}lines.push(line)}step=fs*(a.leading||120)/100;if(lines.length*step<=116)break}x.textBaseline='top';x.textAlign=a.align===2?'right':a.align===1?'center':'left';const xx=l+(a.align===2?504:a.align===1?256:8);lines.forEach((line,j)=>x.fillText(line,xx,t+6+j*step,496))}else x.fillText(a.text,l+256,t+64,496);x.restore()}}return {png:c.toDataURL('image/png').split(',')[1],advances:a,width:c.width,height:c.height}})()`
+	js := `(async()=>{const r=` + string(args) + `;if(r.custom){const f=new FontFace('AtlasCustom','url("'+r.custom+'")');await f.load();document.fonts.add(f)}for(const [k,data] of Object.entries(r.font_files||{})){const f=new FontFace('AtlasCustom'+k.slice(6),'url(\"'+data+'\")');await f.load();document.fonts.add(f)}const c=document.createElement('canvas');c.width=2048;c.height=Math.max(64,r.fonts.length*r.stride+Math.ceil(r.images.length/4)*128);const x=c.getContext('2d');x.fillStyle='white';x.textBaseline='alphabetic';x.textAlign='left';const a=[];for(let j=0;j<r.fonts.length;j++){const f=r.fonts[j];if(r.stock?.[f.family]){const face=r.stock[f.family],im=new Image();im.src=face.sheet;await im.decode();if(im.naturalWidth!==2048||!((im.naturalHeight===192&&face.advances.length===95)||(im.naturalHeight===320&&face.advances.length===143)))throw Error("Invalid stock font");x.drawImage(im,0,0,2048,r.stride,0,j*r.stride,2048,r.stride);a.push(...face.advances.slice(0,r.latin?143:95));continue}x.font=(f.italic?'italic ':'')+f.weight+' 40px '+f.family;for(let i=0;i<(r.latin?143:95);i++){const s=i<95?String.fromCharCode(i+32):i===95?" ":r.latin[i-96],l=i%32*64,t=j*r.stride+Math.floor(i/32)*64,m=x.measureText(s);if(m.actualBoundingBoxLeft>8||m.actualBoundingBoxRight>55||m.actualBoundingBoxAscent>47||m.actualBoundingBoxDescent>15||m.width>60)throw Error('Font glyph exceeds supported atlas cell: '+s);x.save();x.beginPath();x.rect(l,t,64,64);x.clip();x.fillText(s,l+8,t+47);x.restore();a.push(Math.max(1,Math.round(m.width*64)))}}for(let i=0;i<r.images.length;i++){const a=r.images[i],l=i%4*512,t=r.fonts.length*r.stride+Math.floor(i/4)*128;if(a.data){const im=new Image();im.src=a.data;await im.decode();if(!im.naturalWidth||!im.naturalHeight)throw Error('Empty replacement image');const f=Math.min((a.square?128:512)/im.naturalWidth,128/im.naturalHeight),w=im.naturalWidth*f,h=im.naturalHeight*f;x.drawImage(im,l+(512-w)/2,t+(128-h)/2,w,h)}else{x.save();x.beginPath();x.rect(l,t,512,128);x.clip();x.fillStyle=a.color;x.font=(a.italic?'italic ':'')+a.weight+' 80px '+a.family;x.textBaseline='middle';x.textAlign='center';if(a.wrap){let fs=44,lines=[],step=0;for(;fs>=10;fs-=2){x.font=(a.italic?'italic ':'')+a.weight+' '+fs+'px '+a.family;lines=[];for(const para of a.text.split(/\r?\n/)){let line='';for(const ch of para){if(line&&x.measureText(line+ch).width>496){lines.push(line);line=''}line+=ch}lines.push(line)}step=fs*(a.leading||120)/100;if(lines.length*step<=116)break}x.textBaseline='top';x.textAlign=a.align===2?'right':a.align===1?'center':'left';const xx=l+(a.align===2?504:a.align===1?256:8);lines.forEach((line,j)=>x.fillText(line,xx,t+6+j*step,496))}else x.fillText(a.text,l+256,t+64,496);x.restore()}}return {png:c.toDataURL('image/png').split(',')[1],advances:a,width:c.width,height:c.height}})()`
 	var out atlasResult
 	if err := c.eval(js, &out); err != nil {
 		return err
 	}
-	h := len(req.Fonts)*192 + (len(req.Images)+3)/4*128
+	h := len(req.Fonts)*stride + (len(req.Images)+3)/4*128
 	if h < 64 {
 		h = 64
 	}
-	if out.Width != textAtlasWidth || out.Height != h || h > 4096 || len(out.Advances) != len(req.Fonts)*textGlyphs {
+	if out.Width != textAtlasWidth || out.Height != h || h > 4096 || len(out.Advances) != len(req.Fonts)*glyphs {
 		return fmt.Errorf("invalid text atlas dimensions")
 	}
 	raw, err := base64.StdEncoding.DecodeString(out.PNG)
@@ -426,13 +448,16 @@ func textAtlas(c *cdp, p Page, v VisualPage, dir string) error {
 		for x := 0; x < out.Width; x++ {
 			c := color.NRGBAModel.Convert(im.At(x, y)).(color.NRGBA)
 			i := (y*out.Width + x) * 4
-			if y < len(req.Fonts)*192 {
+			if y < len(req.Fonts)*stride {
 				c.R, c.G, c.B = 255, 255, 255
 			}
 			pixels[i], pixels[i+1], pixels[i+2], pixels[i+3] = c.B, c.G, c.R, c.A
 		}
 	}
 	b := atlasHeader(p, v, req, rec, h)
+	if glyphs == 143 {
+		b[3] = '2'
+	}
 	for _, n := range out.Advances {
 		if n == 0 || n > 3840 {
 			return fmt.Errorf("invalid glyph advance")
