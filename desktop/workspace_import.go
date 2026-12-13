@@ -72,7 +72,7 @@ func reopenWorkspace(root string) (Theme, error) {
 		if e != nil || !bytes.Equal(bytes.TrimSpace(data), bytes.TrimSpace(nativeJSON.Pages[p.ID])) {
 			return t, fmt.Errorf("page %s native identity differs", name)
 		}
-		v := t.Pages[fmt.Sprint(p.ID)]
+		v := t.page(p.ID)
 		for _, r := range []struct {
 			name string
 			data []byte
@@ -139,7 +139,7 @@ func reopenWorkspace(root string) (Theme, error) {
 		if e = os.Mkdir(tmp, 0755); e != nil {
 			return t, e
 		}
-		if _, e = pageHTML(p, t.Pages[fmt.Sprint(p.ID)], tmp); e != nil {
+		if _, e = pageHTML(p, t.page(p.ID), tmp); e != nil {
 			return t, e
 		}
 		files, e := os.ReadDir(tmp)

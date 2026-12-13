@@ -1,3 +1,7 @@
+# Hudimizer v0.19
+
+See [UPDATE_v19.md](UPDATE_v19.md). Scoped Windows cursor suppression; four custom font files per page; read-only native bitmap font reconstruction; custom station logos; explicit export installation dialog. Import original fonts from your own GTA installation. Exact vanilla appearance remains unfinished. Map renderer unchanged. Existing workspaces remain supported.
+
 # Hudimizer v0.18
 
 See [UPDATE_v18.md](UPDATE_v18.md): single native foreground cursor on replaced menus, direct radio logo selection, and clipped glyph rendering. Compatible with existing v0.17 workspaces; no asset re-export necessary.

@@ -1,3 +1,6 @@
+# CURRENT: v0.19
+Read UPDATE_v19.md and new chat/V19_HANDOFF.md first. Earlier sections are historical. User defers map icon/legend work. Do not claim exact vanilla import until real asset/pixel comparisons. Windows cursor suppression requires real GTA test. GitHub source-only, no Actions.
+
 # v0.18 current work
 
 Read UPDATE_v18.md and new chat/V18_HANDOFF.md first. The stock shadow itself was the likely second cursor; distinguish native foreground/shadow sites and do not draw a synthetic cursor. Direct logo retuning and bounded glyphs added. Actual gameplay unverified; retain original input/fallback, no original file writeback, no Actions.

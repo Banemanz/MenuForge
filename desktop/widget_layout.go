@@ -153,3 +153,19 @@ func mapLayoutClear(sfm []byte, m *MapWidget) bool {
 	}
 	return true
 }
+
+func radioIconsValid(icons map[string]string, p int) bool {
+	if len(icons) == 0 {
+		return true
+	}
+	if p != 3 || len(icons) > 12 {
+		return false
+	}
+	for k, data := range icons {
+		i, e := strconv.Atoi(k)
+		if e != nil || i < 1 || i > 12 || strconv.Itoa(i) != k || data == "" || !validImageAsset(data) {
+			return false
+		}
+	}
+	return true
+}

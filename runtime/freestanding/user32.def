@@ -2,3 +2,14 @@ LIBRARY USER32.dll
 EXPORTS
 _GetForegroundWindow@0
 _GetAsyncKeyState@4
+_GetWindowLongW@8
+_SetWindowLongW@12
+_CallWindowProcW@20
+_SetCursor@4
+_GetCursor@0
+_LoadCursorW@8
+_GetWindowThreadProcessId@8
+_GetCursorPos@4
+_ScreenToClient@8
+_GetClientRect@8
+_WindowFromPoint@8

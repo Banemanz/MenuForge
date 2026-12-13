@@ -29,6 +29,7 @@ type atlasFont struct {
 type atlasRecord struct{ Font, Size, Color, Align, LabelImage, ValueImage, Flags, Tracking uint32 }
 type atlasImage struct {
 	Data    string `json:"data,omitempty"`
+	Square  bool   `json:"square,omitempty"`
 	Text    string `json:"text,omitempty"`
 	Family  string `json:"family,omitempty"`
 	Weight  int    `json:"weight,omitempty"`
@@ -44,10 +45,12 @@ type extraTextRecord struct {
 	Leading uint32
 }
 type atlasRequest struct {
-	Extra  []extraTextRecord `json:"-"`
-	Fonts  []atlasFont       `json:"fonts"`
-	Images []atlasImage      `json:"images"`
-	Custom string            `json:"custom"`
+	Extra     []extraTextRecord `json:"-"`
+	Fonts     []atlasFont       `json:"fonts"`
+	Images    []atlasImage      `json:"images"`
+	Custom    string            `json:"custom"`
+	FontFiles map[string]string `json:"font_files,omitempty"`
+	Stock     StockFaces        `json:"stock,omitempty"`
 }
 type atlasResult struct {
 	PNG      string   `json:"png"`
@@ -72,11 +75,14 @@ func helperRect(v VisualPage) [4]uint32 {
 	return [4]uint32{uint32(math.Round(q.X * 100)), uint32(math.Round(q.Y * 100)), uint32(math.Round(q.W * 100)), uint32(math.Round(q.H * 100))}
 }
 func atlasPlan(p Page, v VisualPage) (atlasRequest, [textRecords]atlasRecord) {
-	req := atlasRequest{Fonts: []atlasFont{}, Images: []atlasImage{}, Custom: v.FontData}
+	req := atlasRequest{Fonts: []atlasFont{}, Images: []atlasImage{}, Custom: v.FontData, FontFiles: v.FontFiles, Stock: v.stock}
 	var rec [textRecords]atlasRecord
 	family := func(name string) string {
-		if name == "custom" {
-			return "AtlasCustom, sans-serif"
+		if stockName(name) {
+			return name
+		}
+		if len(name) >= 6 && name[:6] == "custom" && fonts[name] != "" {
+			return "AtlasCustom" + name[6:] + ", sans-serif"
 		}
 		if fonts[name] == "" {
 			return fonts["sans"]
@@ -89,6 +95,10 @@ func atlasPlan(p Page, v VisualPage) (atlasRequest, [textRecords]atlasRecord) {
 		}
 		if weight == 0 {
 			weight = 400
+		}
+		if stockName(name) {
+			weight = 400
+			italic = false
 		}
 		f := atlasFont{family(name), weight, italic}
 		for i, x := range req.Fonts {
@@ -105,6 +115,13 @@ func atlasPlan(p Page, v VisualPage) (atlasRequest, [textRecords]atlasRecord) {
 		}
 		if weight == 0 {
 			weight = 400
+		}
+		if data == "" && stockName(name) {
+			if f, ok := v.stock[name]; ok {
+				if d, e := stockText(f, text, color); e == nil {
+					data = d
+				}
+			}
 		}
 		im := atlasImage{Data: data, Text: text, Family: family(name), Weight: weight, Italic: italic, Color: color}
 		if data != "" {
@@ -256,6 +273,11 @@ func atlasPlan(p Page, v VisualPage) (atlasRequest, [textRecords]atlasRecord) {
 			image := addImage(b.Image, "", f, w, italic, c)
 			if image == 0 && b.Text != "" {
 				im := atlasImage{Text: b.Text, Family: family(f), Weight: w, Italic: italic, Color: c, Wrap: true, Align: a, Leading: uint32(lead)}
+				if face, ok := v.stock[f]; ok {
+					if d, e := stockText(face, b.Text, c); e == nil {
+						im = atlasImage{Data: d}
+					}
+				}
 				if im.Weight == 0 {
 					im.Weight = 400
 				}
@@ -342,6 +364,16 @@ func atlasPlan(p Page, v VisualPage) (atlasRequest, [textRecords]atlasRecord) {
 			}
 		}
 	}
+	if p.ID == 3 && len(v.RadioIcons) > 0 {
+		for i := 1; i <= 12; i++ {
+			var id uint32
+			if data := v.RadioIcons[strconv.Itoa(i)]; data != "" {
+				req.Images = append(req.Images, atlasImage{Data: data, Square: true})
+				id = uint32(len(req.Images))
+			}
+			req.Extra = append(req.Extra, extraTextRecord{Style: atlasRecord{Size: 1000, Color: 0xffffffff, LabelImage: id}, Leading: 120})
+		}
+	}
 	return req, rec
 }
 func textAtlas(c *cdp, p Page, v VisualPage, dir string) error {
@@ -356,7 +388,7 @@ func textAtlas(c *cdp, p Page, v VisualPage, dir string) error {
 	// FontFace.load is awaited explicitly: document.fonts.ready alone may resolve
 	// before a canvas references an otherwise unused font. Use actual browser
 	// glyph metrics and no network resources. White RGB + straight alpha.
-	js := `(async()=>{const r=` + string(args) + `;if(r.custom){const f=new FontFace('AtlasCustom','url("'+r.custom+'")');await f.load();document.fonts.add(f)}const c=document.createElement('canvas');c.width=2048;c.height=Math.max(64,r.fonts.length*192+Math.ceil(r.images.length/4)*128);const x=c.getContext('2d');x.fillStyle='white';x.textBaseline='alphabetic';x.textAlign='left';const a=[];for(let j=0;j<r.fonts.length;j++){const f=r.fonts[j];x.font=(f.italic?'italic ':'')+f.weight+' 40px '+f.family;for(let i=0;i<95;i++){const s=String.fromCharCode(i+32),l=i%32*64,t=j*192+Math.floor(i/32)*64,m=x.measureText(s);if(m.actualBoundingBoxLeft>8||m.actualBoundingBoxRight>55||m.actualBoundingBoxAscent>47||m.actualBoundingBoxDescent>15||m.width>60)throw Error('Font glyph exceeds supported atlas cell: '+s);x.save();x.beginPath();x.rect(l,t,64,64);x.clip();x.fillText(s,l+8,t+47);x.restore();a.push(Math.max(1,Math.round(m.width*64)))}}for(let i=0;i<r.images.length;i++){const a=r.images[i],l=i%4*512,t=r.fonts.length*192+Math.floor(i/4)*128;if(a.data){const im=new Image();im.src=a.data;await im.decode();if(!im.naturalWidth||!im.naturalHeight)throw Error('Empty replacement image');const f=Math.min(512/im.naturalWidth,128/im.naturalHeight),w=im.naturalWidth*f,h=im.naturalHeight*f;x.drawImage(im,l+(512-w)/2,t+(128-h)/2,w,h)}else{x.save();x.beginPath();x.rect(l,t,512,128);x.clip();x.fillStyle=a.color;x.font=(a.italic?'italic ':'')+a.weight+' 80px '+a.family;x.textBaseline='middle';x.textAlign='center';if(a.wrap){let fs=44,lines=[],step=0;for(;fs>=10;fs-=2){x.font=(a.italic?'italic ':'')+a.weight+' '+fs+'px '+a.family;lines=[];for(const para of a.text.split(/\r?\n/)){let line='';for(const ch of para){if(line&&x.measureText(line+ch).width>496){lines.push(line);line=''}line+=ch}lines.push(line)}step=fs*(a.leading||120)/100;if(lines.length*step<=116)break}x.textBaseline='top';x.textAlign=a.align===2?'right':a.align===1?'center':'left';const xx=l+(a.align===2?504:a.align===1?256:8);lines.forEach((line,j)=>x.fillText(line,xx,t+6+j*step,496))}else x.fillText(a.text,l+256,t+64,496);x.restore()}}return {png:c.toDataURL('image/png').split(',')[1],advances:a,width:c.width,height:c.height}})()`
+	js := `(async()=>{const r=` + string(args) + `;if(r.custom){const f=new FontFace('AtlasCustom','url("'+r.custom+'")');await f.load();document.fonts.add(f)}for(const [k,data] of Object.entries(r.font_files||{})){const f=new FontFace('AtlasCustom'+k.slice(6),'url(\"'+data+'\")');await f.load();document.fonts.add(f)}const c=document.createElement('canvas');c.width=2048;c.height=Math.max(64,r.fonts.length*192+Math.ceil(r.images.length/4)*128);const x=c.getContext('2d');x.fillStyle='white';x.textBaseline='alphabetic';x.textAlign='left';const a=[];for(let j=0;j<r.fonts.length;j++){const f=r.fonts[j];if(r.stock?.[f.family]){const face=r.stock[f.family],im=new Image();im.src=face.sheet;await im.decode();if(im.naturalWidth!==2048||im.naturalHeight!==192||face.advances.length!==95)throw Error("Invalid stock font");x.drawImage(im,0,j*192);a.push(...face.advances);continue}x.font=(f.italic?'italic ':'')+f.weight+' 40px '+f.family;for(let i=0;i<95;i++){const s=String.fromCharCode(i+32),l=i%32*64,t=j*192+Math.floor(i/32)*64,m=x.measureText(s);if(m.actualBoundingBoxLeft>8||m.actualBoundingBoxRight>55||m.actualBoundingBoxAscent>47||m.actualBoundingBoxDescent>15||m.width>60)throw Error('Font glyph exceeds supported atlas cell: '+s);x.save();x.beginPath();x.rect(l,t,64,64);x.clip();x.fillText(s,l+8,t+47);x.restore();a.push(Math.max(1,Math.round(m.width*64)))}}for(let i=0;i<r.images.length;i++){const a=r.images[i],l=i%4*512,t=r.fonts.length*192+Math.floor(i/4)*128;if(a.data){const im=new Image();im.src=a.data;await im.decode();if(!im.naturalWidth||!im.naturalHeight)throw Error('Empty replacement image');const f=Math.min((a.square?128:512)/im.naturalWidth,128/im.naturalHeight),w=im.naturalWidth*f,h=im.naturalHeight*f;x.drawImage(im,l+(512-w)/2,t+(128-h)/2,w,h)}else{x.save();x.beginPath();x.rect(l,t,512,128);x.clip();x.fillStyle=a.color;x.font=(a.italic?'italic ':'')+a.weight+' 80px '+a.family;x.textBaseline='middle';x.textAlign='center';if(a.wrap){let fs=44,lines=[],step=0;for(;fs>=10;fs-=2){x.font=(a.italic?'italic ':'')+a.weight+' '+fs+'px '+a.family;lines=[];for(const para of a.text.split(/\r?\n/)){let line='';for(const ch of para){if(line&&x.measureText(line+ch).width>496){lines.push(line);line=''}line+=ch}lines.push(line)}step=fs*(a.leading||120)/100;if(lines.length*step<=116)break}x.textBaseline='top';x.textAlign=a.align===2?'right':a.align===1?'center':'left';const xx=l+(a.align===2?504:a.align===1?256:8);lines.forEach((line,j)=>x.fillText(line,xx,t+6+j*step,496))}else x.fillText(a.text,l+256,t+64,496);x.restore()}}return {png:c.toDataURL('image/png').split(',')[1],advances:a,width:c.width,height:c.height}})()`
 	var out atlasResult
 	if err := c.eval(js, &out); err != nil {
 		return err

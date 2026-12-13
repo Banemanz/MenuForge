@@ -23,6 +23,21 @@ API DWORD WIN GetTickCount();
 API void WIN OutputDebugStringA(const char*);
 API HWND WIN GetForegroundWindow();
 API short WIN GetAsyncKeyState(int);
+using WndProc=long(WIN*)(HWND,unsigned int,unsigned int,long);
+API long WIN GetWindowLongW(HWND,int);
+API long WIN SetWindowLongW(HWND,int,long);
+API long WIN CallWindowProcW(WndProc,HWND,unsigned int,unsigned int,long);
+API void* WIN SetCursor(void*);
+API void* WIN GetCursor();
+API void* WIN LoadCursorW(HINSTANCE,const wchar_t*);
+API DWORD WIN GetWindowThreadProcessId(HWND,DWORD*);
+API DWORD WIN GetCurrentThreadId();
+struct WinPoint{long x,y;};
+struct WinRect{long l,t,r,b;};
+API BOOL WIN GetCursorPos(WinPoint*);
+API BOOL WIN ScreenToClient(HWND,WinPoint*);
+API BOOL WIN GetClientRect(HWND,WinRect*);
+API HWND WIN WindowFromPoint(WinPoint);
 inline bool failed(HRESULT h){return h<0;}
 inline void* alloc(u32 n){return VirtualAlloc(nullptr,n,0x3000,4);}
 inline void freebuf(void* p){if(p)VirtualFree(p,0,0x8000);}

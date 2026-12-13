@@ -16,3 +16,4 @@ _FlushInstructionCache@12
 _GetCurrentProcess@0
 _GetTickCount@0
 _OutputDebugStringA@4
+_GetCurrentThreadId@0

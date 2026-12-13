@@ -10,6 +10,7 @@ import (
 // Optional presentation extensions preserve schema-1 legacy workspaces byte-for-byte
 // when omitted. Native identities remain independent of these fields.
 type EntryStyle struct {
+	NoFill         bool    `json:"no_fill,omitempty"`
 	Gradient       string  `json:"gradient,omitempty"`
 	Angle          int     `json:"angle,omitempty"`
 	Weight         int     `json:"weight,omitempty"`
@@ -93,7 +94,7 @@ type BriefBlock struct {
 	Image   string  `json:"image,omitempty"`
 }
 
-func briefValid(b []BriefBlock, p int, fontData string) bool {
+func briefValid(b []BriefBlock, p int, fontData FontSources) bool {
 	if len(b) == 0 {
 		return true
 	}
@@ -133,7 +134,7 @@ func roleCount(p int) int {
 	}
 	return 0
 }
-func rolesValid(r []ContentTextRole, p int, data string) bool {
+func rolesValid(r []ContentTextRole, p int, data FontSources) bool {
 	if len(r) == 0 {
 		return true
 	}
@@ -176,14 +177,14 @@ func oneOf(s string, a ...string) bool {
 func optNum(v *float64, lo, hi float64) bool { return v == nil || num(*v, lo, hi) }
 func weight(v int) bool                      { return v == 0 || (v >= 100 && v <= 900 && v%100 == 0) }
 func validImageAsset(s string) bool          { _, _, err := assetData(s, imageTypes); return err == nil }
-func validLiveFont(s, data string) bool {
-	return (s == "" || s == "native" || fonts[s] != "") && (s != "custom" || data != "")
+func validLiveFont(s string, data FontSources) bool {
+	return (s == "" || s == "native" || fonts[s] != "") && (!(strings.HasPrefix(s, "custom") || stockName(s)) || data[s] != "")
 }
 func (s *EntryStyle) valid() bool {
 	return s == nil || (validImageAsset(s.LabelImage) && validImageAsset(s.ValueImage) && len([]rune(s.ValueText)) <= 512 && optionalColor(s.ValueColor) && (s.ValueSize == 0 || num(s.ValueSize, .5, 20)) && weight(s.ValueWeight) && optionalColor(s.Gradient) && optionalColor(s.Border) && optionalColor(s.NativeColor) && s.NativeFont >= 0 && s.NativeFont <= 4 && (s.NativeScale == 0 || (s.NativeScale >= 50 && s.NativeScale <= 150)) && s.Angle >= 0 && s.Angle <= 360 && weight(s.Weight) && oneOf(s.Align, "", "left", "center", "right") && num(s.Radius, 0, 5) && num(s.Tracking, -.25, 1) && num(s.BorderWidth, 0, 1))
 }
-func (s *PageStyle) valid(fontData string) bool {
-	return s == nil || (validImageAsset(s.TitleImage) && validImageAsset(s.HelperImage) && len([]rune(s.HelperText)) <= 512 && (s.TitleImageW == 0 || num(s.TitleImageW, 1, 100)) && (s.TitleImageH == 0 || num(s.TitleImageH, 1, 100)) && validLiveFont(s.PanelFont, fontData) && validLiveFont(s.HelperFont, fontData) && optionalColor(s.PanelColor) && optionalColor(s.HelperColor) && (s.PanelSize == 0 || num(s.PanelSize, .5, 12)) && (s.HelperSize == 0 || num(s.HelperSize, .5, 12)) && weight(s.PanelWeight) && weight(s.HelperWeight) && optionalColor(s.PanelFill) && optionalColor(s.Gradient) && optionalColor(s.Selection) && optionalColor(s.NativeTint) && optionalColor(s.SliderFill) && optionalColor(s.SliderEmpty) && (s.SliderHeight == 0 || (s.SliderHeight >= 30 && s.SliderHeight <= 100)) && s.Angle >= 0 && s.Angle <= 360 && oneOf(s.ImageFit, "", "cover", "contain", "stretch") && optNum(s.ImageX, 0, 100) && optNum(s.ImageY, 0, 100) && optNum(s.TitleX, 0, 95) && optNum(s.TitleY, 0, 95) && (s.TitleSize == 0 || num(s.TitleSize, .5, 12)) && (s.TitleFont == "" || fonts[s.TitleFont] != "") && (s.TitleFont != "custom" || fontData != "") && weight(s.TitleWeight) && s.FadeMS >= 0 && s.FadeMS <= 1000 && s.NativeFont >= 0 && s.NativeFont <= 4 && (s.NativeScale == 0 || (s.NativeScale >= 75 && s.NativeScale <= 125)))
+func (s *PageStyle) valid(fontData FontSources) bool {
+	return s == nil || (validImageAsset(s.TitleImage) && validImageAsset(s.HelperImage) && len([]rune(s.HelperText)) <= 512 && (s.TitleImageW == 0 || num(s.TitleImageW, 1, 100)) && (s.TitleImageH == 0 || num(s.TitleImageH, 1, 100)) && validLiveFont(s.PanelFont, fontData) && validLiveFont(s.HelperFont, fontData) && optionalColor(s.PanelColor) && optionalColor(s.HelperColor) && (s.PanelSize == 0 || num(s.PanelSize, .5, 12)) && (s.HelperSize == 0 || num(s.HelperSize, .5, 12)) && weight(s.PanelWeight) && weight(s.HelperWeight) && optionalColor(s.PanelFill) && optionalColor(s.Gradient) && optionalColor(s.Selection) && optionalColor(s.NativeTint) && optionalColor(s.SliderFill) && optionalColor(s.SliderEmpty) && (s.SliderHeight == 0 || (s.SliderHeight >= 30 && s.SliderHeight <= 100)) && s.Angle >= 0 && s.Angle <= 360 && oneOf(s.ImageFit, "", "cover", "contain", "stretch") && optNum(s.ImageX, 0, 100) && optNum(s.ImageY, 0, 100) && optNum(s.TitleX, 0, 95) && optNum(s.TitleY, 0, 95) && (s.TitleSize == 0 || num(s.TitleSize, .5, 12)) && (s.TitleFont == "" || fonts[s.TitleFont] != "") && validLiveFont(s.TitleFont, fontData) && weight(s.TitleWeight) && s.FadeMS >= 0 && s.FadeMS <= 1000 && s.NativeFont >= 0 && s.NativeFont <= 4 && (s.NativeScale == 0 || (s.NativeScale >= 75 && s.NativeScale <= 125)))
 }
 func (m *MapWidget) valid(p int) bool {
 	return m == nil || (p == 5 && num(m.X, 0, 80) && num(m.Y, 0, 80) && num(m.W, 20, 100) && num(m.H, 20, 100) && m.X+m.W <= 100.00001 && m.Y+m.H <= 100.00001)
@@ -197,7 +198,9 @@ func entryCSS(a VisualEntry) string {
 		return ""
 	}
 	var b strings.Builder
-	if s.Gradient != "" {
+	if s.NoFill {
+		b.WriteString("background:transparent;")
+	} else if s.Gradient != "" {
 		fmt.Fprintf(&b, "background:%s;", gradient(a.Fill, s.Gradient, s.Angle))
 	}
 	if s.Weight != 0 {
@@ -443,7 +446,7 @@ type KeyRowStyle struct {
 	Value ContentTextRole `json:"value"`
 }
 
-func keyRowsValid(rows []KeyRowStyle, p int, data string) bool {
+func keyRowsValid(rows []KeyRowStyle, p int, data FontSources) bool {
 	if len(rows) == 0 {
 		return true
 	}

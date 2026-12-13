@@ -18,7 +18,7 @@ func TestBriefAndContentRoles(t *testing.T) {
 	v.BriefBlocks[0].Leading = 150
 	v.BriefBlocks[1].Text = "First line\nSecond line"
 	v.BriefBlocks[1].Font = "mono"
-	if !briefValid(v.BriefBlocks, 2, "") {
+	if !briefValid(v.BriefBlocks, 2, nil) {
 		t.Fatal("valid blocks rejected")
 	}
 	req, rec := atlasPlan(p, v)
@@ -32,7 +32,7 @@ func TestBriefAndContentRoles(t *testing.T) {
 	}
 	bad := append([]BriefBlock(nil), v.BriefBlocks...)
 	bad[1].Y = bad[0].Y
-	if briefValid(bad, 2, "") || briefValid(v.BriefBlocks, 3, "") {
+	if briefValid(bad, 2, nil) || briefValid(v.BriefBlocks, 3, nil) {
 		t.Fatal("invalid brief accepted")
 	}
 	for _, id := range []int{0, 5, 38} {
@@ -40,7 +40,7 @@ func TestBriefAndContentRoles(t *testing.T) {
 		v := referenceTheme().Pages[itoa16(id)]
 		v.ContentRoles = make([]ContentTextRole, roleCount(id))
 		v.ContentRoles[1] = ContentTextRole{Font: "mono", Color: "#112233", Size: 2}
-		if !rolesValid(v.ContentRoles, id, "") {
+		if !rolesValid(v.ContentRoles, id, nil) {
 			t.Fatal("role validation")
 		}
 		req, _ := atlasPlan(p, v)

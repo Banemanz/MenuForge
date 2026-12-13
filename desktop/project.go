@@ -51,14 +51,17 @@ type VisualEntry struct {
 	Style   *EntryStyle `json:"style,omitempty"`
 }
 type VisualPage struct {
+	stock        StockFaces
 	Background   string                 `json:"background"`
 	Image        string                 `json:"image"`
 	FontData     string                 `json:"font_data"`
+	FontFiles    map[string]string      `json:"font_files,omitempty"`
 	Title        string                 `json:"title"`
 	TitleColor   string                 `json:"title_color"`
 	Entries      map[string]VisualEntry `json:"entries"`
 	Style        *PageStyle             `json:"style,omitempty"`
 	Map          *MapWidget             `json:"map_widget,omitempty"`
+	RadioIcons   map[string]string      `json:"radio_icons,omitempty"`
 	Radio        *MapWidget             `json:"radio_widget,omitempty"`
 	Content      *MapWidget             `json:"content_widget,omitempty"`
 	Helper       *MapWidget             `json:"helper_widget,omitempty"`
@@ -67,10 +70,11 @@ type VisualPage struct {
 	BriefBlocks  []BriefBlock           `json:"brief_blocks,omitempty"`
 }
 type Theme struct {
-	Cursor    *CursorStyle          `json:"cursor,omitempty"`
-	Schema    int                   `json:"schema"`
-	NativeSHA string                `json:"native_sha256"`
-	Pages     map[string]VisualPage `json:"pages"`
+	StockFonts StockFaces            `json:"stock_fonts,omitempty"`
+	Cursor     *CursorStyle          `json:"cursor,omitempty"`
+	Schema     int                   `json:"schema"`
+	NativeSHA  string                `json:"native_sha256"`
+	Pages      map[string]VisualPage `json:"pages"`
 }
 type NativeData struct {
 	Pages []Page `json:"pages"`
@@ -81,9 +85,39 @@ var nativeJSON struct {
 	Pages []json.RawMessage `json:"pages"`
 }
 var nativeRaw []byte
-var fonts = map[string]string{"sans": "Arial, sans-serif", "serif": "Georgia, serif", "mono": "monospace", "custom": "ThemeCustom, sans-serif"}
+var fonts = map[string]string{"sans": "Arial, sans-serif", "serif": "Georgia, serif", "mono": "monospace", "custom": "ThemeCustom, sans-serif", "custom2": "ThemeCustom2, sans-serif", "custom3": "ThemeCustom3, sans-serif", "custom4": "ThemeCustom4, sans-serif", "stock_gothic": "Arial, sans-serif", "stock_menu": "Arial, sans-serif", "stock_subtitles": "Arial, sans-serif", "stock_pricedown": "Arial, sans-serif"}
 var colorRE = regexp.MustCompile(`^#[a-fA-F0-9]{6}$`)
 
+// Per-page imported font slots. Legacy custom is unchanged; extra slots are
+// independently referenced by labels, titles, values and live content roles.
+type FontSources map[string]string
+
+func (v VisualPage) fontSources() FontSources {
+	m := FontSources{"custom": v.FontData}
+	for k := range v.stock {
+		m[k] = "stock"
+	}
+	for k, b := range v.FontFiles {
+		m[k] = b
+	}
+	return m
+}
+func (v VisualPage) validFontFiles() bool {
+	if len(v.FontFiles) > 3 {
+		return false
+	}
+	total := len(v.FontData)
+	for k, b := range v.FontFiles {
+		if !oneOf(k, "custom2", "custom3", "custom4") || b == "" {
+			return false
+		}
+		if _, _, e := assetData(b, fontTypes); e != nil {
+			return false
+		}
+		total += len(b)
+	}
+	return total <= 48000000
+}
 func init() {
 	b, _ := web.ReadFile("web/native.json")
 	nativeRaw, _ = web.ReadFile("web/menu_table.bin")
@@ -188,6 +222,17 @@ var fontTypes = map[string]string{"font/ttf": "ttf", "font/otf": "otf", "font/wo
 
 func num(v, lo, hi float64) bool { return v >= lo && v <= hi }
 func (t Theme) validate() error {
+	if len(t.StockFonts) > 4 {
+		return errors.New("too many stock font faces")
+	}
+	for k, f := range t.StockFonts {
+		if !stockName(k) {
+			return errors.New("unknown stock font face")
+		}
+		if _, e := f.decode(); e != nil {
+			return e
+		}
+	}
 	if !cursorValid(t.Cursor) {
 		return errors.New("invalid cursor asset or geometry")
 	}
@@ -196,7 +241,8 @@ func (t Theme) validate() error {
 	}
 	for _, p := range native.Pages {
 		v, ok := t.Pages[strconv.Itoa(p.ID)]
-		if !ok || !colorRE.MatchString(v.Background) || !colorRE.MatchString(v.TitleColor) || len([]rune(v.Title)) > 512 || !v.Style.valid(v.FontData) || !v.Map.valid(p.ID) || !radioValid(v.Radio, p.ID) || !contentValid(v.Content, p.ID) || !helperValid(v.Helper, p.ID) || !briefValid(v.BriefBlocks, p.ID, v.FontData) || !rolesValid(v.ContentRoles, p.ID, v.FontData) || !keyRowsValid(v.KeyRows, p.ID, v.FontData) {
+		v.stock = t.StockFonts
+		if !ok || !colorRE.MatchString(v.Background) || !colorRE.MatchString(v.TitleColor) || len([]rune(v.Title)) > 512 || !v.validFontFiles() || !v.Style.valid(v.fontSources()) || !v.Map.valid(p.ID) || !radioValid(v.Radio, p.ID) || !radioIconsValid(v.RadioIcons, p.ID) || !contentValid(v.Content, p.ID) || !helperValid(v.Helper, p.ID) || !briefValid(v.BriefBlocks, p.ID, v.fontSources()) || !rolesValid(v.ContentRoles, p.ID, v.fontSources()) || !keyRowsValid(v.KeyRows, p.ID, v.fontSources()) {
 			return fmt.Errorf("invalid page %d", p.ID)
 		}
 		if _, _, e := assetData(v.Image, imageTypes); e != nil {
@@ -212,7 +258,7 @@ func (t Theme) validate() error {
 			}
 			count++
 			a, ok := v.Entries[strconv.Itoa(e.Slot)]
-			if !ok || len([]rune(a.Label)) > 512 || !colorRE.MatchString(a.Color) || !colorRE.MatchString(a.Fill) || !num(a.X, -100, 100) || !num(a.Y, -100, 100) || !num(a.W, 1, 200) || !num(a.Size, .5, 20) || !num(a.Opacity, 0, 1) || fonts[a.Font] == "" || (a.Font == "custom" && v.FontData == "") || !a.Style.valid() || (a.Style != nil && !validLiveFont(a.Style.ValueFont, v.FontData)) {
+			if !ok || len([]rune(a.Label)) > 512 || !colorRE.MatchString(a.Color) || !colorRE.MatchString(a.Fill) || !num(a.X, -100, 100) || !num(a.Y, -100, 100) || !num(a.W, 1, 200) || !num(a.Size, .5, 20) || !num(a.Opacity, 0, 1) || fonts[a.Font] == "" || !validLiveFont(a.Font, v.fontSources()) || !a.Style.valid() || (a.Style != nil && !validLiveFont(a.Style.ValueFont, v.fontSources())) {
 				return fmt.Errorf("invalid entry %d:%d", p.ID, e.Slot)
 			}
 		}
@@ -258,6 +304,21 @@ func pageHTML(p Page, v VisualPage, dir string) (string, error) {
 			fmt.Fprintf(&css, a.format, file)
 		}
 	}
+	for _, slot := range []string{"custom2", "custom3", "custom4"} {
+		if data := v.FontFiles[slot]; data != "" {
+			ext, b, e := assetData(data, fontTypes)
+			if e != nil {
+				return "", e
+			}
+			file := slot + "." + ext
+			if e = write(filepath.Join(dir, file), b); e != nil {
+				return "", e
+			}
+			family := strings.Split(fonts[slot], ",")[0]
+			fmt.Fprintf(&css, "@font-face{font-family:%s;src:url(\"%s\")}\n", family, file)
+			fmt.Fprintf(&inline, "@font-face{font-family:%s;src:url(\"%s\")}\n", family, data)
+		}
+	}
 	if v.Style != nil {
 		ext, _, _ := assetData(v.Image, imageTypes)
 		file := ""
@@ -284,6 +345,26 @@ func pageHTML(p Page, v VisualPage, dir string) (string, error) {
 		fmt.Fprintf(&inline, "%s{background-image:url(\"%s\")}\n", selector, data)
 		return nil
 	}
+	stockMarkup := func(face, text, col, name, selector string) (string, error) {
+		f, ok := v.stock[face]
+		if !ok || text == "" {
+			return esc(text), nil
+		}
+		data, e := stockText(f, text, col)
+		if e != nil {
+			return esc(text), nil
+		}
+		if e = addImage(data, name, selector); e != nil {
+			return "", e
+		}
+		width := 16
+		for _, ch := range text {
+			width += int((f.Advances[ch-32] + 32) / 64)
+		}
+		fmt.Fprintf(&css, "%s{display:inline-block;vertical-align:middle;width:%gem;max-width:100%%;height:1.2em;background-size:100%% 100%%;background-repeat:no-repeat;color:transparent!important;overflow:hidden;white-space:nowrap}\n", selector, float64(width)/64*1.2)
+		return `<span class="stock-label ` + name + `" aria-label="` + esc(text) + `">` + esc(text) + `</span>`, nil
+	}
+	titleText := esc(v.Title)
 	titleClass := "title"
 	if v.Style != nil && v.Style.TitleImage != "" {
 		titleClass += " text-image-title"
@@ -296,6 +377,13 @@ func pageHTML(p Page, v VisualPage, dir string) (string, error) {
 		}
 		fmt.Fprintf(&css, ".text-image-title{width:%g%%;height:%g%%;color:transparent!important;background-size:contain;background-position:left center;background-repeat:no-repeat}\n", w, h)
 		if err := addImage(v.Style.TitleImage, "title-image", ".text-image-title"); err != nil {
+			return "", err
+		}
+	}
+	if v.Style != nil && v.Style.TitleImage == "" && stockName(v.Style.TitleFont) {
+		var err error
+		titleText, err = stockMarkup(v.Style.TitleFont, v.Title, v.TitleColor, "stock-title", ".stock-title")
+		if err != nil {
 			return "", err
 		}
 	}
@@ -316,13 +404,21 @@ func pageHTML(p Page, v VisualPage, dir string) (string, error) {
 			}
 		}
 		label := esc(a.Label)
+		if stockName(a.Font) && (a.Style == nil || a.Style.LabelImage == "") {
+			var err error
+			name := fmt.Sprintf("stock-slot-%d", e.Slot)
+			label, err = stockMarkup(a.Font, a.Label, a.Color, name, "."+name)
+			if err != nil {
+				return "", err
+			}
+		}
 		if a.Style != nil && a.Style.LabelImage != "" {
 			label = `<span class="label-source" style="visibility:hidden">` + label + `</span><span class="label-image" aria-hidden="true"></span>`
 			fmt.Fprintf(&css, "#slot-%d .label-image{position:absolute;inset:8%% 3%%;background-size:contain;background-repeat:no-repeat;background-position:left center;pointer-events:none}\n", e.Slot)
 		}
 		fmt.Fprintf(&items, `<button id="slot-%d" class="entry" data-page="%d" data-slot="%d" data-action-id="%d" data-gxt-key="%s" data-target-page="%d" data-entry-type="%d" data-x="%d" data-y="%d" data-align="%d" disabled>%s</button>`, e.Slot, p.ID, e.Slot, e.Action, esc(e.Key), e.Target, e.Type, e.X, e.Y, e.Align, label)
 	}
-	content := `<main class="stage"><h1 class="` + titleClass + `">` + esc(v.Title) + `</h1>` + items.String() + `</main>`
+	content := `<main class="stage"><h1 class="` + titleClass + `">` + titleText + `</h1>` + items.String() + `</main>`
 	head := `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`
 	end := `</head><body>` + content + `</body></html>`
 	if e := write(filepath.Join(dir, "style.css"), []byte(commonCSS+"\n"+css.String())); e != nil {
@@ -507,7 +603,7 @@ func exportWorkspace(ctx context.Context, browser, parent string, t Theme, impor
 		if e = write(filepath.Join(dir, "native.json"), nativeJSON.Pages[p.ID]); e != nil {
 			return "", e
 		}
-		doc, e := pageHTML(p, t.Pages[strconv.Itoa(p.ID)], dir)
+		doc, e := pageHTML(p, t.page(p.ID), dir)
 		if e != nil {
 			return "", e
 		}
@@ -537,7 +633,7 @@ func exportWorkspace(ctx context.Context, browser, parent string, t Theme, impor
 			return "", fmt.Errorf("page 05: keep the Back button outside the interactive map viewport")
 		}
 		if liveRows(p.ID) {
-			liveDoc := strings.Replace(doc, "</style>", `.stage .label-image{visibility:hidden!important}.stage .entry{color:transparent!important;text-shadow:none!important;white-space:nowrap!important;overflow:hidden!important;line-height:1.05!important;padding:.25cqw .6cqw!important}.stage .entry[data-action-id="1"]{visibility:hidden!important}</style>`, 1)
+			liveDoc := strings.Replace(doc, "</style>", `.stage .entry .stock-label,.stage .label-image{visibility:hidden!important}.stage .entry{color:transparent!important;text-shadow:none!important;white-space:nowrap!important;overflow:hidden!important;line-height:1.05!important;padding:.25cqw .6cqw!important}.stage .entry[data-action-id="1"]{visibility:hidden!important}</style>`, 1)
 			v := t.Pages[strconv.Itoa(p.ID)]
 			if v.Style == nil || (!v.Style.BakedTitle && v.Style.TitleImage == "") {
 				liveDoc = strings.Replace(liveDoc, "</style>", ".stage .title{visibility:hidden!important}</style>", 1)
@@ -569,7 +665,7 @@ func exportWorkspace(ctx context.Context, browser, parent string, t Theme, impor
 			}
 		}
 		if atlasPage(p.ID) {
-			if err := textAtlas(c, p, t.Pages[strconv.Itoa(p.ID)], dir); err != nil {
+			if err := textAtlas(c, p, t.page(p.ID), dir); err != nil {
 				return "", fmt.Errorf("page %s text atlas: %w", name, err)
 			}
 		}
@@ -650,7 +746,10 @@ func exportWorkspace(ctx context.Context, browser, parent string, t Theme, impor
 	if e = writeJSON(filepath.Join(dest, "manifest.json"), manifestRoot); e != nil {
 		return "", e
 	}
-	if e = write(filepath.Join(dest, "hudimizer.ini"), []byte("[Hudimizer]\nEnabled=1\nToggleVK=120\nTextureCache=1\nFullStaticMenus=1\nNativeContentBackgrounds=0\nLiveNativeStyles=1\nLiveRows=1\nLiveTextAtlas=1\nExperimentalMapWidget=1\nNativeCursorShadow=0\nDirectRadioSelection=1\n; F9: toggle custom/vanilla. TextureCache=0 uses transient textures.\n")); e != nil {
+	if e = write(filepath.Join(dest, "hudimizer.ini"), []byte("[Hudimizer]\nEnabled=1\nToggleVK=120\nTextureCache=1\nFullStaticMenus=1\nNativeContentBackgrounds=0\nLiveNativeStyles=1\nLiveRows=1\nLiveTextAtlas=1\nExperimentalMapWidget=1\nNativeCursorShadow=0\nHideWindowsCursor=1\nDirectRadioSelection=1\n; F9: toggle custom/vanilla. TextureCache=0 uses transient textures.\n")); e != nil {
+		return "", e
+	}
+	if e = write(filepath.Join(dest, "INSTALL.txt"), []byte(workspaceInstall)); e != nil {
 		return "", e
 	}
 	// Publish only when the entire workspace and its native identity exist.

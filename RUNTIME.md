@@ -35,3 +35,6 @@ See UPDATE_v17.md. key_rows.hpp maps native label and value y positions to foot/
 
 ## v0.18
 Cursor replay explicitly tags the two shadow sites and two foreground sites. On a successfully replaced page only a matching shadow is omitted by default; malformed/overflow capture and vanilla fallback retain original draws. HCR1 remains optional. RadioTargets records presented logo geometry and native station identity; RadioClick owns a matched press/release and invokes verified native station scrolling once, with stale/focus/exit gates. Glyph batches clip geometry and UVs to authored text boxes. See UPDATE_v18.md.
+
+## v0.19
+See UPDATE_v19.md for HWND cursor ownership and radio icon atlas records. No ShowCursor counter modification. Native map path unchanged.

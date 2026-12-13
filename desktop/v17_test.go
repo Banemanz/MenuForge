@@ -32,7 +32,7 @@ func TestKeyRowsAndCursor(t *testing.T) {
 	if len(req.Extra) != 110 || req.Extra[4].Style.Color != 0xffefcd9c || req.Extra[4].Style.LabelImage == 0 || req.Extra[4+2*28+1].Style.Color != 0xffccffaa || req.Extra[4+2*28+1].Style.Size != 1200 {
 		t.Fatal("key rows not compiled")
 	}
-	if keyRowsValid(v.KeyRows, 5, "") || keyRowsValid(v.KeyRows[:52], 38, "") {
+	if keyRowsValid(v.KeyRows, 5, nil) || keyRowsValid(v.KeyRows[:52], 38, nil) {
 		t.Fatal("invalid row model accepted")
 	}
 	h := len(req.Fonts)*192 + (len(req.Images)+3)/4*128

@@ -30,7 +30,7 @@ for f in ('kernel32','user32'):
  expected.update(re.findall(r'^_(\w+)@\d+$',pathlib.Path(f'runtime/freestanding/{f}.def').read_text(),re.M))
 actual=set(re.findall(r'<none>\s+[0-9a-f]+\s+(\S+)',s))
 assert expected==actual,(expected,actual)
-print('PE32 x86 DLL; all 18 imports verified; no external CRT')
+print('PE32 x86 DLL; all declared imports verified; no external CRT')
 PY
 cp "$b/Hudimizer.asi" dist/Hudimizer.asi
 sha256sum dist/Hudimizer.asi

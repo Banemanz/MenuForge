@@ -313,7 +313,14 @@ func serve(browser string, listener net.Listener, token string, stop chan struct
 		}
 		result := map[string]any{"verified": imp.Verified, "new_game_import": v.Verified, "assets": imp.Assets, "warnings": imp.Warnings, "exe_sha256": imp.ExeHash}
 		if v.Verified {
-			result["theme"] = applyNativeBackgrounds(applyText(referenceTheme(), imp.Text), imp.Assets)
+			t := applyNativeBackgrounds(applyText(referenceTheme(), imp.Text), imp.Assets)
+			if stock, err := applyStockAppearance(t, imp); err == nil {
+				t = stock
+				result["warnings"] = append(append([]string{}, imp.Warnings...), "Original bitmap fonts reconstructed from your game; layout and overlays are still approximate.")
+			} else {
+				result["warnings"] = append(append([]string{}, imp.Warnings...), "Stock font reconstruction unavailable: "+err.Error())
+			}
+			result["theme"] = t
 		}
 		if v.Text != nil {
 			result["text"] = v.Text
@@ -338,6 +345,7 @@ func serve(browser string, listener net.Listener, token string, stop chan struct
 		}
 		http.NotFound(w, r)
 	})
+	var lastExport string
 	mux.HandleFunc(root+"api/export", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "POST" {
 			http.Error(w, "POST only", 405)
@@ -384,6 +392,9 @@ func serve(browser string, listener net.Listener, token string, stop chan struct
 			fail(w, e)
 			return
 		}
+		mu.Lock()
+		lastExport = path
+		mu.Unlock()
 		if runtime.GOOS == "windows" {
 			if exe, err := os.Executable(); err == nil {
 				if b, err := boundedFile(exe, 64<<20); err == nil {
@@ -395,6 +406,26 @@ func serve(browser string, listener net.Listener, token string, stop chan struct
 			}
 		}
 		jsonReply(w, map[string]any{"path": path, "pages": 44})
+	})
+	mux.HandleFunc(root+"api/reveal-export", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != "POST" {
+			http.Error(w, "POST only", 405)
+			return
+		}
+		mu.Lock()
+		p := lastExport
+		mu.Unlock()
+		if p == "" || runtime.GOOS != "windows" {
+			fail(w, errors.New("Open the exported path manually"))
+			return
+		}
+		cmd := exec.Command("explorer.exe", filepath.Dir(p))
+		if err := cmd.Start(); err != nil {
+			fail(w, err)
+			return
+		}
+		_ = cmd.Process.Release()
+		jsonReply(w, map[string]bool{"ok": true})
 	})
 	mux.HandleFunc(root+"api/quit", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "POST" {
