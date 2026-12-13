@@ -71,7 +71,7 @@ inline LiveRect scaleMapIcon(LiveRect r,u32 percent){
  return {cx+(r.x1-cx)*f,cy+(r.y1-cy)*f,cx+(r.x2-cx)*f,cy+(r.y2-cy)*f};
 }
 inline LiveRect resizeSegment(LiveRect r,u32 percent){float f=float(percent)*.01f;if(r.y1>r.y2)r.y2=r.y1+(r.y2-r.y1)*f;else r.y1=r.y2+(r.y1-r.y2)*f;return r;}
-inline View mapView(View v,const LiveStyle& s){View q{v.x+v.w*s.x*.0001f,v.y+v.h*s.y*.0001f,v.w*s.w*.0001f,v.h*s.h*.0001f};if(q.w*v.h>q.h*v.w){float w=q.h*v.w/v.h;q.x+=(q.w-w)*.5f;q.w=w;}else{float h=q.w*v.h/v.w;q.y+=(q.h-h)*.5f;q.h=h;}return q;}
+inline View mapView(View v,const LiveStyle& s,bool stretch=false){View q{v.x+v.w*s.x*.0001f,v.y+v.h*s.y*.0001f,v.w*s.w*.0001f,v.h*s.h*.0001f};if(stretch)return q;if(q.w*v.h>q.h*v.w){float w=q.h*v.w/v.h;q.x+=(q.w-w)*.5f;q.w=w;}else{float h=q.w*v.h/v.w;q.y+=(q.h-h)*.5f;q.h=h;}return q;}
 inline u32 fadeAlpha(u32 elapsed,u32 duration){u32 curve=duration>>16;duration&=65535;
  if(!duration||elapsed>=duration)return 255;
  u32 t=elapsed*255u/duration;

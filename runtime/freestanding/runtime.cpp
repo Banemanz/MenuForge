@@ -87,7 +87,7 @@ struct CursorGuard{bool owns=false;void* m;explicit CursorGuard(void* self):m(se
 bool loadText(u32 p){if(!textEnabled||p>=44)return false;if(textPage==p)return textPixels!=nullptr;clearText();textPage=p;wchar_t fn[260];u32 n=0;u8* meta=nullptr;if(path(fn,L"text.hat",p))meta=readfile(fn,16384,n);bool ok=meta&&readTextAtlas(meta,n,p,textAtlasData);freebuf(meta);if(!ok)return false;if(path(fn,L"text.txd",p))textPixels=readfile(fn,67109000,n);ok=textPixels&&atlasSurface(textAtlasData,textPixels,n,textSurface);if(!ok){freebuf(textPixels);textPixels=nullptr;detail("Hudimizer: invalid text atlas ","page",p);}return ok;}
 bool init(){wchar_t fn[260];u32 n;if(!path(fn,L"menu_table.bin"))return false;u8* data=readfile(fn,sizeof(kNativeTable),n);bool ok=data&&n==sizeof(kNativeTable)&&equalbytes(data,kNativeTable,n);if(!ok)detail("Hudimizer: workspace ","menu_table.bin size",n);freebuf(data);return ok;}
 bool workspaceOK(){if(!initialized){initialized=true;if(!init()){disabled=true;invalidate();debug("Hudimizer: workspace native table mismatch; use a complete exported hudimizer folder; vanilla retained\n");}}return !disabled;}
-void loadStyle(u32 p){if(p>=44||stylesRead[p])return;stylesRead[p]=true;wchar_t fn[260];u32 n=0;if(path(fn,L"style.hst",p)){u8* b=readfile(fn,144,n);if(b&&!readStyle(b,n,p,styles[p]))detail("Hudimizer: invalid style record ","page",p);freebuf(b);}if(path(fn,L"labels.hlt",p)){u8* b=readfile(fn,12+13*104,n);if(b&&!readLabels(b,n,p,labels[p]))detail("Hudimizer: invalid label record ","page",p);freebuf(b);}if(path(fn,L"widgets.hwr",p)){u8* b=readfile(fn,16+16*32,n);if(b&&!readWidgetLayout(b,n,p,widgetLayouts[p]))detail("Hudimizer: invalid widget layout ","page",p);freebuf(b);}}
+void loadStyle(u32 p){if(p>=44||stylesRead[p])return;stylesRead[p]=true;wchar_t fn[260];u32 n=0;if(path(fn,L"style.hst",p)){u8* b=readfile(fn,144,n);if(b&&!readStyle(b,n,p,styles[p]))detail("Hudimizer: invalid style record ","page",p);freebuf(b);}if(path(fn,L"labels.hlt",p)){u8* b=readfile(fn,12+13*104,n);if(b&&!readLabels(b,n,p,labels[p]))detail("Hudimizer: invalid label record ","page",p);freebuf(b);}if(path(fn,L"widgets.hwr",p)){u8* b=readfile(fn,16+18*32,n);if(b&&!readWidgetLayout(b,n,p,widgetLayouts[p]))detail("Hudimizer: invalid widget layout ","page",p);freebuf(b);}}
 void loadScene(u32 p,u32 layer,const u8* meta,u32 ms){
  if((layer!=0&&layer!=2)||p==7||p==33)return;
  wchar_t fn[260];u32 n=0;
@@ -256,15 +256,15 @@ void __cdecl mapLegendRowHook(int x,int y,int id){
  if(mapAppearance&&legendWindowInstalled&&legendRowsInstalled&&legendShift.valid){x+=legendShift.x;y+=legendShift.y;}
  ((void(__cdecl*)(int,int,int))0x5828A0)(x,y,id);
 }
-void captureSpecial(void* m,u32 p,NativeContent native){if(field<u8>(m,0x15d)!=p||!mapEnabled||mapCaptureFailed[p==38]||disabled||!preview||!active(m)||!workspaceOK()||!(p==5?mapInputInstalled:keyInputInstalled)||!compatible(menuTable(),p)){native(m);return;}loadStyle(p);auto& style=styles[p];auto& box=widgetLayouts[p].box[14];if((p==5&&!style.map)||(p==38&&!box.placed())||!load(p,3)){native(m);return;}Com* d=getDevice();auto pr=probe(d);if(pr.error||pr.viewport.X||pr.viewport.Y||pr.viewport.Width!=*(u32*)0xC17044||pr.viewport.Height!=*(u32*)0xC17048){native(m);return;}View v{0,0,float(pr.viewport.Width),float(pr.viewport.Height)};View dest=p==5?mapView(v,style):fitViewport(v,box.rect(v));if(!(dest.w>0&&dest.h>0)){native(m);return;}((Flush)0x71A210)();DrawStatus textStatus{};FrameTexture tf{};if(loadText(p))tf=textCache.acquire(d,textSurface,&textStatus,cacheEnabled);auto result=captureMap(d,pr.viewport,dest,[&](){capturedOrder.n=0;
+void captureSpecial(void* m,u32 p,NativeContent native){if(field<u8>(m,0x15d)!=p||!mapEnabled||mapCaptureFailed[p==38]||disabled||!preview||!active(m)||!workspaceOK()||!(p==5?mapInputInstalled:keyInputInstalled)||!compatible(menuTable(),p)){native(m);return;}loadStyle(p);auto& style=styles[p];auto& box=widgetLayouts[p].box[14];if((p==5&&!style.map)||(p==38&&!box.placed())||!load(p,3)){native(m);return;}Com* d=getDevice();auto pr=probe(d);if(pr.error||pr.viewport.X||pr.viewport.Y||pr.viewport.Width!=*(u32*)0xC17044||pr.viewport.Height!=*(u32*)0xC17048){native(m);return;}View v{0,0,float(pr.viewport.Width),float(pr.viewport.Height)};View dest=p==5?mapView(v,style,widgetLayouts[p].effects.stretch()):fitViewport(v,box.rect(v));if(!(dest.w>0&&dest.h>0)){native(m);return;}((Flush)0x71A210)();DrawStatus textStatus{};FrameTexture tf{};if(loadText(p))tf=textCache.acquire(d,textSurface,&textStatus,cacheEnabled);auto result=captureMap(d,pr.viewport,dest,[&](){capturedOrder.n=0;
  if(p==38&&tf.texture)capturedOrder.build(textAtlasData,field<u8>(m,0xb7),field<u8>(m,0xd0)!=0);
  ScopedPointer ptr(m,v,dest,&capturedOrder);specialText.active=tf.texture!=nullptr;specialText.bounds=v;specialText.count=0;textQueue=specialText.active;textBatch.reset();{ScopedMapAppearance appearance(m,p==5?&style:nullptr);native(m);}specialText.active=false;textQueue=false;((Flush)0x71A210)();if(tf.texture&&!drawTextBatch(d,tf.texture,textBatch,&textStatus)&&!textStatus.restoreFailed)fallbackSpecialText();},&specialTexture,p==5&&style.mapBackground?style.mapBackground:(box.color?box.color:0xff16191du));tf.finish();if(textStatus.restoreFailed){disabled=true;reportHR("special text state restoration",textStatus.hr);}if(result.restoreFailed){disabled=true;reportHR("special target restoration",result.hr);return;}if(!result.invoked){native(m);return;}if(result.drawn&&specialTexture){specialCaptured=p;specialSource=v;specialDest=dest;}else{mapCaptureFailed[p==38]=true;reportHR("special capture",result.hr);}}
 void __fastcall mapHook(void* m,void*){captureSpecial(m,5,(NativeContent)0x575130);}
 void __fastcall controlHook(void* m,void*){captureSpecial(m,38,(NativeContent)0x57F300);}
 bool finishSpecial(void* m,u32 p){if(specialCaptured!=p||!specialTexture)return false;Com* d=getDevice();if(!d)return false;((Flush)0x71A210)();DrawStatus st{};auto f=textureCache.acquire(d,surface,&st,cacheEnabled);bool mouse=field<u8>(m,0xb8)!=0;int mx=mouse?field<int>(m,0xbc):-1,my=mouse?field<int>(m,0xc0):-1;int selected=p==5&&hit(surface,specialSource,float(mx),float(my),1)==0?0:-1;bool ok=f.texture&&draw(d,f.texture,specialSource,surface,selected,mx,my,&st,styles[p].selection);f.finish();Surface panel{};panel.w=u32(specialSource.w);panel.h=u32(specialSource.h);PanelBand bands[30];u32 count=p==38?capturedOrder.slices(bands):0;
- if(ok)ok=draw(d,specialTexture,specialDest,panel,-1,mx,my,&st,0xffffcc66,255,nullptr,nullptr,0,0,bands,count);if(!ok){reportHR(st.stage?st.stage:"special composition",st.hr);if(!st.restoreFailed){DrawStatus fallback{};draw(d,specialTexture,specialSource,panel,-1,-1,-1,&fallback);if(fallback.restoreFailed)disabled=true;}else disabled=true;mapCaptureFailed[p==38]=true;hide();return false;}if(p==38)shownOrder=capturedOrder;specialShown={p,GetTickCount(),specialSource,specialDest};visible=p;visibleRows=false;presentedMask=p==5?1:0;presentedDynamic=false;view=specialSource;stamp=GetTickCount();if(lastPresented!=p)detail("Hudimizer: special viewport rendered ","page",p);lastPresented=p;return true;}
+ if(ok)ok=draw(d,specialTexture,specialDest,panel,-1,mx,my,&st,0xffffcc66,255,nullptr,nullptr,0,0,bands,count,0,0,1,nullptr,{}, {},{},nullptr,p==5?&widgetLayouts[p].effects:nullptr);if(st.effectsUnavailable)report("Hudimizer: map postprocess shader unavailable; opaque fallback\n");if(!ok){reportHR(st.stage?st.stage:"special composition",st.hr);if(!st.restoreFailed){DrawStatus fallback{};draw(d,specialTexture,specialSource,panel,-1,-1,-1,&fallback);if(fallback.restoreFailed)disabled=true;}else disabled=true;mapCaptureFailed[p==38]=true;hide();return false;}if(p==38)shownOrder=capturedOrder;specialShown={p,GetTickCount(),specialSource,specialDest};visible=p;visibleRows=false;presentedMask=p==5?1:0;presentedDynamic=false;view=specialSource;stamp=GetTickCount();if(lastPresented!=p)detail("Hudimizer: special viewport rendered ","page",p);lastPresented=p;return true;}
 MapDot currentOverviewDot(u32 p,const LiveStyle& style,View v,View area={}){
- if(p!=41||!(style.overviewFlags&1)||!style.overviewSize||!mapEnabled)return {};
+ if((p!=41&&area.w<=0)||!(style.overviewFlags&1)||!style.overviewSize||!mapEnabled)return {};
  // The supplied Hoodlum dump proves the hidden output pointer ABI and entry bytes.
  const u8 sig[]={0x8b,0x44,0x24,0x08,0x33,0xd2,0x3b,0xc2};
  if(!readable(0x56e010,sizeof(sig))||!equalbytes((void*)0x56e010,sig,sizeof(sig))||
@@ -276,7 +276,7 @@ MapDot currentOverviewDot(u32 p,const LiveStyle& style,View v,View area={}){
  return mapOverviewDot(surface,v,pos[0],pos[1],style.overviewSize,style.overviewColor,style.overviewBorder,(style.overviewFlags&8)!=0,style.overviewZoom,style.overviewPanX,style.overviewPanY);
 }
 MapDot currentWaypointDot(u32 p,const LiveStyle& style,View v,View area={}){
- if(p!=41||!(style.overviewFlags&2)||!style.overviewSize||!mapEnabled)return {};
+ if((p!=41&&area.w<=0)||!(style.overviewFlags&2)||!style.overviewSize||!mapEnabled)return {};
  // Native map input stores the CRadar handle, then assigns sprite 41 (CODEWAY).
  const u8 sig[]={0x89,0x46,0x2c,0xe8,0x8e,0xc7,0x00,0x00};
  const u8 traceSig[]={0xa0,0x15,0x87,0xba,0x00,0x53,0x56};
@@ -295,7 +295,7 @@ MapDot currentWaypointDot(u32 p,const LiveStyle& style,View v,View area={}){
  return mapOverviewDot(surface,v,x,y,style.overviewSize,style.overviewWaypointColor,style.overviewBorder,(style.overviewFlags&8)!=0,style.overviewZoom,style.overviewPanX,style.overviewPanY);
 }
 const MapDotList* currentOverviewBlips(u32 p,const LiveStyle& style,View v,View area={}){
- if(p!=41||!(style.overviewFlags&4)||!mapEnabled)return nullptr;
+ if((p!=41&&area.w<=0)||!(style.overviewFlags&4)||!mapEnabled)return nullptr;
  // Guard the original DrawBlips trace loop and native visibility predicates.
  const u8 traceSig[]={0xbf,0x14,0x87,0xba,0x00,0xeb,0x03};
  const u8 displaySig[]={0xe9,0xfb,0x44,0xe8,0xff};
@@ -348,11 +348,11 @@ Com* nativePreviewTexture(Com* d){
  Com* owner=nullptr;HRESULT hr=call(t,3,&owner);bool same=!failed(hr)&&owner==d;release(owner);
  return same?t:nullptr;
 }
-void drawPausePreview(Com* d,View v,u32 alpha,const WidgetBox& box){
+void drawPausePreview(Com* d,u32 p,View v,u32 alpha,const WidgetBox& box,const MapEffects& effects){
  if(!mapEnabled||!box.placed())return;
  View r=box.rect(v);float side=r.w<r.h?r.w:r.h;
  if(side<8)return;
- r={r.x+(r.w-side)*.5f,r.y+(r.h-side)*.5f,side,side};
+ if(!effects.stretch())r={r.x+(r.w-side)*.5f,r.y+(r.h-side)*.5f,side,side};
  // An independent decorative widget cannot cover a native action rectangle.
  for(u32 i=0;i<surface.count;i++){auto q=surface.regions[i];float l=v.x+q.l*v.w/surface.w,t=v.y+q.t*v.h/surface.h,rr=v.x+q.r*v.w/surface.w,b=v.y+q.b*v.h/surface.h;if(r.x<rr&&l<r.x+r.w&&r.y<b&&t<r.y+r.h)return;}
  auto* tex=nativePreviewTexture(d);if(!tex){report("Hudimizer: native pause map preview texture unavailable; widget omitted\n");return;}
@@ -360,7 +360,8 @@ void drawPausePreview(Com* d,View v,u32 alpha,const WidgetBox& box){
  Surface panel{};panel.page=41;panel.w=panel.h=1;
  DrawStatus status{};
  // Native map image is opaque. Fade through black with the page, not vanilla.
- bool ok=draw(d,tex,r,panel,-1,-1,-1,&status,0xffffffff,alpha,nullptr,nullptr,0,0,nullptr,0,0,0,1,nullptr,{},alpha==255?currentOverviewDot(41,style,v,r):MapDot{},alpha==255?currentWaypointDot(41,style,v,r):MapDot{},alpha==255?currentOverviewBlips(41,style,v,r):nullptr);
+ bool ok=draw(d,tex,r,panel,-1,-1,-1,&status,0xffffffff,alpha,nullptr,nullptr,0,0,nullptr,0,0,0,1,nullptr,{},alpha==255?currentOverviewDot(p,style,v,r):MapDot{},alpha==255?currentWaypointDot(p,style,v,r):MapDot{},alpha==255?currentOverviewBlips(p,style,v,r):nullptr,&effects);
+ if(status.effectsUnavailable)report("Hudimizer: map postprocess shader unavailable; opaque fallback\n");
  if(!ok){reportHR(status.stage?status.stage:"pause map preview",status.hr);if(status.restoreFailed)disabled=true;}
 }
 char __fastcall drawHook(void* m,void*){OSCursorFrame os(m);cursorFrame.custom=false;CursorGuard cursor(m);release(specialTexture);specialTexture=nullptr;specialCaptured=44;rows.page=44;rows.collecting=false;if((u32)m==manager&&!disabled)toggle();char result=((Draw)drawAddr)(m);if(disabled||(u32)m!=manager){release(specialTexture);specialTexture=nullptr;invalidate();return result;}u32 p=field<u8>(m,0x15d);if(p!=lastVisit){lastVisit=p;detail("Hudimizer: visit ","page",p);}if(specialTexture){bool ok=finishSpecial(m,p);release(specialTexture);specialTexture=nullptr;if(ok){cursorFrame.custom=true;return result;}}specialShown.clear();bool dynamic=p==33||p==7;RowPlan plan{};u32 required=p<44?kNativeHitSlots[p]:0;bool planned=!dynamic;if(dynamic&&loaded==p&&loadedBackground==2){loadStyle(p);planned=prepareDynamic(p,plan);if(planned)required=plan.mask;}bool useRows=rowEligible(m,p)&&planned&&rows.complete(p,required)&&(p!=3||radio.complete())&&((p!=0&&p!=2)||panel.complete(p))&&loaded==p&&loadedBackground==2&&readable(fontState,fontBytes);if(useRows&&dynamic&&!composeDynamic(p,plan)){useRows=false;report("Hudimizer: dynamic page composition failed; native retained\n");}if((!eligible(m,p)&&!useRows)||!preview){if(rowPage(p)&&rows.page==p&&lastRowFallback!=p){lastRowFallback=p;detail("Hudimizer: live capture incomplete; native retained ","page",p);detail("Hudimizer: capture ","label mask",rows.labels);detail("Hudimizer: capture ","row count",u32(rows.row+1));detail("Hudimizer: capture ","invalid",rows.bad?1:0);}hide();lastPresented=44;return result;}lastBackground=44;
@@ -388,7 +389,7 @@ char __fastcall drawHook(void* m,void*){OSCursorFrame os(m);cursorFrame.custom=f
  View uv=back.texture?scene.spec.crop(elapsed-(useRows?0:(appearance.fade&65535))):View{};
  bool ok=frame.texture&&draw(d,frame.texture,v,surface,selected,mouse?field<int>(m,0xbc):-1,mouse?field<int>(m,0xc0):-1,&status,accent,alpha,useRows?rows.bars:nullptr,useRows?rows.segments:nullptr,styles[p].fill,styles[p].empty,nullptr,0,appearance.marker,appearance.focusTint,progress,back.texture,uv,alpha==255&&!useRows?currentOverviewDot(p,appearance,v):MapDot{},alpha==255&&!useRows?currentWaypointDot(p,appearance,v):MapDot{},alpha==255&&!useRows?currentOverviewBlips(p,appearance,v):nullptr);frame.finish();back.finish();
  if(!ok){reportHR(status.stage?status.stage:"D3D9 upload/draw failed",status.hr);if(status.restoreFailed){disabled=true;debug("Hudimizer: state restoration failed; custom rendering disabled until restart\n");}invalidate();return result;}
- if(p==41&&!useRows)drawPausePreview(d,v,alpha,widgetLayouts[41].box[15]);
+ if(previewPage(p)&&!useRows)drawPausePreview(d,p,v,alpha,widgetLayouts[p].box[15],widgetLayouts[p].effects);
  if(useRows){replayRows(d,v);lastRowFallback=44;}else if(textPage!=p)clearText();if(p!=3){radioTargets.clear();radioClick.clear();}if(visible!=p||visibleRows!=useRows){if(useRows)detail("Hudimizer: live rows rendered ","page",p);debug(!cacheEnabled?"Hudimizer: transient upload mode\n":textureCache.managed?"Hudimizer: managed page cache\n":"Hudimizer: system-memory page cache\n");char msg[]="Hudimizer: page 00: custom page rendered\n";msg[16]=char('0'+p/10);msg[17]=char('0'+p%10);debug(msg);lastMsg=nullptr;}visible=p;visibleRows=useRows;presentedMask=useRows?required:mask(p);presentedDynamic=useRows&&dynamic;if(presentedDynamic){auto* t=livePage(p);if(t)copybytes(presentedPage,t,226);else hide();}stamp=GetTickCount();view=v;pointer.selected=selected;cursorFrame.custom=true;return result;}
 // UserInput first performs its stock Y-band hover scan, then direct mouse
 // slider dispatch, and only afterwards calls ProcessUserInput. Scope ownership

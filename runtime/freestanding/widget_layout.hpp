@@ -1,19 +1,21 @@
 #pragma once
+#include "map_effects.hpp"
+inline bool previewPage(u32 p){switch(p){case 1:case 6:case 15:case 19:case 22:case 23:case 24:case 25:case 28:case 29:case 30:case 32:case 34:case 35:case 37:case 41:return true;default:return false;}}
 // HWR1: presentation-only record, never contains an action, pointer or address.
 struct WidgetBox{u32 x=0,y=0,w=0,h=0,color=0,font=0,scale=0,reserved=0;
  bool placed()const{return w&&h;}
  View rect(View v)const{return {v.x+v.w*x*.0001f,v.y+v.h*y*.0001f,v.w*w*.0001f,v.h*h*.0001f};}
 };
-struct WidgetLayout{WidgetBox box[16]{};};
+struct WidgetLayout{WidgetBox box[16]{};MapEffects effects{};};
 inline bool readWidgetLayout(const u8* b,u32 n,u32 p,WidgetLayout& out){
- if(!b||p>=44||n<16||rd(b+4)!=p||rd(b+12))return false;u32 count=rd(b+8);if(!((count==14&&rd(b)==0x31525748)||(count==15&&rd(b)==0x32525748)||(count==16&&p==41&&rd(b)==0x33525748))||n!=16+count*32)return false;
- WidgetLayout s{};for(u32 i=0;i<count;i++){auto& q=s.box[i];const u8* a=b+16+i*32;q={rd(a),rd(a+4),rd(a+8),rd(a+12),rd(a+16),rd(a+20),rd(a+24),rd(a+28)};
+ if(!b||p>=44||n<16||rd(b+4)!=p||rd(b+12))return false;u32 count=rd(b+8);if(!((count==14&&rd(b)==0x31525748)||(count==15&&rd(b)==0x32525748)||(count==16&&previewPage(p)&&rd(b)==0x33525748)||(count==17&&(previewPage(p)||p==5)&&rd(b)==0x34525748)||(count==18&&(previewPage(p)||p==5)&&rd(b)==0x35525748))||n!=16+count*32)return false;
+ WidgetLayout s{};for(u32 i=0;i<count&&i<16;i++){auto& q=s.box[i];const u8* a=b+16+i*32;q={rd(a),rd(a+4),rd(a+8),rd(a+12),rd(a+16),rd(a+20),rd(a+24),rd(a+28)};
  if(q.x>10000||q.y>10000||q.w>10000||q.h>10000||q.x+q.w>10000||q.y+q.h>10000||((q.w==0)!=(q.h==0))||(i!=15&&q.reserved)||q.font>4||(q.scale&&(q.scale<50||q.scale>150))||(q.color&&(q.color>>24)!=255))return false;
  if(i==13&&(p!=3&&(q.placed()||q.color||q.font||q.scale)))return false;
  if(i==14&&p!=0&&p!=2&&p!=33&&p!=5&&p!=38&&(q.placed()||q.color||q.font||q.scale))return false;
- if(i==15&&(!q.placed()||q.w<500||q.h<500||q.font||q.scale||q.reserved>7||!q.color))return false;
+ if(i==15){if(p==5){if(q.x||q.y||q.w||q.h||q.color||q.font||q.scale||q.reserved)return false;}else if(!q.placed()||q.w<500||q.h<500||q.font||q.scale||q.reserved>7||!q.color)return false;}
  if(i<12&&!kNativeTable[p*226+10+i*18]&&(q.placed()||q.color||q.font||q.scale))return false;
- }out=s;return true;
+ }if(count>=17){const u8* a=b+528;s.effects={rd(a),rd(a+4),rd(a+8),rd(a+12),rd(a+16),rd(a+20),rd(a+24),rd(a+28)};if(count==18){s.effects.replacement=rd(b+560);for(u32 j=564;j<592;j+=4)if(rd(b+j))return false;if(!(s.effects.flags&4))return false;}else if(s.effects.flags&4)return false;if(!s.effects.valid())return false;}out=s;return true;
 }
 struct RadioSprite{void* self;float x,y,w,h;u32 color;};
 // Maximize square logo size, then prefer the grid with fewer vacant cells.
