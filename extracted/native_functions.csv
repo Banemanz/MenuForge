@@ -1,0 +1,64 @@
+address,symbol,source,proc_seen
+0x0053E530,RenderMenus(void),Hoodlum symbol list + IDA procedure header,True
+0x0053E770,FrontendIdle(void),Hoodlum symbol list + IDA procedure header,True
+0x00572EC0,CMenuManager::LoadAllTextures((void)),Hoodlum symbol list + IDA procedure header,True
+0x005730A0,CMenuManager::SwapTexturesRound(uchar),Hoodlum symbol list + IDA procedure header,True
+0x00573260,CMenuManager::InitialiseChangedLanguageSettings(void),Hoodlum symbol list + IDA procedure header,True
+0x00573330,CMenuManager::DoSettingsBeforeStartingAGame(void),Hoodlum symbol list + IDA procedure header,True
+0x005733E0,CMenuManager::StretchX(float),Hoodlum symbol list + IDA procedure header,True
+0x00573410,CMenuManager::StretchY(float),Hoodlum symbol list + IDA procedure header,True
+0x00573440,CMenuManager::CheckSliderMovement(signed char),Hoodlum symbol list + IDA procedure header,True
+0x00573680,CMenuManager::SwitchToNewScreen(signed char),Hoodlum symbol list + IDA procedure header,True
+0x00573840,CMenuManager::CheckFrontEndUpInput(void),Hoodlum symbol list + IDA procedure header,True
+0x005738B0,CMenuManager::CheckFrontEndDownInput(void),Hoodlum symbol list + IDA procedure header,True
+0x00573920,CMenuManager::CheckFrontEndLeftInput(void),Hoodlum symbol list + IDA procedure header,True
+0x00573990,CMenuManager::CheckFrontEndRightInput(void),Hoodlum symbol list + IDA procedure header,True
+0x00573A00,CMenuManager::ScrollRadioStations(signed char),Hoodlum symbol list + IDA procedure header,True
+0x00573A60,CMenuManager::SetFrontEndRenderStates(void),Hoodlum symbol list + IDA procedure header,True
+0x00573AE0,CMenuManager::SetDefaultPreferences(signed char),Hoodlum symbol list + IDA procedure header,True
+0x00573CD0,CMenuManager::HasLanguageChanged(void),Hoodlum symbol list + IDA procedure header,True
+0x00573CF0,CMenuManager::ProcessStreaming(uchar),Hoodlum symbol list + IDA procedure header,True
+0x00573E70,CMenuManager::GetNumberOfMenuOptions(void),Hoodlum symbol list + IDA procedure header,True
+0x00573EE0,"CMenuManager::DrawWindow(CRect const&,char *,uchar,CRGBA,uchar,uchar)",Hoodlum symbol list + IDA procedure header,True
+0x00574010,CMenuManager::SmallMessageScreen(char const*),Hoodlum symbol list + IDA procedure header,True
+0x00574350,CMenuManager::CMenuManager(void),Hoodlum symbol list + IDA procedure header,True
+0x005744D0,CMenuManager::Initialise(void),Hoodlum symbol list + IDA procedure header,True
+0x00574630,CMenuManager::UnloadTextures(void),Hoodlum symbol list + IDA procedure header,True
+0x005746F0,CMenuManager::PrintRadioStationList(void),Hoodlum symbol list + IDA procedure header,True
+0x00574900,CMenuManager::PrintStats(void),Hoodlum symbol list + IDA procedure header,True
+0x00575130,CMenuManager::PrintMap(void),Hoodlum symbol list + IDA procedure header,True
+0x00576320,CMenuManager::PrintBriefs(void),Hoodlum symbol list + IDA procedure header,True
+0x00576860,"CMenuManager::DisplaySlider(float,float,float,float,float,float,int)",Hoodlum symbol list + IDA procedure header,True
+0x00576AE0,"CMenuManager::JumpToGenericMessageScreen(signed char,char const*,char const*)",Hoodlum symbol list + IDA procedure header,True
+0x00576B70,CMenuManager__CheckForMenuClosing,Hoodlum symbol list + IDA procedure header,True
+0x00576FE0,"CMenuManager::ProcessMenuOptions(signed char,uchar *,uchar)",Hoodlum symbol list + IDA procedure header,True
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",Hoodlum symbol list + IDA procedure header,True
+0x00578D60,CMenuManager::ProcessFileActions(void),Hoodlum symbol list + IDA procedure header,True
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",Hoodlum symbol list + IDA procedure header,True
+0x00579330,"CMenuManager::MessageScreen(char const*,bool,bool)",Hoodlum symbol list + IDA procedure header,True
+0x00579440,CMenuManager::~CMenuManager(),Hoodlum symbol list + IDA procedure header,True
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),Hoodlum symbol list + IDA procedure header,True
+0x0057B440,CMenuManager::Process(void),Hoodlum symbol list + IDA procedure header,True
+0x0057B480,"CMenuManager::ProcessUserInput(uchar,uchar,uchar,uchar,signed char)",Hoodlum symbol list + IDA procedure header,True
+0x0057B750,CMenuManager::DrawBackground(void),Hoodlum symbol list + IDA procedure header,True
+0x0057C290,CMenuManager::DrawFrontEnd(void),Hoodlum symbol list + IDA procedure header,True
+0x0057C490,CMenuManager::SaveLoadFileError_SetUpErrorScreen(void),Hoodlum symbol list + IDA procedure header,True
+0x0057C4F0,"CMenuManager::CheckHover(int,int,int,int)",Hoodlum symbol list + IDA procedure header,True
+0x0057C520,CMenuManager::CentreMousePointer(void),Hoodlum symbol list + IDA procedure header,True
+0x0057C660,CMenuManager::SaveSettings(void),Hoodlum symbol list + IDA procedure header,True
+0x0057C8F0,CMenuManager::LoadSettings(void),Hoodlum symbol list + IDA procedure header,True
+0x0057CD10,CMenuManager::SetHelperText(int),Hoodlum symbol list + IDA procedure header,True
+0x0057CD30,CMenuManager::ResetHelperText(void),Hoodlum symbol list + IDA procedure header,True
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",Hoodlum symbol list + IDA procedure header,True
+0x0057D520,CMenuManager::ProcessMissionPackNewGame(void),Hoodlum symbol list + IDA procedure header,True
+0x0057D720,CMenuManager::CheckMissionPackValidMenu(void),Hoodlum symbol list + IDA procedure header,True
+0x0057D860,CMenuManager::DrawQuitGameScreen(void),Hoodlum symbol list + IDA procedure header,True
+0x0057D8D0,CMenuManager::DrawContollerScreenExtraText(int),Hoodlum symbol list + IDA procedure header,True
+0x0057DB20,CMenuManager::CheckCodesForControls(int),Hoodlum symbol list + IDA procedure header,True
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),Hoodlum symbol list + IDA procedure header,True
+0x0057E240,CMenuManager::DisplayHelperText(char *),Hoodlum symbol list + IDA procedure header,True
+0x0057E4D0,CMenuManager::CheckRedefineControlInput(void),Hoodlum symbol list + IDA procedure header,True
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",Hoodlum symbol list + IDA procedure header,True
+0x0057EF50,"CMenuManager::RedefineScreenUserInput(uchar *,uchar *)",Hoodlum symbol list + IDA procedure header,True
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),Hoodlum symbol list + IDA procedure header,True
+0x0057FD70,CMenuManager::UserInput(void),Hoodlum symbol list + IDA procedure header,True

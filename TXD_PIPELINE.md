@@ -1,0 +1,24 @@
+> **Current v0.10:** See UPDATE_v10.md and AGENTS.md first; this document also contains historical stage information.
+
+> Historical reference (v0.5 and earlier). For current v0.6 runtime and asset discovery, see RUNTIME.md and README.md.
+
+> Historical v0.4 technical reference. See README.md and ASSET_DISCOVERY.md for current v0.5 editor/import workflow.
+# v0.4 texture storage and evidence
+
+## Runtime contract
+`NN/menu.txd` is a private PC RenderWare 3.6 texture dictionary containing one `page_NN` texture. `NN/layout.sfm` is the exact 24-byte SAFR header (magic changed to SFM1) and 20-byte region records only; no pixels. `manifest.json` has version 2 and SHA256 for TXD, layout and pixels; build auditing only, not runtime authentication. The actual game must still validate the native page, context and availability before dispatch. Runtime accepts only the one-texture generated profile. `tools/txd.py` supports up to 64 textures for authoring. No monolithic runtime menu.txd option yet. Per-page is the deliberate default for lazy loading and bounded residency. Texture names are page-specific to reject accidental cross-page loads. For actual texture sharing/atlases and live widgets the next version must extend the format without compromising immutable action bindings.
+
+RW chunks use little-endian type, length, 0x1803FFFF library ID; root 0x16, struct 1 (count u16, device 2 u16), native 0x15 containing struct 1 and extension 3; dictionary ends with extension 3. Native payload 88 bytes fixed header, 4 bytes mip length, tightly packed BGRA. Platform 9, filter/addressing 0x3302, raster format 0x500 (8888), D3DFMT_A8R8G8B8=21, type 4, depth 32, one mip, flags 1. No lossy compression. C++ decoder bounds-checks chunks, exact sizes, version, dimensions, names, page, valid rectangle bounds, duplicate slots, native hit-slot masks. It accepts flags 0 or 1 and doesn't require a particular filter word. It rejects nonempty extensions and compressed/mipmapped runtime textures by design. Offline previews of stock textures have broader but not complete format support. TXD file size = pixel bytes + 168 bytes for this profile. No need to use RenderWare's global current texture dictionary, or replace original dictionary slots. Current D3D9 backend reads the private TXD through the portable decoder and stages into an A8R8G8B8 default-pool texture. No native game loader invoked yet. The host must manage device/reset and fallback.
+
+## Hoodlum evidence (user dump)
+Part04 `_rwD3D9NativeTextureRead` at 0x004CD820: 0x4CD835 selects struct chunk 1; 0x4CD84C/57 check decoded RW version 0x34000..0x36003; 0x4CD862/6A read 0x48 bytes texture header; 0x4CD87B verifies platform 9; 0x4CD886/8E read 0x10 bytes raster header; 0x4CD8A4 tests compression flag 8. Part18 `_RwTexDictionaryStreamRead` 0x00804C30; 0x804CCE..0x804CDB compares the dictionary device if nonzero; 0x804D0B searches native chunk 0x15, 0x804D49 indirect native texture reader call, 0x804D65 reads texture plugins, 0x804D77 adds texture to dictionary. Function list uses segment 0001 with base 0x401000. These observations confirm the layout, not actual acceptance of our generated files on a Windows RenderWare device.
+
+Part06 `LoadAllTextures` at 0x572EC0 references `MODELS\\FRONTEN1.TXD`, `MODELS/FRONTEN_pc.TXD`, `MODELS\\FRONTEN2.TXD` (the frontend must not modify these); `SwapTexturesRound` at 0x5730A0 references FRONTEN2/3. These are source extraction targets only. No patch installed.
+
+Secondary public format references: https://github.com/aap/librw/blob/master/src/d3d/d3d9.cpp (native texture stream read/write), https://github.com/aap/librw/blob/master/src/texture.cpp (dictionary streaming), https://github.com/FrannDzs/Magic.TXD (asset editor reference). Full repository clone unavailable due to container DNS/network restrictions; no third-party code bundled, and no external-tool compatibility claim. Implementation is our own small codec checked against the Hoodlum stream-reader instructions and public format documentation.
+
+## Gates before in-game testing
+1. Implement and compile a Windows x86 ASI with executable/signature checks and collision-safe frontend hooks; preserve native draw side effects and input state.
+2. Establish one device and native scene/presentation ownership with D3D9Ex, no second swapchain. Check reset and resource recovery, render state, missing theme fallback.
+3. Implement native action selection, navigation and dynamic data, verify offline state cases before replacing visible menu.
+4. Once first integrated build exists, do a narrowly scoped main/pause menu smoke test, then save/load, settings, controller, map, alt-tab and reset. For final vanilla fidelity, compare original vs replacement pixels at matching resolutions, locale and dynamic state. Current exact results only cover native table and compiler/loader pixel parity; no native visual parity asserted.

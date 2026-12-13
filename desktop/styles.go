@@ -1,0 +1,327 @@
+package main
+
+import (
+	"fmt"
+	"math"
+	"strconv"
+	"strings"
+)
+
+// Optional presentation extensions preserve schema-1 legacy workspaces byte-for-byte
+// when omitted. Native identities remain independent of these fields.
+type EntryStyle struct {
+	Gradient    string  `json:"gradient,omitempty"`
+	Angle       int     `json:"angle,omitempty"`
+	Weight      int     `json:"weight,omitempty"`
+	Italic      bool    `json:"italic,omitempty"`
+	Align       string  `json:"align,omitempty"`
+	Radius      float64 `json:"radius,omitempty"`
+	Tracking    float64 `json:"tracking,omitempty"`
+	Border      string  `json:"border,omitempty"`
+	BorderWidth float64 `json:"border_width,omitempty"`
+	NativeLabel bool    `json:"native_label,omitempty"`
+	NativeFont  int     `json:"native_font,omitempty"`
+	NativeScale int     `json:"native_scale,omitempty"`
+	NativeColor string  `json:"native_color,omitempty"`
+}
+type PageStyle struct {
+	Gradient    string   `json:"gradient,omitempty"`
+	Angle       int      `json:"angle,omitempty"`
+	ImageFit    string   `json:"image_fit,omitempty"`
+	ImageX      *float64 `json:"image_x,omitempty"`
+	ImageY      *float64 `json:"image_y,omitempty"`
+	TitleX      *float64 `json:"title_x,omitempty"`
+	TitleY      *float64 `json:"title_y,omitempty"`
+	TitleSize   float64  `json:"title_size,omitempty"`
+	TitleFont   string   `json:"title_font,omitempty"`
+	TitleWeight int      `json:"title_weight,omitempty"`
+	TitleItalic bool     `json:"title_italic,omitempty"`
+	Selection   string   `json:"selection,omitempty"`
+	FadeMS      int      `json:"fade_ms,omitempty"`
+	// Native fonts retain native glyph mapping and dynamic strings. 0=unchanged, 1..4=game style 0..3.
+	NativeFont   int    `json:"native_font,omitempty"`
+	NativeScale  int    `json:"native_scale,omitempty"`
+	NativeTint   string `json:"native_tint,omitempty"`
+	NativeTitle  bool   `json:"native_title,omitempty"`
+	BakedTitle   bool   `json:"baked_title,omitempty"`
+	PanelFill    string `json:"panel_fill,omitempty"`
+	SliderFill   string `json:"slider_fill,omitempty"`
+	SliderEmpty  string `json:"slider_empty,omitempty"`
+	SliderHeight int    `json:"slider_height,omitempty"`
+}
+type MapWidget struct {
+	X float64 `json:"x"`
+	Y float64 `json:"y"`
+	W float64 `json:"w"`
+	H float64 `json:"h"`
+	// Capture is explicitly experimental. Native input is retained at full size in mouse mode.
+	Enabled bool `json:"enabled"`
+}
+
+func optionalColor(s string) bool { return s == "" || colorRE.MatchString(s) }
+func oneOf(s string, a ...string) bool {
+	for _, x := range a {
+		if x == s {
+			return true
+		}
+	}
+	return false
+}
+func optNum(v *float64, lo, hi float64) bool { return v == nil || num(*v, lo, hi) }
+func weight(v int) bool                      { return v == 0 || (v >= 100 && v <= 900 && v%100 == 0) }
+func (s *EntryStyle) valid() bool {
+	return s == nil || (optionalColor(s.Gradient) && optionalColor(s.Border) && optionalColor(s.NativeColor) && s.NativeFont >= 0 && s.NativeFont <= 4 && (s.NativeScale == 0 || (s.NativeScale >= 50 && s.NativeScale <= 150)) && s.Angle >= 0 && s.Angle <= 360 && weight(s.Weight) && oneOf(s.Align, "", "left", "center", "right") && num(s.Radius, 0, 5) && num(s.Tracking, -.25, 1) && num(s.BorderWidth, 0, 1))
+}
+func (s *PageStyle) valid(fontData string) bool {
+	return s == nil || (optionalColor(s.PanelFill) && optionalColor(s.Gradient) && optionalColor(s.Selection) && optionalColor(s.NativeTint) && optionalColor(s.SliderFill) && optionalColor(s.SliderEmpty) && (s.SliderHeight == 0 || (s.SliderHeight >= 30 && s.SliderHeight <= 100)) && s.Angle >= 0 && s.Angle <= 360 && oneOf(s.ImageFit, "", "cover", "contain", "stretch") && optNum(s.ImageX, 0, 100) && optNum(s.ImageY, 0, 100) && optNum(s.TitleX, 0, 95) && optNum(s.TitleY, 0, 95) && (s.TitleSize == 0 || num(s.TitleSize, .5, 12)) && (s.TitleFont == "" || fonts[s.TitleFont] != "") && (s.TitleFont != "custom" || fontData != "") && weight(s.TitleWeight) && s.FadeMS >= 0 && s.FadeMS <= 1000 && s.NativeFont >= 0 && s.NativeFont <= 4 && (s.NativeScale == 0 || (s.NativeScale >= 75 && s.NativeScale <= 125)))
+}
+func (m *MapWidget) valid(p int) bool {
+	return m == nil || (p == 5 && num(m.X, 0, 80) && num(m.Y, 0, 80) && num(m.W, 20, 100) && num(m.H, 20, 100) && m.X+m.W <= 100.00001 && m.Y+m.H <= 100.00001)
+}
+func gradient(a, b string, angle int) string {
+	return fmt.Sprintf("linear-gradient(%ddeg,%s,%s)", angle, a, b)
+}
+func entryCSS(a VisualEntry) string {
+	s := a.Style
+	if s == nil {
+		return ""
+	}
+	var b strings.Builder
+	if s.Gradient != "" {
+		fmt.Fprintf(&b, "background:%s;", gradient(a.Fill, s.Gradient, s.Angle))
+	}
+	if s.Weight != 0 {
+		fmt.Fprintf(&b, "font-weight:%d;", s.Weight)
+	}
+	if s.Italic {
+		b.WriteString("font-style:italic;")
+	}
+	if s.Align != "" {
+		fmt.Fprintf(&b, "text-align:%s;", s.Align)
+	}
+	if s.Radius != 0 {
+		fmt.Fprintf(&b, "border-radius:%gcqw;", s.Radius)
+	}
+	if s.Tracking != 0 {
+		fmt.Fprintf(&b, "letter-spacing:%gcqw;", s.Tracking)
+	}
+	if s.Border != "" && s.BorderWidth > 0 {
+		fmt.Fprintf(&b, "box-shadow:inset 0 0 0 %gcqw %s;", s.BorderWidth, s.Border)
+	}
+	return b.String()
+}
+func pageStyleCSS(v VisualPage, imageURL string) string {
+	s := v.Style
+	if s == nil {
+		return ""
+	}
+	var b, t strings.Builder
+	if s.Gradient != "" {
+		g := gradient(v.Background, s.Gradient, s.Angle)
+		if imageURL != "" {
+			fmt.Fprintf(&b, "background-image:url(\"%s\"),%s;", imageURL, g)
+		} else {
+			fmt.Fprintf(&b, "background-image:%s;", g)
+		}
+	}
+	if s.ImageFit != "" {
+		fit := s.ImageFit
+		if fit == "stretch" {
+			fit = "100% 100%"
+		}
+		fmt.Fprintf(&b, "background-size:%s;", fit)
+	}
+	if s.ImageX != nil || s.ImageY != nil {
+		x, y := 50.0, 50.0
+		if s.ImageX != nil {
+			x = *s.ImageX
+		}
+		if s.ImageY != nil {
+			y = *s.ImageY
+		}
+		fmt.Fprintf(&b, "background-position:%g%% %g%%;", x, y)
+	}
+	if s.TitleX != nil {
+		fmt.Fprintf(&t, "left:%g%%;", *s.TitleX)
+	}
+	if s.TitleY != nil {
+		fmt.Fprintf(&t, "top:%g%%;", *s.TitleY)
+	}
+	if s.TitleSize != 0 {
+		fmt.Fprintf(&t, "font-size:%gcqw;", s.TitleSize)
+	}
+	if s.TitleFont != "" {
+		fmt.Fprintf(&t, "font-family:%s;", fonts[s.TitleFont])
+	}
+	if s.TitleWeight != 0 {
+		fmt.Fprintf(&t, "font-weight:%d;", s.TitleWeight)
+	}
+	if s.TitleItalic {
+		t.WriteString("font-style:italic;")
+	}
+	return ".stage{" + b.String() + "}.title{" + t.String() + "}\n"
+}
+
+// HST1 is a small verified runtime style record. No pointers or executable data.
+func styleRecord(p int, v VisualPage) []byte {
+	b := make([]byte, 64)
+	copy(b, "HST1")
+	le.PutUint32(b[4:], uint32(p))
+	s := v.Style
+	put := func(i int, n uint32) { le.PutUint32(b[i:], n) }
+	rgb := func(s string, fallback uint32) uint32 {
+		if s == "" {
+			return fallback
+		}
+		n, _ := strconv.ParseUint(s[1:], 16, 32)
+		return uint32(n)
+	}
+	put(8, 0xffffcc66)
+	put(20, 100)
+	put(24, 0xffffff)
+	put(56, 100)
+	if s != nil {
+		put(8, 0xff000000|rgb(s.Selection, 0xffcc66))
+		put(12, uint32(s.FadeMS))
+		if s.BakedTitle {
+			put(60, 1)
+		}
+		put(16, uint32(s.NativeFont))
+		if s.NativeScale != 0 {
+			put(20, uint32(s.NativeScale))
+		}
+		put(24, rgb(s.NativeTint, 0xffffff))
+		if s.SliderFill != "" {
+			put(48, 0xff000000|rgb(s.SliderFill, 0))
+		}
+		if s.SliderEmpty != "" {
+			put(52, 0xff000000|rgb(s.SliderEmpty, 0))
+		}
+		if s.SliderHeight != 0 {
+			put(56, uint32(s.SliderHeight))
+		}
+	}
+	if m := v.Map; m != nil && m.Enabled {
+		put(28, 1)
+		for i, f := range []float64{m.X, m.Y, m.W, m.H} {
+			put(32+i*4, uint32(math.Round(f*100)))
+		}
+	}
+	return b
+}
+
+// Native text uses the game's 8-bit glyph mapping. Never substitute GXT tokens,
+// non-ASCII text, embedded control codes or long strings into the native renderer.
+func safeNativeLabel(s string) bool {
+	if len(s) == 0 || len(s) > 95 {
+		return false
+	}
+	for _, c := range []byte(s) {
+		if c < 32 || c > 126 || c == '~' {
+			return false
+		}
+	}
+	return true
+}
+func labelRecord(p Page, v VisualPage) []byte {
+	b := make([]byte, 12)
+	copy(b, "HLT1")
+	le.PutUint32(b[4:], uint32(p.ID))
+	seen := map[string]bool{}
+	duplicates := map[string]bool{}
+	for _, e := range p.Entries {
+		if e.Action > 0 && e.Key != "" {
+			if seen[e.Key] {
+				duplicates[e.Key] = true
+			}
+			seen[e.Key] = true
+		}
+	}
+	if seen[p.Key] {
+		duplicates[p.Key] = true
+	}
+	seen = map[string]bool{}
+	add := func(key, label string) {
+		if key == "" || len(key) > 7 || !safeNativeLabel(label) || seen[key] || duplicates[key] || label == key {
+			return
+		}
+		seen[key] = true
+		row := make([]byte, 104)
+		copy(row, key)
+		copy(row[8:], label)
+		b = append(b, row...)
+	}
+	if v.Style != nil && v.Style.NativeTitle {
+		add(p.Key, v.Title)
+	}
+	for _, e := range p.Entries {
+		if e.Action == 0 {
+			continue
+		}
+		a := v.Entries[strconv.Itoa(e.Slot)]
+		if a.Style != nil && a.Style.NativeLabel {
+			add(e.Key, a.Label)
+		}
+	}
+	le.PutUint32(b[8:], uint32(len(seen)))
+	return b
+}
+
+func validateNativeLabels(p Page, v VisualPage) error {
+	counts := map[string]int{p.Key: 1}
+	for _, e := range p.Entries {
+		if e.Action != 0 {
+			counts[e.Key]++
+		}
+	}
+	check := func(k, s string) error {
+		if k == "" || len(k) > 7 || counts[k] != 1 || !safeNativeLabel(s) {
+			return fmt.Errorf("page %d: native label %q needs a unique GXT key and 1–95 plain ASCII characters (no ~ formatting)", p.ID, k)
+		}
+		return nil
+	}
+	if v.Style != nil && v.Style.NativeTitle {
+		if e := check(p.Key, v.Title); e != nil {
+			return e
+		}
+	}
+	for _, e := range p.Entries {
+		a := v.Entries[strconv.Itoa(e.Slot)]
+		if e.Action != 0 && a.Style != nil && a.Style.NativeLabel {
+			if err := check(e.Key, a.Label); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+func widgetKind(a int) string {
+	switch a {
+	case 1:
+		return "information"
+	case 27, 28, 29, 61, 62:
+		return "slider"
+	case 24, 25, 26, 30, 31, 33, 35, 43, 46, 47, 48, 49, 50, 51, 52, 59, 60, 64, 65:
+		return "toggle"
+	case 34, 32, 42, 44, 56, 58, 63:
+		return "choice"
+	case 13, 18:
+		return "save-slot"
+	case 21:
+		return "statistics"
+	case 2:
+		return "back"
+	default:
+		return "button"
+	}
+}
+func widgetRecords(p Page, v VisualPage) map[string]any {
+	rows := []map[string]any{}
+	for _, e := range p.Entries {
+		if e.Action == 0 {
+			continue
+		}
+		rows = append(rows, map[string]any{"slot": e.Slot, "action": e.Action, "gxt": e.Key, "kind": widgetKind(e.Action), "native_content": nativeBackground(p.ID)})
+	}
+	return map[string]any{"page": p.ID, "elements": rows, "map_widget": v.Map, "note": "Native values and input remain game-owned; metadata describes authoring elements, not simulated game state."}
+}

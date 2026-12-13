@@ -1,0 +1,18 @@
+{
+  "aScreens": {
+    "va": "0x8CE008",
+    "records": 44,
+    "stride": 226,
+    "entries_per_record": 12,
+    "entry_stride": 18
+  },
+  "FrontEndMenuManager": {
+    "va": "0xBA6748"
+  },
+  "sentinels": {
+    "SCREEN_GO_BACK": -2,
+    "SCREEN_NONE": -1,
+    "SCREEN_NOP": 0
+  },
+  "verification": "public references; not Hoodlum IDB verified"
+}

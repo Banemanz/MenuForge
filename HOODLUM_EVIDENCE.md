@@ -1,0 +1,47 @@
+> **Current v0.10:** See UPDATE_v10.md and AGENTS.md first; this document also contains historical stage information.
+
+> Historical reference (v0.5 and earlier). For current v0.6 runtime and asset discovery, see RUNTIME.md and README.md.
+
+# Primary evidence: Hoodlum frontend
+
+Source: supplied `SA IDB dump(3).zip`, textual IDA export; `safunctionlist(3).txt`, named symbol map. No assumptions of Compact binary parity. All addresses below are virtual addresses, not file offsets or automatically safe patch sites.
+
+## Data layout
+Part 21: `.data:008CE008 ; CMenuPage MenuPages[44]`. The listing exposes `m_szTitleName`, `m_nPrevMenu`, `m_nStartingButton`, and each button's action, name, type, target, padding, X, Y, alignment. Header 10 bytes, button 18 bytes, page 226 bytes. The independent byte and field extraction matches exactly. Zero coordinates remain zero; the drawing code must be audited for effective positions. Nonzero actions include informational labels and conditional entries, not necessarily selectable buttons.
+
+## Native dispatcher and state
+Parts 06/07 (addresses are direct instruction sites):
+
+| Site | Bytes / instruction | Interpretation |
+|---|---|---|
+| 00576FFC | `0F BE 96 5D 01 00 00` | Signed current page at manager +0x15D |
+| 00577003 | `8B 46 54` | 32-bit current entry at manager +0x54 |
+| 00577008 | `69 C9 E2 00 00 00` | Page stride 226 |
+| 0057700E | `8D 3C C0` | Selected entry times 9, then scaled by 2 |
+| 00577014 | `0F B6 B9 12 E0 8C 00` | Action byte at 0x8CE012 + page*226 + slot*18 |
+| 0057CD54 | `0F BE 86 5D 01 00 00` | PC dispatcher reads same page |
+| 0057CD5B | `8B 4E 54` | PC dispatcher reads same entry |
+| 00573683 | `8A 86 5D 01 00 00` | SwitchToNewScreen reads old page |
+| 00573689 | `88 86 5E 01 00 00` | Writes previous page to +0x15E |
+| 00573696 | `E8 95 96 00 00` | Calls ResetHelperText |
+
+These are structural confirmations, not a completed calling-convention or action-contract audit. `ProcessMenuOptions` also passes inputs to `ProcessPCMenuOptions` first; action ID alone is not sufficient for safe invocation. `ProcessUserInput` calls the dispatcher at 0057B66F and 0057B702, and CheckSliderMovement at 0057B70A. Prefer routing UI events into this native processing path after auditing the arguments and input gates. Do not reorder native slots or assume the static target field represents every transition.
+
+## Rendering and lifecycle boundaries
+- 0053E53E: `RenderMenus` tail-jumps to `DrawFrontEnd` (0057C290). Startup `FrontendIdle` calls the same function at 0053E82D. Both routes require coverage.
+- 0057C2C6: `DrawFrontEnd` writes manager +0x1AE9; at 0057C2CD calls `CAudioEngine::IsRadioRetuneInProgress`; may clear that field at 0057C2D6. It also handles initial-page state. Do not simply replace its entire body.
+- 0057C324: tail-jump to `DrawBackground` (0057B750), which also calls DrawStandardMenus. Audit other side effects before visual suppression.
+- 0057B440 `Process` calls streaming, input, file actions, D3D resource cleanup; 0057B477 tail-jumps to CheckForMenuClosing. Preserve native lifecycle.
+- Tail jumps are manually evidenced here and intentionally not included in the E8-only callsite CSV.
+
+## Next implementation
+Use native page/slot as persistent action identity; visual ordering, labels, positions, fonts and CSS independent. Inspect all draw-time conditionals, map and save dynamic providers, current input gates, frontend flags, original assets and video settings. Capture real runtime UI state and effective coordinates; then implement a validated adapter and retained layout renderer on existing D3D9/Ex device. Fail closed on mismatched binary or conflicting hooks. GTA-Reversed and Plugin-SDK are secondary naming/semantic guides, not proof of matching instructions or ABI.
+
+## v0.12 additional verified direct calls
+From Hoodlum assembly part 07: radio sprite draws 0x5747E3 and 0x5748F3 -> 0x7282C0; stats/brief routine calls 0x579541 and 0x57954A; stats text calls 0x574DC1, 0x574E4D, 0x5750BA, 0x57511B; brief text 0x5764E7; stat bar 0x574F54 -> 0x728640; brief indicator polygons 0x5766D9 and 0x576848 -> 0x7285B0. Runtime verifies expected call bytes before installing. Native font state snapshot 0xC71A60, 61 bytes, follows existing v11 evidence. Callsite verification does not establish real game replay correctness. See runtime/freestanding/runtime.cpp, panel.hpp, widget_layout.hpp.
+
+## v0.13 dynamic table and mission packs
+0x5798D4 `8A 88 12 E0 8C 00`, 0x57B4EF `38 9C 4A 12 E0 8C 00`, 0x57B586 `8A 81 12 E0 8C 00` are independent action-table accesses. Read operand minus 10 and require agreement. Confirmed in user dump part07. 0x579D1D/0x579D27 mission-pack conditional action mutation 11/20. Preserve source semantics, skip missing slots. Mod Loader source is secondary evidence of navigation insertion.
+
+## v0.14 special input
+Hoodlum part07: 0x58008D E8 3E 73 FF FF calls 0x5773D0 AdditionalOptionInput; 0x58006C E8 DF EE FF FF calls 0x57EF50 RedefineScreenUserInput. Both callees use ret 8. Input adapters preserve original arguments and return and temporarily inverse-map manager cursor +BC/+C0. Rendering callsites 0x57BA28 -> 0x575130 and 0x57BA66 -> 0x57F300 remain signature gated. CFont::SetOutlinePosition at 0x719590 (verified disassembly).

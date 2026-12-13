@@ -1,0 +1,13 @@
+{
+  "bytes": 9944,
+  "sha256": "2fdfcddd505ac2a9b92de3d9735faf6b1d7479933123b938fc868e2a646ef680",
+  "pages": 44,
+  "entries": 528,
+  "nonzero_actions": 169,
+  "root_functions": 63,
+  "root_proc_seen": 63,
+  "direct_calls": 1371,
+  "distinct_targets": 256,
+  "adjacent_named_symbols": 342,
+  "verification": "Independent IDA hex column and field directives match exactly. Code symbol base 0x401000 from IDA header. Direct E8 calls only; indirect/jump edges omitted. Root set derives exclusively from Hoodlum symbols. Public enum names in page JSON are annotations, not primary evidence."
+}

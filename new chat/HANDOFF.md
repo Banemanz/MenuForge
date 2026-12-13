@@ -1,0 +1,11 @@
+> **Current v0.9:** Read UPDATE_v09.md (in project root) first; it supersedes previous scope and validation.
+
+> **Current v0.8:** Read [UPDATE_v08.md](../UPDATE_v08.md) first. It supersedes the older browser, texture lifetime, optional page scope and validation descriptions.
+
+> **v0.7 update:** Read UPDATE_v07.md first. It supersedes earlier pure-device rejection, browser discovery, and test status. Use the freestanding compiled ASI; the legacy SDK runtime is historical.
+
+# v0.6b update
+Read CROSS_BUILD.md first. A real PE32 ASI now ships; its source is runtime/freestanding/runtime.cpp, core.hpp, win.hpp and d3d.hpp. Build-Linux.sh reproduces it without SDK. Keep the old SDK implementation as reference; do not silently diverge the two. See validation/linux-build.txt and pe-imports.txt. User uses Plugin-SDK 2025-10-25; no SDK dependency for this ASI. First limited in-game test now warranted, but not yet performed.
+
+# Hudimizer v0.6 handoff
+Read README.md, RUNTIME.md, SMOKE_TEST.md first. Older docs retain prior-stage details, superseded by these files. User wants independent drag/drop hudimizer workspace; never write back to stock exe/TXD/GXT. Primary authority: supplied Hoodlum assembly (105 parts) and safunct list, not Compact GTA-Reversed. Existing native table 9944 exact bytes, all 44 pages and 169 nonempty actions preserved; 3 pages enabled at runtime. Runtime source runtime/hudimizer.cpp, bridge.hpp, renderer/d3d9_surface.hpp. Windows one-click build unverified; portable test_bridge passes under ASan/UBSan. Editor Go sources desktop/, embedded web UI, Chromium compiler; private page TXDs and layout.sfm. Tests 12 Go, 16 Python, 44 C++ pixel comparisons. Original TXDs 23 decoded, not packaged. Native font atlas, overlays, dynamic widgets and renderer, custom map and save UI, animations, exact visuals and performance still pending. Next: successful x86 compile, scoped smoke test, use logs for compatibility, then native font/overlay reconstruction and dynamic widgets, retain data round-trip guarantees. Avoid introducing separate presenter. Original assets need read-only import from user's install. Old site/ and renderer/sample are historical reference fixtures, not runtime workspace.

@@ -1,0 +1,15 @@
+> **Current v0.10:** See UPDATE_v10.md and AGENTS.md first; this document also contains historical stage information.
+
+> **Current v0.9:** Read UPDATE_v09.md (in project root) first; it supersedes previous scope and validation.
+
+> **Current v0.8:** Read [UPDATE_v08.md](UPDATE_v08.md) first. It supersedes the older browser, texture lifetime, optional page scope and validation descriptions.
+
+> **v0.7 update:** Read UPDATE_v07.md first. It supersedes earlier pure-device rejection, browser discovery, and test status. Use the freestanding compiled ASI; the legacy SDK runtime is historical.
+
+# v0.6b — SDK-independent Linux cross-build
+
+The packaged `dist/Hudimizer.asi` is compiled from `runtime/freestanding/runtime.cpp`, NOT from the older SDK-based `runtime/hudimizer.cpp`. Both implementations target the same verified Hoodlum addresses and private TXD workspace; the older source and Visual Studio builder remain as a reference/alternative, not the source of the packaged DLL. Prefer the packaged ASI or `Build-Linux.sh` for reproducibility. No Plugin-SDK is required for this specific runtime. The user's 2025-10-25 Plugin-SDK remains the intended version for future SDK integrations.
+
+Linux requirements: clang++, clang-cl, lld-link, Python 3, GNU objdump. No download or Windows headers are needed. The small Win32 declarations and D3D9 COM slot definitions are local, with interfaces checked against Wine's public d3d9.h and d3d9types.h (https://github.com/wine-mirror/wine/tree/master/include). No Wine code is bundled. The import libraries are generated locally from DEF files and their short-import name type is set to UNDECORATE, so decorated x86 linker symbols resolve normal Windows exports. The final imports are verified after linking. No external CRT, D3D9 DLL import or Plugin-SDK runtime. No additional presenter. The freestanding path replaces std::filesystem/vector with bounded Win32 file reads and a single allocated page buffer. GPU resources remain transient. Win32 calls use stdcall, game methods retain thiscall, wrappers fastcall. No C++ exception handling; explicit failure paths retain vanilla rendering. ASI startup still assumes early loader initialization, no hot unload. Build uses no stack cookie or SafeSEH table, with ASLR/NX enabled.
+
+Validation: 44 exact pixel/region comparisons against v0.6 C++ decoder; 2,860 header/metadata mutation/truncation cases compared against reference (not all mutations necessarily invalid); 30,000 deterministic input events compare against original bridge; mock COM upload/pitch, quad/cursor/selection, failure restoration and release checks. ASan/UBSan on Linux. PE32 x86 and 18 undecorated imports verified. No Windows/Wine execution or GTA test available. This is a smoke-test candidate for three menus, not full frontend parity. Existing dynamic widgets, bitmap fonts, and vanilla reconstruction are still unfinished. No original game assets changed. Network DNS failed when trying to acquire MinGW; this alternative is deliberately dependency-free.

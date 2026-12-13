@@ -1,0 +1,1372 @@
+caller,caller_symbol,site,target,target_symbol
+0x0053E770,FrontendIdle(void),0x0053E770,0x006FF420,CDraw::CalculateAspectRatio(void)
+0x0053E770,FrontendIdle(void),0x0053E777,0x00561B10,CTimer::Update(void)
+0x0053E770,FrontendIdle(void),0x0053E77C,0x00727260,CSprite2d::SetRecipNearClip(void)
+0x0053E770,FrontendIdle(void),0x0053E781,0x00727350,CSprite2d::InitPerFrame(void)
+0x0053E770,FrontendIdle(void),0x0053E786,0x00719800,CFont::InitPerFrame(void)
+0x0053E770,FrontendIdle(void),0x0053E78B,0x00541DD0,CPad::UpdatePads(void)
+0x0053E770,FrontendIdle(void),0x0053E7A5,0x0057B440,CMenuManager::Process(void)
+0x0053E770,FrontendIdle(void),0x0053E7BC,0x00507750,CAudioEngine::Service(void)
+0x0053E770,FrontendIdle(void),0x0053E7E4,0x0072FC70,CameraSize
+0x0053E770,FrontendIdle(void),0x0053E7F0,0x007328C0,CVisibilityPlugins::SetRenderWareCamera(RwCamera *)
+0x0053E770,FrontendIdle(void),0x0053E802,0x007EE340,RwCameraClear
+0x0053E770,FrontendIdle(void),0x0053E80E,0x00619450,_RsCameraBeginUpdate
+0x0053E770,FrontendIdle(void),0x0053E81A,0x00734650,DefinedState(void)
+0x0053E770,FrontendIdle(void),0x0053E82D,0x0057C290,CMenuManager::DrawFrontEnd(void)
+0x0053E770,FrontendIdle(void),0x0053E832,0x00744AE0,SecuromStateDisplay(void)
+0x0053E770,FrontendIdle(void),0x0053E837,0x0053E600,DoFade(void)
+0x0053E770,FrontendIdle(void),0x0053E83C,0x0058D490,CHud::DrawAfterFade(void)
+0x0053E770,FrontendIdle(void),0x0053E843,0x0069EFC0,CMessages::Display(bool)
+0x0053E770,FrontendIdle(void),0x0053E84B,0x0071A210,CFont::DrawFonts(void)
+0x0053E770,FrontendIdle(void),0x0053E862,0x005A87F0,CCredits::RenderCredits(void)
+0x0053E770,FrontendIdle(void),0x0053E867,0x0071A210,CFont::DrawFonts(void)
+0x0053E770,FrontendIdle(void),0x0053E86C,0x00532260,CDebug::DebugDisplayTextBuffer(void)
+0x0053E770,FrontendIdle(void),0x0053E871,0x00734640,FlushObrsPrintfs(void)
+0x0053E770,FrontendIdle(void),0x0053E87D,0x007EE180,RwCameraEndUpdate
+0x0053E770,FrontendIdle(void),0x0053E888,0x00619440,RsCameraShowRaster
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00572ED3,0x00561AA0,CTimer::Stop(void)
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00572EDD,0x0040E120,CStreaming::MakeSpaceFor(int)
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00572EE2,0x00407BE0,CStreaming::ImGonnaUseStreamingMemory(void)
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00572EEB,0x0053C500,"CGame::TidyUpMemory(bool,bool)"
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00572EF0,0x007316A0,loc_7316A0
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00572EFA,0x00731850,CTxdStore::FindTxdSlot(char const*)
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00572F0E,0x00731C80,"CTxdStore::AddTxdSlot(char const*,char const*,bool)"
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00572F1E,0x007320B0,loc_7320B0
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00572F24,0x00731A00,CTxdStore::AddRef(int)
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00572F2A,0x007319C0,"CTxdStore::SetCurrentTxd(int,char const*)"
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00572F49,0x007272B0,"CSprite2d::SetTexture(char *,char *)"
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00572F52,0x00727320,CSprite2d::SetAddressing(RwTextureAddressMode)
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00572F65,0x007316B0,CTxdStore::PopCurrentTxd((void))
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00572F6A,0x00407BF0,CStreaming::IHaveUsedStreamingMemory(void)
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00572F74,0x0040E120,CStreaming::MakeSpaceFor(int)
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00572F79,0x00407BE0,CStreaming::ImGonnaUseStreamingMemory(void)
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00572F82,0x0053C500,"CGame::TidyUpMemory(bool,bool)"
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00572F87,0x007316A0,loc_7316A0
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00572F91,0x00731850,CTxdStore::FindTxdSlot(char const*)
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00572FA5,0x00731C80,"CTxdStore::AddTxdSlot(char const*,char const*,bool)"
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00572FB5,0x007320B0,loc_7320B0
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00572FBB,0x00731A00,CTxdStore::AddRef(int)
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00572FC1,0x007319C0,"CTxdStore::SetCurrentTxd(int,char const*)"
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00572FDD,0x007272B0,"CSprite2d::SetTexture(char *,char *)"
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00572FE6,0x00727320,CSprite2d::SetAddressing(RwTextureAddressMode)
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00572FF9,0x007316B0,CTxdStore::PopCurrentTxd((void))
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00572FFE,0x00407BF0,CStreaming::IHaveUsedStreamingMemory(void)
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00573008,0x0040E120,CStreaming::MakeSpaceFor(int)
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x0057300D,0x00407BE0,CStreaming::ImGonnaUseStreamingMemory(void)
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00573012,0x007316A0,loc_7316A0
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x0057301C,0x00731850,CTxdStore::FindTxdSlot(char const*)
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00573030,0x00731C80,"CTxdStore::AddTxdSlot(char const*,char const*,bool)"
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00573040,0x007320B0,loc_7320B0
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00573046,0x00731A00,CTxdStore::AddRef(int)
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x0057304C,0x007319C0,"CTxdStore::SetCurrentTxd(int,char const*)"
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00573069,0x007272B0,"CSprite2d::SetTexture(char *,char *)"
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00573072,0x00727320,CSprite2d::SetAddressing(RwTextureAddressMode)
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x00573085,0x007316B0,CTxdStore::PopCurrentTxd((void))
+0x00572EC0,CMenuManager::LoadAllTextures((void)),0x0057308A,0x00407BF0,CStreaming::IHaveUsedStreamingMemory(void)
+0x005730A0,CMenuManager::SwapTexturesRound(uchar),0x005730C8,0x00731850,CTxdStore::FindTxdSlot(char const*)
+0x005730A0,CMenuManager::SwapTexturesRound(uchar),0x005730DD,0x00731850,CTxdStore::FindTxdSlot(char const*)
+0x005730A0,CMenuManager::SwapTexturesRound(uchar),0x005730F4,0x00727240,loc_727240
+0x005730A0,CMenuManager::SwapTexturesRound(uchar),0x00573100,0x00731E90,CTxdStore::RemoveTxd((int))
+0x005730A0,CMenuManager::SwapTexturesRound(uchar),0x0057310A,0x0040E120,CStreaming::MakeSpaceFor(int)
+0x005730A0,CMenuManager::SwapTexturesRound(uchar),0x0057310F,0x00407BE0,CStreaming::ImGonnaUseStreamingMemory(void)
+0x005730A0,CMenuManager::SwapTexturesRound(uchar),0x00573114,0x007316A0,loc_7316A0
+0x005730A0,CMenuManager::SwapTexturesRound(uchar),0x0057311E,0x00731850,CTxdStore::FindTxdSlot(char const*)
+0x005730A0,CMenuManager::SwapTexturesRound(uchar),0x00573132,0x00731C80,"CTxdStore::AddTxdSlot(char const*,char const*,bool)"
+0x005730A0,CMenuManager::SwapTexturesRound(uchar),0x00573142,0x007320B0,loc_7320B0
+0x005730A0,CMenuManager::SwapTexturesRound(uchar),0x00573148,0x00731A00,CTxdStore::AddRef(int)
+0x005730A0,CMenuManager::SwapTexturesRound(uchar),0x0057314E,0x007319C0,"CTxdStore::SetCurrentTxd(int,char const*)"
+0x005730A0,CMenuManager::SwapTexturesRound(uchar),0x0057316A,0x007272B0,"CSprite2d::SetTexture(char *,char *)"
+0x005730A0,CMenuManager::SwapTexturesRound(uchar),0x00573173,0x00727320,CSprite2d::SetAddressing(RwTextureAddressMode)
+0x005730A0,CMenuManager::SwapTexturesRound(uchar),0x00573186,0x007316B0,CTxdStore::PopCurrentTxd((void))
+0x005730A0,CMenuManager::SwapTexturesRound(uchar),0x0057318B,0x00407BF0,CStreaming::IHaveUsedStreamingMemory(void)
+0x005730A0,CMenuManager::SwapTexturesRound(uchar),0x0057319C,0x00731850,CTxdStore::FindTxdSlot(char const*)
+0x005730A0,CMenuManager::SwapTexturesRound(uchar),0x005731B3,0x00727240,loc_727240
+0x005730A0,CMenuManager::SwapTexturesRound(uchar),0x005731BF,0x00731E90,CTxdStore::RemoveTxd((int))
+0x005730A0,CMenuManager::SwapTexturesRound(uchar),0x005731C9,0x0040E120,CStreaming::MakeSpaceFor(int)
+0x005730A0,CMenuManager::SwapTexturesRound(uchar),0x005731CE,0x00407BE0,CStreaming::ImGonnaUseStreamingMemory(void)
+0x005730A0,CMenuManager::SwapTexturesRound(uchar),0x005731D3,0x007316A0,loc_7316A0
+0x005730A0,CMenuManager::SwapTexturesRound(uchar),0x005731DD,0x00731850,CTxdStore::FindTxdSlot(char const*)
+0x005730A0,CMenuManager::SwapTexturesRound(uchar),0x005731F1,0x00731C80,"CTxdStore::AddTxdSlot(char const*,char const*,bool)"
+0x005730A0,CMenuManager::SwapTexturesRound(uchar),0x00573201,0x007320B0,loc_7320B0
+0x005730A0,CMenuManager::SwapTexturesRound(uchar),0x00573207,0x00731A00,CTxdStore::AddRef(int)
+0x005730A0,CMenuManager::SwapTexturesRound(uchar),0x0057320D,0x007319C0,"CTxdStore::SetCurrentTxd(int,char const*)"
+0x005730A0,CMenuManager::SwapTexturesRound(uchar),0x00573229,0x007272B0,"CSprite2d::SetTexture(char *,char *)"
+0x005730A0,CMenuManager::SwapTexturesRound(uchar),0x00573232,0x00727320,CSprite2d::SetAddressing(RwTextureAddressMode)
+0x005730A0,CMenuManager::SwapTexturesRound(uchar),0x00573245,0x007316B0,CTxdStore::PopCurrentTxd((void))
+0x005730A0,CMenuManager::SwapTexturesRound(uchar),0x0057324A,0x00407BF0,CStreaming::IHaveUsedStreamingMemory(void)
+0x00573260,CMenuManager::InitialiseChangedLanguageSettings(void),0x0057327B,0x00561AA0,CTimer::Stop(void)
+0x00573260,CMenuManager::InitialiseChangedLanguageSettings(void),0x0057328A,0x0069FBD0,CText::GetNameOfLoadedMissionText(char *)
+0x00573260,CMenuManager::InitialiseChangedLanguageSettings(void),0x005732A3,0x006A01A0,CText::Load(uchar)
+0x00573260,CMenuManager::InitialiseChangedLanguageSettings(void),0x005732BA,0x0069FBF0,CText::LoadMissionText(char *)
+0x00573260,CMenuManager::InitialiseChangedLanguageSettings(void),0x005732BF,0x00561B10,CTimer::Update(void)
+0x00573260,CMenuManager::InitialiseChangedLanguageSettings(void),0x005732E7,0x0056D1C0,CLocalisation::SetFrenchGame(void)
+0x00573260,CMenuManager::InitialiseChangedLanguageSettings(void),0x005732EE,0x0056D1A0,CLocalisation::SetNormalGame(void)
+0x00573260,CMenuManager::InitialiseChangedLanguageSettings(void),0x005732FC,0x0056D1C0,CLocalisation::SetFrenchGame(void)
+0x00573260,CMenuManager::InitialiseChangedLanguageSettings(void),0x0057330E,0x00531F20,loc_531F20
+0x00573330,CMenuManager::DoSettingsBeforeStartingAGame(void),0x0057334E,0x00507A90,CAudioEngine::Reset(void)
+0x00573330,CMenuManager::DoSettingsBeforeStartingAGame(void),0x00573357,0x004D9C10,"CAEAudioUtility::GetRandomNumberInRange(int,int)"
+0x00573330,CMenuManager::DoSettingsBeforeStartingAGame(void),0x00573372,0x00587CE0,CRadar::ClearBlip(int)
+0x00573330,CMenuManager::DoSettingsBeforeStartingAGame(void),0x00573383,0x0055BC50,CStats::UpdateRespectStat(uchar)
+0x00573330,CMenuManager::DoSettingsBeforeStartingAGame(void),0x00573393,0x00588BB0,"CHud::SetZoneName(char *,uchar)"
+0x00573330,CMenuManager::DoSettingsBeforeStartingAGame(void),0x005733A6,0x0050BF00,"CCamera::SetFadeColour(uchar,uchar,uchar)"
+0x00573330,CMenuManager::DoSettingsBeforeStartingAGame(void),0x005733B4,0x0050AC20,"CCamera::Fade(float,short)"
+0x00573330,CMenuManager::DoSettingsBeforeStartingAGame(void),0x005733BE,0x0050B5D0,CCamera::ProcessFade(void)
+0x00573330,CMenuManager::DoSettingsBeforeStartingAGame(void),0x005733CF,0x0050AC20,"CCamera::Fade(float,short)"
+0x00573440,CMenuManager::CheckSliderMovement(signed char),0x0057348E,0x00821B40,__ftol2
+0x00573440,CMenuManager::CheckSliderMovement(signed char),0x005734C0,0x00821B40,__ftol2
+0x00573440,CMenuManager::CheckSliderMovement(signed char),0x005734E1,0x00747200,_CGamma__setGamma
+0x00573440,CMenuManager::CheckSliderMovement(signed char),0x005734E8,0x0057C660,CMenuManager::SaveSettings(void)
+0x00573440,CMenuManager::CheckSliderMovement(signed char),0x00573523,0x00506DE0,CAudioEngine::SetMusicMasterVolume(signed char)
+0x00573440,CMenuManager::CheckSliderMovement(signed char),0x0057352A,0x0057C660,CMenuManager::SaveSettings(void)
+0x00573440,CMenuManager::CheckSliderMovement(signed char),0x00573563,0x00506E10,CAudioEngine::SetEffectsMasterVolume(signed char)
+0x00573440,CMenuManager::CheckSliderMovement(signed char),0x0057356A,0x0057C660,CMenuManager::SaveSettings(void)
+0x00573440,CMenuManager::CheckSliderMovement(signed char),0x005735C8,0x0057C660,CMenuManager::SaveSettings(void)
+0x00573440,CMenuManager::CheckSliderMovement(signed char),0x00573636,0x0057C660,CMenuManager::SaveSettings(void)
+0x00573680,CMenuManager::SwitchToNewScreen(signed char),0x00573696,0x0057CD30,CMenuManager::ResetHelperText(void)
+0x00573680,CMenuManager::SwitchToNewScreen(signed char),0x005737A5,0x00506F70,"CAudioEngine::StopRadio(tVehicleAudioSettings *,uchar)"
+0x00573680,CMenuManager::SwitchToNewScreen(signed char),0x005737B8,0x00506EA0,"CAudioEngine::ReportFrontendAudioEvent(int,float,float)"
+0x00573680,CMenuManager::SwitchToNewScreen(signed char),0x005737D3,0x00507DC0,CAudio__StartRadio2
+0x00573680,CMenuManager::SwitchToNewScreen(signed char),0x00573811,0x00573330,CMenuManager::DoSettingsBeforeStartingAGame(void)
+0x00573680,CMenuManager::SwitchToNewScreen(signed char),0x00573827,0x00573330,CMenuManager::DoSettingsBeforeStartingAGame(void)
+0x00573840,CMenuManager::CheckFrontEndUpInput(void),0x0057384B,0x0053FB70,CPad::GetPad(int)
+0x00573840,CMenuManager::CheckFrontEndUpInput(void),0x0057386F,0x0053FB70,CPad::GetPad(int)
+0x00573840,CMenuManager::CheckFrontEndUpInput(void),0x00573879,0x00540950,CPad::GetAnaloguePadUp(void)
+0x00573840,CMenuManager::CheckFrontEndUpInput(void),0x0057388A,0x0053FB70,CPad::GetPad(int)
+0x005738B0,CMenuManager::CheckFrontEndDownInput(void),0x005738BB,0x0053FB70,CPad::GetPad(int)
+0x005738B0,CMenuManager::CheckFrontEndDownInput(void),0x005738DF,0x0053FB70,CPad::GetPad(int)
+0x005738B0,CMenuManager::CheckFrontEndDownInput(void),0x005738E9,0x00540980,CPad::GetAnaloguePadDown(void)
+0x005738B0,CMenuManager::CheckFrontEndDownInput(void),0x005738FA,0x0053FB70,CPad::GetPad(int)
+0x00573920,CMenuManager::CheckFrontEndLeftInput(void),0x0057392B,0x0053FB70,CPad::GetPad(int)
+0x00573920,CMenuManager::CheckFrontEndLeftInput(void),0x0057394F,0x0053FB70,CPad::GetPad(int)
+0x00573920,CMenuManager::CheckFrontEndLeftInput(void),0x00573959,0x005409B0,CPad::GetAnaloguePadLeft(void)
+0x00573920,CMenuManager::CheckFrontEndLeftInput(void),0x0057396A,0x0053FB70,CPad::GetPad(int)
+0x00573990,CMenuManager::CheckFrontEndRightInput(void),0x0057399B,0x0053FB70,CPad::GetPad(int)
+0x00573990,CMenuManager::CheckFrontEndRightInput(void),0x005739BF,0x0053FB70,CPad::GetPad(int)
+0x00573990,CMenuManager::CheckFrontEndRightInput(void),0x005739C9,0x005409E0,CPad::GetAnaloguePadRight(void)
+0x00573990,CMenuManager::CheckFrontEndRightInput(void),0x005739DA,0x0053FB70,CPad::GetPad(int)
+0x00573A00,CMenuManager::ScrollRadioStations(signed char),0x00573A0F,0x00507150,CAudioEngine::IsCutsceneTrackActive(void)
+0x00573A00,CMenuManager::ScrollRadioStations(signed char),0x00573A43,0x00507E10,CAudioEngine::RetuneRadio(signed char)
+0x00573A00,CMenuManager::ScrollRadioStations(signed char),0x00573A4A,0x0057C660,CMenuManager::SaveSettings(void)
+0x00573AE0,CMenuManager::SetDefaultPreferences(signed char),0x00573B35,0x00506DE0,CAudioEngine::SetMusicMasterVolume(signed char)
+0x00573AE0,CMenuManager::SetDefaultPreferences(signed char),0x00573B48,0x00506E10,CAudioEngine::SetEffectsMasterVolume(signed char)
+0x00573AE0,CMenuManager::SetDefaultPreferences(signed char),0x00573B5A,0x00506F90,CAudioEngine::SetBassEnhanceOnOff(uchar)
+0x00573AE0,CMenuManager::SetDefaultPreferences(signed char),0x00573B7E,0x0049EA40,Fx_c::SetFxQuality(FxQuality_e)
+0x00573AE0,CMenuManager::SetDefaultPreferences(signed char),0x00573B9A,0x00747200,_CGamma__setGamma
+0x00573CF0,CMenuManager::ProcessStreaming(uchar),0x00573E04,0x00584B50,"CRadar::RequestMapSection(int,int)"
+0x00573CF0,CMenuManager::ProcessStreaming(uchar),0x00573E0D,0x00584BB0,"CRadar::RemoveMapSection(int,int)"
+0x00573CF0,CMenuManager::ProcessStreaming(uchar),0x00573E40,0x0040E3A0,CStreaming::LoadRequestedModels(void)
+0x00573CF0,CMenuManager::ProcessStreaming(uchar),0x00573E4E,0x0040EA10,CStreaming::LoadAllRequestedModels(bool)
+0x00573EE0,"CMenuManager::DrawWindow(CRect const&,char *,uchar,CRGBA,uchar,uchar)",0x00573EF4,0x00727B60,"CSprite2d::DrawRect(CRect const&,CRGBA const&)"
+0x00573EE0,"CMenuManager::DrawWindow(CRect const&,char *,uchar,CRGBA,uchar,uchar)",0x00573F15,0x007194D0,CFont::SetWrapx(float)
+0x00573EE0,"CMenuManager::DrawWindow(CRect const&,char *,uchar,CRGBA,uchar,uchar)",0x00573F33,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00573EE0,"CMenuManager::DrawWindow(CRect const&,char *,uchar,CRGBA,uchar,uchar)",0x00573F3B,0x00719430,CFont::SetColor(CRGBA)
+0x00573EE0,"CMenuManager::DrawWindow(CRect const&,char *,uchar,CRGBA,uchar,uchar)",0x00573F52,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00573EE0,"CMenuManager::DrawWindow(CRect const&,char *,uchar,CRGBA,uchar,uchar)",0x00573F5A,0x00719510,CFont::SetDropColor(CRGBA)
+0x00573EE0,"CMenuManager::DrawWindow(CRect const&,char *,uchar,CRGBA,uchar,uchar)",0x00573F61,0x00719590,CFont::SetOutlinePosition(short)
+0x00573EE0,"CMenuManager::DrawWindow(CRect const&,char *,uchar,CRGBA,uchar,uchar)",0x00573F68,0x00719610,CFont::SetAlignment(eFontAlignment)
+0x00573EE0,"CMenuManager::DrawWindow(CRect const&,char *,uchar,CRGBA,uchar,uchar)",0x00573F6F,0x00719490,CFont::SetFontStyle(short)
+0x00573EE0,"CMenuManager::DrawWindow(CRect const&,char *,uchar,CRGBA,uchar,uchar)",0x00573F9C,0x007193A0,"CFont::SetScaleForCurrentlanguage(float,float)"
+0x00573EE0,"CMenuManager::DrawWindow(CRect const&,char *,uchar,CRGBA,uchar,uchar)",0x00573FC7,0x006A0050,CText::Get(char const*)
+0x00573EE0,"CMenuManager::DrawWindow(CRect const&,char *,uchar,CRGBA,uchar,uchar)",0x00574001,0x0071A700,"CFont::PrintString(float,float,uchar *)"
+0x00574010,CMenuManager::SmallMessageScreen(char const*),0x0057401B,0x007195C0,"CFont::SetBackground(bool,bool)"
+0x00574010,CMenuManager::SmallMessageScreen(char const*),0x00574022,0x007195B0,CFont::SetProp(bool)
+0x00574010,CMenuManager::SmallMessageScreen(char const*),0x00574029,0x00719490,CFont::SetFontStyle(short)
+0x00574010,CMenuManager::SmallMessageScreen(char const*),0x00574046,0x007194E0,CFont::SetCentreSize(float)
+0x00574010,CMenuManager::SmallMessageScreen(char const*),0x0057404D,0x00719610,CFont::SetAlignment(eFontAlignment)
+0x00574010,CMenuManager::SmallMessageScreen(char const*),0x00574061,0x0058FEA0,CHudColours::GetRGBA(uchar)
+0x00574010,CMenuManager::SmallMessageScreen(char const*),0x00574069,0x00719430,CFont::SetColor(CRGBA)
+0x00574010,CMenuManager::SmallMessageScreen(char const*),0x00574070,0x00719570,CFont::SetDropShadowPosition(short)
+0x00574010,CMenuManager::SmallMessageScreen(char const*),0x005740D0,0x00719380,"CFont::SetScale(float,float)"
+0x00574010,CMenuManager::SmallMessageScreen(char const*),0x0057417C,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00574010,CMenuManager::SmallMessageScreen(char const*),0x00574193,0x00573EE0,"CMenuManager::DrawWindow(CRect const&,char *,uchar,CRGBA,uchar,uchar)"
+0x00574010,CMenuManager::SmallMessageScreen(char const*),0x005741EA,0x006A0050,CText::Get(char const*)
+0x00574010,CMenuManager::SmallMessageScreen(char const*),0x005741FA,0x0071A5E0,"CFont::GetNumberLinesNoPrint(float,float,uchar *)"
+0x00574010,CMenuManager::SmallMessageScreen(char const*),0x00574247,0x00821B40,__ftol2
+0x00574010,CMenuManager::SmallMessageScreen(char const*),0x0057426A,0x00821B40,__ftol2
+0x00574010,CMenuManager::SmallMessageScreen(char const*),0x00574279,0x006A0050,CText::Get(char const*)
+0x00574010,CMenuManager::SmallMessageScreen(char const*),0x0057428F,0x008229B6,_stricmp
+0x00574010,CMenuManager::SmallMessageScreen(char const*),0x005742A1,0x008229B6,_stricmp
+0x00574010,CMenuManager::SmallMessageScreen(char const*),0x005742B3,0x008229B6,_stricmp
+0x00574010,CMenuManager::SmallMessageScreen(char const*),0x005742C5,0x008229B6,_stricmp
+0x00574010,CMenuManager::SmallMessageScreen(char const*),0x005742D7,0x00718600,"AsciiToGxtChar(char const*,ushort *)"
+0x00574010,CMenuManager::SmallMessageScreen(char const*),0x00574313,0x0071A700,"CFont::PrintString(float,float,uchar *)"
+0x00574350,CMenuManager::CMenuManager(void),0x00574383,0x00821D30,__vector_constructor
+0x00574350,CMenuManager::CMenuManager(void),0x005743B0,0x00573AE0,CMenuManager::SetDefaultPreferences(signed char)
+0x00574350,CMenuManager::CMenuManager(void),0x005743B9,0x00573AE0,CMenuManager::SetDefaultPreferences(signed char)
+0x00574350,CMenuManager::CMenuManager(void),0x00574435,0x00573AE0,CMenuManager::SetDefaultPreferences(signed char)
+0x00574350,CMenuManager::CMenuManager(void),0x0057443E,0x00573AE0,CMenuManager::SetDefaultPreferences(signed char)
+0x00574350,CMenuManager::CMenuManager(void),0x00574447,0x004D9C10,"CAEAudioUtility::GetRandomNumberInRange(int,int)"
+0x005744D0,CMenuManager::Initialise(void),0x005744FD,0x007F8A90,_RwD3D9ChangeMultiSamplingLevels
+0x005744D0,CMenuManager::Initialise(void),0x00574509,0x00745C70,_setVideoMode
+0x005744D0,CMenuManager::Initialise(void),0x00574519,0x0057C520,CMenuManager::CentreMousePointer(void)
+0x005744D0,CMenuManager::Initialise(void),0x005745CB,0x00585B20,CRadar::SetMapCentreToPlayerCoords(void)
+0x005744D0,CMenuManager::Initialise(void),0x005745D0,0x00541D70,CPad::StopPadsShaking(void)
+0x005744D0,CMenuManager::Initialise(void),0x005745FF,0x00507040,CAudioEngine::GetCurrentRadioStationID(void)
+0x005744D0,CMenuManager::Initialise(void),0x00574610,0x005387D0,CFileMgr::SetDir(char const*)
+0x005744D0,CMenuManager::Initialise(void),0x0057461D,0x00619140,C_PcSave::PopulateSlotInfo(void)
+0x00574630,CMenuManager::UnloadTextures(void),0x00574646,0x005730A0,CMenuManager::SwapTexturesRound(uchar)
+0x00574630,CMenuManager::UnloadTextures(void),0x00574650,0x00731850,CTxdStore::FindTxdSlot(char const*)
+0x00574630,CMenuManager::UnloadTextures(void),0x00574667,0x00727240,loc_727240
+0x00574630,CMenuManager::UnloadTextures(void),0x00574673,0x00731E90,CTxdStore::RemoveTxd((int))
+0x00574630,CMenuManager::UnloadTextures(void),0x0057467D,0x00731850,CTxdStore::FindTxdSlot(char const*)
+0x00574630,CMenuManager::UnloadTextures(void),0x00574694,0x00727240,loc_727240
+0x00574630,CMenuManager::UnloadTextures(void),0x005746A0,0x00731E90,CTxdStore::RemoveTxd((int))
+0x00574630,CMenuManager::UnloadTextures(void),0x005746AA,0x00731850,CTxdStore::FindTxdSlot(char const*)
+0x00574630,CMenuManager::UnloadTextures(void),0x005746C2,0x00727240,loc_727240
+0x00574630,CMenuManager::UnloadTextures(void),0x005746CE,0x00731E90,CTxdStore::RemoveTxd((int))
+0x005746F0,CMenuManager::PrintRadioStationList(void),0x005747C7,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x005746F0,CMenuManager::PrintRadioStationList(void),0x005747E3,0x007282C0,"CSprite2d::Draw(float,float,float,float,CRGBA const&)"
+0x005746F0,CMenuManager::PrintRadioStationList(void),0x005748CE,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x005746F0,CMenuManager::PrintRadioStationList(void),0x005748F3,0x007282C0,"CSprite2d::Draw(float,float,float,float,CRGBA const&)"
+0x00574900,CMenuManager::PrintStats(void),0x00574924,0x00821B40,__ftol2
+0x00574900,CMenuManager::PrintStats(void),0x0057494E,0x0055A780,"CStats::ConstructStatLine(int,uchar)"
+0x00574900,CMenuManager::PrintStats(void),0x00574957,0x00719490,CFont::SetFontStyle(short)
+0x00574900,CMenuManager::PrintStats(void),0x005749B9,0x00719380,"CFont::SetScale(float,float)"
+0x00574900,CMenuManager::PrintStats(void),0x00574BA4,0x0055A780,"CStats::ConstructStatLine(int,uchar)"
+0x00574900,CMenuManager::PrintStats(void),0x00574D34,0x00821B40,__ftol2
+0x00574900,CMenuManager::PrintStats(void),0x00574D48,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00574900,CMenuManager::PrintStats(void),0x00574D50,0x00719510,CFont::SetDropColor(CRGBA)
+0x00574900,CMenuManager::PrintStats(void),0x00574D57,0x00719590,CFont::SetOutlinePosition(short)
+0x00574900,CMenuManager::PrintStats(void),0x00574D5E,0x00719610,CFont::SetAlignment(eFontAlignment)
+0x00574900,CMenuManager::PrintStats(void),0x00574D7A,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00574900,CMenuManager::PrintStats(void),0x00574D82,0x00719430,CFont::SetColor(CRGBA)
+0x00574900,CMenuManager::PrintStats(void),0x00574DC1,0x0071A700,"CFont::PrintString(float,float,uchar *)"
+0x00574900,CMenuManager::PrintStats(void),0x00574DEC,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00574900,CMenuManager::PrintStats(void),0x00574DF4,0x00719430,CFont::SetColor(CRGBA)
+0x00574900,CMenuManager::PrintStats(void),0x00574E4D,0x0071A700,"CFont::PrintString(float,float,uchar *)"
+0x00574900,CMenuManager::PrintStats(void),0x00574E61,0x00558E40,CStats::GetStatValue(ushort)
+0x00574900,CMenuManager::PrintStats(void),0x00574EE2,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00574900,CMenuManager::PrintStats(void),0x00574EFD,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00574900,CMenuManager::PrintStats(void),0x00574F25,0x00821B40,__ftol2
+0x00574900,CMenuManager::PrintStats(void),0x00574F3D,0x00821B40,__ftol2
+0x00574900,CMenuManager::PrintStats(void),0x00574F54,0x00728640,"CSprite2d::DrawBarChart(float,float,ushort,uchar,float,signed char,uchar,uchar,CRGBA,CRGBA)"
+0x00574900,CMenuManager::PrintStats(void),0x00574F7E,0x00719590,CFont::SetOutlinePosition(short)
+0x00574900,CMenuManager::PrintStats(void),0x00574F95,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00574900,CMenuManager::PrintStats(void),0x00574F9D,0x00719510,CFont::SetDropColor(CRGBA)
+0x00574900,CMenuManager::PrintStats(void),0x00574FBD,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00574900,CMenuManager::PrintStats(void),0x00574FC5,0x00719430,CFont::SetColor(CRGBA)
+0x00574900,CMenuManager::PrintStats(void),0x00574FCC,0x00719490,CFont::SetFontStyle(short)
+0x00574900,CMenuManager::PrintStats(void),0x00575023,0x00719380,"CFont::SetScale(float,float)"
+0x00574900,CMenuManager::PrintStats(void),0x0057502A,0x00719610,CFont::SetAlignment(eFontAlignment)
+0x00574900,CMenuManager::PrintStats(void),0x0057502F,0x00559080,CStats::FindCriminalRatingNumber(void)
+0x00574900,CMenuManager::PrintStats(void),0x0057503F,0x00821BB5,_sprintf
+0x00574900,CMenuManager::PrintStats(void),0x0057504E,0x00718600,"AsciiToGxtChar(char const*,ushort *)"
+0x00574900,CMenuManager::PrintStats(void),0x00575053,0x0055A210,CStats::FindCriminalRatingString(void)
+0x00574900,CMenuManager::PrintStats(void),0x0057505E,0x00718660,"GxtCharStrcpy(ushort *,ushort const*)"
+0x00574900,CMenuManager::PrintStats(void),0x005750BA,0x0071A700,"CFont::PrintString(float,float,uchar *)"
+0x00574900,CMenuManager::PrintStats(void),0x0057511B,0x0071A700,"CFont::PrintString(float,float,uchar *)"
+0x00575130,CMenuManager::PrintMap(void),0x00575141,0x0053FB70,CPad::GetPad(int)
+0x00575130,CMenuManager::PrintMap(void),0x0057515B,0x0053FB70,CPad::GetPad(int)
+0x00575130,CMenuManager::PrintMap(void),0x0057517C,0x00585960,CRadar::InitFrontEndMap(void)
+0x00575130,CMenuManager::PrintMap(void),0x00575196,0x00580750,CMenuSystem::SwitchOffMenu(uchar)
+0x00575130,CMenuManager::PrintMap(void),0x005751B9,0x0056E320,FindPlayerCentreOfWorld_NoSniperShift(uint)
+0x00575130,CMenuManager::PrintMap(void),0x005751E8,0x00583530,"CRadar::TransformRealWorldPointToRadarSpace(CVector2D &,CVector2D const&)"
+0x00575130,CMenuManager::PrintMap(void),0x005751F2,0x005832F0,CRadar::LimitRadarPoint(CVector2D &)
+0x00575130,CMenuManager::PrintMap(void),0x00575203,0x00583480,"CRadar::TransformRadarPointToScreenSpace(CVector2D &,CVector2D const&)"
+0x00575130,CMenuManager::PrintMap(void),0x005752F2,0x00821B40,__ftol2
+0x00575130,CMenuManager::PrintMap(void),0x00575317,0x00821B40,__ftol2
+0x00575130,CMenuManager::PrintMap(void),0x00575342,0x00821B40,__ftol2
+0x00575130,CMenuManager::PrintMap(void),0x00575367,0x00821B40,__ftol2
+0x00575130,CMenuManager::PrintMap(void),0x0057545E,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00575130,CMenuManager::PrintMap(void),0x00575469,0x00727B60,"CSprite2d::DrawRect(CRect const&,CRGBA const&)"
+0x00575130,CMenuManager::PrintMap(void),0x00575478,0x00574010,CMenuManager::SmallMessageScreen(char const*)
+0x00575130,CMenuManager::PrintMap(void),0x00575492,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00575130,CMenuManager::PrintMap(void),0x0057549D,0x00727B60,"CSprite2d::DrawRect(CRect const&,CRGBA const&)"
+0x00575130,CMenuManager::PrintMap(void),0x005756E0,0x00586520,"CRadar::DrawRadarSectionMap(int,int,CRect)"
+0x00575130,CMenuManager::PrintMap(void),0x005757A8,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00575130,CMenuManager::PrintMap(void),0x005757B3,0x00727B60,"CSprite2d::DrawRect(CRect const&,CRGBA const&)"
+0x00575130,CMenuManager::PrintMap(void),0x00575857,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00575130,CMenuManager::PrintMap(void),0x00575862,0x00727B60,"CSprite2d::DrawRect(CRect const&,CRGBA const&)"
+0x00575130,CMenuManager::PrintMap(void),0x0057590C,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00575130,CMenuManager::PrintMap(void),0x00575917,0x00727B60,"CSprite2d::DrawRect(CRect const&,CRGBA const&)"
+0x00575130,CMenuManager::PrintMap(void),0x005759B8,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00575130,CMenuManager::PrintMap(void),0x005759C9,0x00728350,"CSprite2d::Draw(CRect const&,CRGBA const&)"
+0x00575130,CMenuManager::PrintMap(void),0x005759E4,0x00586650,CRadar::DrawRadarGangOverlay(bool)
+0x00575130,CMenuManager::PrintMap(void),0x00575B03,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00575130,CMenuManager::PrintMap(void),0x00575B0E,0x00727B60,"CSprite2d::DrawRect(CRect const&,CRGBA const&)"
+0x00575130,CMenuManager::PrintMap(void),0x00575B44,0x00588050,CRadar::DrawBlips(void)
+0x00575130,CMenuManager::PrintMap(void),0x00575B61,0x00571D90,"CPlaceName::GetForMap(float,float)"
+0x00575130,CMenuManager::PrintMap(void),0x00575B8A,0x00821B40,__ftol2
+0x00575130,CMenuManager::PrintMap(void),0x00575BB3,0x00821B40,__ftol2
+0x00575130,CMenuManager::PrintMap(void),0x00575BEB,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00575130,CMenuManager::PrintMap(void),0x00575BF6,0x00727B60,"CSprite2d::DrawRect(CRect const&,CRGBA const&)"
+0x00575130,CMenuManager::PrintMap(void),0x00575C35,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00575130,CMenuManager::PrintMap(void),0x00575C40,0x00727B60,"CSprite2d::DrawRect(CRect const&,CRGBA const&)"
+0x00575130,CMenuManager::PrintMap(void),0x00575C79,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00575130,CMenuManager::PrintMap(void),0x00575C84,0x00727B60,"CSprite2d::DrawRect(CRect const&,CRGBA const&)"
+0x00575130,CMenuManager::PrintMap(void),0x00575CC3,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00575130,CMenuManager::PrintMap(void),0x00575CCE,0x00727B60,"CSprite2d::DrawRect(CRect const&,CRGBA const&)"
+0x00575130,CMenuManager::PrintMap(void),0x00575D14,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00575130,CMenuManager::PrintMap(void),0x00575D1F,0x00727B60,"CSprite2d::DrawRect(CRect const&,CRGBA const&)"
+0x00575130,CMenuManager::PrintMap(void),0x00575D64,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00575130,CMenuManager::PrintMap(void),0x00575D6F,0x00727B60,"CSprite2d::DrawRect(CRect const&,CRGBA const&)"
+0x00575130,CMenuManager::PrintMap(void),0x00575DB7,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00575130,CMenuManager::PrintMap(void),0x00575DC2,0x00727B60,"CSprite2d::DrawRect(CRect const&,CRGBA const&)"
+0x00575130,CMenuManager::PrintMap(void),0x00575E07,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00575130,CMenuManager::PrintMap(void),0x00575E12,0x00727B60,"CSprite2d::DrawRect(CRect const&,CRGBA const&)"
+0x00575130,CMenuManager::PrintMap(void),0x00575E38,0x00572130,"CTheZones::GetCurrentZoneLockedOrUnlocked(float,float)"
+0x00575130,CMenuManager::PrintMap(void),0x00575E56,0x0053FB70,CPad::GetPad(int)
+0x00575130,CMenuManager::PrintMap(void),0x00575E68,0x00719490,CFont::SetFontStyle(short)
+0x00575130,CMenuManager::PrintMap(void),0x00575E72,0x007194D0,CFont::SetWrapx(float)
+0x00575130,CMenuManager::PrintMap(void),0x00575E89,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00575130,CMenuManager::PrintMap(void),0x00575E91,0x00719510,CFont::SetDropColor(CRGBA)
+0x00575130,CMenuManager::PrintMap(void),0x00575EF3,0x00719380,"CFont::SetScale(float,float)"
+0x00575130,CMenuManager::PrintMap(void),0x00575F13,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00575130,CMenuManager::PrintMap(void),0x00575F1B,0x00719430,CFont::SetColor(CRGBA)
+0x00575130,CMenuManager::PrintMap(void),0x00575F22,0x00719590,CFont::SetOutlinePosition(short)
+0x00575130,CMenuManager::PrintMap(void),0x00575F29,0x00719610,CFont::SetAlignment(eFontAlignment)
+0x00575130,CMenuManager::PrintMap(void),0x00575F89,0x0071A700,"CFont::PrintString(float,float,uchar *)"
+0x00575130,CMenuManager::PrintMap(void),0x00575FD4,0x00821B40,__ftol2
+0x00575130,CMenuManager::PrintMap(void),0x00576004,0x00821B40,__ftol2
+0x00575130,CMenuManager::PrintMap(void),0x00576087,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00575130,CMenuManager::PrintMap(void),0x005760A1,0x00573EE0,"CMenuManager::DrawWindow(CRect const&,char *,uchar,CRGBA,uchar,uchar)"
+0x00575130,CMenuManager::PrintMap(void),0x005760BA,0x007194D0,CFont::SetWrapx(float)
+0x00575130,CMenuManager::PrintMap(void),0x005760C4,0x007194F0,CFont::SetRightJustifyWrap(float)
+0x00575130,CMenuManager::PrintMap(void),0x005760CB,0x00719570,CFont::SetDropShadowPosition(short)
+0x00575130,CMenuManager::PrintMap(void),0x005760E2,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00575130,CMenuManager::PrintMap(void),0x005760EA,0x00719510,CFont::SetDropColor(CRGBA)
+0x00575130,CMenuManager::PrintMap(void),0x005760F1,0x00719610,CFont::SetAlignment(eFontAlignment)
+0x00575130,CMenuManager::PrintMap(void),0x005760F8,0x00719490,CFont::SetFontStyle(short)
+0x00575130,CMenuManager::PrintMap(void),0x0057614F,0x00719380,"CFont::SetScale(float,float)"
+0x00575130,CMenuManager::PrintMap(void),0x0057616F,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00575130,CMenuManager::PrintMap(void),0x00576177,0x00719430,CFont::SetColor(CRGBA)
+0x00575130,CMenuManager::PrintMap(void),0x0057619C,0x00821B40,__ftol2
+0x00575130,CMenuManager::PrintMap(void),0x005761C3,0x00821B40,__ftol2
+0x00575130,CMenuManager::PrintMap(void),0x005761EB,0x005828A0,"CRadar::DrawLegend(int,int,int)"
+0x00575130,CMenuManager::PrintMap(void),0x0057621B,0x00821B40,__ftol2
+0x00575130,CMenuManager::PrintMap(void),0x00576234,0x00821B40,__ftol2
+0x00575130,CMenuManager::PrintMap(void),0x00576247,0x00821B40,__ftol2
+0x00575130,CMenuManager::PrintMap(void),0x00576274,0x00821B40,__ftol2
+0x00575130,CMenuManager::PrintMap(void),0x005762A4,0x00582630,CMenuSystem::Process(signed char)
+0x00575130,CMenuManager::PrintMap(void),0x005762C5,0x007194D0,CFont::SetWrapx(float)
+0x00575130,CMenuManager::PrintMap(void),0x005762CF,0x007194F0,CFont::SetRightJustifyWrap(float)
+0x00575130,CMenuManager::PrintMap(void),0x005762EC,0x0057E240,CMenuManager::DisplayHelperText(char *)
+0x00575130,CMenuManager::PrintMap(void),0x00576302,0x0057E240,CMenuManager::DisplayHelperText(char *)
+0x00576320,CMenuManager::PrintBriefs(void),0x0057633F,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00576320,CMenuManager::PrintBriefs(void),0x00576347,0x00719430,CFont::SetColor(CRGBA)
+0x00576320,CMenuManager::PrintBriefs(void),0x0057635E,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00576320,CMenuManager::PrintBriefs(void),0x00576366,0x00719510,CFont::SetDropColor(CRGBA)
+0x00576320,CMenuManager::PrintBriefs(void),0x0057636D,0x00719610,CFont::SetAlignment(eFontAlignment)
+0x00576320,CMenuManager::PrintBriefs(void),0x00576374,0x00719490,CFont::SetFontStyle(short)
+0x00576320,CMenuManager::PrintBriefs(void),0x005763D4,0x007193A0,"CFont::SetScaleForCurrentlanguage(float,float)"
+0x00576320,CMenuManager::PrintBriefs(void),0x00576405,0x007194D0,CFont::SetWrapx(float)
+0x00576320,CMenuManager::PrintBriefs(void),0x0057640C,0x00719570,CFont::SetDropShadowPosition(short)
+0x00576320,CMenuManager::PrintBriefs(void),0x00576413,0x00719600,CFont::SetJustify(bool)
+0x00576320,CMenuManager::PrintBriefs(void),0x00576468,0x0069DE90,"CMessages::InsertNumberInString(uchar *,int,int,int,int,int,int,uchar *)"
+0x00576320,CMenuManager::PrintBriefs(void),0x00576476,0x0069E040,"CMessages::InsertStringInString(uchar *,uchar *)"
+0x00576320,CMenuManager::PrintBriefs(void),0x00576480,0x0069E160,CMessages::InsertPlayerControlKeysInString(uchar *)
+0x00576320,CMenuManager::PrintBriefs(void),0x005764E7,0x0071A700,"CFont::PrintString(float,float,uchar *)"
+0x00576320,CMenuManager::PrintBriefs(void),0x00576512,0x00719600,CFont::SetJustify(bool)
+0x00576320,CMenuManager::PrintBriefs(void),0x005766AB,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00576320,CMenuManager::PrintBriefs(void),0x005766D9,0x007285B0,"CSprite2d::Draw2DPolygon(float,float,float,float,float,float,float,float,CRGBA const&)"
+0x00576320,CMenuManager::PrintBriefs(void),0x0057681A,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00576320,CMenuManager::PrintBriefs(void),0x00576848,0x007285B0,"CSprite2d::Draw2DPolygon(float,float,float,float,float,float,float,float,CRGBA const&)"
+0x00576860,"CMenuManager::DisplaySlider(float,float,float,float,float,float,int)",0x005768E5,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00576860,"CMenuManager::DisplaySlider(float,float,float,float,float,float,int)",0x00576909,0x00821B40,__ftol2
+0x00576860,"CMenuManager::DisplaySlider(float,float,float,float,float,float,int)",0x0057691C,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00576860,"CMenuManager::DisplaySlider(float,float,float,float,float,float,int)",0x00576A38,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00576860,"CMenuManager::DisplaySlider(float,float,float,float,float,float,int)",0x00576A43,0x00727B60,"CSprite2d::DrawRect(CRect const&,CRGBA const&)"
+0x00576860,"CMenuManager::DisplaySlider(float,float,float,float,float,float,int)",0x00576AAF,0x00727B60,"CSprite2d::DrawRect(CRect const&,CRGBA const&)"
+0x00576AE0,"CMenuManager::JumpToGenericMessageScreen(signed char,char const*,char const*)",0x00576AE9,0x00573680,CMenuManager::SwitchToNewScreen(signed char)
+0x00576AE0,"CMenuManager::JumpToGenericMessageScreen(signed char,char const*,char const*)",0x00576B3D,0x00821F40,_strncpy
+0x00576AE0,"CMenuManager::JumpToGenericMessageScreen(signed char,char const*,char const*)",0x00576B5D,0x00821F40,_strncpy
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576B97,0x0053FB70,CPad::GetPad(int)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576BDA,0x00506FF0,CAudioEngine::IsRadioRetuneInProgress(void)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576C18,0x00506EA0,"CAudioEngine::ReportFrontendAudioEvent(int,float,float)"
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576C22,0x00507750,CAudioEngine::Service(void)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576C55,0x00506F70,"CAudioEngine::StopRadio(tVehicleAudioSettings *,uchar)"
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576C67,0x00506EA0,"CAudioEngine::ReportFrontendAudioEvent(int,float,float)"
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576C76,0x00580750,CMenuSystem::SwitchOffMenu(uchar)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576C8D,0x0053FB70,CPad::GetPad(int)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576C97,0x00541A70,CPad::Clear(bool)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576CA4,0x0053FB70,CPad::GetPad(int)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576CA9,0x0053F1E0,CPad::ClearKeyBoardHistory(void)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576CB6,0x0053FB70,CPad::GetPad(int)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576CC0,0x00541BD0,CPad::ClearMouseHistory(void)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576CC5,0x00745CA0,_isCurrentModeFullscreen
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576CCE,0x00746F70,_DIReleaseMouse
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576CD5,0x007469A0,_diMouseInit
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576CE6,0x0057C660,CMenuManager::SaveSettings(void)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576D0E,0x00574630,CMenuManager::UnloadTextures(void)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576D13,0x00561B00,CTimer::EndUserPause(void)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576D18,0x00561B10,CTimer::Update(void)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576D25,0x0053FB70,CPad::GetPad(int)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576D39,0x0053FB70,CPad::GetPad(int)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576D46,0x0053FB70,CPad::GetPad(int)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576D68,0x00747200,_CGamma__setGamma
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576D78,0x0056E210,FindPlayerPed(uint)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576DB1,0x0050BF00,"CCamera::SetFadeColour(uchar,uchar,uchar)"
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576DBD,0x0050AC20,"CCamera::Fade(float,short)"
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576DC7,0x0050B5D0,CCamera::ProcessFade(void)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576DD8,0x0050AC20,"CCamera::Fade(float,short)"
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576DEC,0x0053FB70,CPad::GetPad(int)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576E1E,0x0053D690,"DoRWStuffStartOfFrame(short,short,short,short,short,short,short)"
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576E23,0x0053D840,DoRWStuffEndOfFrame(void)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576E33,0x0053D690,"DoRWStuffStartOfFrame(short,short,short,short,short,short,short)"
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576E38,0x0053D840,DoRWStuffEndOfFrame(void)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576E45,0x0053FB70,CPad::GetPad(int)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576E5F,0x0053FB70,CPad::GetPad(int)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576E7B,0x0053FB70,CPad::GetPad(int)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576E85,0x00541A70,CPad::Clear(bool)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576E92,0x0053FB70,CPad::GetPad(int)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576E97,0x0053F1E0,CPad::ClearKeyBoardHistory(void)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576EA4,0x0053FB70,CPad::GetPad(int)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576EAE,0x00541BD0,CPad::ClearMouseHistory(void)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576EB3,0x00745CA0,_isCurrentModeFullscreen
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576EBC,0x00746F70,_DIReleaseMouse
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576EC2,0x007469A0,_diMouseInit
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576ECC,0x005744D0,CMenuManager::Initialise(void)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576ED3,0x00572EC0,CMenuManager::LoadAllTextures((void))
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576EEC,0x00747200,_CGamma__setGamma
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576F05,0x0053D690,"DoRWStuffStartOfFrame(short,short,short,short,short,short,short)"
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576F0A,0x0053D840,DoRWStuffEndOfFrame(void)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576F1A,0x0053D690,"DoRWStuffStartOfFrame(short,short,short,short,short,short,short)"
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576F22,0x0053D840,DoRWStuffEndOfFrame(void)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576F33,0x00506EA0,"CAudioEngine::ReportFrontendAudioEvent(int,float,float)"
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576F3D,0x00507750,CAudioEngine::Service(void)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576F4A,0x0053FB70,CPad::GetPad(int)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576F64,0x0053FB70,CPad::GetPad(int)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576F83,0x00745CA0,_isCurrentModeFullscreen
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576F8C,0x00746F70,_DIReleaseMouse
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576F92,0x007469A0,_diMouseInit
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576F9C,0x005744D0,CMenuManager::Initialise(void)
+0x00576B70,CMenuManager__CheckForMenuClosing,0x00576FA3,0x00572EC0,CMenuManager::LoadAllTextures((void))
+0x00576FE0,"CMenuManager::ProcessMenuOptions(signed char,uchar *,uchar)",0x00576FEF,0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)"
+0x00576FE0,"CMenuManager::ProcessMenuOptions(signed char,uchar *,uchar)",0x0057704F,0x0057C660,CMenuManager::SaveSettings(void)
+0x00576FE0,"CMenuManager::ProcessMenuOptions(signed char,uchar *,uchar)",0x00577078,0x0057C660,CMenuManager::SaveSettings(void)
+0x00576FE0,"CMenuManager::ProcessMenuOptions(signed char,uchar *,uchar)",0x00577090,0x0057C660,CMenuManager::SaveSettings(void)
+0x00576FE0,"CMenuManager::ProcessMenuOptions(signed char,uchar *,uchar)",0x005770D3,0x00506F80,CAudioEngine::SetRadioAutoRetuneOnOff(uchar)
+0x00576FE0,"CMenuManager::ProcessMenuOptions(signed char,uchar *,uchar)",0x005770DA,0x0057C660,CMenuManager::SaveSettings(void)
+0x00576FE0,"CMenuManager::ProcessMenuOptions(signed char,uchar *,uchar)",0x005770F6,0x00506F90,CAudioEngine::SetBassEnhanceOnOff(uchar)
+0x00576FE0,"CMenuManager::ProcessMenuOptions(signed char,uchar *,uchar)",0x005770FD,0x0057C660,CMenuManager::SaveSettings(void)
+0x00576FE0,"CMenuManager::ProcessMenuOptions(signed char,uchar *,uchar)",0x005771AD,0x00573A00,CMenuManager::ScrollRadioStations(signed char)
+0x00576FE0,"CMenuManager::ProcessMenuOptions(signed char,uchar *,uchar)",0x005771FA,0x00573260,CMenuManager::InitialiseChangedLanguageSettings(void)
+0x00576FE0,"CMenuManager::ProcessMenuOptions(signed char,uchar *,uchar)",0x00577201,0x0057C660,CMenuManager::SaveSettings(void)
+0x00576FE0,"CMenuManager::ProcessMenuOptions(signed char,uchar *,uchar)",0x0057722F,0x0057C660,CMenuManager::SaveSettings(void)
+0x00576FE0,"CMenuManager::ProcessMenuOptions(signed char,uchar *,uchar)",0x00577244,0x00573680,CMenuManager::SwitchToNewScreen(signed char)
+0x00576FE0,"CMenuManager::ProcessMenuOptions(signed char,uchar *,uchar)",0x00577266,0x00573680,CMenuManager::SwitchToNewScreen(signed char)
+0x00576FE0,"CMenuManager::ProcessMenuOptions(signed char,uchar *,uchar)",0x00577273,0x0057D520,CMenuManager::ProcessMissionPackNewGame(void)
+0x00576FE0,"CMenuManager::ProcessMenuOptions(signed char,uchar *,uchar)",0x005772C2,0x00573680,CMenuManager::SwitchToNewScreen(signed char)
+0x00576FE0,"CMenuManager::ProcessMenuOptions(signed char,uchar *,uchar)",0x005772E5,0x00573680,CMenuManager::SwitchToNewScreen(signed char)
+0x00576FE0,"CMenuManager::ProcessMenuOptions(signed char,uchar *,uchar)",0x0057730F,0x00573680,CMenuManager::SwitchToNewScreen(signed char)
+0x00576FE0,"CMenuManager::ProcessMenuOptions(signed char,uchar *,uchar)",0x00577327,0x00573330,CMenuManager::DoSettingsBeforeStartingAGame(void)
+0x00576FE0,"CMenuManager::ProcessMenuOptions(signed char,uchar *,uchar)",0x0057733B,0x00573330,CMenuManager::DoSettingsBeforeStartingAGame(void)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x0057748B,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x005774AD,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x005774B7,0x00572E70,_IsRMBJustPressed
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x005774CE,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x005774E2,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x005774FC,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577516,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577534,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577579,0x00506EA0,"CAudioEngine::ReportFrontendAudioEvent(int,float,float)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577582,0x00587CE0,CRadar::ClearBlip(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577595,0x00506EA0,"CAudioEngine::ReportFrontendAudioEvent(int,float,float)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x005775D2,0x00583820,"CRadar::SetCoordBlip(eBlipType,CVector,uint,eBlipDisplay)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x005775DD,0x00583D70,"CRadar::SetBlipSprite(int,int)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x005775ED,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577604,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577621,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577635,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577689,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x005776F0,0x00583530,"CRadar::TransformRealWorldPointToRadarSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x005776FA,0x005832F0,CRadar::LimitRadarPoint(CVector2D &)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x0057770B,0x00583480,"CRadar::TransformRadarPointToScreenSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x0057775C,0x00583530,"CRadar::TransformRealWorldPointToRadarSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577766,0x005832F0,CRadar::LimitRadarPoint(CVector2D &)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577777,0x00583480,"CRadar::TransformRadarPointToScreenSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x005777DC,0x00583530,"CRadar::TransformRealWorldPointToRadarSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x005777E6,0x005832F0,CRadar::LimitRadarPoint(CVector2D &)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x005777F7,0x00583480,"CRadar::TransformRadarPointToScreenSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577864,0x00583530,"CRadar::TransformRealWorldPointToRadarSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x0057786E,0x005832F0,CRadar::LimitRadarPoint(CVector2D &)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x0057787F,0x00583480,"CRadar::TransformRadarPointToScreenSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x005778E4,0x00583530,"CRadar::TransformRealWorldPointToRadarSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x005778EE,0x005832F0,CRadar::LimitRadarPoint(CVector2D &)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x005778FF,0x00583480,"CRadar::TransformRadarPointToScreenSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577920,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577937,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577954,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577968,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x005779B8,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577A1F,0x00583530,"CRadar::TransformRealWorldPointToRadarSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577A29,0x005832F0,CRadar::LimitRadarPoint(CVector2D &)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577A3A,0x00583480,"CRadar::TransformRadarPointToScreenSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577A4D,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577A6E,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577A90,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577AAF,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577ACE,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577AE4,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577AF7,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577B0E,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577B27,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577B3D,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577B50,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577B67,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577B83,0x00821B40,__ftol2
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577B94,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577BAB,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577BC5,0x00821B40,__ftol2
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577BD6,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577BED,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577C09,0x00821B40,__ftol2
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577C18,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577C2F,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577C49,0x00821B40,__ftol2
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577C7B,0x00573410,CMenuManager::StretchY(float)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577C94,0x00573410,CMenuManager::StretchY(float)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577CB7,0x005733E0,CMenuManager::StretchX(float)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577CD0,0x005733E0,CMenuManager::StretchX(float)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577D05,0x00583530,"CRadar::TransformRealWorldPointToRadarSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577D0F,0x005832F0,CRadar::LimitRadarPoint(CVector2D &)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577D20,0x00583480,"CRadar::TransformRadarPointToScreenSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577D33,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577D6F,0x005733E0,CMenuManager::StretchX(float)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577D99,0x005733E0,CMenuManager::StretchX(float)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577DAB,0x005733E0,CMenuManager::StretchX(float)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577DBA,0x00821B40,__ftol2
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577DEC,0x00573410,CMenuManager::StretchY(float)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577E03,0x00821B40,__ftol2
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577E9D,0x00583530,"CRadar::TransformRealWorldPointToRadarSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577EA7,0x005832F0,CRadar::LimitRadarPoint(CVector2D &)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577EB8,0x00583480,"CRadar::TransformRadarPointToScreenSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577F21,0x00583530,"CRadar::TransformRealWorldPointToRadarSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577F2B,0x005832F0,CRadar::LimitRadarPoint(CVector2D &)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577F3C,0x00583480,"CRadar::TransformRadarPointToScreenSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577F6F,0x00573410,CMenuManager::StretchY(float)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577F81,0x00573410,CMenuManager::StretchY(float)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577FA6,0x005733E0,CMenuManager::StretchX(float)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00577FFD,0x00583530,"CRadar::TransformRealWorldPointToRadarSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578007,0x005832F0,CRadar::LimitRadarPoint(CVector2D &)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578018,0x00583480,"CRadar::TransformRadarPointToScreenSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578031,0x005733E0,CMenuManager::StretchX(float)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578052,0x005733E0,CMenuManager::StretchX(float)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x005780AD,0x00583530,"CRadar::TransformRealWorldPointToRadarSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x005780B7,0x005832F0,CRadar::LimitRadarPoint(CVector2D &)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x005780C8,0x00583480,"CRadar::TransformRadarPointToScreenSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x005780E1,0x005733E0,CMenuManager::StretchX(float)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578106,0x00573410,CMenuManager::StretchY(float)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578165,0x00583530,"CRadar::TransformRealWorldPointToRadarSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x0057816F,0x005832F0,CRadar::LimitRadarPoint(CVector2D &)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578180,0x00583480,"CRadar::TransformRadarPointToScreenSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578199,0x00573410,CMenuManager::StretchY(float)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x005781BA,0x00573410,CMenuManager::StretchY(float)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578219,0x00583530,"CRadar::TransformRealWorldPointToRadarSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578223,0x005832F0,CRadar::LimitRadarPoint(CVector2D &)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578234,0x00583480,"CRadar::TransformRadarPointToScreenSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x0057824D,0x00573410,CMenuManager::StretchY(float)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x0057834D,0x00583530,"CRadar::TransformRealWorldPointToRadarSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578357,0x005832F0,CRadar::LimitRadarPoint(CVector2D &)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578368,0x00583480,"CRadar::TransformRadarPointToScreenSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x005783D1,0x00583530,"CRadar::TransformRealWorldPointToRadarSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x005783DB,0x005832F0,CRadar::LimitRadarPoint(CVector2D &)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x005783EC,0x00583480,"CRadar::TransformRadarPointToScreenSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x005784E2,0x00583530,"CRadar::TransformRealWorldPointToRadarSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x005784EC,0x005832F0,CRadar::LimitRadarPoint(CVector2D &)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x005784FD,0x00583480,"CRadar::TransformRadarPointToScreenSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578569,0x00583530,"CRadar::TransformRealWorldPointToRadarSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578573,0x005832F0,CRadar::LimitRadarPoint(CVector2D &)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578584,0x00583480,"CRadar::TransformRadarPointToScreenSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x0057867D,0x00583530,"CRadar::TransformRealWorldPointToRadarSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578687,0x005832F0,CRadar::LimitRadarPoint(CVector2D &)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578698,0x00583480,"CRadar::TransformRadarPointToScreenSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578709,0x00583530,"CRadar::TransformRealWorldPointToRadarSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578713,0x005832F0,CRadar::LimitRadarPoint(CVector2D &)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578724,0x00583480,"CRadar::TransformRadarPointToScreenSpace(CVector2D &,CVector2D const&)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x0057887F,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x0057889D,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x005788CB,0x00506EA0,"CAudioEngine::ReportFrontendAudioEvent(int,float,float)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x005788DF,0x005733E0,CMenuManager::StretchX(float)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x005788ED,0x00573410,CMenuManager::StretchY(float)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x005788FB,0x005733E0,CMenuManager::StretchX(float)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x0057890B,0x00582300,"CMenuSystem::CreateNewMenu(uchar,char *,float,float,float,uchar,uchar,uchar,uchar)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x0057893F,0x00581E00,"CMenuSystem::InsertMenu(uchar,uchar,char *,char *,char *,char *,char *,char *,char *,char *,char *,char *,char *,char *,char *)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578A2E,0x00581E00,"CMenuSystem::InsertMenu(uchar,uchar,char *,char *,char *,char *,char *,char *,char *,char *,char *,char *,char *,char *,char *)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578A44,0x005807C0,CMenuSystem::CheckForAccept(uchar)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578B4A,0x00581E00,"CMenuSystem::InsertMenu(uchar,uchar,char *,char *,char *,char *,char *,char *,char *,char *,char *,char *,char *,char *,char *)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578B55,0x005807E0,CMenuSystem::CheckForSelected(uchar)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578B69,0x005820C0,"CMenuSystem::SetActiveMenuItem(uchar,signed char)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578B79,0x005807E0,CMenuSystem::CheckForSelected(uchar)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578B87,0x005820C0,"CMenuSystem::SetActiveMenuItem(uchar,signed char)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578B97,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578BB1,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578BD1,0x00506EA0,"CAudioEngine::ReportFrontendAudioEvent(int,float,float)"
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578BDC,0x00580750,CMenuSystem::SwitchOffMenu(uchar)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578BF0,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578C0A,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578C24,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578C3E,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578C86,0x00573840,CMenuManager::CheckFrontEndUpInput(void)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578CB3,0x005738B0,CMenuManager::CheckFrontEndDownInput(void)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578CE7,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578D01,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578D1B,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578D35,0x0053FB70,CPad::GetPad(int)
+0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)",0x00578D49,0x0057DDE0,CMenuManager::SaveStatsToFile(void)
+0x00578D60,CMenuManager::ProcessFileActions(void),0x00578DA4,0x00538860,CFileMgr::SetDirMyDocuments(void)
+0x00578D60,CMenuManager::ProcessFileActions(void),0x00578DBB,0x00821BB5,_sprintf
+0x00578D60,CMenuManager::ProcessFileActions(void),0x00578DCA,0x00538900,"CFileMgr::OpenFile(char const*,char const*)"
+0x00578D60,CMenuManager::ProcessFileActions(void),0x00578DD7,0x005389D0,CFileMgr::CloseFile(int)
+0x00578D60,CMenuManager::ProcessFileActions(void),0x00578DFA,0x00619060,"C_PcSave::SaveSlot(signed char,bool)"
+0x00578D60,CMenuManager::ProcessFileActions(void),0x00578E08,0x00619140,C_PcSave::PopulateSlotInfo(void)
+0x00578D60,CMenuManager::ProcessFileActions(void),0x00578E26,0x00573680,CMenuManager::SwitchToNewScreen(signed char)
+0x00578D60,CMenuManager::ProcessFileActions(void),0x00578E58,0x00576AE0,"CMenuManager::JumpToGenericMessageScreen(signed char,char const*,char const*)"
+0x00578D60,CMenuManager::ProcessFileActions(void),0x00578E8A,0x006190D0,C_PcSave::DeleteSlot(signed char)
+0x00578D60,CMenuManager::ProcessFileActions(void),0x00578E98,0x00619140,C_PcSave::PopulateSlotInfo(void)
+0x00578D60,CMenuManager::ProcessFileActions(void),0x00578EA1,0x00573680,CMenuManager::SwitchToNewScreen(signed char)
+0x00578D60,CMenuManager::ProcessFileActions(void),0x00578EC6,0x00576AE0,"CMenuManager::JumpToGenericMessageScreen(signed char,char const*,char const*)"
+0x00578D60,CMenuManager::ProcessFileActions(void),0x00578EF2,0x005D1380,"CGenericGameStorage::CheckSlotDataValid(int,bool)"
+0x00578D60,CMenuManager::ProcessFileActions(void),0x00578F0A,0x00573330,CMenuManager::DoSettingsBeforeStartingAGame(void)
+0x00578D60,CMenuManager::ProcessFileActions(void),0x00578F37,0x00576AE0,"CMenuManager::JumpToGenericMessageScreen(signed char,char const*,char const*)"
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x00578F9C,0x007194D0,CFont::SetWrapx(float)
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x00578FC6,0x007194F0,CFont::SetRightJustifyWrap(float)
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x00578FE6,0x007194E0,CFont::SetCentreSize(float)
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x00578FED,0x00719490,CFont::SetFontStyle(short)
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x00578FF7,0x00719610,CFont::SetAlignment(eFontAlignment)
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x00579055,0x00719380,"CFont::SetScale(float,float)"
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x00579067,0x006A0050,CText::Get(char const*)
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x0057907C,0x0071A620,"CFont::GetTextRect(CRect *,float,float,uchar *)"
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x005790C9,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x005790D4,0x00727B60,"CSprite2d::DrawRect(CRect const&,CRGBA const&)"
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x005790F4,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x005790FC,0x00719430,CFont::SetColor(CRGBA)
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x00579113,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x0057911B,0x00719510,CFont::SetDropColor(CRGBA)
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x00579122,0x00719590,CFont::SetOutlinePosition(short)
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x00579129,0x00719610,CFont::SetAlignment(eFontAlignment)
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x00579130,0x00719490,CFont::SetFontStyle(short)
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x00579163,0x007193A0,"CFont::SetScaleForCurrentlanguage(float,float)"
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x0057916D,0x007194D0,CFont::SetWrapx(float)
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x00579188,0x006A0050,CText::Get(char const*)
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x005791C4,0x0071A700,"CFont::PrintString(float,float,uchar *)"
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x005791F7,0x007194D0,CFont::SetWrapx(float)
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x00579215,0x007194F0,CFont::SetRightJustifyWrap(float)
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x00579235,0x007194E0,CFont::SetCentreSize(float)
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x0057923C,0x00719490,CFont::SetFontStyle(short)
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x00579242,0x00719610,CFont::SetAlignment(eFontAlignment)
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x005792A0,0x00719380,"CFont::SetScale(float,float)"
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x005792B4,0x0058FEA0,CHudColours::GetRGBA(uchar)
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x005792BC,0x00719430,CFont::SetColor(CRGBA)
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x005792C3,0x00719570,CFont::SetDropShadowPosition(short)
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x005792DA,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x005792E2,0x00719510,CFont::SetDropColor(CRGBA)
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x005792F0,0x006A0050,CText::Get(char const*)
+0x00578F50,"CMenuManager::DrawWindowedText(float,float,float,char *,char *,uchar)",0x00579311,0x0071A700,"CFont::PrintString(float,float,uchar *)"
+0x00579330,"CMenuManager::MessageScreen(char const*,bool,bool)",0x00579349,0x00619450,_RsCameraBeginUpdate
+0x00579330,"CMenuManager::MessageScreen(char const*,bool,bool)",0x00579390,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00579330,"CMenuManager::MessageScreen(char const*,bool,bool)",0x0057939B,0x00727B60,"CSprite2d::DrawRect(CRect const&,CRGBA const&)"
+0x00579330,"CMenuManager::MessageScreen(char const*,bool,bool)",0x005793A3,0x00727260,CSprite2d::SetRecipNearClip(void)
+0x00579330,"CMenuManager::MessageScreen(char const*,bool,bool)",0x005793A8,0x00727350,CSprite2d::InitPerFrame(void)
+0x00579330,"CMenuManager::MessageScreen(char const*,bool,bool)",0x005793AD,0x00719800,CFont::InitPerFrame(void)
+0x00579330,"CMenuManager::MessageScreen(char const*,bool,bool)",0x005793B2,0x00734750,DefinedState2d(void)
+0x00579330,"CMenuManager::MessageScreen(char const*,bool,bool)",0x005793CF,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00579330,"CMenuManager::MessageScreen(char const*,bool,bool)",0x0057940B,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x00579330,"CMenuManager::MessageScreen(char const*,bool,bool)",0x00579416,0x00727B60,"CSprite2d::DrawRect(CRect const&,CRGBA const&)"
+0x00579330,"CMenuManager::MessageScreen(char const*,bool,bool)",0x00579425,0x00574010,CMenuManager::SmallMessageScreen(char const*)
+0x00579330,"CMenuManager::MessageScreen(char const*,bool,bool)",0x0057942A,0x0071A210,CFont::DrawFonts(void)
+0x00579440,CMenuManager::~CMenuManager(),0x00579465,0x00574630,CMenuManager::UnloadTextures(void)
+0x00579440,CMenuManager::~CMenuManager(),0x00579482,0x00821E02,__vector_destructor
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x005794BD,0x007195C0,"CFont::SetBackground(bool,bool)"
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x005794C4,0x007195B0,CFont::SetProp(bool)
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x005794CB,0x00719610,CFont::SetAlignment(eFontAlignment)
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x005794E6,0x007194D0,CFont::SetWrapx(float)
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x005794F0,0x007194F0,CFont::SetRightJustifyWrap(float)
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x00579501,0x007194E0,CFont::SetCentreSize(float)
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x00579538,0x005746F0,CMenuManager::PrintRadioStationList(void)
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x00579541,0x00576320,CMenuManager::PrintBriefs(void)
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x0057954A,0x00574900,CMenuManager::PrintStats(void)
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x00579585,0x00719610,CFont::SetAlignment(eFontAlignment)
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x0057958C,0x00719490,CFont::SetFontStyle(short)
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x005795E3,0x00719380,"CFont::SetScale(float,float)"
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x005795EA,0x00719590,CFont::SetOutlinePosition(short)
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x005795FE,0x0058FEA0,CHudColours::GetRGBA(uchar)
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x00579606,0x00719430,CFont::SetColor(CRGBA)
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x0057961A,0x0058FEA0,CHudColours::GetRGBA(uchar)
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x00579622,0x00719510,CFont::SetDropColor(CRGBA)
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x00579688,0x006A0050,CText::Get(char const*)
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x00579698,0x0071A700,"CFont::PrintString(float,float,uchar *)"
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x005796CE,0x007194D0,CFont::SetWrapx(float)
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x005796D5,0x00719490,CFont::SetFontStyle(short)
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x0057972C,0x007193A0,"CFont::SetScaleForCurrentlanguage(float,float)"
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x00579733,0x00719610,CFont::SetAlignment(eFontAlignment)
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x0057973A,0x00719590,CFont::SetOutlinePosition(short)
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x00579751,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x00579759,0x00719510,CFont::SetDropColor(CRGBA)
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x00579770,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x00579778,0x00719430,CFont::SetColor(CRGBA)
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x00579824,0x006A0050,CText::Get(char const*)
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x00579878,0x0071A700,"CFont::PrintString(float,float,uchar *)"
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x00579894,0x007194D0,CFont::SetWrapx(float)
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x0057989E,0x007194F0,CFont::SetRightJustifyWrap(float)
+0x005794A0,CMenuManager::DrawStandardMenus(uchar),0x005798C2,0x0057D8D0,CMenuManager::DrawContollerScreenExtraText(int)
+0x0057B440,CMenuManager::Process(void),0x0057B450,0x00573CF0,CMenuManager::ProcessStreaming(uchar)
+0x0057B440,CMenuManager::Process(void),0x0057B457,0x0057FD70,CMenuManager::UserInput(void)
+0x0057B440,CMenuManager::Process(void),0x0057B45E,0x00578D60,CMenuManager::ProcessFileActions(void)
+0x0057B440,CMenuManager::Process(void),0x0057B465,0x00730740,D3DResourceSystem__TidyUpD3DIndexBuffers
+0x0057B440,CMenuManager::Process(void),0x0057B46C,0x007305E0,D3DResourceSystem__TidyUpD3DTextures
+0x0057B480,"CMenuManager::ProcessUserInput(uchar,uchar,uchar,uchar,signed char)",0x0057B490,0x0057E4D0,CMenuManager::CheckRedefineControlInput(void)
+0x0057B480,"CMenuManager::ProcessUserInput(uchar,uchar,uchar,uchar,signed char)",0x0057B4A1,0x00573E70,CMenuManager::GetNumberOfMenuOptions(void)
+0x0057B480,"CMenuManager::ProcessUserInput(uchar,uchar,uchar,uchar,signed char)",0x0057B4D3,0x00506EA0,"CAudioEngine::ReportFrontendAudioEvent(int,float,float)"
+0x0057B480,"CMenuManager::ProcessUserInput(uchar,uchar,uchar,uchar,signed char)",0x0057B544,0x00573E70,CMenuManager::GetNumberOfMenuOptions(void)
+0x0057B480,"CMenuManager::ProcessUserInput(uchar,uchar,uchar,uchar,signed char)",0x0057B574,0x00506EA0,"CAudioEngine::ReportFrontendAudioEvent(int,float,float)"
+0x0057B480,"CMenuManager::ProcessUserInput(uchar,uchar,uchar,uchar,signed char)",0x0057B66F,0x00576FE0,"CMenuManager::ProcessMenuOptions(signed char,uchar *,uchar)"
+0x0057B480,"CMenuManager::ProcessUserInput(uchar,uchar,uchar,uchar,signed char)",0x0057B6CE,0x00506EA0,"CAudioEngine::ReportFrontendAudioEvent(int,float,float)"
+0x0057B480,"CMenuManager::ProcessUserInput(uchar,uchar,uchar,uchar,signed char)",0x0057B702,0x00576FE0,"CMenuManager::ProcessMenuOptions(signed char,uchar *,uchar)"
+0x0057B480,"CMenuManager::ProcessUserInput(uchar,uchar,uchar,uchar,signed char)",0x0057B70A,0x00573440,CMenuManager::CheckSliderMovement(signed char)
+0x0057B480,"CMenuManager::ProcessUserInput(uchar,uchar,uchar,uchar,signed char)",0x0057B731,0x00506EA0,"CAudioEngine::ReportFrontendAudioEvent(int,float,float)"
+0x0057B480,"CMenuManager::ProcessUserInput(uchar,uchar,uchar,uchar,signed char)",0x0057B73A,0x00573680,CMenuManager::SwitchToNewScreen(signed char)
+0x0057B480,"CMenuManager::ProcessUserInput(uchar,uchar,uchar,uchar,signed char)",0x0057B745,0x00506EA0,"CAudioEngine::ReportFrontendAudioEvent(int,float,float)"
+0x0057B750,CMenuManager::DrawBackground(void),0x0057B7F9,0x005733E0,CMenuManager::StretchX(float)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057B81D,0x00573410,CMenuManager::StretchY(float)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057B85C,0x005733E0,CMenuManager::StretchX(float)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057B885,0x005733E0,CMenuManager::StretchX(float)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057B89F,0x005733E0,CMenuManager::StretchX(float)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057B8C7,0x005733E0,CMenuManager::StretchX(float)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057B8E9,0x00573410,CMenuManager::StretchY(float)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057B921,0x005733E0,CMenuManager::StretchX(float)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057B945,0x00573410,CMenuManager::StretchY(float)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057B9B0,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x0057B750,CMenuManager::DrawBackground(void),0x0057B9BB,0x00727B60,"CSprite2d::DrawRect(CRect const&,CRGBA const&)"
+0x0057B750,CMenuManager::DrawBackground(void),0x0057B9E4,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x0057B750,CMenuManager::DrawBackground(void),0x0057B9FD,0x00728350,"CSprite2d::Draw(CRect const&,CRGBA const&)"
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BA28,0x00575130,CMenuManager::PrintMap(void)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BA58,0x005794A0,CMenuManager::DrawStandardMenus(uchar)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BA5F,0x0057D860,CMenuManager::DrawQuitGameScreen(void)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BA66,0x0057F300,CMenuManager::DrawControllerSetupScreen(void)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BABB,0x00619450,_RsCameraBeginUpdate
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BACB,0x00727260,CSprite2d::SetRecipNearClip(void)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BAD0,0x00727350,CSprite2d::InitPerFrame(void)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BAD5,0x00719800,CFont::InitPerFrame(void)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BADA,0x00734750,DefinedState2d(void)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BAF7,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BB0D,0x00619450,_RsCameraBeginUpdate
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BB1D,0x00727260,CSprite2d::SetRecipNearClip(void)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BB22,0x00727350,CSprite2d::InitPerFrame(void)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BB27,0x00719800,CFont::InitPerFrame(void)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BB2C,0x00734750,DefinedState2d(void)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BB49,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BB5C,0x00619450,_RsCameraBeginUpdate
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BB68,0x00727260,CSprite2d::SetRecipNearClip(void)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BB6D,0x00727350,CSprite2d::InitPerFrame(void)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BB72,0x00719800,CFont::InitPerFrame(void)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BB77,0x00734750,DefinedState2d(void)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BB94,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BBA0,0x00574010,CMenuManager::SmallMessageScreen(char const*)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BBA5,0x0071A210,CFont::DrawFonts(void)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BBAA,0x0071A210,CFont::DrawFonts(void)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BBC9,0x0053FB70,CPad::GetPad(int)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BC48,0x00619450,_RsCameraBeginUpdate
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BC54,0x00727260,CSprite2d::SetRecipNearClip(void)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BC59,0x00727350,CSprite2d::InitPerFrame(void)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BC5E,0x00719800,CFont::InitPerFrame(void)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BC63,0x00734750,DefinedState2d(void)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BC80,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BC8C,0x00574010,CMenuManager::SmallMessageScreen(char const*)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BC91,0x0071A210,CFont::DrawFonts(void)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BD65,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BD70,0x00727B60,"CSprite2d::DrawRect(CRect const&,CRGBA const&)"
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BE20,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BE2B,0x00727B60,"CSprite2d::DrawRect(CRect const&,CRGBA const&)"
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BE33,0x0071A210,CFont::DrawFonts(void)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BE3A,0x0057CD30,CMenuManager::ResetHelperText(void)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BE5E,0x004F4BA0,_startUtraxThread
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BE6F,0x0053FB70,CPad::GetPad(int)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BEAD,0x0053FB70,CPad::GetPad(int)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BEB7,0x00572DB0,_IsEscJustPressed
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BEE6,0x0053FB70,CPad::GetPad(int)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BEF0,0x00572DB0,_IsEscJustPressed
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BEFE,0x004F35B0,loadUtrax
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BF28,0x0053FB70,CPad::GetPad(int)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BF32,0x00572DB0,_IsEscJustPressed
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BF4D,0x0057CD10,CMenuManager::SetHelperText(int)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BF55,0x0057E240,CMenuManager::DisplayHelperText(char *)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BF70,0x00719840,CFont::RenderFontBuffer(void)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BF7C,0x00573410,CMenuManager::StretchY(float)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BF81,0x00821B40,__ftol2
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BF99,0x00573410,CMenuManager::StretchY(float)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BFA2,0x00821B40,__ftol2
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BFB0,0x005733E0,CMenuManager::StretchX(float)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BFB5,0x00821B40,__ftol2
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BFCF,0x005733E0,CMenuManager::StretchX(float)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BFD8,0x00821B40,__ftol2
+0x0057B750,CMenuManager::DrawBackground(void),0x0057BFFB,0x0053FB70,CPad::GetPad(int)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057C052,0x005733E0,CMenuManager::StretchX(float)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057C06C,0x00573410,CMenuManager::StretchY(float)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057C07E,0x005733E0,CMenuManager::StretchX(float)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057C090,0x00573410,CMenuManager::StretchY(float)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057C0AF,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x0057B750,CMenuManager::DrawBackground(void),0x0057C0BC,0x00728350,"CSprite2d::Draw(CRect const&,CRGBA const&)"
+0x0057B750,CMenuManager::DrawBackground(void),0x0057C0E4,0x005733E0,CMenuManager::StretchX(float)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057C0F6,0x00573410,CMenuManager::StretchY(float)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057C11B,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x0057B750,CMenuManager::DrawBackground(void),0x0057C128,0x00728350,"CSprite2d::Draw(CRect const&,CRGBA const&)"
+0x0057B750,CMenuManager::DrawBackground(void),0x0057C146,0x005733E0,CMenuManager::StretchX(float)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057C162,0x00573410,CMenuManager::StretchY(float)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057C174,0x005733E0,CMenuManager::StretchX(float)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057C186,0x00573410,CMenuManager::StretchY(float)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057C1A5,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x0057B750,CMenuManager::DrawBackground(void),0x0057C1B2,0x00728350,"CSprite2d::Draw(CRect const&,CRGBA const&)"
+0x0057B750,CMenuManager::DrawBackground(void),0x0057C1DA,0x005733E0,CMenuManager::StretchX(float)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057C1EC,0x00573410,CMenuManager::StretchY(float)
+0x0057B750,CMenuManager::DrawBackground(void),0x0057C211,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x0057B750,CMenuManager::DrawBackground(void),0x0057C21E,0x00728350,"CSprite2d::Draw(CRect const&,CRGBA const&)"
+0x0057C290,CMenuManager::DrawFrontEnd(void),0x0057C2A3,0x00719500,CFont::SetAlphaFade(float)
+0x0057C290,CMenuManager::DrawFrontEnd(void),0x0057C2AB,0x00727350,CSprite2d::InitPerFrame(void)
+0x0057C290,CMenuManager::DrawFrontEnd(void),0x0057C2B0,0x00719800,CFont::InitPerFrame(void)
+0x0057C290,CMenuManager::DrawFrontEnd(void),0x0057C2B5,0x00734750,DefinedState2d(void)
+0x0057C290,CMenuManager::DrawFrontEnd(void),0x0057C2BC,0x00573A60,CMenuManager::SetFrontEndRenderStates(void)
+0x0057C290,CMenuManager::DrawFrontEnd(void),0x0057C2CD,0x00506FF0,CAudioEngine::IsRadioRetuneInProgress(void)
+0x0057C490,CMenuManager::SaveLoadFileError_SetUpErrorScreen(void),0x0057C4AB,0x00573680,CMenuManager::SwitchToNewScreen(signed char)
+0x0057C490,CMenuManager::SaveLoadFileError_SetUpErrorScreen(void),0x0057C4B3,0x00573680,CMenuManager::SwitchToNewScreen(signed char)
+0x0057C490,CMenuManager::SaveLoadFileError_SetUpErrorScreen(void),0x0057C4BB,0x00573680,CMenuManager::SwitchToNewScreen(signed char)
+0x0057C490,CMenuManager::SaveLoadFileError_SetUpErrorScreen(void),0x0057C4C3,0x00573680,CMenuManager::SwitchToNewScreen(signed char)
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C667,0x00538860,CFileMgr::SetDirMyDocuments(void)
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C676,0x00538900,"CFileMgr::OpenFile(char const*,char const*)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C69F,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C6AD,0x0052D200,CControllerConfigManager::SaveSettings(int)
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C6BA,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C6C7,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C6D4,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C6E1,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C6ED,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C6F9,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C708,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C714,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C720,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C72C,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C73B,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C74A,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C75C,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C769,0x0049EA50,Fx_c::GetFxQuality(void)
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C77A,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C787,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C793,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C79F,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C7AB,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C7B7,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C7C9,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C7D8,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C7E7,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C7F3,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C7FF,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C80E,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C820,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C82D,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C83C,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C84B,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C85A,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C869,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C87B,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C88A,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C896,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C8A5,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C8AA,0x007F2C60,_RwEngineGetCurrentSubSystem
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C8BB,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C8C8,0x00538970,"CFileMgr::Write(int,char *,int)"
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C8D1,0x005389D0,CFileMgr::CloseFile(int)
+0x0057C660,CMenuManager::SaveSettings(void),0x0057C8DE,0x005387D0,CFileMgr::SetDir(char const*)
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057C8F7,0x00538860,CFileMgr::SetDirMyDocuments(void)
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057C906,0x00538900,"CFileMgr::OpenFile(char const*,char const*)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057C942,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057C953,0x008214D0,_strncmp
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057C968,0x00538990,"CFileMgr::Seek(int,int,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057C975,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057C990,0x00530530,CInputEvents__readFromSettingsFile
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057C9A5,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057C9B2,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057C9BF,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057C9CC,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057C9D8,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057C9E4,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057C9F3,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057C9FF,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CA0B,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CA17,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CA26,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CA35,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CA47,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CA54,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CA61,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CA6D,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CA79,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CA85,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CA94,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CAA3,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CAB2,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CABB,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CAC7,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CAD3,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CAE5,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CAF4,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CB01,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CB10,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CB1F,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CB2E,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CB40,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CB4F,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CB5E,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CB6A,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CB79,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CB88,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CB98,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CBE6,0x0049EA40,Fx_c::SetFxQuality(FxQuality_e)
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CBFF,0x00747200,_CGamma__setGamma
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CC25,0x00506DE0,CAudioEngine::SetMusicMasterVolume(signed char)
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CC37,0x00506E10,CAudioEngine::SetEffectsMasterVolume(signed char)
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CC4A,0x00506F90,CAudioEngine::SetBassEnhanceOnOff(uchar)
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CC5D,0x00506F80,CAudioEngine::SetRadioAutoRetuneOnOff(uchar)
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CC6C,0x00507E10,CAudioEngine::RetuneRadio(signed char)
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CC89,0x006A01A0,CText::Load(uchar)
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CC99,0x00573260,CMenuManager::InitialiseChangedLanguageSettings(void)
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CCB8,0x00573AE0,CMenuManager::SetDefaultPreferences(signed char)
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CCC1,0x00573AE0,CMenuManager::SetDefaultPreferences(signed char)
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CCCA,0x00573AE0,CMenuManager::SetDefaultPreferences(signed char)
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CCD3,0x00573AE0,CMenuManager::SetDefaultPreferences(signed char)
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CCEE,0x005389D0,CFileMgr::CloseFile(int)
+0x0057C8F0,CMenuManager::LoadSettings(void),0x0057CCFD,0x005387D0,CFileMgr::SetDir(char const*)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057CDA0,0x0057C660,CMenuManager::SaveSettings(void)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057CDC0,0x0057C660,CMenuManager::SaveSettings(void)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057CDE0,0x0057C660,CMenuManager::SaveSettings(void)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057CE00,0x0057C660,CMenuManager::SaveSettings(void)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057CE20,0x0057C660,CMenuManager::SaveSettings(void)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057CE40,0x0057C660,CMenuManager::SaveSettings(void)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057CE60,0x0057C660,CMenuManager::SaveSettings(void)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057CE8D,0x0057C660,CMenuManager::SaveSettings(void)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057CEBA,0x0057C660,CMenuManager::SaveSettings(void)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057CED4,0x0057C660,CMenuManager::SaveSettings(void)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057CF04,0x007F3530,_RwTextureSetMipmapping
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057CF0E,0x0057C660,CMenuManager::SaveSettings(void)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057CF2E,0x0057C660,CMenuManager::SaveSettings(void)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057CF4E,0x0057C660,CMenuManager::SaveSettings(void)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057CF72,0x0057C660,CMenuManager::SaveSettings(void)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057CF8E,0x0057C660,CMenuManager::SaveSettings(void)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057CFA7,0x00745AF0,GetVideoModeList
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057CFDF,0x00745A70,j__RwEngineGetNumVideoModes
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D047,0x00745A70,j__RwEngineGetNumVideoModes
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D096,0x00745C70,_setVideoMode
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D0A0,0x0057C520,CMenuManager::CentreMousePointer(void)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D0B4,0x0057C660,CMenuManager::SaveSettings(void)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D0B9,0x007046D0,CPostEffects::DoScreenModeDependentInitializations(void)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D0EA,0x007F84E0,_RwD3D9EngineGetMaxMultiSamplingLevels
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D11A,0x007F84E0,_RwD3D9EngineGetMaxMultiSamplingLevels
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D136,0x007F84E0,_RwD3D9EngineGetMaxMultiSamplingLevels
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D162,0x007F8A90,_RwD3D9ChangeMultiSamplingLevels
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D16E,0x00745C70,_setVideoMode
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D178,0x0057C660,CMenuManager::SaveSettings(void)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D18A,0x0049EA50,Fx_c::GetFxQuality(void)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D19B,0x0049EA40,Fx_c::SetFxQuality(FxQuality_e)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D1A2,0x0057C660,CMenuManager::SaveSettings(void)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D1AF,0x0049EA50,Fx_c::GetFxQuality(void)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D1C0,0x0049EA40,Fx_c::SetFxQuality(FxQuality_e)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D1C7,0x0057C660,CMenuManager::SaveSettings(void)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D1D4,0x0049EA50,Fx_c::GetFxQuality(void)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D1E4,0x0049EA40,Fx_c::SetFxQuality(FxQuality_e)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D1EB,0x0057C660,CMenuManager::SaveSettings(void)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D1F8,0x0049EA50,Fx_c::GetFxQuality(void)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D20B,0x0049EA40,Fx_c::SetFxQuality(FxQuality_e)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D212,0x0057C660,CMenuManager::SaveSettings(void)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D250,0x0057C660,CMenuManager::SaveSettings(void)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D273,0x00573AE0,CMenuManager::SetDefaultPreferences(signed char)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D298,0x00531F20,loc_531F20
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D2A6,0x007F8A90,_RwD3D9ChangeMultiSamplingLevels
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D2B2,0x00745C70,_setVideoMode
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D2BC,0x0057C660,CMenuManager::SaveSettings(void)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D2D9,0x00573680,CMenuManager::SwitchToNewScreen(signed char)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D306,0x00573680,CMenuManager::SwitchToNewScreen(signed char)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D315,0x00573680,CMenuManager::SwitchToNewScreen(signed char)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D335,0x00573680,CMenuManager::SwitchToNewScreen(signed char)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D379,0x00573680,CMenuManager::SwitchToNewScreen(signed char)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D38A,0x00573680,CMenuManager::SwitchToNewScreen(signed char)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D3C0,0x0057C660,CMenuManager::SaveSettings(void)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D433,0x00573260,CMenuManager::InitialiseChangedLanguageSettings(void)
+0x0057CD50,"CMenuManager::ProcessPCMenuOptions(signed char,uchar)",0x0057D43A,0x0057C660,CMenuManager::SaveSettings(void)
+0x0057D520,CMenuManager::ProcessMissionPackNewGame(void),0x0057D563,0x00538860,CFileMgr::SetDirMyDocuments(void)
+0x0057D520,CMenuManager::ProcessMissionPackNewGame(void),0x0057D577,0x00821BB5,_sprintf
+0x0057D520,CMenuManager::ProcessMissionPackNewGame(void),0x0057D586,0x00538900,"CFileMgr::OpenFile(char const*,char const*)"
+0x0057D520,CMenuManager::ProcessMissionPackNewGame(void),0x0057D59E,0x005389E0,CFileMgr::GetFileLength(int)
+0x0057D520,CMenuManager::ProcessMissionPackNewGame(void),0x0057D5C8,0x00538950,"CFileMgr::Read(int,char *,int)"
+0x0057D520,CMenuManager::ProcessMissionPackNewGame(void),0x0057D5F5,0x0082258E,_atoi
+0x0057D520,CMenuManager::ProcessMissionPackNewGame(void),0x0057D67C,0x005389D0,CFileMgr::CloseFile(int)
+0x0057D520,CMenuManager::ProcessMissionPackNewGame(void),0x0057D6AB,0x00573680,CMenuManager::SwitchToNewScreen(signed char)
+0x0057D520,CMenuManager::ProcessMissionPackNewGame(void),0x0057D6BA,0x00573680,CMenuManager::SwitchToNewScreen(signed char)
+0x0057D520,CMenuManager::ProcessMissionPackNewGame(void),0x0057D6E2,0x00821F40,_strncpy
+0x0057D520,CMenuManager::ProcessMissionPackNewGame(void),0x0057D70B,0x00821F40,_strncpy
+0x0057D720,CMenuManager::CheckMissionPackValidMenu(void),0x0057D725,0x00538860,CFileMgr::SetDirMyDocuments(void)
+0x0057D720,CMenuManager::CheckMissionPackValidMenu(void),0x0057D73C,0x00821BB5,_sprintf
+0x0057D720,CMenuManager::CheckMissionPackValidMenu(void),0x0057D74B,0x00538900,"CFileMgr::OpenFile(char const*,char const*)"
+0x0057D720,CMenuManager::CheckMissionPackValidMenu(void),0x0057D764,0x00821BB5,_sprintf
+0x0057D720,CMenuManager::CheckMissionPackValidMenu(void),0x0057D773,0x00538900,"CFileMgr::OpenFile(char const*,char const*)"
+0x0057D720,CMenuManager::CheckMissionPackValidMenu(void),0x0057D77F,0x005387D0,CFileMgr::SetDir(char const*)
+0x0057D720,CMenuManager::CheckMissionPackValidMenu(void),0x0057D78C,0x005389D0,CFileMgr::CloseFile(int)
+0x0057D720,CMenuManager::CheckMissionPackValidMenu(void),0x0057D796,0x005389D0,CFileMgr::CloseFile(int)
+0x0057D720,CMenuManager::CheckMissionPackValidMenu(void),0x0057D7AC,0x005389D0,CFileMgr::CloseFile(int)
+0x0057D720,CMenuManager::CheckMissionPackValidMenu(void),0x0057D7B4,0x00561AF0,CTimer::StartUserPause(void)
+0x0057D720,CMenuManager::CheckMissionPackValidMenu(void),0x0057D7C0,0x00746870,_MessageLoop
+0x0057D720,CMenuManager::CheckMissionPackValidMenu(void),0x0057D7C5,0x00541DD0,CPad::UpdatePads(void)
+0x0057D720,CMenuManager::CheckMissionPackValidMenu(void),0x0057D7D8,0x00579330,"CMenuManager::MessageScreen(char const*,bool,bool)"
+0x0057D720,CMenuManager::CheckMissionPackValidMenu(void),0x0057D7EB,0x0053D690,"DoRWStuffStartOfFrame(short,short,short,short,short,short,short)"
+0x0057D720,CMenuManager::CheckMissionPackValidMenu(void),0x0057D7F0,0x0053D840,DoRWStuffEndOfFrame(void)
+0x0057D720,CMenuManager::CheckMissionPackValidMenu(void),0x0057D7F7,0x0053FB70,CPad::GetPad(int)
+0x0057D720,CMenuManager::CheckMissionPackValidMenu(void),0x0057D829,0x0053FB70,CPad::GetPad(int)
+0x0057D720,CMenuManager::CheckMissionPackValidMenu(void),0x0057D83F,0x00561B00,CTimer::EndUserPause(void)
+0x0057D720,CMenuManager::CheckMissionPackValidMenu(void),0x0057D850,0x00573330,CMenuManager::DoSettingsBeforeStartingAGame(void)
+0x0057D860,CMenuManager::DrawQuitGameScreen(void),0x0057D8A0,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x0057D860,CMenuManager::DrawQuitGameScreen(void),0x0057D8AB,0x00727B60,"CSprite2d::DrawRect(CRect const&,CRGBA const&)"
+0x0057D860,CMenuManager::DrawQuitGameScreen(void),0x0057D8B5,0x0057C660,CMenuManager::SaveSettings(void)
+0x0057D860,CMenuManager::DrawQuitGameScreen(void),0x0057D8BE,0x00619B60,_RsEventHandler
+0x0057D8D0,CMenuManager::DrawContollerScreenExtraText(int),0x0057D957,0x005733E0,CMenuManager::StretchX(float)
+0x0057D8D0,CMenuManager::DrawContollerScreenExtraText(int),0x0057D95C,0x00821B40,__ftol2
+0x0057D8D0,CMenuManager::DrawContollerScreenExtraText(int),0x0057D977,0x00531E20,"CControllerConfigManager::GetControllerSettingTextWithOrderNumber(e_ControllerAction,eContSetOrder)"
+0x0057D8D0,CMenuManager::DrawContollerScreenExtraText(int),0x0057D993,0x00573410,CMenuManager::StretchY(float)
+0x0057D8D0,CMenuManager::DrawContollerScreenExtraText(int),0x0057D9A1,0x0071A700,"CFont::PrintString(float,float,uchar *)"
+0x0057D8D0,CMenuManager::DrawContollerScreenExtraText(int),0x0057D9B0,0x005733E0,CMenuManager::StretchX(float)
+0x0057D8D0,CMenuManager::DrawContollerScreenExtraText(int),0x0057D9B9,0x00821B40,__ftol2
+0x0057D8D0,CMenuManager::DrawContollerScreenExtraText(int),0x0057DA20,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x0057D8D0,CMenuManager::DrawContollerScreenExtraText(int),0x0057DA28,0x00719430,CFont::SetColor(CRGBA)
+0x0057D8D0,CMenuManager::DrawContollerScreenExtraText(int),0x0057DA3A,0x006A0050,CText::Get(char const*)
+0x0057D8D0,CMenuManager::DrawContollerScreenExtraText(int),0x0057DA52,0x0071A700,"CFont::PrintString(float,float,uchar *)"
+0x0057D8D0,CMenuManager::DrawContollerScreenExtraText(int),0x0057DA69,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x0057D8D0,CMenuManager::DrawContollerScreenExtraText(int),0x0057DA71,0x00719430,CFont::SetColor(CRGBA)
+0x0057D8D0,CMenuManager::DrawContollerScreenExtraText(int),0x0057DAA8,0x0052F560,CControllerConfigManager::GetButtonComboText(e_ControllerAction)
+0x0057D8D0,CMenuManager::DrawContollerScreenExtraText(int),0x0057DAC5,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x0057D8D0,CMenuManager::DrawContollerScreenExtraText(int),0x0057DACF,0x00719430,CFont::SetColor(CRGBA)
+0x0057D8D0,CMenuManager::DrawContollerScreenExtraText(int),0x0057DAED,0x00573410,CMenuManager::StretchY(float)
+0x0057D8D0,CMenuManager::DrawContollerScreenExtraText(int),0x0057DB00,0x0071A700,"CFont::PrintString(float,float,uchar *)"
+0x0057DB20,CMenuManager::CheckCodesForControls(int),0x0057DB6A,0x00506EA0,"CAudioEngine::ReportFrontendAudioEvent(int,float,float)"
+0x0057DB20,CMenuManager::CheckCodesForControls(int),0x0057DBBD,0x0052FD70,"CControllerConfigManager::ClearSettingsAssociatedWithAction(e_ControllerAction,eControllerType)"
+0x0057DB20,CMenuManager::CheckCodesForControls(int),0x0057DBDA,0x0052FD70,"CControllerConfigManager::ClearSettingsAssociatedWithAction(e_ControllerAction,eControllerType)"
+0x0057DB20,CMenuManager::CheckCodesForControls(int),0x0057DBF7,0x00531C90,"CControllerConfigManager::DeleteMatchingActionInitiators(e_ControllerAction,int,eControllerType)"
+0x0057DB20,CMenuManager::CheckCodesForControls(int),0x0057DC0D,0x00531C90,"CControllerConfigManager::DeleteMatchingActionInitiators(e_ControllerAction,int,eControllerType)"
+0x0057DB20,CMenuManager::CheckCodesForControls(int),0x0057DC73,0x00506EA0,"CAudioEngine::ReportFrontendAudioEvent(int,float,float)"
+0x0057DB20,CMenuManager::CheckCodesForControls(int),0x0057DC81,0x0052F4F0,CInputEvents__getEventKeycode
+0x0057DB20,CMenuManager::CheckCodesForControls(int),0x0057DC98,0x0052F4F0,CInputEvents__getEventKeycode
+0x0057DB20,CMenuManager::CheckCodesForControls(int),0x0057DCC3,0x00506EA0,"CAudioEngine::ReportFrontendAudioEvent(int,float,float)"
+0x0057DB20,CMenuManager::CheckCodesForControls(int),0x0057DCE5,0x00506EA0,"CAudioEngine::ReportFrontendAudioEvent(int,float,float)"
+0x0057DB20,CMenuManager::CheckCodesForControls(int),0x0057DD08,0x00506EA0,"CAudioEngine::ReportFrontendAudioEvent(int,float,float)"
+0x0057DB20,CMenuManager::CheckCodesForControls(int),0x0057DD15,0x0052F550,CControllerConfigManager::GetIsActionAButtonCombo(e_ControllerAction)
+0x0057DB20,CMenuManager::CheckCodesForControls(int),0x0057DD41,0x00531C90,"CControllerConfigManager::DeleteMatchingActionInitiators(e_ControllerAction,int,eControllerType)"
+0x0057DB20,CMenuManager::CheckCodesForControls(int),0x0057DD63,0x00531C90,"CControllerConfigManager::DeleteMatchingActionInitiators(e_ControllerAction,int,eControllerType)"
+0x0057DB20,CMenuManager::CheckCodesForControls(int),0x0057DD76,0x00530490,CInputEvents__mapKey
+0x0057DB20,CMenuManager::CheckCodesForControls(int),0x0057DD9C,0x0057C660,CMenuManager::SaveSettings(void)
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DDF3,0x00538860,CFileMgr::SetDirMyDocuments(void)
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DDFD,0x00823A8E,__strdate
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DE1F,0x006A0050,CText::Get(char const*)
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DE30,0x008232D8,_fopen
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DE48,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DE53,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DE5E,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DE69,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DE74,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DE7F,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DE8A,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DE95,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DEA9,0x006A0050,CText::Get(char const*)
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DEAF,0x0069F7E0,"GxtCharToAscii(ushort *,uchar)"
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DEB5,0x00836FBA,_strupr
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DEC1,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DECC,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DED7,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DEE2,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DEF6,0x006A0050,CText::Get(char const*)
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DEFC,0x0069F7E0,"GxtCharToAscii(ushort *,uchar)"
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DF08,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DF1C,0x006A0050,CText::Get(char const*)
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DF22,0x0069F7E0,"GxtCharToAscii(ushort *,uchar)"
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DF33,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DF3B,0x0069F7E0,"GxtCharToAscii(ushort *,uchar)"
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DF41,0x00836FBA,_strupr
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DF4D,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DF58,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DF63,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DF77,0x006A0050,CText::Get(char const*)
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DF7D,0x0069F7E0,"GxtCharToAscii(ushort *,uchar)"
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DF89,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DF8E,0x0055A210,CStats::FindCriminalRatingString(void)
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DF99,0x00718660,"GxtCharStrcpy(ushort *,ushort const*)"
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DFA5,0x0069F7E0,"GxtCharToAscii(ushort *,uchar)"
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DFAC,0x00559080,CStats::FindCriminalRatingNumber(void)
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DFB9,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DFDA,0x0055A780,"CStats::ConstructStatLine(int,uchar)"
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DFE7,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057DFF2,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057E051,0x006A0050,CText::Get(char const*)
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057E057,0x0069F7E0,"GxtCharToAscii(ushort *,uchar)"
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057E063,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057E071,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057E089,0x0055A780,"CStats::ConstructStatLine(int,uchar)"
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057E095,0x0069F7E0,"GxtCharToAscii(ushort *,uchar)"
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057E0AB,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057E0B9,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057E0CE,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057E0DE,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057E0EC,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057E0F8,0x0069F7E0,"GxtCharToAscii(ushort *,uchar)"
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057E10D,0x0082258E,_atoi
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057E14A,0x00821BB5,_sprintf
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057E177,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057E1A9,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057E1B4,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057E1BF,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057E1CA,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057E1D5,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057E1E0,0x00823A30,sub_823A30
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057E1E6,0x0082318B,_fclose
+0x0057DDE0,CMenuManager::SaveStatsToFile(void),0x0057E1F7,0x005387D0,CFileMgr::SetDir(char const*)
+0x0057E240,CMenuManager::DisplayHelperText(char *),0x0057E25E,0x00573410,CMenuManager::StretchY(float)
+0x0057E240,CMenuManager::DisplayHelperText(char *),0x0057E26E,0x005733E0,CMenuManager::StretchX(float)
+0x0057E240,CMenuManager::DisplayHelperText(char *),0x0057E277,0x00719380,"CFont::SetScale(float,float)"
+0x0057E240,CMenuManager::DisplayHelperText(char *),0x0057E281,0x00719490,CFont::SetFontStyle(short)
+0x0057E240,CMenuManager::DisplayHelperText(char *),0x0057E288,0x00719610,CFont::SetAlignment(eFontAlignment)
+0x0057E240,CMenuManager::DisplayHelperText(char *),0x0057E28F,0x00719590,CFont::SetOutlinePosition(short)
+0x0057E240,CMenuManager::DisplayHelperText(char *),0x0057E2A5,0x006A0050,CText::Get(char const*)
+0x0057E240,CMenuManager::DisplayHelperText(char *),0x0057E2C4,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x0057E240,CMenuManager::DisplayHelperText(char *),0x0057E2CC,0x00719430,CFont::SetColor(CRGBA)
+0x0057E240,CMenuManager::DisplayHelperText(char *),0x0057E34D,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x0057E240,CMenuManager::DisplayHelperText(char *),0x0057E355,0x00719430,CFont::SetColor(CRGBA)
+0x0057E240,CMenuManager::DisplayHelperText(char *),0x0057E37A,0x006A0050,CText::Get(char const*)
+0x0057E240,CMenuManager::DisplayHelperText(char *),0x0057E391,0x00573410,CMenuManager::StretchY(float)
+0x0057E240,CMenuManager::DisplayHelperText(char *),0x0057E3A5,0x005733E0,CMenuManager::StretchX(float)
+0x0057E240,CMenuManager::DisplayHelperText(char *),0x0057E3AE,0x0071A820,"CFont::PrintStringFromBottom(float,float,uchar *)"
+0x0057E240,CMenuManager::DisplayHelperText(char *),0x0057E44E,0x006A0050,CText::Get(char const*)
+0x0057E4D0,CMenuManager::CheckRedefineControlInput(void),0x0057E502,0x00541490,GetCurrentKeyPressed
+0x0057E4D0,CMenuManager::CheckRedefineControlInput(void),0x0057E51A,0x0053FB70,CPad::GetPad(int)
+0x0057E4D0,CMenuManager::CheckRedefineControlInput(void),0x0057E548,0x0053FB70,CPad::GetPad(int)
+0x0057E4D0,CMenuManager::CheckRedefineControlInput(void),0x0057E56D,0x0053FB70,CPad::GetPad(int)
+0x0057E4D0,CMenuManager::CheckRedefineControlInput(void),0x0057E593,0x0053FB70,CPad::GetPad(int)
+0x0057E4D0,CMenuManager::CheckRedefineControlInput(void),0x0057E59D,0x0057C400,CPad__WheelUpJustDown
+0x0057E4D0,CMenuManager::CheckRedefineControlInput(void),0x0057E5B3,0x0053FB70,CPad::GetPad(int)
+0x0057E4D0,CMenuManager::CheckRedefineControlInput(void),0x0057E5BD,0x0057C420,CPad__WheelDownJustDown
+0x0057E4D0,CMenuManager::CheckRedefineControlInput(void),0x0057E5D3,0x0053FB70,CPad::GetPad(int)
+0x0057E4D0,CMenuManager::CheckRedefineControlInput(void),0x0057E5DD,0x0057C440,sub_57C440
+0x0057E4D0,CMenuManager::CheckRedefineControlInput(void),0x0057E5F3,0x0053FB70,CPad::GetPad(int)
+0x0057E4D0,CMenuManager::CheckRedefineControlInput(void),0x0057E5FD,0x0057C460,sub_57C460
+0x0057E4D0,CMenuManager::CheckRedefineControlInput(void),0x0057E615,0x0052D1E0,CControllerConfigManager::GetJoyButtonJustDown(void)
+0x0057E4D0,CMenuManager::CheckRedefineControlInput(void),0x0057E666,0x00506EA0,"CAudioEngine::ReportFrontendAudioEvent(int,float,float)"
+0x0057E4D0,CMenuManager::CheckRedefineControlInput(void),0x0057E693,0x0057DB20,CMenuManager::CheckCodesForControls(int)
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057E72F,0x00573410,CMenuManager::StretchY(float)
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057E734,0x00821B40,__ftol2
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057E773,0x00573410,CMenuManager::StretchY(float)
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057E7A7,0x005733E0,CMenuManager::StretchX(float)
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057E7AC,0x00821B40,__ftol2
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057E7DA,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057E7E2,0x00719430,CFont::SetColor(CRGBA)
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057EA52,0x00573410,CMenuManager::StretchY(float)
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057EA6C,0x005733E0,CMenuManager::StretchX(float)
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057EA83,0x00573410,CMenuManager::StretchY(float)
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057EA93,0x005733E0,CMenuManager::StretchX(float)
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057EACC,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057EAD7,0x00727B60,"CSprite2d::DrawRect(CRect const&,CRGBA const&)"
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057EAF7,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057EAFF,0x00719430,CFont::SetColor(CRGBA)
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057EB09,0x00719610,CFont::SetAlignment(eFontAlignment)
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057EB18,0x00573410,CMenuManager::StretchY(float)
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057EB28,0x005733E0,CMenuManager::StretchX(float)
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057EB31,0x00719380,"CFont::SetScale(float,float)"
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057EB38,0x00719490,CFont::SetFontStyle(short)
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057EB47,0x005733E0,CMenuManager::StretchX(float)
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057EB56,0x007194D0,CFont::SetWrapx(float)
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057EB82,0x00531E20,"CControllerConfigManager::GetControllerSettingTextWithOrderNumber(e_ControllerAction,eContSetOrder)"
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057EBAF,0x0071A700,"CFont::PrintString(float,float,uchar *)"
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057EBBE,0x005733E0,CMenuManager::StretchX(float)
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057EBC7,0x00821B40,__ftol2
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057EBEA,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057EBF2,0x00719430,CFont::SetColor(CRGBA)
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057EC3A,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057EC60,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057EC68,0x00719430,CFont::SetColor(CRGBA)
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057EC82,0x006A0050,CText::Get(char const*)
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057EC9A,0x0071A700,"CFont::PrintString(float,float,uchar *)"
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057ED19,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057ED21,0x00719430,CFont::SetColor(CRGBA)
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057ED33,0x006A0050,CText::Get(char const*)
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057ED53,0x0071A700,"CFont::PrintString(float,float,uchar *)"
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057ED6C,0x0057E240,CMenuManager::DisplayHelperText(char *)
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057ED7F,0x0057E240,CMenuManager::DisplayHelperText(char *)
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057ED94,0x0057E240,CMenuManager::DisplayHelperText(char *)
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057EDB4,0x0057E240,CMenuManager::DisplayHelperText(char *)
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057EDD5,0x00573410,CMenuManager::StretchY(float)
+0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)",0x0057EDDA,0x00821B40,__ftol2
+0x0057EF50,"CMenuManager::RedefineScreenUserInput(uchar *,uchar *)",0x0057EF99,0x0053FB70,CPad::GetPad(int)
+0x0057EF50,"CMenuManager::RedefineScreenUserInput(uchar *,uchar *)",0x0057EFD2,0x0053FB70,CPad::GetPad(int)
+0x0057EF50,"CMenuManager::RedefineScreenUserInput(uchar *,uchar *)",0x0057EFF8,0x0053FB70,CPad::GetPad(int)
+0x0057EF50,"CMenuManager::RedefineScreenUserInput(uchar *,uchar *)",0x0057F088,0x0053FB70,CPad::GetPad(int)
+0x0057EF50,"CMenuManager::RedefineScreenUserInput(uchar *,uchar *)",0x0057F09C,0x0053FB70,CPad::GetPad(int)
+0x0057EF50,"CMenuManager::RedefineScreenUserInput(uchar *,uchar *)",0x0057F0A6,0x00540950,CPad::GetAnaloguePadUp(void)
+0x0057EF50,"CMenuManager::RedefineScreenUserInput(uchar *,uchar *)",0x0057F0B1,0x0053FB70,CPad::GetPad(int)
+0x0057EF50,"CMenuManager::RedefineScreenUserInput(uchar *,uchar *)",0x0057F0C9,0x0053FB70,CPad::GetPad(int)
+0x0057EF50,"CMenuManager::RedefineScreenUserInput(uchar *,uchar *)",0x0057F13A,0x0053FB70,CPad::GetPad(int)
+0x0057EF50,"CMenuManager::RedefineScreenUserInput(uchar *,uchar *)",0x0057F14E,0x0053FB70,CPad::GetPad(int)
+0x0057EF50,"CMenuManager::RedefineScreenUserInput(uchar *,uchar *)",0x0057F158,0x00540980,CPad::GetAnaloguePadDown(void)
+0x0057EF50,"CMenuManager::RedefineScreenUserInput(uchar *,uchar *)",0x0057F163,0x0053FB70,CPad::GetPad(int)
+0x0057EF50,"CMenuManager::RedefineScreenUserInput(uchar *,uchar *)",0x0057F17B,0x0053FB70,CPad::GetPad(int)
+0x0057EF50,"CMenuManager::RedefineScreenUserInput(uchar *,uchar *)",0x0057F1F3,0x0053FB70,CPad::GetPad(int)
+0x0057EF50,"CMenuManager::RedefineScreenUserInput(uchar *,uchar *)",0x0057F215,0x0053FB70,CPad::GetPad(int)
+0x0057EF50,"CMenuManager::RedefineScreenUserInput(uchar *,uchar *)",0x0057F237,0x0053FB70,CPad::GetPad(int)
+0x0057EF50,"CMenuManager::RedefineScreenUserInput(uchar *,uchar *)",0x0057F263,0x0053FB70,CPad::GetPad(int)
+0x0057EF50,"CMenuManager::RedefineScreenUserInput(uchar *,uchar *)",0x0057F294,0x00506EA0,"CAudioEngine::ReportFrontendAudioEvent(int,float,float)"
+0x0057EF50,"CMenuManager::RedefineScreenUserInput(uchar *,uchar *)",0x0057F2CA,0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)"
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F313,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F326,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F339,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F34C,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F369,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F37C,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F38D,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F3A0,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F3B3,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F3C6,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F3D9,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F3EC,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F3FF,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F412,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F425,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F438,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F44B,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F45E,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F471,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F484,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F497,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F4AA,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F4BD,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F4D3,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F4E9,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F4FF,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F515,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F52B,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F541,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F557,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F56D,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F583,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F599,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F5AF,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F5C5,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F5DB,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F5F1,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F607,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F61D,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F633,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F649,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F65F,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F675,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F68E,0x00719490,CFont::SetFontStyle(short)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F69D,0x00573410,CMenuManager::StretchY(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F6AD,0x005733E0,CMenuManager::StretchX(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F6B6,0x00719380,"CFont::SetScale(float,float)"
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F6BD,0x00719590,CFont::SetOutlinePosition(short)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F6D1,0x0058FEA0,CHudColours::GetRGBA(uchar)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F6D9,0x00719430,CFont::SetColor(CRGBA)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F6E0,0x00719610,CFont::SetAlignment(eFontAlignment)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F70D,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F71A,0x00573410,CMenuManager::StretchY(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F72A,0x005733E0,CMenuManager::StretchX(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F737,0x0071A700,"CFont::PrintString(float,float,uchar *)"
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F741,0x00719610,CFont::SetAlignment(eFontAlignment)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F766,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F773,0x00573410,CMenuManager::StretchY(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F783,0x005733E0,CMenuManager::StretchX(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F78C,0x0071A700,"CFont::PrintString(float,float,uchar *)"
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F7A5,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F7B2,0x00573410,CMenuManager::StretchY(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F7C2,0x005733E0,CMenuManager::StretchX(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F7CB,0x0071A700,"CFont::PrintString(float,float,uchar *)"
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F7FA,0x00573410,CMenuManager::StretchY(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F818,0x005733E0,CMenuManager::StretchX(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F82C,0x00573410,CMenuManager::StretchY(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F83C,0x005733E0,CMenuManager::StretchX(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F86C,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F877,0x00727B60,"CSprite2d::DrawRect(CRect const&,CRGBA const&)"
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F8E1,0x005733E0,CMenuManager::StretchX(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F906,0x005733E0,CMenuManager::StretchX(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F944,0x00573410,CMenuManager::StretchY(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F977,0x00573410,CMenuManager::StretchY(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057F9FD,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FA0B,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FA13,0x00719430,CFont::SetColor(CRGBA)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FA22,0x00573410,CMenuManager::StretchY(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FA32,0x005733E0,CMenuManager::StretchX(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FA3B,0x00719380,"CFont::SetScale(float,float)"
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FA42,0x00719490,CFont::SetFontStyle(short)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FA51,0x005733E0,CMenuManager::StretchX(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FA60,0x007194D0,CFont::SetWrapx(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FAB8,0x00573410,CMenuManager::StretchY(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FAC8,0x005733E0,CMenuManager::StretchX(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FAD1,0x0071A700,"CFont::PrintString(float,float,uchar *)"
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FAF9,0x0057E6E0,"CMenuManager::DrawControllerBound(ushort,bool)"
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FB13,0x00573410,CMenuManager::StretchY(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FB23,0x005733E0,CMenuManager::StretchX(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FB2C,0x00719380,"CFont::SetScale(float,float)"
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FB4C,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FB52,0x0071A0E0,loc_71A0E0
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FB60,0x005733E0,CMenuManager::StretchX(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FB70,0x005733E0,CMenuManager::StretchX(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FB99,0x005733E0,CMenuManager::StretchX(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FBC4,0x00573410,CMenuManager::StretchY(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FBF3,0x00573410,CMenuManager::StretchY(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FC27,0x005733E0,CMenuManager::StretchX(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FC4C,0x005733E0,CMenuManager::StretchX(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FC6D,0x00573410,CMenuManager::StretchY(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FC98,0x00573410,CMenuManager::StretchY(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FCC4,0x00719490,CFont::SetFontStyle(short)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FCD3,0x00573410,CMenuManager::StretchY(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FCE3,0x005733E0,CMenuManager::StretchX(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FCEC,0x00719380,"CFont::SetScale(float,float)"
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FCF3,0x00719610,CFont::SetAlignment(eFontAlignment)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FCFA,0x00719590,CFont::SetOutlinePosition(short)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FD11,0x007170C0,"CRGBA::CRGBA(uchar,uchar,uchar,uchar)"
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FD19,0x00719430,CFont::SetColor(CRGBA)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FD35,0x006A0050,CText::Get(char const*)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FD42,0x00573410,CMenuManager::StretchY(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FD56,0x005733E0,CMenuManager::StretchX(float)
+0x0057F300,CMenuManager::DrawControllerSetupScreen(void),0x0057FD5F,0x0071A700,"CFont::PrintString(float,float,uchar *)"
+0x0057FD70,CMenuManager::UserInput(void),0x0057FE2F,0x006A0050,CText::Get(char const*)
+0x0057FD70,CMenuManager::UserInput(void),0x0057FE35,0x0071A0E0,loc_71A0E0
+0x0057FD70,CMenuManager::UserInput(void),0x0057FE6B,0x00573410,CMenuManager::StretchY(float)
+0x0057FD70,CMenuManager::UserInput(void),0x0057FEAB,0x00573410,CMenuManager::StretchY(float)
+0x0057FD70,CMenuManager::UserInput(void),0x0057FFCD,0x00506EA0,"CAudioEngine::ReportFrontendAudioEvent(int,float,float)"
+0x0057FD70,CMenuManager::UserInput(void),0x0058006C,0x0057EF50,"CMenuManager::RedefineScreenUserInput(uchar *,uchar *)"
+0x0057FD70,CMenuManager::UserInput(void),0x00580078,0x00573E70,CMenuManager::GetNumberOfMenuOptions(void)
+0x0057FD70,CMenuManager::UserInput(void),0x0058008D,0x005773D0,"CMenuManager::AdditionalOptionInput(uchar *,uchar *)"
+0x0057FD70,CMenuManager::UserInput(void),0x00580094,0x005738B0,CMenuManager::CheckFrontEndDownInput(void)
+0x0057FD70,CMenuManager::UserInput(void),0x005800A6,0x00573840,CMenuManager::CheckFrontEndUpInput(void)
+0x0057FD70,CMenuManager::UserInput(void),0x005800CD,0x0053FB70,CPad::GetPad(int)
+0x0057FD70,CMenuManager::UserInput(void),0x00580106,0x0053FB70,CPad::GetPad(int)
+0x0057FD70,CMenuManager::UserInput(void),0x00580120,0x0053FB70,CPad::GetPad(int)
+0x0057FD70,CMenuManager::UserInput(void),0x00580159,0x0053FB70,CPad::GetPad(int)
+0x0057FD70,CMenuManager::UserInput(void),0x0058017D,0x0053FB70,CPad::GetPad(int)
+0x0057FD70,CMenuManager::UserInput(void),0x005801BC,0x00573410,CMenuManager::StretchY(float)
+0x0057FD70,CMenuManager::UserInput(void),0x005801E5,0x0053FB70,CPad::GetPad(int)
+0x0057FD70,CMenuManager::UserInput(void),0x00580215,0x00573440,CMenuManager::CheckSliderMovement(signed char)
+0x0057FD70,CMenuManager::UserInput(void),0x0058021C,0x0053FB70,CPad::GetPad(int)
+0x0057FD70,CMenuManager::UserInput(void),0x0058023C,0x0053FB70,CPad::GetPad(int)
+0x0057FD70,CMenuManager::UserInput(void),0x0058025E,0x0053FB70,CPad::GetPad(int)
+0x0057FD70,CMenuManager::UserInput(void),0x00580280,0x0053FB70,CPad::GetPad(int)
+0x0057FD70,CMenuManager::UserInput(void),0x00580298,0x0053FB70,CPad::GetPad(int)
+0x0057FD70,CMenuManager::UserInput(void),0x005802A2,0x004410E0,CPad__DPadRightJustDown
+0x0057FD70,CMenuManager::UserInput(void),0x005802AD,0x0053FB70,CPad::GetPad(int)
+0x0057FD70,CMenuManager::UserInput(void),0x005802B7,0x005409B0,CPad::GetAnaloguePadLeft(void)
+0x0057FD70,CMenuManager::UserInput(void),0x005802C2,0x0053FB70,CPad::GetPad(int)
+0x0057FD70,CMenuManager::UserInput(void),0x005802CC,0x005409E0,CPad::GetAnaloguePadRight(void)
+0x0057FD70,CMenuManager::UserInput(void),0x005802D7,0x0053FB70,CPad::GetPad(int)
+0x0057FD70,CMenuManager::UserInput(void),0x005802E1,0x0057C400,CPad__WheelUpJustDown
+0x0057FD70,CMenuManager::UserInput(void),0x005802EC,0x0053FB70,CPad::GetPad(int)
+0x0057FD70,CMenuManager::UserInput(void),0x005802F6,0x0057C420,CPad__WheelDownJustDown
+0x0057FD70,CMenuManager::UserInput(void),0x00580349,0x00506EA0,"CAudioEngine::ReportFrontendAudioEvent(int,float,float)"
+0x0057FD70,CMenuManager::UserInput(void),0x00580350,0x0053FB70,CPad::GetPad(int)
+0x0057FD70,CMenuManager::UserInput(void),0x00580368,0x0053FB70,CPad::GetPad(int)
+0x0057FD70,CMenuManager::UserInput(void),0x005803D1,0x0053FB70,CPad::GetPad(int)
+0x0057FD70,CMenuManager::UserInput(void),0x005803E9,0x0053FB70,CPad::GetPad(int)
+0x0057FD70,CMenuManager::UserInput(void),0x005803F0,0x0053FB70,CPad::GetPad(int)
+0x0057FD70,CMenuManager::UserInput(void),0x005803FA,0x0053FC90,CPad::GetPedWalkLeftRight(void)
+0x0057FD70,CMenuManager::UserInput(void),0x0058040A,0x0053FB70,CPad::GetPad(int)
+0x0057FD70,CMenuManager::UserInput(void),0x0058041F,0x0053FB70,CPad::GetPad(int)
+0x0057FD70,CMenuManager::UserInput(void),0x00580433,0x0053FB70,CPad::GetPad(int)
+0x0057FD70,CMenuManager::UserInput(void),0x0058043A,0x0053FB70,CPad::GetPad(int)
+0x0057FD70,CMenuManager::UserInput(void),0x00580444,0x0053FC90,CPad::GetPedWalkLeftRight(void)
+0x0057FD70,CMenuManager::UserInput(void),0x00580450,0x0053FB70,CPad::GetPad(int)
+0x0057FD70,CMenuManager::UserInput(void),0x00580512,0x0053FB70,CPad::GetPad(int)
+0x0057FD70,CMenuManager::UserInput(void),0x00580540,0x0053FB70,CPad::GetPad(int)
+0x0057FD70,CMenuManager::UserInput(void),0x0058056A,0x00573990,CMenuManager::CheckFrontEndRightInput(void)
+0x0057FD70,CMenuManager::UserInput(void),0x00580583,0x00573920,CMenuManager::CheckFrontEndLeftInput(void)
+0x0057FD70,CMenuManager::UserInput(void),0x005805FB,0x00506EA0,"CAudioEngine::ReportFrontendAudioEvent(int,float,float)"
+0x0057FD70,CMenuManager::UserInput(void),0x0058061B,0x0057B480,"CMenuManager::ProcessUserInput(uchar,uchar,uchar,uchar,signed char)"

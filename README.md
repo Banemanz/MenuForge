@@ -1,0 +1,12 @@
+# Hudimizer v0.14
+
+Customizable GTA San Andreas classic PC Hoodlum frontend. See [UPDATE_v14.md](UPDATE_v14.md), [AGENTS.md](AGENTS.md) and [RUNTIME.md](RUNTIME.md). Earlier updates are historical.
+
+## Install and edit
+Back up your existing workspace. Copy compiled `Hudimizer.asi` and complete `hudimizer/` beside `gta_sa.exe` with ASI loader. Editor lives at `hudimizer/HudimizerEditor.exe`, automatically provisions portable Chromium. Import vanilla read-only or reopen a Hudimizer workspace, customize, and export to a separate directory. Replace the workspace only after successful export. No original game file writeback. F9 switches native/custom; `LiveRows=0` disables live-row replacement, `NativeContentBackgrounds=0` (default) disables background-only mode. Use a new workspace for v0.14 widget sidecars.
+
+## Current scope
+17 static and 24 live-row candidates (40 distinct, Options shared), plus 2 experimental special viewport paths. Dynamic Options navigation entries and mission pack availability are read from the live table. Live native text and slider data, editable row typography and placement, radio strip, stats/brief panels, three presets. Original rendering retained when capture is incomplete or unsupported. Map and key bindings have experimental dedicated viewport capture/input paths; gameplay testing and individual control customization remain pending. Native action bindings remain immutable. Full original visual fidelity not established.
+
+## Build
+`./Build-Linux.sh` tests and cross-compiles actual Win32 ASI using clang/LLD. Editor: `cd desktop && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags='-s -w -H windowsgui' -o ../dist/HudimizerEditor.exe .` Copy editor to hudimizer/. Windows alternative builder not tested here. No Actions required. Validation logs in validation/.

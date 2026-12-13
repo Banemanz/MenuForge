@@ -1,0 +1,158 @@
+[
+  {
+    "file": "fronten1.txd",
+    "sha256": "9d64c08f416c628b99009677eb1250aebf5723e1b3cafad183b08213695cb2af",
+    "textures": [
+      {
+        "name": "radio_TPLAYER",
+        "width": 128,
+        "height": 128,
+        "rgba_sha256": "04ab9b97cb82acecc11531bf74969bc19ac0a3a77dd91525d4e5189e6e334462"
+      },
+      {
+        "name": "radio_csr",
+        "width": 128,
+        "height": 128,
+        "rgba_sha256": "e929f1d49b4a486fc48e065d6b8a062e5bfdf6596457ddda4773cbfa71c9e6dd"
+      },
+      {
+        "name": "radio_WCTR",
+        "width": 128,
+        "height": 128,
+        "rgba_sha256": "f9bfaad14fbe8d88a971b4934467ab1e41507b56f6d3070ef8c0b0be1ed20a19"
+      },
+      {
+        "name": "radio_SFUR",
+        "width": 128,
+        "height": 128,
+        "rgba_sha256": "9ea9739cc8bf18a2c22e773ffdc19c77b397d35cff0f734228955ac23f6981c1"
+      },
+      {
+        "name": "radio_RLS",
+        "width": 128,
+        "height": 128,
+        "rgba_sha256": "030ed0141ae717ee6645dc7de0d690b646386abcda43587a5a7d8849cef6eda9"
+      },
+      {
+        "name": "radio_RADIOX",
+        "width": 128,
+        "height": 128,
+        "rgba_sha256": "5de9ae89b30429bd7a2492f8ce89c920446df4c05c9e01911406cdb692ebe730"
+      },
+      {
+        "name": "radio_playback",
+        "width": 128,
+        "height": 128,
+        "rgba_sha256": "fa5fd21085c5d37ec60a8ccdb24e005cc6b8e559e313f116319ba244d0d0b4c7"
+      },
+      {
+        "name": "radio_mastersounds",
+        "width": 128,
+        "height": 128,
+        "rgba_sha256": "9a6121cf446778f0daaecad7fbd11afb0674d150c1ac7ec5f3a6ef3ea6827327"
+      },
+      {
+        "name": "radio_krose",
+        "width": 128,
+        "height": 128,
+        "rgba_sha256": "c4c056eda1d274559248789ca2dbcfa35ad92f1cf543e31a9ef97a86c06ae4cc"
+      },
+      {
+        "name": "radio_kjah",
+        "width": 128,
+        "height": 128,
+        "rgba_sha256": "4f9ecbf5aad9ba385986240296238995d949a8ddac5dc26d36cf13a59e6083f0"
+      },
+      {
+        "name": "radio_KDST",
+        "width": 128,
+        "height": 128,
+        "rgba_sha256": "19d980aee98220d7b73ca6b0fc660c3b53a2102add5f169513b2f688714190a6"
+      },
+      {
+        "name": "radio_bounce",
+        "width": 128,
+        "height": 128,
+        "rgba_sha256": "08548f46a0956c1548c18113e7c3b972ad6705cb93550707bd1a47c8300a1579"
+      },
+      {
+        "name": "arrow",
+        "width": 64,
+        "height": 128,
+        "rgba_sha256": "10d77567e894ffa7f1ac0cc7cfca4f7e8904f5aced7b9451eb4179898b707703"
+      }
+    ]
+  },
+  {
+    "file": "fronten2.txd",
+    "sha256": "426d50375dd08be14ae7ea964fe994110f0d13d1055d32b3eaba8c8c88787472",
+    "textures": [
+      {
+        "name": "back2",
+        "width": 512,
+        "height": 512,
+        "rgba_sha256": "c2bfd02f2b2f1cf4433953815192e34315821e5f3200796d3bac341f7e4c16a1"
+      },
+      {
+        "name": "back7",
+        "width": 512,
+        "height": 512,
+        "rgba_sha256": "cd567e1426b33477c548c7599c946636a55e6f03123e193186b12ca8354a285e"
+      },
+      {
+        "name": "back6",
+        "width": 512,
+        "height": 512,
+        "rgba_sha256": "b6c86db163fe430bc7c1370a08c0003b4ee88a601482f516876eb53d2636b750"
+      },
+      {
+        "name": "back5",
+        "width": 512,
+        "height": 512,
+        "rgba_sha256": "8f1653d008a12b6656ea5f03041b612b91504c54a05dc09a8eb6a5f094b5aac5"
+      },
+      {
+        "name": "back4",
+        "width": 512,
+        "height": 512,
+        "rgba_sha256": "87f5d2f559adf3f5a4e575960543f38ef89d30168b93fb829da8f9953d609831"
+      },
+      {
+        "name": "back3",
+        "width": 512,
+        "height": 512,
+        "rgba_sha256": "a9cbbede60600d02d9e28060d6cef0931017a20fd0f054184ef8e5663ab1a9de"
+      },
+      {
+        "name": "back8",
+        "width": 512,
+        "height": 256,
+        "rgba_sha256": "09f99a06728278d015dcedae18389945d5fee371983e2069ff347810c81828fa"
+      },
+      {
+        "name": "map",
+        "width": 512,
+        "height": 512,
+        "rgba_sha256": "0b598139fcb79c359dde03b35a44e79458f2712344a6299189c40a8b245b22f5"
+      }
+    ]
+  },
+  {
+    "file": "fronten3.txd",
+    "sha256": "7032f7e4603a397a142d6887dc9601fbdb614e419f5afd8d75f1cca5c1c567b8",
+    "textures": [
+      {
+        "name": "back8_top",
+        "width": 512,
+        "height": 32,
+        "rgba_sha256": "0d740ab449b610d0dd487c7e39b5ab27baf21032f5bc450021a7f2e4c84240f9"
+      },
+      {
+        "name": "back8_right",
+        "width": 32,
+        "height": 64,
+        "rgba_sha256": "9df7d57524fc2cc4634f3f1009570bf64f38d57d97f946f6fd1ac3874480062b"
+      }
+    ]
+  }
+]

@@ -1,0 +1,343 @@
+address,symbol
+0x0052D1C0,CControllerConfigManager::GetJoyButtonJustUp(void)
+0x0052D1E0,CControllerConfigManager::GetJoyButtonJustDown(void)
+0x0052D200,CControllerConfigManager::SaveSettings(int)
+0x0052D260,CControllerConfigManager::InitialiseControllerActionNameArray(void)
+0x0052DA30,"CControllerConfigManager::StoreMouseButtonState(eMouseButtons,bool)"
+0x0052DAB0,"CControllerConfigManager::UpdateJoyInConfigMenus_ButtonDown(int,int)"
+0x0052DC10,"CControllerConfigManager::AffectControllerStateOn_ButtonDown_DebugStuff(int,eControllerType)"
+0x0052DC20,"CControllerConfigManager::UpdateJoyInConfigMenus_ButtonUp(int,int)"
+0x0052DD80,"CControllerConfigManager::AffectControllerStateOn_ButtonUp_DebugStuff(int,eControllerType)"
+0x0052DD90,CControllerConfigManager::ClearSimButtonPressCheckers(void)
+0x0052DDB0,CControllerConfigManager::GetIsKeyboardKeyDown(RsKeyCodes)
+0x0052E450,CControllerConfigManager::GetIsKeyboardKeyJustDown(RsKeyCodes)
+0x0052EF30,CControllerConfigManager::GetIsMouseButtonDown(RsKeyCodes)
+0x0052F020,CControllerConfigManager::GetIsMouseButtonUp(RsKeyCodes)
+0x0052F110,CControllerConfigManager::GetIsMouseButtonJustUp(RsKeyCodes)
+0x0052F2A0,"CControllerConfigManager::GetIsKeyBlank(int,eControllerType)"
+0x0052F2F0,CControllerConfigManager::GetActionType(e_ControllerAction)
+0x0052F390,CControllerConfigManager::GetControllerSettingTextMouse(e_ControllerAction)
+0x0052F450,CControllerConfigManager::GetControllerSettingTextJoystick(e_ControllerAction)
+0x0052F4A0,CControllerConfigManager::GetNumOfSettingsForAction(e_ControllerAction)
+0x0052F550,CControllerConfigManager::GetIsActionAButtonCombo(e_ControllerAction)
+0x0052F560,CControllerConfigManager::GetButtonComboText(e_ControllerAction)
+0x0052F580,CControllerConfigManager::GetMouseButtonAssociatedWithAction(e_ControllerAction)
+0x0052F7B0,"CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving(int,eControllerType,CControllerState &)"
+0x0052F9E0,"CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstPersonOnly(int,eControllerType,CControllerState &)"
+0x0052FA20,"CControllerConfigManager::AffectControllerStateOn_ButtonDown_ThirdPersonOnly(int,eControllerType,CControllerState &)"
+0x0052FAB0,"CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstAndThirdPersonOnly(int,eControllerType,CControllerState &)"
+0x0052FCA0,"CControllerConfigManager::AffectControllerStateOn_ButtonDown_AllStates(int,eControllerType,CControllerState &)"
+0x0052FD20,"CControllerConfigManager::AffectControllerStateOn_ButtonDown_VehicleAndThirdPersonOnly(int,eControllerType,CControllerState &)"
+0x0052FD40,"CControllerConfigManager::AffectControllerStateOn_ButtonUp_All_Player_States(int,eControllerType,CControllerState &)"
+0x0052FD70,"CControllerConfigManager::ClearSettingsAssociatedWithAction(e_ControllerAction,eControllerType)"
+0x00530500,CControllerConfigManager::MakeControllerActionsBlank(void)
+0x00530640,CControllerConfigManager::InitDefaultControlConfiguration(void)
+0x00530ED0,"CControllerConfigManager::AffectControllerStateOn_ButtonDown(int,eControllerType)"
+0x00531070,"CControllerConfigManager::AffectControllerStateOn_ButtonUp(int,eControllerType)"
+0x00531140,CControllerConfigManager::AffectPadFromKeyBoard(void)
+0x005314A0,CControllerConfigManager::AffectPadFromMouse(void)
+0x00531670,"CControllerConfigManager::DeleteMatchingCommonControls(e_ControllerAction,int,eControllerType)"
+0x005318C0,"CControllerConfigManager::DeleteMatching1rst3rdPersonControls(e_ControllerAction,int,eControllerType)"
+0x005319D0,"CControllerConfigManager::DeleteMatchingVehicleControls(e_ControllerAction,int,eControllerType)"
+0x00531C20,"CControllerConfigManager::DeleteMatching1rstPersonControls(e_ControllerAction,int,eControllerType)"
+0x00531C90,"CControllerConfigManager::DeleteMatchingActionInitiators(e_ControllerAction,int,eControllerType)"
+0x00531E20,"CControllerConfigManager::GetControllerSettingTextWithOrderNumber(e_ControllerAction,eContSetOrder)"
+0x00531E90,CControllerConfigManager::GetFirstKeyboardControllerText(e_ControllerAction)
+0x00531EE0,CControllerConfigManager::CControllerConfigManager(void)
+0x00558DC0,CMenuSystem__GetNumMenusInUse
+0x00558DE0,CStats::GetStatID(ushort)
+0x00558E30,CStats::GetStatType(ushort)
+0x00558E40,CStats::GetStatValue(ushort)
+0x00558E70,CStats::GetTimesMissionAttempted(uchar)
+0x00558E80,CStats::RegisterMissionAttempted(uchar)
+0x00558EA0,CStats::RegisterMissionPassed(uchar)
+0x00558EC0,CStats::PopulateFavoriteRadioStationList(void)
+0x00558F80,CStats::GetFavoriteRadioStationList(int)
+0x00558F90,CStats::GetFullFavoriteRadioStationList(void)
+0x00558FA0,CStats::FindMostFavoriteRadioStation(void)
+0x00559010,CStats::FindLeastFavoriteRadioStation(void)
+0x00559080,CStats::FindCriminalRatingNumber(void)
+0x005591E0,CStats::GetPercentageProgress(void)
+0x00559230,"CStats::BuildStatLine(char *,void *,int,void *,int)"
+0x00559540,CStats::ConvertToMins(int)
+0x00559560,CStats::ConvertToSecs(int)
+0x00559590,CStats::SafeToShowThisStat(uchar)
+0x005595F0,"CStats::CheckForThreshold(float *,float)"
+0x00559630,CStats::IsStatCapped(ushort)
+0x00559730,CStats::ProcessReactionStatsOnDecrement(uchar)
+0x00559760,CStats::CheckForStatsMessage(void)
+0x00559860,CStats::LoadStatUpdateConditions(void)
+0x005599B0,CStats::LoadActionReactionStats(void)
+0x00559A50,CStats::FindMaxNumberOfGroupMembers(void)
+0x00559AF0,CStats::GetFatAndMuscleModifier(eStatModAbilities)
+0x00559FA0,"CStats::DecrementStat(ushort,float)"
+0x0055A070,"CStats::SetStatValue(ushort,float)"
+0x0055A0B0,"CStats::RegisterFastestTime(int,int)"
+0x0055A160,"CStats::RegisterBestPosition(int,int)"
+0x0055A210,CStats::FindCriminalRatingString(void)
+0x0055A780,"CStats::ConstructStatLine(int,uchar)"
+0x0055B900,CStats::ProcessReactionStatsOnIncrement(uchar)
+0x0055B980,"CStats::DisplayScriptStatUpdateMessage(uchar,uint,float)"
+0x0055BC50,CStats::UpdateRespectStat(uchar)
+0x0055BF20,CStats::UpdateSexAppealStat(void)
+0x0055C0C0,CStats::Init(void)
+0x0055C180,"CStats::IncrementStat(ushort,float)"
+0x0055C410,"CStats::SetNewRecordStat(ushort,float)"
+0x0055C470,CStats::UpdateFatAndMuscleStats(uint)
+0x0055C660,CStats::UpdateStatsWhenSprinting(void)
+0x0055C6F0,CStats::UpdateStatsWhenRunning(void)
+0x0055C780,"CStats::UpdateStatsWhenCycling(bool,CBmx *)"
+0x0055C990,"CStats::UpdateStatsWhenSwimming(bool,bool)"
+0x0055CAC0,CStats::UpdateStatsWhenDriving(CVehicle *)
+0x0055CC00,CStats::UpdateStatsWhenFlying(CVehicle *)
+0x0055CD60,CStats::UpdateStatsWhenOnMotorBike(CBike *)
+0x0055CEB0,CStats::UpdateStatsWhenWeaponHit(int)
+0x0055CFA0,CStats::UpdateStatsWhenFighting(void)
+0x0055CFC0,CStats::UpdateStatsOnRespawn(void)
+0x0055D030,CStats::UpdateStatsAddToHealth(uint)
+0x0055D090,"CStats::ModifyStat(ushort,float)"
+0x00571EE0,CUserDisplay::Init(void)
+0x005720A0,CUserDisplay::Process(void)
+0x00580750,CMenuSystem::SwitchOffMenu(uchar)
+0x005807C0,CMenuSystem::CheckForAccept(uchar)
+0x005807E0,CMenuSystem::CheckForSelected(uchar)
+0x00580800,CMenuSystem::InputStandardMenu(uchar)
+0x00580BD0,CMenuSystem::InputGridMenu(uchar)
+0x00580E00,"CMenuSystem::DisplayStandardMenu(uchar,uchar)"
+0x005816E0,"CMenuSystem::DisplayGridMenu(uchar,uchar)"
+0x00581990,"CMenuSystem::ActivateItems(uchar,uchar,uchar,uchar,uchar,uchar,uchar,uchar,uchar,uchar,uchar,uchar,uchar)"
+0x00581B30,"CMenuSystem::ActivateOneItem(uchar,uchar,uchar)"
+0x00581C10,"CMenuSystem::HighlightOneItem(uchar,uchar,uchar)"
+0x00581C40,"CMenuSystem::SetColumnHeader(uchar,uchar,char *)"
+0x00581C90,"CMenuSystem::SetDPadInput(uchar,uchar)"
+0x00581CB0,"CMenuSystem::GetMenuPosition(uchar,float *,float *)"
+0x00581CE0,"CMenuSystem::InsertOneMenuItem(uchar,uchar,uchar,char *)"
+0x00581D70,"CMenuSystem::InsertOneMenuItemWithNumber(uchar,uchar,uchar,char *,int,int)"
+0x00581E00,"CMenuSystem::InsertMenu(uchar,uchar,char *,char *,char *,char *,char *,char *,char *,char *,char *,char *,char *,char *,char *)"
+0x00582050,"CMenuSystem::SetColumnWidth(uchar,uchar,ushort)"
+0x00582080,"CMenuSystem::SetColumnOrientation(uchar,uchar,uchar)"
+0x005820A0,"CMenuSystem::SetHeaderOrientation(uchar,uchar,uchar)"
+0x005820C0,"CMenuSystem::SetActiveMenuItem(uchar,signed char)"
+0x005820E0,CMenuSystem::FillGridWithCarColours(uchar)
+0x005822B0,"CMenuSystem::GetCarColourFromGrid(uchar,uchar)"
+0x005822D0,CMenuSystem::Initialise(void)
+0x00582300,"CMenuSystem::CreateNewMenu(uchar,char *,float,float,float,uchar,uchar,uchar,uchar)"
+0x005825D0,CMenuSystem::Input(uchar)
+0x00582600,"CMenuSystem::Display(uchar,uchar)"
+0x00582630,CMenuSystem::Process(signed char)
+0x005827D0,CRadar::LoadTextures(void)
+0x00582820,CRadar::GetNewUniqueBlipIndex(int)
+0x005828A0,"CRadar::DrawLegend(int,int,int)"
+0x005832F0,CRadar::LimitRadarPoint(CVector2D &)
+0x00583350,"CRadar::LimitToMap(float *,float *)"
+0x00583420,CRadar::CalculateBlipAlpha(float)
+0x00583480,"CRadar::TransformRadarPointToScreenSpace(CVector2D &,CVector2D const&)"
+0x00583530,"CRadar::TransformRealWorldPointToRadarSpace(CVector2D &,CVector2D const&)"
+0x005835A0,"CRadar::TransformRadarPointToRealWorldSpace(CVector2D &,CVector2D const&)"
+0x00583600,"CRadar::TransformRealWorldToTexCoordSpace(CVector2D &,CVector2D const&,int,int)"
+0x00583670,CRadar::CalculateCachedSinCos(void)
+0x00583820,"CRadar::SetCoordBlip(eBlipType,CVector,uint,eBlipDisplay)"
+0x00583920,"CRadar::SetShortRangeCoordBlip(eBlipType,CVector,uint,eBlipDisplay)"
+0x005839A0,"CRadar::SetEntityBlip(eBlipType,int,uint,eBlipDisplay)"
+0x00583AB0,"CRadar::ChangeBlipColour(int,uint)"
+0x00583AF0,CRadar::HasThisBlipBeenRevealed(int)
+0x00583B40,"CRadar::DisplayThisBlip(int,signed char)"
+0x00583C70,"CRadar::ChangeBlipBrightness(int,int)"
+0x00583CC0,"CRadar::ChangeBlipScale(int,int)"
+0x00583D20,"CRadar::ChangeBlipDisplay(int,eBlipDisplay)"
+0x00583D70,"CRadar::SetBlipSprite(int,int)"
+0x00583DB0,"CRadar::SetBlipAlwaysDisplayInZoom(int,uchar)"
+0x00583E00,"CRadar::SetBlipFade(int,uchar)"
+0x00583E50,"CRadar::SetCoordBlipAppearance(int,uchar)"
+0x00583EB0,"CRadar::SetBlipFriendly(int,uchar)"
+0x00583F00,"CRadar::SetBlipEntryExit(int,CEntryExit *)"
+0x00583F40,"CRadar::ShowRadarTrace(float,float,uint,uchar,uchar,uchar,uchar)"
+0x00584070,"CRadar::ShowRadarTraceWithHeight(float,float,uint,uchar,uchar,uchar,uchar,uchar)"
+0x00584480,"CRadar::ShowRadarMarker(CVector,uint,float)"
+0x00584770,"CRadar::GetRadarTraceColour(uint,uchar)"
+0x00584850,"CRadar::DrawRotatingRadarSprite(CSprite2d *,float,float,float,uchar)"
+0x00584960,"CRadar::DrawYouAreHereSprite(float,float)"
+0x00584A80,"CRadar::SetupRadarRect(int,int)"
+0x00584B50,"CRadar::RequestMapSection(int,int)"
+0x00584BB0,"CRadar::RemoveMapSection(int,int)"
+0x00584BF0,CRadar::RemoveRadarSections(void)
+0x00584C50,"CRadar::StreamRadarSections(int,int)"
+0x00585040,"CRadar::ClipRadarPoly(CVector2D *,CVector2D const*)"
+0x005853D0,"CRadar::DrawAreaOnRadar(CRect const&,CRGBA const&,bool)"
+0x00585700,CRadar::DrawRadarMask(void)
+0x005858D0,CRadar::StreamRadarSections(CVector const&)
+0x00585940,CRadar::Shutdown(void)
+0x00585960,CRadar::InitFrontEndMap(void)
+0x005859F0,"CRadar::AddBlipToLegendList(uchar,int)"
+0x00585B20,CRadar::SetMapCentreToPlayerCoords(void)
+0x00585BF0,CRadar::Draw3dMarkers(void)
+0x00585FE0,"CRadar::SetRadarMarkerState(int,uchar)"
+0x00585FF0,"CRadar::DrawRadarSprite(ushort,float,float,uchar)"
+0x00586110,"CRadar::DrawRadarSection(int,int)"
+0x00586520,"CRadar::DrawRadarSectionMap(int,int,CRect)"
+0x00586650,CRadar::DrawRadarGangOverlay(bool)
+0x00586880,CRadar::DrawRadarMap(void)
+0x00586B00,CRadar::DrawMap(void)
+0x00586D60,"CRadar::DrawCoordBlip(int,uchar)"
+0x00587000,"CRadar::DrawEntityBlip(int,uchar)"
+0x00587C10,CRadar::ClearActualBlip(int)
+0x00587C60,"CRadar::ClearBlipForEntity(eBlipType,int)"
+0x00587CE0,CRadar::ClearBlip(int)
+0x00587D20,CRadar::SetupAirstripBlips(void)
+0x00587FB0,CRadar::Initialise(void)
+0x00588050,CRadar::DrawBlips(void)
+0x0058FF10,CLoadingScreen::Shutdown(bool)
+0x0058FF60,CLoadingScreen::RenderSplash(void)
+0x005900B0,"CLoadingScreen::LoadSplashes(uchar,uchar)"
+0x00590220,CLoadingScreen::DisplayMessage(char const*)
+0x00590240,"CLoadingScreen::SetLoadingBarMsg(char const*,char const*)"
+0x00590280,CLoadingScreen::GetClockTime(bool)
+0x005902B0,"CLoadingScreen::Init(bool,bool)"
+0x00590310,CLoadingScreen::Pause(void)
+0x00590320,CLoadingScreen::Continue(void)
+0x00590370,CLoadingScreen::RenderLoadingBar(void)
+0x005904D0,CLoadingScreen::DisplayNextSplash(void)
+0x00590530,CLoadingScreen::StartFading(void)
+0x00590570,CLoadingScreen::DisplayPCScreen(void)
+0x005905E0,CLoadingScreen::Update(void)
+0x00590860,CLoadingScreen::DoPCTitleFadeIn(void)
+0x00590990,CLoadingScreen::DoPCTitleFadeOut(void)
+0x00590AC0,"CLoadingScreen::DoPCScreenChange(uint,uint)"
+0x00590D00,CLoadingScreen::NewChunkLoaded(void)
+0x005BA690,CFont::Initialise(void)
+0x005D08C0,"CGenericGameStorage::ReportError(CGenericGameStorage::eBlocks,CGenericGameStorage::eSaveLoadError)"
+0x005D0E90,CGenericGameStorage::MakeValidSaveName(int)
+0x005D0F40,CGenericGameStorage::GetNameOfSavedGame(int)
+0x005D0F50,CGenericGameStorage::GetCurrentVersionNumber(void)
+0x005D0F80,CGenericGameStorage::SaveWorkBuffer(bool)
+0x005D10B0,CGenericGameStorage::LoadWorkBuffer(void)
+0x005D1170,"CGenericGameStorage::CheckDataNotCorrupt(int,char *)"
+0x005D1270,"CGenericGameStorage::SaveDataToWorkBuffer(void *,int)"
+0x005D1300,"CGenericGameStorage::LoadDataFromWorkBuffer(void *,int)"
+0x005D1380,"CGenericGameStorage::CheckSlotDataValid(int,bool)"
+0x005D13E0,CGenericGameStorage::GenericSave(int)
+0x005D3B40,CStats::Save(void)
+0x005D3BF0,CStats::Load(void)
+0x005D53C0,CRadar::Load(void)
+0x005D5860,CRadar::Save(void)
+0x00618E70,CGenericGameStorage::InitRadioStationPositionList(void)
+0x00618E80,CGenericGameStorage::GetSavedRadioStationPosition(int)
+0x00618E90,CGenericGameStorage::DoGameSpecificStuffAfterSucessLoad(void)
+0x00618F50,CGenericGameStorage::DoGameSpecificStuffBeforeSave(void)
+0x00618FF0,CGenericGameStorage::InitNewSettingsAfterLoad(void)
+0x00619000,CGenericGameStorage::RestoreForStartLoad(void)
+0x00619030,CGenericGameStorage::GetNameOfSavedGame(int)
+0x00619060,"C_PcSave::SaveSlot(signed char,bool)"
+0x006190A0,"C_PcSave::GenerateGameFilename(int,char *)"
+0x006190D0,C_PcSave::DeleteSlot(signed char)
+0x00619140,C_PcSave::PopulateSlotInfo(void)
+0x0069DB50,CMessages::GetStringLength(uchar *)
+0x0069DB70,"CMessages::StringCopy(uchar *,uchar *,ushort)"
+0x0069DBD0,"CMessages::StringCompare(uchar *,uchar *,ushort)"
+0x0069DC50,"CMessages::CutString(short,char *,char **)"
+0x0069DCD0,CMessages::ClearMessages(bool)
+0x0069DD30,CMessages::ClearSmallMessagesOnly(void)
+0x0069DD50,"CMessages::AddToPreviousBriefArray(uchar *,int,int,int,int,int,int,uchar *)"
+0x0069DE70,CMessages::ClearPreviousBriefArray(void)
+0x0069DE90,"CMessages::InsertNumberInString(uchar *,int,int,int,int,int,int,uchar *)"
+0x0069E040,"CMessages::InsertStringInString(uchar *,uchar *)"
+0x0069E160,CMessages::InsertPlayerControlKeysInString(uchar *)
+0x0069E360,"CMessages::AddMessageWithNumber(uchar *,uint,ushort,int,int,int,int,int,int,bool)"
+0x0069E4E0,"CMessages::AddMessageJumpQWithNumber(uchar *,uint,ushort,int,int,int,int,int,int,bool)"
+0x0069E5F0,"CMessages::AddBigMessageWithNumber(uchar *,uint,ushort,int,int,int,int,int,int)"
+0x0069E6E0,"CMessages::AddBigMessageWithNumberQ(uchar *,uint,ushort,int,int,int,int,int,int)"
+0x0069E800,"CMessages::AddMessageWithString(uchar *,uint,ushort,uchar *,bool)"
+0x0069E950,"CMessages::AddMessageJumpQWithString(ushort *,uint,ushort,ushort *)"
+0x0069EA30,CMessages::ClearThisPrint(uchar *)
+0x0069EBE0,CMessages::ClearThisBigPrint(uchar *)
+0x0069ED80,CMessages::ClearThisPrintBigNow(ushort)
+0x0069EDC0,CMessages::ClearAllMessagesDisplayedByGame(uchar)
+0x0069EE00,CMessages::Init(void)
+0x0069EE60,CMessages::Process(void)
+0x0069EFC0,CMessages::Display(bool)
+0x0069F0B0,"CMessages::AddMessage(ushort *,uint,ushort)"
+0x0069F1E0,"CMessages::AddMessageJumpQ(uchar *,uint,ushort)"
+0x0069F2B0,"CMessages::AddBigMessage(uchar *,uint,ushort)"
+0x0069F370,"CMessages::AddBigMessageQ(uchar *,uint,ushort)"
+0x0069F750,CText::GetUpperCase(ushort)
+0x0069F940,"CText::ReadChunkHeader(ChunkHeader *,int,uint *,uchar)"
+0x0069F9A0,CText::LoadMissionPackText(void)
+0x0069FBD0,CText::GetNameOfLoadedMissionText(char *)
+0x0069FBF0,CText::LoadMissionText(char *)
+0x0069FF20,CText::Unload(void)
+0x006A0050,CText::Get(char const*)
+0x006A00F0,CText::CText(void)
+0x006A0140,CText::~CText()
+0x006A01A0,CText::Load(uchar)
+0x007189B0,CFont::Shutdown(void)
+0x00718A10,"CFont::PrintChar(float,float,char)"
+0x00718ED0,CFont::GetNextSpace(uchar *)
+0x00718F00,"CFont::ParseToken(uchar *,CRGBA &,bool,uchar *)"
+0x00719240,CFont::FilterOutTokensFromString(ushort *)
+0x00719380,"CFont::SetScale(float,float)"
+0x007193A0,"CFont::SetScaleForCurrentlanguage(float,float)"
+0x00719400,"CFont::SetSlantRefPoint(float,float)"
+0x00719420,CFont::SetSlant(float)
+0x00719430,CFont::SetColor(CRGBA)
+0x00719490,CFont::SetFontStyle(short)
+0x007194D0,CFont::SetWrapx(float)
+0x007194E0,CFont::SetCentreSize(float)
+0x007194F0,CFont::SetRightJustifyWrap(float)
+0x00719500,CFont::SetAlphaFade(float)
+0x00719510,CFont::SetDropColor(CRGBA)
+0x00719570,CFont::SetDropShadowPosition(short)
+0x00719590,CFont::SetOutlinePosition(short)
+0x007195B0,CFont::SetProp(bool)
+0x007195C0,"CFont::SetBackground(bool,bool)"
+0x007195E0,CFont::SetBackgroundColor(CRGBA)
+0x00719600,CFont::SetJustify(bool)
+0x00719610,CFont::SetAlignment(eFontAlignment)
+0x00719650,CFont::RemapCharacterWithoutGraphic(ushort)
+0x00719670,CFont::GetCharacterSize(ushort)
+0x00719750,CFont::GetCharacterSize(uchar)
+0x00719800,CFont::InitPerFrame(void)
+0x00719840,CFont::RenderFontBuffer(void)
+0x00719B40,"CFont::PrintString(float,float,uint,ushort *,ushort *,float)"
+0x0071A210,CFont::DrawFonts(void)
+0x0071A220,"CFont::GetNumberLines(bool,float,float,uchar *)"
+0x0071A5E0,"CFont::GetNumberLinesNoPrint(float,float,uchar *)"
+0x0071A600,"CFont::GetNumberLinesPrint(float,float,uchar *)"
+0x0071A620,"CFont::GetTextRect(CRect *,float,float,uchar *)"
+0x0071A700,"CFont::PrintString(float,float,uchar *)"
+0x0071A820,"CFont::PrintStringFromBottom(float,float,uchar *)"
+0x00727230,CSprite2d::CSprite2d(void)
+0x00727260,CSprite2d::SetRecipNearClip(void)
+0x00727270,CSprite2d::SetTexture(char *)
+0x007272B0,"CSprite2d::SetTexture(char *,char *)"
+0x007272E0,"CSprite2d::SetAddressingUV(RwTextureAddressMode,RwTextureAddressMode)"
+0x00727320,CSprite2d::SetAddressing(RwTextureAddressMode)
+0x00727350,CSprite2d::InitPerFrame(void)
+0x00727390,CSprite2d::IsVertexBufferEmpty(void)
+0x007273A0,CSprite2d::IsVertexBufferFull(void)
+0x007273D0,CSprite2d::RenderVertexBuffer(void)
+0x00727420,"CSprite2d::SetVertices(CRect const&,CRGBA const&,CRGBA const&,CRGBA const&,CRGBA const&)"
+0x00727590,"CSprite2d::SetVertices(float,float,float,float,float,float,float,float,CRGBA const&,CRGBA const&,CRGBA const&,CRGBA const&)"
+0x00727710,"CSprite2d::SetVertices(CRect const&,CRGBA const&,CRGBA const&,CRGBA const&,CRGBA const&,float,float,float,float,float,float,float,float)"
+0x00727890,"CSprite2d::SetVertices(int,float *,float *,CRGBA const&)"
+0x00727920,"CSprite2d::SetVertices(int,float *,CRGBA *)"
+0x007279B0,"CSprite2d::SetMaskVertices(int,float *,float)"
+0x00727A00,"CSprite2d::SetVertices(RwD3D9Vertex *,CRect const&,CRGBA const&,CRGBA const&,CRGBA const&,CRGBA const&,float,float,float,float,float,float,float,float)"
+0x00727B30,CSprite2d::SetRenderState(void)
+0x00727B60,"CSprite2d::DrawRect(CRect const&,CRGBA const&)"
+0x00727BE0,"CSprite2d::DrawTxRect(CRect const&,CRGBA const&)"
+0x00727C10,"CSprite2d::DrawRect(CRect const&,CRGBA const&,CRGBA const&,CRGBA const&,CRGBA const&)"
+0x00727C50,"CSprite2d::DrawRectXLU(CRect const&,CRGBA const&,CRGBA const&,CRGBA const&,CRGBA const&)"
+0x00727CC0,"CSprite2d::DrawAnyRect(float,float,float,float,float,float,float,float,CRGBA const&,CRGBA const&,CRGBA const&,CRGBA const&)"
+0x00727D60,"CSprite2d::DrawCircleAtNearClip(CVector2D const&,float,CRGBA const&,int)"
+0x00727FD0,"CSprite2d::SetVerticesForSniper(CRect const&,CRGBA const&,CRGBA const&,CRGBA const&,CRGBA const&)"
+0x00728150,"CSprite2d::OffsetTexCoordForBilinearFiltering(float,float)"
+0x007281E0,CSprite2d::~CSprite2d()
+0x00728200,"CSprite2d::AddToBuffer(CRect const&,CRGBA const&,float,float,float,float,float,float,float,float)"
+0x007282C0,"CSprite2d::Draw(float,float,float,float,CRGBA const&)"
+0x00728350,"CSprite2d::Draw(CRect const&,CRGBA const&)"
+0x007283B0,"CSprite2d::DrawWithBilinearOffset(CRect const&,CRGBA const&)"
+0x00728420,"CSprite2d::Draw(CRect const&,CRGBA const&,float,float,float,float,float,float,float,float)"
+0x007284B0,"CSprite2d::Draw(CRect const&,CRGBA const&,CRGBA const&,CRGBA const&,CRGBA const&)"
+0x00728520,"CSprite2d::Draw(float,float,float,float,float,float,float,float,CRGBA const&)"
+0x007285B0,"CSprite2d::Draw2DPolygon(float,float,float,float,float,float,float,float,CRGBA const&)"
+0x00728640,"CSprite2d::DrawBarChart(float,float,ushort,uchar,float,signed char,uchar,uchar,CRGBA,CRGBA)"

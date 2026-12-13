@@ -1,0 +1,22 @@
+#pragma once
+// HWR1: presentation-only record, never contains an action, pointer or address.
+struct WidgetBox{u32 x=0,y=0,w=0,h=0,color=0,font=0,scale=0,reserved=0;
+ bool placed()const{return w&&h;}
+ View rect(View v)const{return {v.x+v.w*x*.0001f,v.y+v.h*y*.0001f,v.w*w*.0001f,v.h*h*.0001f};}
+};
+struct WidgetLayout{WidgetBox box[15]{};};
+inline bool readWidgetLayout(const u8* b,u32 n,u32 p,WidgetLayout& out){
+ if(!b||p>=44||n<16||rd(b+4)!=p||rd(b+12))return false;u32 count=rd(b+8);if(!((count==14&&rd(b)==0x31525748)||(count==15&&rd(b)==0x32525748))||n!=16+count*32)return false;
+ WidgetLayout s{};for(u32 i=0;i<count;i++){auto& q=s.box[i];const u8* a=b+16+i*32;q={rd(a),rd(a+4),rd(a+8),rd(a+12),rd(a+16),rd(a+20),rd(a+24),rd(a+28)};
+ if(q.x>10000||q.y>10000||q.w>10000||q.h>10000||q.x+q.w>10000||q.y+q.h>10000||((q.w==0)!=(q.h==0))||q.reserved||q.font>4||(q.scale&&(q.scale<50||q.scale>150))||(q.color&&(q.color>>24)!=255))return false;
+ if(i==13&&(p!=3&&(q.placed()||q.color||q.font||q.scale)))return false;
+ if(i==14&&p!=0&&p!=2&&p!=33&&p!=5&&p!=38&&(q.placed()||q.color||q.font||q.scale))return false;
+ if(i<12&&!kNativeTable[p*226+10+i*18]&&(q.placed()||q.color||q.font||q.scale))return false;
+ }out=s;return true;
+}
+struct RadioSprite{void* self;float x,y,w,h;u32 color;};
+struct RadioFrame{RadioSprite sprites[12]{};u32 count=0;bool bad=false;void reset(){count=0;bad=false;}
+ void add(void* p,float x,float y,float w,float h,u32 c){if(count>=12||!p||!(w>0&&h>0&&w<4096&&h<4096&&x>-4096&&x<8192&&y>-4096&&y<8192)){bad=true;return;}sprites[count++]={p,x,y,w,h,c};}
+ bool complete()const{return !bad&&count==12;}
+ RadioSprite fitted(u32 i,View dest)const{auto s=sprites[i];if(!complete()||!(dest.w>0&&dest.h>0))return s;float l=sprites[0].x,t=sprites[0].y,r=l+sprites[0].w,b=t+sprites[0].h;for(u32 j=1;j<count;j++){auto a=sprites[j];if(a.x<l)l=a.x;if(a.y<t)t=a.y;if(a.x+a.w>r)r=a.x+a.w;if(a.y+a.h>b)b=a.y+a.h;}float f=dest.w/(r-l),g=dest.h/(b-t);if(g<f)f=g;float ox=dest.x+(dest.w-(r-l)*f)*.5f,oy=dest.y+(dest.h-(b-t)*f)*.5f;s.x=ox+(s.x-l)*f;s.y=oy+(s.y-t)*f;s.w*=f;s.h*=f;return s;}
+};
