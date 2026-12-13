@@ -32,6 +32,11 @@ func reopenWorkspace(root string) (Theme, error) {
 	}
 	var manifest struct {
 		Schema int `json:"schema"`
+		Pages  []struct {
+			Page   int    `json:"page"`
+			Text   string `json:"text_sha256"`
+			Layout string `json:"text_layout_sha256"`
+		} `json:"pages"`
 	}
 	if b, err := boundedFile(filepath.Join(root, "manifest.json"), 1<<20); err == nil {
 		if err = json.Unmarshal(b, &manifest); err != nil {
@@ -61,6 +66,35 @@ func reopenWorkspace(root string) (Theme, error) {
 			}
 			if err != nil || !bytes.Equal(got, r.data) {
 				return t, fmt.Errorf("page %s/%s differs from editable model", name, r.name)
+			}
+		}
+		if manifest.Schema >= 6 && atlasPage(p.ID) {
+			var textSHA, layoutSHA string
+			for _, r := range manifest.Pages {
+				if r.Page == p.ID {
+					textSHA, layoutSHA = r.Text, r.Layout
+					break
+				}
+			}
+			req, rec := atlasPlan(p, v)
+			h := len(req.Fonts)*192 + (len(req.Images)+3)/4*128
+			if h < 64 {
+				h = 64
+			}
+			want := atlasHeader(p, v, req, rec, h)
+			meta, err := boundedFile(filepath.Join(dir, "text.hat"), 8192)
+			if err != nil || len(meta) != len(want)+len(req.Fonts)*95*4 || !bytes.HasPrefix(meta, want) || hash(meta) != layoutSHA {
+				return t, fmt.Errorf("page %s text layout differs", name)
+			}
+			for i := len(want); i < len(meta); i += 4 {
+				n := le.Uint32(meta[i:])
+				if n == 0 || n > 3840 {
+					return t, fmt.Errorf("page %s invalid glyph advance", name)
+				}
+			}
+			tex, err := boundedFile(filepath.Join(dir, "text.txd"), 34<<20)
+			if err != nil || hash(tex) != textSHA {
+				return t, fmt.Errorf("page %s text atlas differs", name)
 			}
 		}
 		if manifest.Schema >= 4 {

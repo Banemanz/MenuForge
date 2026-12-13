@@ -10,19 +10,29 @@ import (
 // Optional presentation extensions preserve schema-1 legacy workspaces byte-for-byte
 // when omitted. Native identities remain independent of these fields.
 type EntryStyle struct {
-	Gradient    string  `json:"gradient,omitempty"`
-	Angle       int     `json:"angle,omitempty"`
-	Weight      int     `json:"weight,omitempty"`
-	Italic      bool    `json:"italic,omitempty"`
-	Align       string  `json:"align,omitempty"`
-	Radius      float64 `json:"radius,omitempty"`
-	Tracking    float64 `json:"tracking,omitempty"`
-	Border      string  `json:"border,omitempty"`
-	BorderWidth float64 `json:"border_width,omitempty"`
-	NativeLabel bool    `json:"native_label,omitempty"`
-	NativeFont  int     `json:"native_font,omitempty"`
-	NativeScale int     `json:"native_scale,omitempty"`
-	NativeColor string  `json:"native_color,omitempty"`
+	Gradient       string  `json:"gradient,omitempty"`
+	Angle          int     `json:"angle,omitempty"`
+	Weight         int     `json:"weight,omitempty"`
+	Italic         bool    `json:"italic,omitempty"`
+	Align          string  `json:"align,omitempty"`
+	Radius         float64 `json:"radius,omitempty"`
+	Tracking       float64 `json:"tracking,omitempty"`
+	Border         string  `json:"border,omitempty"`
+	BorderWidth    float64 `json:"border_width,omitempty"`
+	NativeLabel    bool    `json:"native_label,omitempty"`
+	NativeFont     int     `json:"native_font,omitempty"`
+	NativeScale    int     `json:"native_scale,omitempty"`
+	NativeColor    string  `json:"native_color,omitempty"`
+	KeepNativeText bool    `json:"keep_native_text,omitempty"`
+	LabelImage     string  `json:"label_image,omitempty"`
+	ValueImage     string  `json:"value_image,omitempty"`
+	LabelOverride  bool    `json:"label_override,omitempty"`
+	ValueText      string  `json:"value_text,omitempty"`
+	ValueFont      string  `json:"value_font,omitempty"`
+	ValueColor     string  `json:"value_color,omitempty"`
+	ValueSize      float64 `json:"value_size,omitempty"`
+	ValueWeight    int     `json:"value_weight,omitempty"`
+	ValueItalic    bool    `json:"value_italic,omitempty"`
 }
 type PageStyle struct {
 	Gradient    string   `json:"gradient,omitempty"`
@@ -39,16 +49,111 @@ type PageStyle struct {
 	Selection   string   `json:"selection,omitempty"`
 	FadeMS      int      `json:"fade_ms,omitempty"`
 	// Native fonts retain native glyph mapping and dynamic strings. 0=unchanged, 1..4=game style 0..3.
-	NativeFont   int    `json:"native_font,omitempty"`
-	NativeScale  int    `json:"native_scale,omitempty"`
-	NativeTint   string `json:"native_tint,omitempty"`
-	NativeTitle  bool   `json:"native_title,omitempty"`
-	BakedTitle   bool   `json:"baked_title,omitempty"`
-	PanelFill    string `json:"panel_fill,omitempty"`
-	SliderFill   string `json:"slider_fill,omitempty"`
-	SliderEmpty  string `json:"slider_empty,omitempty"`
-	SliderHeight int    `json:"slider_height,omitempty"`
+	NativeFont   int     `json:"native_font,omitempty"`
+	NativeScale  int     `json:"native_scale,omitempty"`
+	NativeTint   string  `json:"native_tint,omitempty"`
+	NativeTitle  bool    `json:"native_title,omitempty"`
+	BakedTitle   bool    `json:"baked_title,omitempty"`
+	PanelFill    string  `json:"panel_fill,omitempty"`
+	TitleImage   string  `json:"title_image,omitempty"`
+	TitleImageW  float64 `json:"title_image_w,omitempty"`
+	TitleImageH  float64 `json:"title_image_h,omitempty"`
+	PanelFont    string  `json:"panel_font,omitempty"`
+	PanelSize    float64 `json:"panel_size,omitempty"`
+	PanelColor   string  `json:"panel_color,omitempty"`
+	PanelWeight  int     `json:"panel_weight,omitempty"`
+	PanelItalic  bool    `json:"panel_italic,omitempty"`
+	HelperFont   string  `json:"helper_font,omitempty"`
+	HelperSize   float64 `json:"helper_size,omitempty"`
+	HelperColor  string  `json:"helper_color,omitempty"`
+	HelperWeight int     `json:"helper_weight,omitempty"`
+	HelperItalic bool    `json:"helper_italic,omitempty"`
+	HelperImage  string  `json:"helper_image,omitempty"`
+	HelperText   string  `json:"helper_text,omitempty"`
+	SliderFill   string  `json:"slider_fill,omitempty"`
+	SliderEmpty  string  `json:"slider_empty,omitempty"`
+	SliderHeight int     `json:"slider_height,omitempty"`
 }
+
+// BriefBlock is an ordinal visible native message, relative to the content panel.
+// Empty text and image preserve the current game-supplied message.
+type BriefBlock struct {
+	X       float64 `json:"x"`
+	Y       float64 `json:"y"`
+	W       float64 `json:"w"`
+	H       float64 `json:"h"`
+	Font    string  `json:"font,omitempty"`
+	Size    float64 `json:"size,omitempty"`
+	Color   string  `json:"color,omitempty"`
+	Weight  int     `json:"weight,omitempty"`
+	Italic  bool    `json:"italic,omitempty"`
+	Align   string  `json:"align,omitempty"`
+	Leading int     `json:"leading,omitempty"`
+	Text    string  `json:"text,omitempty"`
+	Image   string  `json:"image,omitempty"`
+}
+
+func briefValid(b []BriefBlock, p int, fontData string) bool {
+	if len(b) == 0 {
+		return true
+	}
+	if p != 2 || len(b) != 4 {
+		return false
+	}
+	for i, r := range b {
+		if !num(r.X, 0, 100) || !num(r.Y, 0, 100) || !num(r.W, 5, 100) || !num(r.H, 5, 100) || r.X+r.W > 100.00001 || r.Y+r.H > 100.00001 || !validLiveFont(r.Font, fontData) || !optionalColor(r.Color) || !weight(r.Weight) || !(r.Size == 0 || num(r.Size, .5, 12)) || !oneOf(r.Align, "", "left", "center", "right") || !(r.Leading == 0 || r.Leading >= 80 && r.Leading <= 200) || len([]rune(r.Text)) > 512 || !validImageAsset(r.Image) {
+			return false
+		}
+		for _, q := range b[:i] {
+			if r.X < q.X+q.W && q.X < r.X+r.W && r.Y < q.Y+q.H && q.Y < r.Y+r.H {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// Role-specific appearance for text emitted by audited native callsites.
+type ContentTextRole struct {
+	Font   string  `json:"font,omitempty"`
+	Size   float64 `json:"size,omitempty"`
+	Color  string  `json:"color,omitempty"`
+	Weight int     `json:"weight,omitempty"`
+	Italic bool    `json:"italic,omitempty"`
+	Image  string  `json:"image,omitempty"`
+}
+
+func roleCount(p int) int {
+	switch p {
+	case 0, 5:
+		return 2
+	case 38:
+		return 4
+	}
+	return 0
+}
+func rolesValid(r []ContentTextRole, p int, data string) bool {
+	if len(r) == 0 {
+		return true
+	}
+	if len(r) != roleCount(p) {
+		return false
+	}
+	for _, v := range r {
+		if !validLiveFont(v.Font, data) || !optionalColor(v.Color) || !weight(v.Weight) || !(v.Size == 0 || num(v.Size, .5, 12)) || !validImageAsset(v.Image) {
+			return false
+		}
+	}
+	return true
+}
+func defaultBriefBlocks() []BriefBlock {
+	b := make([]BriefBlock, 4)
+	for i := range b {
+		b[i] = BriefBlock{X: 2, Y: 2 + float64(i)*24, W: 96, H: 22, Leading: 120}
+	}
+	return b
+}
+
 type MapWidget struct {
 	X float64 `json:"x"`
 	Y float64 `json:"y"`
@@ -69,11 +174,15 @@ func oneOf(s string, a ...string) bool {
 }
 func optNum(v *float64, lo, hi float64) bool { return v == nil || num(*v, lo, hi) }
 func weight(v int) bool                      { return v == 0 || (v >= 100 && v <= 900 && v%100 == 0) }
+func validImageAsset(s string) bool          { _, _, err := assetData(s, imageTypes); return err == nil }
+func validLiveFont(s, data string) bool {
+	return (s == "" || s == "native" || fonts[s] != "") && (s != "custom" || data != "")
+}
 func (s *EntryStyle) valid() bool {
-	return s == nil || (optionalColor(s.Gradient) && optionalColor(s.Border) && optionalColor(s.NativeColor) && s.NativeFont >= 0 && s.NativeFont <= 4 && (s.NativeScale == 0 || (s.NativeScale >= 50 && s.NativeScale <= 150)) && s.Angle >= 0 && s.Angle <= 360 && weight(s.Weight) && oneOf(s.Align, "", "left", "center", "right") && num(s.Radius, 0, 5) && num(s.Tracking, -.25, 1) && num(s.BorderWidth, 0, 1))
+	return s == nil || (validImageAsset(s.LabelImage) && validImageAsset(s.ValueImage) && len([]rune(s.ValueText)) <= 512 && optionalColor(s.ValueColor) && (s.ValueSize == 0 || num(s.ValueSize, .5, 20)) && weight(s.ValueWeight) && optionalColor(s.Gradient) && optionalColor(s.Border) && optionalColor(s.NativeColor) && s.NativeFont >= 0 && s.NativeFont <= 4 && (s.NativeScale == 0 || (s.NativeScale >= 50 && s.NativeScale <= 150)) && s.Angle >= 0 && s.Angle <= 360 && weight(s.Weight) && oneOf(s.Align, "", "left", "center", "right") && num(s.Radius, 0, 5) && num(s.Tracking, -.25, 1) && num(s.BorderWidth, 0, 1))
 }
 func (s *PageStyle) valid(fontData string) bool {
-	return s == nil || (optionalColor(s.PanelFill) && optionalColor(s.Gradient) && optionalColor(s.Selection) && optionalColor(s.NativeTint) && optionalColor(s.SliderFill) && optionalColor(s.SliderEmpty) && (s.SliderHeight == 0 || (s.SliderHeight >= 30 && s.SliderHeight <= 100)) && s.Angle >= 0 && s.Angle <= 360 && oneOf(s.ImageFit, "", "cover", "contain", "stretch") && optNum(s.ImageX, 0, 100) && optNum(s.ImageY, 0, 100) && optNum(s.TitleX, 0, 95) && optNum(s.TitleY, 0, 95) && (s.TitleSize == 0 || num(s.TitleSize, .5, 12)) && (s.TitleFont == "" || fonts[s.TitleFont] != "") && (s.TitleFont != "custom" || fontData != "") && weight(s.TitleWeight) && s.FadeMS >= 0 && s.FadeMS <= 1000 && s.NativeFont >= 0 && s.NativeFont <= 4 && (s.NativeScale == 0 || (s.NativeScale >= 75 && s.NativeScale <= 125)))
+	return s == nil || (validImageAsset(s.TitleImage) && validImageAsset(s.HelperImage) && len([]rune(s.HelperText)) <= 512 && (s.TitleImageW == 0 || num(s.TitleImageW, 1, 100)) && (s.TitleImageH == 0 || num(s.TitleImageH, 1, 100)) && validLiveFont(s.PanelFont, fontData) && validLiveFont(s.HelperFont, fontData) && optionalColor(s.PanelColor) && optionalColor(s.HelperColor) && (s.PanelSize == 0 || num(s.PanelSize, .5, 12)) && (s.HelperSize == 0 || num(s.HelperSize, .5, 12)) && weight(s.PanelWeight) && weight(s.HelperWeight) && optionalColor(s.PanelFill) && optionalColor(s.Gradient) && optionalColor(s.Selection) && optionalColor(s.NativeTint) && optionalColor(s.SliderFill) && optionalColor(s.SliderEmpty) && (s.SliderHeight == 0 || (s.SliderHeight >= 30 && s.SliderHeight <= 100)) && s.Angle >= 0 && s.Angle <= 360 && oneOf(s.ImageFit, "", "cover", "contain", "stretch") && optNum(s.ImageX, 0, 100) && optNum(s.ImageY, 0, 100) && optNum(s.TitleX, 0, 95) && optNum(s.TitleY, 0, 95) && (s.TitleSize == 0 || num(s.TitleSize, .5, 12)) && (s.TitleFont == "" || fonts[s.TitleFont] != "") && (s.TitleFont != "custom" || fontData != "") && weight(s.TitleWeight) && s.FadeMS >= 0 && s.FadeMS <= 1000 && s.NativeFont >= 0 && s.NativeFont <= 4 && (s.NativeScale == 0 || (s.NativeScale >= 75 && s.NativeScale <= 125)))
 }
 func (m *MapWidget) valid(p int) bool {
 	return m == nil || (p == 5 && num(m.X, 0, 80) && num(m.Y, 0, 80) && num(m.W, 20, 100) && num(m.H, 20, 100) && m.X+m.W <= 100.00001 && m.Y+m.H <= 100.00001)
@@ -183,7 +292,7 @@ func styleRecord(p int, v VisualPage) []byte {
 	if s != nil {
 		put(8, 0xff000000|rgb(s.Selection, 0xffcc66))
 		put(12, uint32(s.FadeMS))
-		if s.BakedTitle {
+		if s.BakedTitle || s.TitleImage != "" {
 			put(60, 1)
 		}
 		put(16, uint32(s.NativeFont))

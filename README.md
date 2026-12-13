@@ -1,3 +1,7 @@
+# v0.16 — brief and content text roles
+
+See UPDATE_v16.md. Four separately editable brief message blocks, scoped role styling for stats/map/key bindings, and expanded token handling. Both editor and ASI use the private text atlas. Export a new workspace for new records; original game assets are read-only.
+
 # Hudimizer v0.14
 
 Customizable GTA San Andreas classic PC Hoodlum frontend. See [UPDATE_v14.md](UPDATE_v14.md), [AGENTS.md](AGENTS.md) and [RUNTIME.md](RUNTIME.md). Earlier updates are historical.
@@ -10,3 +14,7 @@ Back up your existing workspace. Copy compiled `Hudimizer.asi` and complete `hud
 
 ## Build
 `./Build-Linux.sh` tests and cross-compiles actual Win32 ASI using clang/LLD. Editor: `cd desktop && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags='-s -w -H windowsgui' -o ../dist/HudimizerEditor.exe .` Copy editor to hudimizer/. Windows alternative builder not tested here. No Actions required. Validation logs in validation/.
+
+
+## v0.15 text atlas
+See [UPDATE_v15.md](UPDATE_v15.md) for current implementation and constraints. Use the matching editor and ASI with schema-6 export; optional `LiveTextAtlas=0` restores native text.

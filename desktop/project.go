@@ -51,16 +51,19 @@ type VisualEntry struct {
 	Style   *EntryStyle `json:"style,omitempty"`
 }
 type VisualPage struct {
-	Background string                 `json:"background"`
-	Image      string                 `json:"image"`
-	FontData   string                 `json:"font_data"`
-	Title      string                 `json:"title"`
-	TitleColor string                 `json:"title_color"`
-	Entries    map[string]VisualEntry `json:"entries"`
-	Style      *PageStyle             `json:"style,omitempty"`
-	Map        *MapWidget             `json:"map_widget,omitempty"`
-	Radio      *MapWidget             `json:"radio_widget,omitempty"`
-	Content    *MapWidget             `json:"content_widget,omitempty"`
+	Background   string                 `json:"background"`
+	Image        string                 `json:"image"`
+	FontData     string                 `json:"font_data"`
+	Title        string                 `json:"title"`
+	TitleColor   string                 `json:"title_color"`
+	Entries      map[string]VisualEntry `json:"entries"`
+	Style        *PageStyle             `json:"style,omitempty"`
+	Map          *MapWidget             `json:"map_widget,omitempty"`
+	Radio        *MapWidget             `json:"radio_widget,omitempty"`
+	Content      *MapWidget             `json:"content_widget,omitempty"`
+	Helper       *MapWidget             `json:"helper_widget,omitempty"`
+	ContentRoles []ContentTextRole      `json:"content_roles,omitempty"`
+	BriefBlocks  []BriefBlock           `json:"brief_blocks,omitempty"`
 }
 type Theme struct {
 	Schema    int                   `json:"schema"`
@@ -188,7 +191,7 @@ func (t Theme) validate() error {
 	}
 	for _, p := range native.Pages {
 		v, ok := t.Pages[strconv.Itoa(p.ID)]
-		if !ok || !colorRE.MatchString(v.Background) || !colorRE.MatchString(v.TitleColor) || len([]rune(v.Title)) > 512 || !v.Style.valid(v.FontData) || !v.Map.valid(p.ID) || !radioValid(v.Radio, p.ID) || !contentValid(v.Content, p.ID) {
+		if !ok || !colorRE.MatchString(v.Background) || !colorRE.MatchString(v.TitleColor) || len([]rune(v.Title)) > 512 || !v.Style.valid(v.FontData) || !v.Map.valid(p.ID) || !radioValid(v.Radio, p.ID) || !contentValid(v.Content, p.ID) || !helperValid(v.Helper, p.ID) || !briefValid(v.BriefBlocks, p.ID, v.FontData) || !rolesValid(v.ContentRoles, p.ID, v.FontData) {
 			return fmt.Errorf("invalid page %d", p.ID)
 		}
 		if _, _, e := assetData(v.Image, imageTypes); e != nil {
@@ -204,7 +207,7 @@ func (t Theme) validate() error {
 			}
 			count++
 			a, ok := v.Entries[strconv.Itoa(e.Slot)]
-			if !ok || len([]rune(a.Label)) > 512 || !colorRE.MatchString(a.Color) || !colorRE.MatchString(a.Fill) || !num(a.X, -100, 100) || !num(a.Y, -100, 100) || !num(a.W, 1, 200) || !num(a.Size, .5, 20) || !num(a.Opacity, 0, 1) || fonts[a.Font] == "" || (a.Font == "custom" && v.FontData == "") || !a.Style.valid() {
+			if !ok || len([]rune(a.Label)) > 512 || !colorRE.MatchString(a.Color) || !colorRE.MatchString(a.Fill) || !num(a.X, -100, 100) || !num(a.Y, -100, 100) || !num(a.W, 1, 200) || !num(a.Size, .5, 20) || !num(a.Opacity, 0, 1) || fonts[a.Font] == "" || (a.Font == "custom" && v.FontData == "") || !a.Style.valid() || (a.Style != nil && !validLiveFont(a.Style.ValueFont, v.FontData)) {
 				return fmt.Errorf("invalid entry %d:%d", p.ID, e.Slot)
 			}
 		}
@@ -259,6 +262,38 @@ func pageHTML(p Page, v VisualPage, dir string) (string, error) {
 		css.WriteString(pageStyleCSS(v, file))
 		inline.WriteString(pageStyleCSS(v, v.Image))
 	}
+	// Image elements retain the text box geometry and accessible source label.
+	addImage := func(data, name, selector string) error {
+		if data == "" {
+			return nil
+		}
+		ext, b, err := assetData(data, imageTypes)
+		if err != nil {
+			return err
+		}
+		file := name + "." + ext
+		if err = write(filepath.Join(dir, file), b); err != nil {
+			return err
+		}
+		fmt.Fprintf(&css, "%s{background-image:url(\"%s\")}\n", selector, file)
+		fmt.Fprintf(&inline, "%s{background-image:url(\"%s\")}\n", selector, data)
+		return nil
+	}
+	titleClass := "title"
+	if v.Style != nil && v.Style.TitleImage != "" {
+		titleClass += " text-image-title"
+		w, h := v.Style.TitleImageW, v.Style.TitleImageH
+		if w == 0 {
+			w = 35
+		}
+		if h == 0 {
+			h = 10
+		}
+		fmt.Fprintf(&css, ".text-image-title{width:%g%%;height:%g%%;color:transparent!important;background-size:contain;background-position:left center;background-repeat:no-repeat}\n", w, h)
+		if err := addImage(v.Style.TitleImage, "title-image", ".text-image-title"); err != nil {
+			return "", err
+		}
+	}
 	for _, e := range p.Entries {
 		if e.Action == 0 {
 			continue
@@ -270,9 +305,19 @@ func pageHTML(p Page, v VisualPage, dir string) (string, error) {
 			}
 			return ""
 		}())
-		fmt.Fprintf(&items, `<button id="slot-%d" class="entry" data-page="%d" data-slot="%d" data-action-id="%d" data-gxt-key="%s" data-target-page="%d" data-entry-type="%d" data-x="%d" data-y="%d" data-align="%d" disabled>%s</button>`, e.Slot, p.ID, e.Slot, e.Action, esc(e.Key), e.Target, e.Type, e.X, e.Y, e.Align, esc(a.Label))
+		if a.Style != nil && a.Style.LabelImage != "" {
+			if err := addImage(a.Style.LabelImage, fmt.Sprintf("slot-%d-label", e.Slot), fmt.Sprintf("#slot-%d .label-image", e.Slot)); err != nil {
+				return "", err
+			}
+		}
+		label := esc(a.Label)
+		if a.Style != nil && a.Style.LabelImage != "" {
+			label = `<span class="label-source" style="visibility:hidden">` + label + `</span><span class="label-image" aria-hidden="true"></span>`
+			fmt.Fprintf(&css, "#slot-%d .label-image{position:absolute;inset:8%% 3%%;background-size:contain;background-repeat:no-repeat;background-position:left center;pointer-events:none}\n", e.Slot)
+		}
+		fmt.Fprintf(&items, `<button id="slot-%d" class="entry" data-page="%d" data-slot="%d" data-action-id="%d" data-gxt-key="%s" data-target-page="%d" data-entry-type="%d" data-x="%d" data-y="%d" data-align="%d" disabled>%s</button>`, e.Slot, p.ID, e.Slot, e.Action, esc(e.Key), e.Target, e.Type, e.X, e.Y, e.Align, label)
 	}
-	content := `<main class="stage"><h1 class="title">` + esc(v.Title) + `</h1>` + items.String() + `</main>`
+	content := `<main class="stage"><h1 class="` + titleClass + `">` + esc(v.Title) + `</h1>` + items.String() + `</main>`
 	head := `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`
 	end := `</head><body>` + content + `</body></html>`
 	if e := write(filepath.Join(dir, "style.css"), []byte(commonCSS+"\n"+css.String())); e != nil {
@@ -484,9 +529,9 @@ func exportWorkspace(ctx context.Context, browser, parent string, t Theme, impor
 			return "", fmt.Errorf("page 05: keep the Back button outside the interactive map viewport")
 		}
 		if liveRows(p.ID) {
-			liveDoc := strings.Replace(doc, "</style>", `.stage .entry{color:transparent!important;text-shadow:none!important;white-space:nowrap!important;overflow:hidden!important;line-height:1.05!important;padding:.25cqw .6cqw!important}.stage .entry[data-action-id="1"]{visibility:hidden!important}</style>`, 1)
+			liveDoc := strings.Replace(doc, "</style>", `.stage .label-image{visibility:hidden!important}.stage .entry{color:transparent!important;text-shadow:none!important;white-space:nowrap!important;overflow:hidden!important;line-height:1.05!important;padding:.25cqw .6cqw!important}.stage .entry[data-action-id="1"]{visibility:hidden!important}</style>`, 1)
 			v := t.Pages[strconv.Itoa(p.ID)]
-			if v.Style == nil || !v.Style.BakedTitle {
+			if v.Style == nil || (!v.Style.BakedTitle && v.Style.TitleImage == "") {
 				liveDoc = strings.Replace(liveDoc, "</style>", ".stage .title{visibility:hidden!important}</style>", 1)
 			}
 			if v.Style != nil && v.Style.PanelFill != "" && (p.ID == 0 || p.ID == 2) {
@@ -515,10 +560,15 @@ func exportWorkspace(ctx context.Context, browser, parent string, t Theme, impor
 				return "", err
 			}
 		}
+		if atlasPage(p.ID) {
+			if err := textAtlas(c, p, t.Pages[strconv.Itoa(p.ID)], dir); err != nil {
+				return "", fmt.Errorf("page %s text atlas: %w", name, err)
+			}
+		}
 		if nativeBackground(p.ID) {
 			hide := ".stage .title,.stage .entry{display:none!important}</style>"
 			v := t.Pages[strconv.Itoa(p.ID)]
-			if (p.ID == 33 || p.ID == 7) && v.Style != nil && v.Style.BakedTitle {
+			if (p.ID == 33 || p.ID == 7) && v.Style != nil && (v.Style.BakedTitle || v.Style.TitleImage != "") {
 				hide = ".stage .entry{display:none!important}</style>"
 			}
 			bgDoc := strings.Replace(doc, "</style>", hide, 1)
@@ -535,7 +585,17 @@ func exportWorkspace(ctx context.Context, browser, parent string, t Theme, impor
 				return "", err
 			}
 		}
-		manifest = append(manifest, map[string]any{"page": p.ID, "width": w, "height": h, "txd_sha256": hash(txd), "layout_sha256": hash(layout), "pixel_sha256": hash(txd[144 : len(txd)-24])})
+		record := map[string]any{"page": p.ID, "width": w, "height": h, "txd_sha256": hash(txd), "layout_sha256": hash(layout), "pixel_sha256": hash(txd[144 : len(txd)-24])}
+		if atlasPage(p.ID) {
+			for _, a := range []struct{ name, key string }{{"text.txd", "text_sha256"}, {"text.hat", "text_layout_sha256"}} {
+				b, err := os.ReadFile(filepath.Join(dir, a.name))
+				if err != nil {
+					return "", err
+				}
+				record[a.key] = hash(b)
+			}
+		}
+		manifest = append(manifest, record)
 		fmt.Fprintf(&index, `<li><a href="%s/index.html">%s %s</a></li>`, name, name, html.EscapeString(p.Symbol))
 	}
 	index.WriteString("</ul>")
@@ -569,10 +629,10 @@ func exportWorkspace(ctx context.Context, browser, parent string, t Theme, impor
 			return "", e
 		}
 	}
-	if e = writeJSON(filepath.Join(dest, "manifest.json"), map[string]any{"schema": 5, "native_sha256": baseline, "pages": manifest, "source_exe_sha256": imported.ExeHash, "native_exe_verified": imported.Verified, "limitations": "Static replacement, live native row capture, and native-content layers; not vanilla visual parity."}); e != nil {
+	if e = writeJSON(filepath.Join(dest, "manifest.json"), map[string]any{"schema": 6, "native_sha256": baseline, "pages": manifest, "source_exe_sha256": imported.ExeHash, "native_exe_verified": imported.Verified, "limitations": "Static replacement, live native row capture, and native-content layers; not vanilla visual parity."}); e != nil {
 		return "", e
 	}
-	if e = write(filepath.Join(dest, "hudimizer.ini"), []byte("[Hudimizer]\nEnabled=1\nToggleVK=120\nTextureCache=1\nFullStaticMenus=1\nNativeContentBackgrounds=0\nLiveNativeStyles=1\nLiveRows=1\nExperimentalMapWidget=1\n; F9: toggle custom/vanilla. TextureCache=0 uses transient textures.\n")); e != nil {
+	if e = write(filepath.Join(dest, "hudimizer.ini"), []byte("[Hudimizer]\nEnabled=1\nToggleVK=120\nTextureCache=1\nFullStaticMenus=1\nNativeContentBackgrounds=0\nLiveNativeStyles=1\nLiveRows=1\nLiveTextAtlas=1\nExperimentalMapWidget=1\n; F9: toggle custom/vanilla. TextureCache=0 uses transient textures.\n")); e != nil {
 		return "", e
 	}
 	// Publish only when the entire workspace and its native identity exist.

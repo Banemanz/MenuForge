@@ -1,3 +1,11 @@
+# v0.16 current work
+
+Read UPDATE_v16.md and new chat/V16_HANDOFF.md first. Brief four message blocks and native text roles are implemented but not game-verified. Old v0.15 logs confirm menu paths, not glyph presentation. Keep original actions/native data intact. Do not count role-level styles as individual control or visual parity. Compile locally and publish source without Actions.
+
+# Current v0.15 priorities
+
+Read UPDATE_v15.md and new chat/V15_HANDOFF.md first. Live per-row glyph atlas and image replacements now implemented; native text fallback for unsupported strings. Map/keybind viewport rendering confirmed in user v0.14 log, not full functionality. Special text hooks experimental. Continue independent text elements, map legends, keybinding rows, brief/stats and Mod Loader pages. No background-only completion; no original assets overwritten.
+
 # Current v0.13 priorities
 
 Read UPDATE_v13.md and new chat/V13_HANDOFF.md first. Options no longer deliberately excludes Mod Loader from the live-row path; verified table operand relocation, safe semantic mapping, extension rectangle and conditional mission packs. 40/42 candidates, NOT completed or verified in game. Background-only does not count. Map/keybind and live widget completeness are the main outstanding work.

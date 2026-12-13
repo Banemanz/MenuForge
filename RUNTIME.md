@@ -22,3 +22,10 @@ See UPDATE_v13.md for validated table operands, dynamic page 33/7 composition, e
 
 ## v0.14
 Special screen capture uses same-frame deferred texture ownership; source/destination rectangles and a 500 ms presentation freshness guard gate native input transforms. No reset-sensitive texture retained between draws. Failure latch per special page; F9 resets. See UPDATE_v14.md for limitations.
+
+
+## v0.15 text atlas
+See [UPDATE_v15.md](UPDATE_v15.md) for current implementation and constraints. Use the matching editor and ASI with schema-6 export; optional `LiveTextAtlas=0` restores native text.
+
+## v0.16 scoped text records
+See UPDATE_v16.md for HTA1 extension and verified callsites. Native menu functions remain authoritative for messages and inputs.
