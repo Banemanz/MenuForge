@@ -38,3 +38,5 @@ Build scripts now generate matching ASI/editor targets; map component regression
 - **Build the ASI directly**: bash Build-ASI-Linux.sh. Requires clang-cl, lld-link, objdump, Python 3, no Go, Chromium, GTA, or workspace. Output dist/Hudimizer.asi. In subsequent chats use the downloadable runtime source snapshot rather than relying on network clone or rebuilding the full editor. Keep GitHub source-only.
 
 Live pause-map coordinate blips with native visibility/discovery gating, sprite allow-list, independent size/color, legacy projection alignment fix and centered map artwork option. Batched marker rendering and regression tests; complete local x86 ASI build.
+
+Authored pause map crop, custom PNG import, live marker clipping, inspector reentrancy fix; complete local Windows editor and ASI build, Linux editor, 44-page save/export regression and reusable full development archive.
