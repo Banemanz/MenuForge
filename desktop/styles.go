@@ -48,6 +48,7 @@ type PageStyle struct {
 	TitleWeight int      `json:"title_weight,omitempty"`
 	TitleItalic bool     `json:"title_italic,omitempty"`
 	Selection   string   `json:"selection,omitempty"`
+	FadeCurve   string   `json:"fade_curve,omitempty"`
 	FadeMS      int      `json:"fade_ms,omitempty"`
 	// Native fonts retain native glyph mapping and dynamic strings. 0=unchanged, 1..4=game style 0..3.
 	NativeFont   int     `json:"native_font,omitempty"`
@@ -184,7 +185,7 @@ func (s *EntryStyle) valid() bool {
 	return s == nil || (validImageAsset(s.LabelImage) && validImageAsset(s.ValueImage) && len([]rune(s.ValueText)) <= 512 && optionalColor(s.ValueColor) && (s.ValueSize == 0 || num(s.ValueSize, .5, 20)) && weight(s.ValueWeight) && optionalColor(s.Gradient) && optionalColor(s.Border) && optionalColor(s.NativeColor) && s.NativeFont >= 0 && s.NativeFont <= 4 && (s.NativeScale == 0 || (s.NativeScale >= 50 && s.NativeScale <= 150)) && s.Angle >= 0 && s.Angle <= 360 && weight(s.Weight) && oneOf(s.Align, "", "left", "center", "right") && num(s.Radius, 0, 5) && num(s.Tracking, -.25, 1) && num(s.BorderWidth, 0, 1))
 }
 func (s *PageStyle) valid(fontData FontSources) bool {
-	return s == nil || (validImageAsset(s.TitleImage) && validImageAsset(s.HelperImage) && len([]rune(s.HelperText)) <= 512 && (s.TitleImageW == 0 || num(s.TitleImageW, 1, 100)) && (s.TitleImageH == 0 || num(s.TitleImageH, 1, 100)) && validLiveFont(s.PanelFont, fontData) && validLiveFont(s.HelperFont, fontData) && optionalColor(s.PanelColor) && optionalColor(s.HelperColor) && (s.PanelSize == 0 || num(s.PanelSize, .5, 12)) && (s.HelperSize == 0 || num(s.HelperSize, .5, 12)) && weight(s.PanelWeight) && weight(s.HelperWeight) && optionalColor(s.PanelFill) && optionalColor(s.Gradient) && optionalColor(s.Selection) && optionalColor(s.NativeTint) && optionalColor(s.SliderFill) && optionalColor(s.SliderEmpty) && (s.SliderHeight == 0 || (s.SliderHeight >= 30 && s.SliderHeight <= 100)) && s.Angle >= 0 && s.Angle <= 360 && oneOf(s.ImageFit, "", "cover", "contain", "stretch") && optNum(s.ImageX, 0, 100) && optNum(s.ImageY, 0, 100) && optNum(s.TitleX, 0, 95) && optNum(s.TitleY, 0, 95) && (s.TitleSize == 0 || num(s.TitleSize, .5, 12)) && (s.TitleFont == "" || fonts[s.TitleFont] != "") && validLiveFont(s.TitleFont, fontData) && weight(s.TitleWeight) && s.FadeMS >= 0 && s.FadeMS <= 1000 && s.NativeFont >= 0 && s.NativeFont <= 4 && (s.NativeScale == 0 || (s.NativeScale >= 75 && s.NativeScale <= 125)))
+	return s == nil || (validImageAsset(s.TitleImage) && validImageAsset(s.HelperImage) && len([]rune(s.HelperText)) <= 512 && (s.TitleImageW == 0 || num(s.TitleImageW, 1, 100)) && (s.TitleImageH == 0 || num(s.TitleImageH, 1, 100)) && validLiveFont(s.PanelFont, fontData) && validLiveFont(s.HelperFont, fontData) && optionalColor(s.PanelColor) && optionalColor(s.HelperColor) && (s.PanelSize == 0 || num(s.PanelSize, .5, 12)) && (s.HelperSize == 0 || num(s.HelperSize, .5, 12)) && weight(s.PanelWeight) && weight(s.HelperWeight) && optionalColor(s.PanelFill) && optionalColor(s.Gradient) && optionalColor(s.Selection) && optionalColor(s.NativeTint) && optionalColor(s.SliderFill) && optionalColor(s.SliderEmpty) && (s.SliderHeight == 0 || (s.SliderHeight >= 30 && s.SliderHeight <= 100)) && s.Angle >= 0 && s.Angle <= 360 && oneOf(s.ImageFit, "", "cover", "contain", "stretch") && optNum(s.ImageX, 0, 100) && optNum(s.ImageY, 0, 100) && optNum(s.TitleX, 0, 95) && optNum(s.TitleY, 0, 95) && (s.TitleSize == 0 || num(s.TitleSize, .5, 12)) && (s.TitleFont == "" || fonts[s.TitleFont] != "") && validLiveFont(s.TitleFont, fontData) && weight(s.TitleWeight) && oneOf(s.FadeCurve, "", "smooth", "in", "out") && s.FadeMS >= 0 && s.FadeMS <= 1000 && s.NativeFont >= 0 && s.NativeFont <= 4 && (s.NativeScale == 0 || (s.NativeScale >= 75 && s.NativeScale <= 125)))
 }
 func (m *MapWidget) valid(p int) bool {
 	return m == nil || (p == 5 && num(m.X, 0, 80) && num(m.Y, 0, 80) && num(m.W, 20, 100) && num(m.H, 20, 100) && m.X+m.W <= 100.00001 && m.Y+m.H <= 100.00001)
@@ -295,7 +296,7 @@ func styleRecord(p int, v VisualPage) []byte {
 	put(56, 100)
 	if s != nil {
 		put(8, 0xff000000|rgb(s.Selection, 0xffcc66))
-		put(12, uint32(s.FadeMS))
+		put(12, uint32(s.FadeMS)|map[string]uint32{"smooth": 1, "in": 2, "out": 3}[s.FadeCurve]<<16)
 		if s.BakedTitle || s.TitleImage != "" {
 			put(60, 1)
 		}
@@ -442,8 +443,11 @@ func widgetRecords(p Page, v VisualPage) map[string]any {
 // Key row overrides are presentation-only: foot rows 0..27, vehicle rows 28..52.
 // Native action identity, order, input rectangles and binding values stay in GTA.
 type KeyRowStyle struct {
-	Label ContentTextRole `json:"label"`
-	Value ContentTextRole `json:"value"`
+	Slot    int             `json:"slot,omitempty"`
+	LabelX  int             `json:"label_x,omitempty"`
+	Columns [4]int          `json:"columns,omitempty"`
+	Label   ContentTextRole `json:"label"`
+	Value   ContentTextRole `json:"value"`
 }
 
 func keyRowsValid(rows []KeyRowStyle, p int, data FontSources) bool {
@@ -453,7 +457,25 @@ func keyRowsValid(rows []KeyRowStyle, p int, data FontSources) bool {
 	if p != 38 || len(rows) != 53 {
 		return false
 	}
-	for _, r := range rows {
+	var used [53]bool
+	for i, r := range rows {
+		start, count := 0, 28
+		if i >= 28 {
+			start, count = 28, 25
+		}
+		slot := r.Slot
+		if slot == 0 {
+			slot = i - start + 1
+		}
+		if slot < 1 || slot > count || used[start+slot-1] || r.LabelX < -30 || r.LabelX > 100 {
+			return false
+		}
+		used[start+slot-1] = true
+		for _, dx := range r.Columns {
+			if dx < -16 || dx > 16 {
+				return false
+			}
+		}
 		for _, v := range []ContentTextRole{r.Label, r.Value} {
 			if !validLiveFont(v.Font, data) || !optionalColor(v.Color) || !weight(v.Weight) || !(v.Size == 0 || num(v.Size, .5, 12)) || !validImageAsset(v.Image) || len([]rune(v.Text)) > 512 {
 				return false

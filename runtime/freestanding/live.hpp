@@ -7,7 +7,7 @@ struct LiveStyle {
 inline bool readStyle(const u8* b,u32 n,u32 p,LiveStyle& out){
  if(!b||n!=64||p>=44||rd(b)!=0x31545348||rd(b+4)!=p||rd(b+60)>1)return false;
  LiveStyle s{rd(b+8),rd(b+12),rd(b+16),rd(b+20),rd(b+24),rd(b+28),rd(b+32),rd(b+36),rd(b+40),rd(b+44),rd(b+48),rd(b+52),rd(b+56),rd(b+60)};
- if((s.selection>>24)!=255||s.fade>1000||s.font>4||s.scale<75||s.scale>125||s.tint>0xffffff||s.map>1||s.sliderHeight<30||s.sliderHeight>100||(s.fill&&(s.fill>>24)!=255)||(s.empty&&(s.empty>>24)!=255))return false;
+ if((s.selection>>24)!=255||(s.fade&65535)>1000||(s.fade>>16)>3||s.font>4||s.scale<75||s.scale>125||s.tint>0xffffff||s.map>1||s.sliderHeight<30||s.sliderHeight>100||(s.fill&&(s.fill>>24)!=255)||(s.empty&&(s.empty>>24)!=255))return false;
  if(s.map){if(p!=5||s.x>8000||s.y>8000||s.w<2000||s.h<2000||s.w>10000||s.h>10000||s.x+s.w>10000||s.y+s.h>10000)return false;}
  else if(s.x||s.y||s.w||s.h)return false;
  out=s;return true;
@@ -18,7 +18,13 @@ inline u32 sliderRGBA(u32 orig,const LiveStyle& s){if((orig&0xffffff)==0xf1cbac&
 struct LiveRect {float x1,y1,x2,y2;};
 inline LiveRect resizeSegment(LiveRect r,u32 percent){float f=float(percent)*.01f;if(r.y1>r.y2)r.y2=r.y1+(r.y2-r.y1)*f;else r.y1=r.y2+(r.y1-r.y2)*f;return r;}
 inline View mapView(View v,const LiveStyle& s){View q{v.x+v.w*s.x*.0001f,v.y+v.h*s.y*.0001f,v.w*s.w*.0001f,v.h*s.h*.0001f};if(q.w*v.h>q.h*v.w){float w=q.h*v.w/v.h;q.x+=(q.w-w)*.5f;q.w=w;}else{float h=q.w*v.h/v.w;q.y+=(q.h-h)*.5f;q.h=h;}return q;}
-inline u32 fadeAlpha(u32 elapsed,u32 duration){return !duration||elapsed>=duration?255u:elapsed*255u/duration;}
+inline u32 fadeAlpha(u32 elapsed,u32 duration){u32 curve=duration>>16;duration&=65535;
+ if(!duration||elapsed>=duration)return 255;
+ u32 t=elapsed*255u/duration;
+ if(curve==1)return t*t*(765-2*t)/65025;
+ if(curve==2)return t*t/255;
+ if(curve==3)return 255-(255-t)*(255-t)/255;
+ return t;}
 struct LabelRow{char key[8];char text[96];};
 struct LabelSet{u32 count=0;LabelRow rows[13]{};};
 inline bool sameKey(const char* a,const char* b){for(u32 i=0;i<8;i++){if(a[i]!=b[i])return false;if(!a[i])return true;}return false;}

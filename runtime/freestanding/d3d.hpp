@@ -60,7 +60,9 @@ struct TextureCache {
   return managed?FrameTexture{stored,false}:FrameTexture{copyToGPU(d,stored,s,status),true};
  }
 };
-inline bool draw(Com* d,Com* gpu,View v,const Surface& s,int selected,int mx,int my,DrawStatus* status=nullptr,u32 selection=0xffffcc66,u32 alpha=255,const u8* bars=nullptr,const u8* segments=nullptr,u32 fill=0,u32 empty=0){
+// Normalized destination and source bands for a captured controls panel.
+struct PanelBand {float top,bottom,srcTop,srcBottom;};
+inline bool draw(Com* d,Com* gpu,View v,const Surface& s,int selected,int mx,int my,DrawStatus* status=nullptr,u32 selection=0xffffcc66,u32 alpha=255,const u8* bars=nullptr,const u8* segments=nullptr,u32 fill=0,u32 empty=0,const PanelBand* bands=nullptr,u32 count=0){
  auto failure=[&](const char* name,HRESULT h){if(status)status->fail(name,h);};
  Com* state=nullptr;HRESULT hr=call(d,59,1u,&state);if(failed(hr)||!state){failure("CreateStateBlock",failed(hr)?hr:-1);return false;}
  hr=call(state,4);if(failed(hr)){failure("StateBlock Capture",hr);release(state);return false;}
@@ -73,7 +75,16 @@ inline bool draw(Com* d,Com* gpu,View v,const Surface& s,int selected,int mx,int
  for(auto& a:ts)set(call(d,67,a[0],a[1],a[2]));
  const u32 ss[][2]={{1,3},{2,3},{11,0},{6,2},{5,2},{7,0}};for(auto& a:ss)set(call(d,69,0u,a[0],a[1]));
  if(alpha<255){set(call(d,57,27u,1u));set(call(d,57,19u,5u));set(call(d,57,20u,6u));set(call(d,57,60u,alpha<<24));set(call(d,67,0u,5u,3u));}
- if(ok)set(call(d,83,5u,2u,(void*)verts,u32(sizeof(V))));
+ if(ok&&count){
+ for(u32 i=0;i<count&&ok;i++){
+ const auto& bnd=bands[i];
+ for(int j=0;j<4;j++){
+ verts[j].y=t+v.h*(j<2?bnd.top:bnd.bottom);
+ verts[j].v=j<2?bnd.srcTop:bnd.srcBottom;
+ }
+ set(call(d,83,5u,2u,(void*)verts,u32(sizeof(V))));
+ }
+ }else if(ok)set(call(d,83,5u,2u,(void*)verts,u32(sizeof(V))));
  struct CV{float x,y,z,rhw;DWORD color;};
  auto line=[&](float x,float y,float x2,float y2,DWORD c){CV a[]={{x-.5f,y-.5f,0,1,c},{x2-.5f,y2-.5f,0,1,c}};set(call(d,83,2u,1u,(void*)a,u32(sizeof(CV))));};
  if(ok){if(alpha<255)set(call(d,57,27u,0u));set(call(d,65,0u,(Com*)nullptr));set(call(d,89,0x44u));set(call(d,67,0u,2u,0u));set(call(d,67,0u,5u,0u));

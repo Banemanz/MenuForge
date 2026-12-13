@@ -197,9 +197,9 @@ func stockSheet(src, mask image.Image, metrics stockMetrics, style int) (StockFa
 	if !alpha && mask == nil {
 		return f, fmt.Errorf("font alpha mask missing")
 	}
-	im := image.NewNRGBA(image.Rect(0, 0, 2048, 192))
-	f.Advances = make([]uint32, 95)
-	for i := 0; i < 95; i++ {
+	im := image.NewNRGBA(image.Rect(0, 0, 2048, 320))
+	f.Advances = make([]uint32, 143)
+	for i := 0; i < len(f.Advances); i++ {
 		g := stockGlyph(i+32, style)
 		if g < 0 || g > 208 {
 			return f, fmt.Errorf("invalid glyph index")
@@ -304,7 +304,7 @@ func (f StockFace) decode() (image.Image, error) {
 		return nil, fmt.Errorf("invalid stock glyph sheet")
 	}
 	cfg, e := png.DecodeConfig(bytes.NewReader(b))
-	if e != nil || cfg.Width != 2048 || cfg.Height != 192 || len(f.Advances) != 95 {
+	if e != nil || cfg.Width != 2048 || !((cfg.Height == 192 && len(f.Advances) == 95) || (cfg.Height == 320 && len(f.Advances) == 143)) {
 		return nil, fmt.Errorf("invalid stock glyph geometry")
 	}
 	for _, n := range f.Advances {
@@ -322,6 +322,17 @@ func (t Theme) page(id int) VisualPage {
 
 // Static label raster is derived from the same glyph sheet as live text.
 // The actual authored text stays in HTML alt/JSON and can be edited at any time.
+func stockIndex(ch rune) int {
+	if ch >= 32 && ch <= 126 {
+		return int(ch) - 32
+	}
+	for i, v := range []rune(stockLatin) {
+		if v == ch {
+			return 96 + i
+		}
+	}
+	return -1
+}
 func stockText(f StockFace, text, hex string) (string, error) {
 	src, e := f.decode()
 	if e != nil {
@@ -329,10 +340,11 @@ func stockText(f StockFace, text, hex string) (string, error) {
 	}
 	width := 16
 	for _, ch := range text {
-		if ch < 32 || ch > 126 {
-			return "", fmt.Errorf("stock ASCII preview unavailable")
+		i := stockIndex(ch)
+		if i < 0 || i >= len(f.Advances) {
+			return "", fmt.Errorf("stock glyph unavailable")
 		}
-		width += int((f.Advances[ch-32] + 32) / 64)
+		width += int((f.Advances[i] + 32) / 64)
 	}
 	if width > 32768 || width <= 16 {
 		return "", fmt.Errorf("stock text too wide or empty")
@@ -340,7 +352,7 @@ func stockText(f StockFace, text, hex string) (string, error) {
 	im := image.NewNRGBA(image.Rect(0, 0, width, 64))
 	pen := 8
 	for _, ch := range text {
-		i := int(ch) - 32
+		i := stockIndex(ch)
 		if ch != ' ' {
 			draw.Draw(im, image.Rect(pen-8, 0, pen+56, 64), src, image.Pt(i%32*64, i/32*64), draw.Over)
 		}
@@ -404,7 +416,26 @@ func applyStockAppearance(t Theme, imp Imported) (Theme, error) {
 // Ordinary navigation pages only: 579AF5..579B60, spacing 30/20 from
 // 5798F9..579916. Dynamic conditional entries retain the tested layout.
 func applyStockAnchors(p Page, v *VisualPage) {
-	if !oneOf(strconv.Itoa(p.ID), "1", "28", "34", "37", "41") {
+	// Dialog prompts are separate from the centered choice anchors.
+	switch p.ID {
+	case 6, 8, 11, 12, 15, 17, 19, 20, 21, 22, 23, 24, 25, 35:
+		for _, e := range p.Entries {
+			if e.Action == 0 || e.Align != 3 || e.Y == 0 {
+				continue
+			}
+			k := strconv.Itoa(e.Slot)
+			a := v.Entries[k]
+			a.X = float64(e.X)*100/640 - 30
+			a.Y = float64(e.Y) * 100 / 448
+			a.W = 60
+			a.Size = 1.5
+			a.Style.NoFill = true
+			a.Style.Align = "center"
+			v.Entries[k] = a
+		}
+		return
+	}
+	if !oneOf(strconv.Itoa(p.ID), "1", "28", "34", "36", "37", "39", "40", "41") {
 		return
 	}
 	x, y := 320, 130

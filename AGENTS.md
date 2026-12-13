@@ -1,5 +1,5 @@
-# CURRENT: v0.19
-Read UPDATE_v19.md and new chat/V19_HANDOFF.md first. Earlier sections are historical. User defers map icon/legend work. Do not claim exact vanilla import until real asset/pixel comparisons. Windows cursor suppression requires real GTA test. GitHub source-only, no Actions.
+# CURRENT v0.20
+Read UPDATE_v20.md and new chat/V20_HANDOFF.md first. Earlier sections are historical. Windows cursor suppression confirmed working by user. Map icon and legend work deferred. Keep GitHub source only. No Actions.
 
 # v0.18 current work
 

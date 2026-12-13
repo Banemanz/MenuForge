@@ -13,11 +13,34 @@ import (
 // uses reflected CRC32 table, returns accumulator WITHOUT final XOR.
 func gxtHash(key string) uint32 { return ^crc32.ChecksumIEEE([]byte(strings.ToUpper(key))) }
 
+// Hoodlum GxtCharToAscii 69F810..69F89E. Only non-wrapping Latin ranges.
+const stockLatin = "ÀÁÂÃÆÇÈÉÊËÌÍÎÏÒÓÔÕÙÚÛÜßàáâãæçèéêëìíîïòóôõùúûüýþ"
+
+func decodeMenuLabel(raw []byte) (string, bool) {
+	if len(raw) > 512 {
+		return "", false
+	}
+	var s strings.Builder
+	table := []rune(stockLatin)
+	for _, b := range raw {
+		switch {
+		case b >= 32 && b <= 126:
+			s.WriteByte(b)
+		case b >= 128 && int(b)-128 < len(table):
+			s.WriteRune(table[b-128])
+		default:
+			return "", false
+		}
+	}
+	return s.String(), true
+}
+
 type TextRecord struct {
-	Hash   string `json:"hash"`
-	RawHex string `json:"raw_hex"`
-	Label  string `json:"label"`
-	ASCII  bool   `json:"ascii"`
+	Decoded bool   `json:"decoded,omitempty"`
+	Hash    string `json:"hash"`
+	RawHex  string `json:"raw_hex"`
+	Label   string `json:"label"`
+	ASCII   bool   `json:"ascii"`
 }
 
 func gxtBlock(b []byte, tag string) ([]byte, []byte, error) {
@@ -90,11 +113,11 @@ func gxtMenuText(b []byte) (map[string]TextRecord, error) {
 				break
 			}
 		}
-		label := key
-		if valid {
-			label = string(raw)
+		label, decoded := decodeMenuLabel(raw)
+		if !decoded {
+			label = key
 		}
-		out[key] = TextRecord{Hash: fmt.Sprintf("%08x", h), RawHex: hex.EncodeToString(raw), Label: label, ASCII: valid}
+		out[key] = TextRecord{Hash: fmt.Sprintf("%08x", h), RawHex: hex.EncodeToString(raw), Label: label, ASCII: valid, Decoded: decoded}
 	}
 	for _, p := range native.Pages {
 		add(p.Key)
@@ -110,14 +133,14 @@ func applyText(t Theme, records map[string]TextRecord) Theme {
 	for _, p := range native.Pages {
 		pid := fmt.Sprint(p.ID)
 		v := t.Pages[pid]
-		if r, ok := records[p.Key]; ok && r.ASCII {
+		if r, ok := records[p.Key]; ok && (r.ASCII || r.Decoded) {
 			v.Title = r.Label
 		}
 		for _, e := range p.Entries {
 			if e.Action == 0 {
 				continue
 			}
-			if r, ok := records[e.Key]; ok && r.ASCII {
+			if r, ok := records[e.Key]; ok && (r.ASCII || r.Decoded) {
 				k := fmt.Sprint(e.Slot)
 				a := v.Entries[k]
 				a.Label = r.Label

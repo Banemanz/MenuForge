@@ -1,3 +1,7 @@
+# Hudimizer v0.20
+
+See [v20 changes](UPDATE_v20.md) for control row ordering, binding offsets, extended GXT import, stock anchors and fade curves. Windows cursor suppression is user-confirmed.
+
 # Hudimizer v0.19
 
 See [UPDATE_v19.md](UPDATE_v19.md). Scoped Windows cursor suppression; four custom font files per page; read-only native bitmap font reconstruction; custom station logos; explicit export installation dialog. Import original fonts from your own GTA installation. Exact vanilla appearance remains unfinished. Map renderer unchanged. Existing workspaces remain supported.

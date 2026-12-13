@@ -13,7 +13,15 @@ inline bool readTextAtlas(const u8* b,u32 n,u32 p,TextAtlas& out){
  for(u32 i=0;i<atlasRecordCount;i++){const u8* a=b+48+i*32;TextStyle s{rd(a),rd(a+4),rd(a+8),rd(a+12),rd(a+16),rd(a+20),rd(a+24),int(rd(a+28))};if(s.font>f||s.size>20000||(s.size&&s.size<500)||s.align>2||s.labelImage>im||s.valueImage||s.flags>1||(s.flags&&i!=14)||s.tracking<-250||s.tracking>1000||((s.font||s.labelImage||s.valueImage)&&(!s.size||(s.color>>24)!=255)))return false;if((i<12||i>=15)&&!rowAction(p,i<12?i:i-15)&&(s.font||s.size||s.color||s.labelImage||s.valueImage||s.tracking))return false;t.styles[i]=s;}
  for(u32 i=0;i<4;i++){t.helper[i]=rd(b+32+i*4);if(t.helper[i]>10000)return false;}if(!t.helper[2]||!t.helper[3]||t.helper[0]+t.helper[2]>10000||t.helper[1]+t.helper[3]>10000)return false;
  const u8* a=b+48+atlasRecordCount*32;t.extraCount=bc;
- for(u32 i=0;i<bc;i++,a+=52){auto& q=t.extras[i];q.style={rd(a),rd(a+4),rd(a+8),rd(a+12),rd(a+16),rd(a+20),rd(a+24),int(rd(a+28))};auto& z=q.style;if(z.font>f||z.size<500||z.size>12000||(z.color>>24)!=255||z.align>2||z.labelImage>im||z.valueImage||z.flags>1||(p==2&&z.flags)||z.tracking)return false;for(u32 j=0;j<4;j++){q.rect[j]=rd(a+32+j*4);if(q.rect[j]>10000)return false;}if(p==2){if(q.rect[2]<500||q.rect[3]<500||q.rect[0]+q.rect[2]>10000||q.rect[1]+q.rect[3]>10000)return false;}else if(q.rect[0]||q.rect[1]||q.rect[2]||q.rect[3])return false;q.leading=rd(a+48);if(q.leading<80||q.leading>200)return false;if(p==3&&(z.font||z.size!=1000||z.color!=0xffffffff||z.align||z.flags||q.leading!=120))return false;if(p==2)for(u32 j=0;j<i;j++){auto* r=t.extras[j].rect;auto* x=q.rect;if(x[0]<r[0]+r[2]&&r[0]<x[0]+x[2]&&x[1]<r[1]+r[3]&&r[1]<x[1]+x[3])return false;}}
+ for(u32 i=0;i<bc;i++,a+=52){auto& q=t.extras[i];q.style={rd(a),rd(a+4),rd(a+8),rd(a+12),rd(a+16),rd(a+20),rd(a+24),int(rd(a+28))};auto& z=q.style;if(z.font>f||z.size<500||z.size>12000||(z.color>>24)!=255||z.align>2||z.labelImage>im||z.valueImage||z.flags>1||(p==2&&z.flags)||z.tracking)return false;for(u32 j=0;j<4;j++){q.rect[j]=rd(a+32+j*4);if(q.rect[j]>10000)return false;}if(p==2){if(q.rect[2]<500||q.rect[3]<500||q.rect[0]+q.rect[2]>10000||q.rect[1]+q.rect[3]>10000)return false;}else if(p==38&&i>=4){
+ auto* g=q.rect;
+ if(i%2){for(int j=0;j<4;j++)if(g[j]&&(g[j]<112||g[j]>144))return false;}
+ else {
+ u32 row=(i-4)/2,start=row<28?0:28,slot=g[0]?g[0]:row-start+1;
+ if(slot>(start?25u:28u)||(g[1]&&(g[1]<98||g[1]>228))||g[2]||g[3])return false;
+ for(u32 j=start;j<row;j++){u32 prev=t.extras[4+2*j].rect[0];if((prev?prev:j-start+1)==slot)return false;}
+ }
+ }else if(q.rect[0]||q.rect[1]||q.rect[2]||q.rect[3])return false;q.leading=rd(a+48);if(q.leading<80||q.leading>200)return false;if(p==3&&(z.font||z.size!=1000||z.color!=0xffffffff||z.align||z.flags||q.leading!=120))return false;if(p==2)for(u32 j=0;j<i;j++){auto* r=t.extras[j].rect;auto* x=q.rect;if(x[0]<r[0]+r[2]&&r[0]<x[0]+x[2]&&x[1]<r[1]+r[3]&&r[1]<x[1]+x[3])return false;}}
  for(u32 j=0;j<f;j++)for(u32 i=0;i<glyphCount;i++){u32 m=rd(a);a+=4;if(!m||m>3840)return false;t.advance[j][i]=u16(m);}
  t.page=p;return true;
 }
