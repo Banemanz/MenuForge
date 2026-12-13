@@ -3,7 +3,9 @@
 struct MapEffects {
  u32 flags=0,key=0x728cb0,tolerance=0,waterAlpha=100,left=0,right=0,top=0,bottom=0,replacement=0;
  bool stretch()const{return (flags&1)!=0;}
- bool active()const{return (flags&6)||left||right||top||bottom;}
+ bool hasWater()const{return (flags&6)!=0;}
+ bool hasEdges()const{return left||right||top||bottom;}
+ bool active()const{return hasWater()||hasEdges();}
  bool valid()const{return flags<=7&&replacement<=0xffffff&&key<=0xffffff&&tolerance<=64&&waterAlpha<=100&&left<=50&&right<=50&&top<=50&&bottom<=50;}
  void constants(float (&c)[20],u32 brightness)const{
   c[0]=float(key>>16&255)/255;c[1]=float(key>>8&255)/255;c[2]=float(key&255)/255;c[3]=brightness/255.f;
@@ -47,3 +49,30 @@ constexpr u32 code[]={
  op(1,2),dst(O,0),src(R,0),0x0000ffff
 };
 }
+
+// Fixed-function edge fade. Subdivide only the ramp intervals; with 8 steps
+// per corner axis the bilinear product interpolation error is <=1/256 before
+// vertex color quantization. Single-axis fades need just one segment per ramp.
+struct MapFadeVertex{float x,y,z,rhw;u32 color;float u,v;};
+struct MapFadeMesh{
+ static constexpr u32 Capacity=17*17*6;
+ MapFadeVertex vertices[Capacity];u32 count=0;
+ static float clamp(float f){return f<0?0:f>1?1:f;}
+ static float ramp(float u,u32 a,u32 b){return (a?clamp(u*100.f/a):1.f)*(b?clamp((1-u)*100.f/b):1.f);}
+ static u32 axis(float (&out)[18],u32 a,u32 b,u32 steps){
+  u32 n=1;out[0]=0;float l=a*.01f,r=1-b*.01f;
+  if(a)for(u32 i=1;i<=steps;i++)out[n++]=l*i/steps;
+  if(r>out[n-1]+.000001f)out[n++]=r;
+  if(b)for(u32 i=1;i<=steps;i++)out[n++]=r+(1-r)*i/steps;
+  out[n-1]=1;return n;
+ }
+ void build(View v,const MapEffects& e,u32 brightness){
+  count=0;float xs[18],ys[18];u32 steps=(e.left||e.right)&&(e.top||e.bottom)?8:1;
+  u32 nx=axis(xs,e.left,e.right,steps),ny=axis(ys,e.top,e.bottom,steps);
+  auto vertex=[&](u32 x,u32 y){float u=xs[x],t=ys[y];u32 a=u32(clamp(ramp(u,e.left,e.right)*ramp(t,e.top,e.bottom))*255+.5f);return MapFadeVertex{v.x+v.w*u-.5f,v.y+v.h*t-.5f,0,1,(a<<24)|brightness*0x010101u,u,t};};
+  for(u32 y=1;y<ny;y++)for(u32 x=1;x<nx;x++){
+   auto a=vertex(x-1,y-1),b=vertex(x,y-1),c=vertex(x-1,y),d=vertex(x,y);
+   vertices[count++]=a;vertices[count++]=b;vertices[count++]=c;vertices[count++]=c;vertices[count++]=b;vertices[count++]=d;
+  }
+ }
+};

@@ -20,7 +20,7 @@ inline DeviceProbe probe(Com* d){DeviceProbe p{};
  return p;
 }
 inline bool focused(Com* d){Creation c{};return d&&!failed(call(d,9,&c))&&c.window&&GetForegroundWindow()==c.window;}
-struct DrawStatus{const char* stage=nullptr;HRESULT hr=0;bool restoreFailed=false,effectsUnavailable=false;void fail(const char* name,HRESULT h){if(!stage){stage=name;hr=h;}}};
+struct DrawStatus{const char* stage=nullptr;HRESULT hr=0;bool restoreFailed=false,effectsUnavailable=false;HRESULT effectsHR=0;void fail(const char* name,HRESULT h){if(!stage){stage=name;hr=h;}}};
 // Managed (classic) and SYSTEMMEM textures survive normal D3D9 Reset.
 // Never retain a DEFAULT-pool texture or state block between frames.
 inline bool fillTexture(Com* t,const Surface& s,DrawStatus* status){
@@ -66,10 +66,10 @@ struct TextureCache {
 struct PanelBand {float top,bottom,srcTop,srcBottom;};
 inline u32 dimRGB(u32 c,u32 alpha){return 0xff000000u|(((c>>16&255)*alpha/255)<<16)|(((c>>8&255)*alpha/255)<<8)|((c&255)*alpha/255);}
 // Pixel shader resources are reset-safe on D3D9 and Ex. Keep one per device.
-inline Com* mapPostShader(Com* d){
- static Com* owner=nullptr;static Com* shader=nullptr;
- if(d!=owner){release(shader);shader=nullptr;owner=d;if(failed(call(d,106,MapPS::code,&shader))){release(shader);shader=nullptr;}}
- return shader;
+inline Com* mapPostShader(Com* d,HRESULT& hr){
+ static Com* owner=nullptr;static Com* shader=nullptr;static HRESULT result=0;
+ if(d!=owner){release(shader);shader=nullptr;owner=d;result=call(d,106,MapPS::code,&shader);if(failed(result)||!shader){release(shader);shader=nullptr;if(!failed(result))result=-1;}}
+ hr=result;return shader;
 }
 inline bool draw(Com* d,Com* gpu,View v,const Surface& s,int selected,int mx,int my,DrawStatus* status=nullptr,u32 selection=0xffffcc66,u32 alpha=255,const u8* bars=nullptr,const u8* segments=nullptr,u32 fill=0,u32 empty=0,const PanelBand* bands=nullptr,u32 count=0,u32 marker=0,u32 focusTint=0,float progress=1.f,Com* scene=nullptr,View crop={},MapDot dot={},MapDot waypoint={},const MapDotList* points=nullptr,const MapEffects* effects=nullptr){
  auto failure=[&](const char* name,HRESULT h){if(status)status->fail(name,h);};
@@ -100,15 +100,28 @@ inline bool draw(Com* d,Com* gpu,View v,const Surface& s,int selected,int mx,int
  // Fade through black, not the previously drawn native menu. The base quad
  // stays opaque even at zero brightness. Never blend it with the backbuffer.
  if(alpha<255){set(call(d,57,60u,0xff000000u|alpha*0x010101u));set(call(d,67,0u,1u,4u));set(call(d,67,0u,3u,3u));selection=dimRGB(selection,alpha);}
- // Optional map-only postprocess. State block covers shaders, constants, blend.
- // If shader creation fails, retain the opaque legacy image.
- Com* mapShader=nullptr;
+ // Water key/recolor uses the optional shader. Edge-only fades never need
+ // a programmable shader; a failed creation/bind/constant upload keeps the
+ // fixed-function edge fade instead of silently drawing an opaque map.
+ Com* mapShader=nullptr;bool meshFade=false;
  if(ok&&effects&&effects->active()&&!scene&&!count){
-  mapShader=mapPostShader(d);
-  if(mapShader){float constants[20];effects->constants(constants,alpha);
-   set(call(d,107,mapShader));set(call(d,109,0u,constants,5u));
-   set(call(d,57,19u,5u));set(call(d,57,20u,6u));set(call(d,57,27u,1u));
-  }else if(status)status->effectsUnavailable=true;
+  if(effects->hasWater()){
+   HRESULT ph=0;mapShader=mapPostShader(d,ph);
+   if(mapShader){float constants[20];effects->constants(constants,alpha);
+    ph=call(d,107,(void*)mapShader);if(!failed(ph))ph=call(d,109,0u,constants,5u);
+    if(failed(ph)){set(call(d,107,(void*)nullptr));mapShader=nullptr;}
+   }
+   if(!mapShader&&status){status->effectsUnavailable=true;status->effectsHR=ph;}
+  }
+  meshFade=!mapShader&&effects->hasEdges();
+  if(mapShader||meshFade){set(call(d,57,19u,5u));set(call(d,57,20u,6u));set(call(d,57,27u,1u));}
+  if(meshFade){
+   // XYZRHW | DIFFUSE | TEX1. RGB = texture * diffuse brightness;
+   // alpha = vertex ramp (ignore undefined alpha in the native capture).
+   set(call(d,89,0x144u));set(call(d,57,9u,2u));
+   set(call(d,67,0u,1u,4u));set(call(d,67,0u,2u,2u));set(call(d,67,0u,3u,0u));
+   set(call(d,67,0u,4u,2u));set(call(d,67,0u,5u,0u));
+  }
  }
  if(ok&&count){
  for(u32 i=0;i<count&&ok;i++){
@@ -119,8 +132,12 @@ inline bool draw(Com* d,Com* gpu,View v,const Surface& s,int selected,int mx,int
  }
  set(call(d,83,5u,2u,(void*)verts,u32(sizeof(V))));
  }
+ }else if(ok&&meshFade){
+  static MapFadeMesh mesh{};mesh.build(v,*effects,alpha);
+  if(mesh.count)set(call(d,83,4u,mesh.count/3,(void*)mesh.vertices,u32(sizeof(MapFadeVertex))));
  }else if(ok)set(call(d,83,5u,2u,(void*)verts,u32(sizeof(V))));
- if(mapShader){set(call(d,107,(void*)nullptr));set(call(d,57,27u,0u));}
+ if(mapShader)set(call(d,107,(void*)nullptr));
+ if(mapShader||meshFade){set(call(d,57,27u,0u));set(call(d,67,0u,1u,2u));}
  struct CV{float x,y,z,rhw;DWORD color;};
  auto line=[&](float x,float y,float x2,float y2,DWORD c){CV a[]={{x-.5f,y-.5f,0,1,c},{x2-.5f,y2-.5f,0,1,c}};set(call(d,83,2u,1u,(void*)a,u32(sizeof(CV))));};
  if(ok){if(scene)set(call(d,57,27u,0u));set(call(d,65,0u,(Com*)nullptr));set(call(d,89,0x44u));set(call(d,67,0u,2u,0u));set(call(d,67,0u,5u,0u));
