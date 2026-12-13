@@ -41,3 +41,15 @@ func TestOverviewMarkerModel(t *testing.T) {
 	v.Style.MapOverviewPlayer = false
 	if !validOverviewMarker(41,v) || len(styleRecord(41,v))!=64 { t.Fatal("disabled overview") }
 }
+
+func TestLegendPlacementRecord(t *testing.T) {
+	v := referenceTheme().Pages["5"]
+	v.Map = &MapWidget{X:7,Y:15,W:86,H:69,Enabled:true}
+	x, y, a := 5.0, 8.0, 0
+	v.Style = &PageStyle{MapLegendX:&x,MapLegendY:&y,MapLegendFill:"#112233",MapLegendOpacity:&a}
+	if !v.Style.mapAppearance(5)||v.Style.mapAppearance(41){t.Fatal("legend scope")}
+	b := styleRecord(5,v)
+	if len(b)!=112||le.Uint32(b[96:])!=500||le.Uint32(b[100:])!=800||le.Uint32(b[104:])!=0x112233||le.Uint32(b[108:])!=0x300{t.Fatal("legend encoding")}
+	x=101
+	if v.Style.mapAppearance(5){t.Fatal("invalid anchor")}
+}

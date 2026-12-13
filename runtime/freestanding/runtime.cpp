@@ -2,6 +2,7 @@
 #include "win.hpp"
 #include "d3d.hpp"
 #include "live.hpp"
+#include "map_components.hpp"
 #include "scene.hpp"
 #include "rows.hpp"
 #include "widget_layout.hpp"
@@ -86,7 +87,7 @@ struct CursorGuard{bool owns=false;void* m;explicit CursorGuard(void* self):m(se
 bool loadText(u32 p){if(!textEnabled||p>=44)return false;if(textPage==p)return textPixels!=nullptr;clearText();textPage=p;wchar_t fn[260];u32 n=0;u8* meta=nullptr;if(path(fn,L"text.hat",p))meta=readfile(fn,16384,n);bool ok=meta&&readTextAtlas(meta,n,p,textAtlasData);freebuf(meta);if(!ok)return false;if(path(fn,L"text.txd",p))textPixels=readfile(fn,67109000,n);ok=textPixels&&atlasSurface(textAtlasData,textPixels,n,textSurface);if(!ok){freebuf(textPixels);textPixels=nullptr;detail("Hudimizer: invalid text atlas ","page",p);}return ok;}
 bool init(){wchar_t fn[260];u32 n;if(!path(fn,L"menu_table.bin"))return false;u8* data=readfile(fn,sizeof(kNativeTable),n);bool ok=data&&n==sizeof(kNativeTable)&&equalbytes(data,kNativeTable,n);if(!ok)detail("Hudimizer: workspace ","menu_table.bin size",n);freebuf(data);return ok;}
 bool workspaceOK(){if(!initialized){initialized=true;if(!init()){disabled=true;invalidate();debug("Hudimizer: workspace native table mismatch; use a complete exported hudimizer folder; vanilla retained\n");}}return !disabled;}
-void loadStyle(u32 p){if(p>=44||stylesRead[p])return;stylesRead[p]=true;wchar_t fn[260];u32 n=0;if(path(fn,L"style.hst",p)){u8* b=readfile(fn,96,n);if(b&&!readStyle(b,n,p,styles[p]))detail("Hudimizer: invalid style record ","page",p);freebuf(b);}if(path(fn,L"labels.hlt",p)){u8* b=readfile(fn,12+13*104,n);if(b&&!readLabels(b,n,p,labels[p]))detail("Hudimizer: invalid label record ","page",p);freebuf(b);}if(path(fn,L"widgets.hwr",p)){u8* b=readfile(fn,16+15*32,n);if(b&&!readWidgetLayout(b,n,p,widgetLayouts[p]))detail("Hudimizer: invalid widget layout ","page",p);freebuf(b);}}
+void loadStyle(u32 p){if(p>=44||stylesRead[p])return;stylesRead[p]=true;wchar_t fn[260];u32 n=0;if(path(fn,L"style.hst",p)){u8* b=readfile(fn,112,n);if(b&&!readStyle(b,n,p,styles[p]))detail("Hudimizer: invalid style record ","page",p);freebuf(b);}if(path(fn,L"labels.hlt",p)){u8* b=readfile(fn,12+13*104,n);if(b&&!readLabels(b,n,p,labels[p]))detail("Hudimizer: invalid label record ","page",p);freebuf(b);}if(path(fn,L"widgets.hwr",p)){u8* b=readfile(fn,16+15*32,n);if(b&&!readWidgetLayout(b,n,p,widgetLayouts[p]))detail("Hudimizer: invalid widget layout ","page",p);freebuf(b);}}
 void loadScene(u32 p,u32 layer,const u8* meta,u32 ms){
  if((layer!=0&&layer!=2)||p==7||p==33)return;
  wchar_t fn[260];u32 n=0;
@@ -200,10 +201,11 @@ void __cdecl specialKeyHelpHook(float x,float y,char* t){specialPrint(x,y,t,.65f
 void fallbackSpecialText(){u8 prev[fontBytes];copybytes(prev,(void*)fontState,fontBytes);for(u32 i=0;i<specialText.count;i++){auto& q=specialText.saved[i];copybytes((void*)fontState,q.font,fontBytes);((Print)0x71A700)(q.x,q.y,q.text);}((Flush)0x71A210)();copybytes((void*)fontState,prev,fontBytes);}
 // Only the verified PrintMap capture may enable these presentation changes.
 const LiveStyle* mapAppearance=nullptr;
+LegendOffset legendShift{};bool legendWindowInstalled=false,legendRowsInstalled=false;
 struct ScopedMapAppearance{
  void* m;u8 legend;const LiveStyle* prev;
  ScopedMapAppearance(void* self,const LiveStyle* style):m(self),legend(field<u8>(self,0x4a)),prev(mapAppearance){
-  mapAppearance=style;
+  mapAppearance=style;legendShift={};
   if(style&&(style->mapFlags&1))field<u8>(m,0x4a)=0;
  }
  ~ScopedMapAppearance(){if(mapAppearance&&(mapAppearance->mapFlags&1))field<u8>(m,0x4a)=legend;mapAppearance=prev;}
@@ -217,6 +219,20 @@ void __fastcall mapRadarIconHook(void* sprite,void*,const LiveRect* r,const u32*
  LiveRect rect=scaleMapIcon(*r,mapAppearance->mapIconScale);
  u32 color=tintRGBA(*c,mapAppearance->mapIconTint);
  native(sprite,&rect,&color);
+}
+void __fastcall mapLegendWindowHook(void* m,void*,const LiveRect* r,char* title,u32 fade,u32 color,u32 mode,u32 drawBox){
+ using Native=void(__thiscall*)(void*,const LiveRect*,char*,u32,u32,u32,u32);
+ auto native=(Native)0x573EE0;
+ if(!mapAppearance||!legendWindowInstalled||!legendRowsInstalled||!r){native(m,r,title,fade,color,mode,drawBox);return;}
+ legendShift=legendOffset(*r,specialText.bounds,mapAppearance->legendX,mapAppearance->legendY);
+ LiveRect shifted=shiftLegend(*r,legendShift);
+ if(mapAppearance->legendFlags&0x100)color=rgbToRGBA(mapAppearance->legendFill,color);
+ if(mapAppearance->legendFlags&0x200)color=(color&0xffffff)|((mapAppearance->legendFlags&255)<<24);
+ native(m,&shifted,title,fade,color,mode,drawBox);
+}
+void __cdecl mapLegendRowHook(int x,int y,int id){
+ if(mapAppearance&&legendWindowInstalled&&legendRowsInstalled&&legendShift.valid){x+=legendShift.x;y+=legendShift.y;}
+ ((void(__cdecl*)(int,int,int))0x5828A0)(x,y,id);
 }
 void captureSpecial(void* m,u32 p,NativeContent native){if(field<u8>(m,0x15d)!=p||!mapEnabled||mapCaptureFailed[p==38]||disabled||!preview||!active(m)||!workspaceOK()||!(p==5?mapInputInstalled:keyInputInstalled)||!compatible(menuTable(),p)){native(m);return;}loadStyle(p);auto& style=styles[p];auto& box=widgetLayouts[p].box[14];if((p==5&&!style.map)||(p==38&&!box.placed())||!load(p,3)){native(m);return;}Com* d=getDevice();auto pr=probe(d);if(pr.error||pr.viewport.X||pr.viewport.Y||pr.viewport.Width!=*(u32*)0xC17044||pr.viewport.Height!=*(u32*)0xC17048){native(m);return;}View v{0,0,float(pr.viewport.Width),float(pr.viewport.Height)};View dest=p==5?mapView(v,style):fitViewport(v,box.rect(v));if(!(dest.w>0&&dest.h>0)){native(m);return;}((Flush)0x71A210)();DrawStatus textStatus{};FrameTexture tf{};if(loadText(p))tf=textCache.acquire(d,textSurface,&textStatus,cacheEnabled);auto result=captureMap(d,pr.viewport,dest,[&](){capturedOrder.n=0;
  if(p==38&&tf.texture)capturedOrder.build(textAtlasData,field<u8>(m,0xb7),field<u8>(m,0xd0)!=0);
@@ -297,8 +313,10 @@ bool install(){if((u32)GetModuleHandleW(nullptr)!=0x400000||!readable(table,size
  if(mapEnabled){Patch mapSites[]={
  {0x575B44,{0xe8,0x07,0x25,0x01,0x00},(u32)&mapBlipsHook,0},
  {0x5759E4,{0xe8,0x67,0x0c,0x01,0x00},(u32)&mapGangsHook,0},
- {0x5860F7,{0xe8,0x54,0x22,0x1a,0x00},(u32)&mapRadarIconHook,0}};
- u32 count=0;for(auto& q:mapSites)if(readable(q.site,5)&&equalbytes((void*)q.site,q.before,5)&&VirtualProtect((void*)q.site,5,0x40,&q.prot)){u8 code[5]={0xe8};u32 rel=q.dest-q.site-5;copybytes(code+1,&rel,4);copybytes((void*)q.site,code,5);FlushInstructionCache(GetCurrentProcess(),(void*)q.site,5);DWORD tmp;VirtualProtect((void*)q.site,5,q.prot,&tmp);count++;}detail("Hudimizer: map appearance callsites ","installed",count);}
+ {0x5860F7,{0xe8,0x54,0x22,0x1a,0x00},(u32)&mapRadarIconHook,0},
+ {0x5760A1,{0xe8,0x3a,0xde,0xff,0xff},(u32)&mapLegendWindowHook,0},
+ {0x5761EB,{0xe8,0xb0,0xc6,0x00,0x00},(u32)&mapLegendRowHook,0}};
+ u32 count=0;for(auto& q:mapSites)if(readable(q.site,5)&&equalbytes((void*)q.site,q.before,5)&&VirtualProtect((void*)q.site,5,0x40,&q.prot)){u8 code[5]={0xe8};u32 rel=q.dest-q.site-5;copybytes(code+1,&rel,4);copybytes((void*)q.site,code,5);FlushInstructionCache(GetCurrentProcess(),(void*)q.site,5);DWORD tmp;VirtualProtect((void*)q.site,5,q.prot,&tmp);count++;if(q.site==0x5760A1)legendWindowInstalled=true;if(q.site==0x5761EB)legendRowsInstalled=true;}detail("Hudimizer: map appearance callsites ","installed",count);}
  if(textEnabled){Patch textSites[]={
  {0x57F877,{0xe8,0xe4,0x82,0x1a,0},(u32)&keyPanelRect,0},
  {0x57EAD7,{0xe8,0x84,0x90,0x1a,0},(u32)&keyHighlightRect,0},

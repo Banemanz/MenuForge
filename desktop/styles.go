@@ -37,6 +37,10 @@ type EntryStyle struct {
 	ValueItalic    bool    `json:"value_italic,omitempty"`
 }
 type PageStyle struct {
+	MapLegendX *float64 `json:"map_legend_x,omitempty"`
+	MapLegendY *float64 `json:"map_legend_y,omitempty"`
+	MapLegendFill string `json:"map_legend_fill,omitempty"`
+	MapLegendOpacity *int `json:"map_legend_opacity,omitempty"`
 	MapBackground string  `json:"map_background,omitempty"`
 	MapOverviewPlayer bool `json:"map_overview_player,omitempty"`
 	MapOverviewSize int `json:"map_overview_size,omitempty"`
@@ -202,14 +206,18 @@ func (s *EntryStyle) valid() bool {
 func (s *PageStyle) valid(fontData FontSources) bool {
 	return s == nil || (optionalColor(s.Hover) && optionalColor(s.Pressed) && s.FocusTint >= 0 && s.FocusTint <= 60 && s.RevealMS >= 0 && s.RevealMS <= 1000 && oneOf(s.Marker, "", "underline", "rail", "corners", "none", "top") && validImageAsset(s.TitleImage) && validImageAsset(s.HelperImage) && len([]rune(s.HelperText)) <= 512 && (s.TitleImageW == 0 || num(s.TitleImageW, 1, 100)) && (s.TitleImageH == 0 || num(s.TitleImageH, 1, 100)) && validLiveFont(s.PanelFont, fontData) && validLiveFont(s.HelperFont, fontData) && optionalColor(s.PanelColor) && optionalColor(s.HelperColor) && (s.PanelSize == 0 || num(s.PanelSize, .5, 12)) && (s.HelperSize == 0 || num(s.HelperSize, .5, 12)) && weight(s.PanelWeight) && weight(s.HelperWeight) && optionalColor(s.PanelFill) && optionalColor(s.Gradient) && optionalColor(s.Selection) && optionalColor(s.NativeTint) && optionalColor(s.SliderFill) && optionalColor(s.SliderEmpty) && (s.SliderHeight == 0 || (s.SliderHeight >= 30 && s.SliderHeight <= 100)) && s.Angle >= 0 && s.Angle <= 360 && oneOf(s.ImageFit, "", "cover", "contain", "stretch") && optNum(s.ImageX, 0, 100) && optNum(s.ImageY, 0, 100) && optNum(s.TitleX, 0, 95) && optNum(s.TitleY, 0, 95) && (s.TitleSize == 0 || num(s.TitleSize, .5, 12)) && (s.TitleFont == "" || fonts[s.TitleFont] != "") && validLiveFont(s.TitleFont, fontData) && weight(s.TitleWeight) && oneOf(s.FadeCurve, "", "smooth", "in", "out") && s.FadeMS >= 0 && s.FadeMS <= 1000 && s.NativeFont >= 0 && s.NativeFont <= 4 && (s.NativeScale == 0 || (s.NativeScale >= 75 && s.NativeScale <= 125)))
 }
+func (s *PageStyle) hasMapLegend() bool {
+	return s != nil && (s.MapLegendX != nil || s.MapLegendY != nil || s.MapLegendFill != "" || s.MapLegendOpacity != nil)
+}
+
 func (s *PageStyle) mapAppearance(p int) bool {
 	if s == nil {
 		return true
 	}
-	if !(s.MapHideLegend || s.MapHideBlips || s.MapHideGangs || s.MapIconScale != 0 || s.MapIconTint != "" || s.MapBackground != "") {
+	if !(s.MapHideLegend || s.MapHideBlips || s.MapHideGangs || s.MapIconScale != 0 || s.MapIconTint != "" || s.MapBackground != "" || s.hasMapLegend()) {
 		return true
 	}
-	return p == 5 && (s.MapIconScale == 0 || (s.MapIconScale >= 50 && s.MapIconScale <= 200)) && optionalColor(s.MapIconTint) && optionalColor(s.MapBackground)
+	return p == 5 && (s.MapIconScale == 0 || (s.MapIconScale >= 50 && s.MapIconScale <= 200)) && optionalColor(s.MapIconTint) && optionalColor(s.MapBackground) && optNum(s.MapLegendX, 0, 100) && optNum(s.MapLegendY, 0, 100) && optionalColor(s.MapLegendFill) && (s.MapLegendOpacity == nil || (*s.MapLegendOpacity >= 0 && *s.MapLegendOpacity <= 100))
 }
 
 func (m *MapWidget) valid(p int) bool {
@@ -360,7 +368,7 @@ func styleRecord(p int, v VisualPage) []byte {
 			put(32+i*4, uint32(math.Round(f*100)))
 		}
 	}
-	if p == 5 && v.Map != nil && v.Map.Enabled && s != nil && (s.MapHideLegend || s.MapHideBlips || s.MapHideGangs || s.MapIconScale != 0 || s.MapIconTint != "" || s.MapBackground != "") {
+	if p == 5 && v.Map != nil && v.Map.Enabled && s != nil && (s.MapHideLegend || s.MapHideBlips || s.MapHideGangs || s.MapIconScale != 0 || s.MapIconTint != "" || s.MapBackground != "" || s.hasMapLegend()) {
 		b = append(b, make([]byte, 96-len(b))...)
 		var flags uint32
 		if s.MapHideLegend { flags |= 1 }
@@ -372,6 +380,17 @@ func styleRecord(p int, v VisualPage) []byte {
 		put(84, uint32(scale))
 		put(88, rgb(s.MapIconTint, 0xffffff))
 		if s.MapBackground != "" { put(92, 0xff000000|rgb(s.MapBackground, 0)) }
+		if s.hasMapLegend() {
+			b = append(b, make([]byte, 16)...)
+			put(96, 0xffffffff)
+			put(100, 0xffffffff)
+			if s.MapLegendX != nil { put(96, uint32(math.Round(*s.MapLegendX*100))) }
+			if s.MapLegendY != nil { put(100, uint32(math.Round(*s.MapLegendY*100))) }
+			var flags uint32
+			if s.MapLegendFill != "" { flags |= 0x100; put(104, rgb(s.MapLegendFill,0)) }
+			if s.MapLegendOpacity != nil { flags |= 0x200 | uint32(math.Round(float64(*s.MapLegendOpacity)*255/100)) }
+			put(108, flags)
+		}
 	}
 	if p == 41 && s != nil && s.MapOverviewPlayer {
 		b = append(b, make([]byte, 96-len(b))...)

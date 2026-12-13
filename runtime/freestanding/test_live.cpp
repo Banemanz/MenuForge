@@ -1,6 +1,7 @@
 #include "core.hpp"
 #include "live.hpp"
 #include "map_overview.hpp"
+#include "map_components.hpp"
 #include <cassert>
 #include <fstream>
 #include <vector>
@@ -42,6 +43,11 @@ u8 b[64]{};copybytes(b,"HST1",4);put(b+4,5);put(b+8,0xff12ab34);put(b+12,200);pu
  auto nw=mapOverviewDot(tile,{0,0,1280,720},-2990,2990,3,0x4deeff,12);assert(nw.valid&&nw.x<center.x&&nw.y<center.y);
  assert(!mapOverviewDot(tile,{0,0,1280,720},3000,0,3,0,12).valid);
  put(overview+84,9);assert(!readStyle(overview,96,41,fx));
+ u8 legend[112]{};copybytes(legend,mapExt,96);
+ put(legend+28,1);put(legend+96,500);put(legend+100,800);put(legend+104,0x112233);put(legend+108,0x300);
+ assert(readStyle(legend,112,5,fx)&&fx.legendX==500&&fx.legendFlags==0x300);
+ put(legend+100,10001);assert(!readStyle(legend,112,5,fx));put(legend+100,10000);
+ auto d=legendOffset({64,400,576,224},{0,0,640,448},500,10000);assert(d.valid&&d.x==-32&&d.y==48);
  FocusMotion motion;assert(motion.update(41,1,0xfffffff0,100)==0);
  assert(motion.update(41,1,34,100)==.875f&&motion.update(41,1,100,100)==1&&motion.update(41,2,105,100)==0);
  u8 labels[116]{};copybytes(labels,"HLT1",4);put(labels+4,41);put(labels+8,1);copybytes(labels+12,kNativeTable+41*226+11,8);copybytes(labels+20,"Return",7);LabelSet l;assert(readLabels(labels,116,41,l));assert(equalbytes(lookupLabel(l,(char*)labels+12),"Return",7));labels[20]='~';assert(!readLabels(labels,116,41,l));labels[20]='R';labels[12]='!';assert(!readLabels(labels,116,41,l));

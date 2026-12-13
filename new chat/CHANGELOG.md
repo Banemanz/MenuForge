@@ -24,3 +24,5 @@ Post-0.23 map overview: stock map image layer, native clickable map navigation t
 Native map appearance: per-theme legend/blip/gang visibility, textured radar icon scaling/tint, configurable clear color, optional HST extension and primary disassembly audit.
 
 Live pause overview player marker: signature-gated native position, native projection, source-region mapping and editable marker size/color. Map background setting kept independent of legacy HWR layout.
+
+Legend component: independently configurable native legend anchor and panel RGB/opacity, paired guarded callsites, validation and editor controls.

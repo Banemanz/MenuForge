@@ -210,7 +210,12 @@ function renderElements(){
    ['map_icon_tint','Radar sprite tint','color','#ffffff'],
    ['map_background','Viewport background','color',q().background]
   ]);
-  appearance.append(button('Reset map appearance',()=>{remember();for(const key of ['map_hide_legend','map_hide_blips','map_hide_gangs','map_icon_scale','map_icon_tint','map_background'])delete style[key];render()}));
+  const legend=document.createElement('details');legend.open=style.map_legend_x!=null||style.map_legend_y!=null;
+  const title=document.createElement('summary');title.textContent='Legend panel';legend.append(title);
+  makeStyleFields(legend,style,[['map_legend_x','Left % of map viewport','number',5,0,100],['map_legend_y','Top % of map viewport','number',60,0,100],['map_legend_fill','Legend background','color','#000000'],['map_legend_opacity','Legend opacity %','number',75,0,100]]);
+  legend.append(button('Top',()=>{remember();style.map_legend_x=5;style.map_legend_y=8;render()}),button('Bottom',()=>{remember();style.map_legend_x=5;style.map_legend_y=90;render()}),button('Native position / background',()=>{remember();for(const k of ['map_legend_x','map_legend_y','map_legend_fill','map_legend_opacity'])delete style[k];render()}));
+  const legendNote=document.createElement('small');legendNote.textContent='Native legend entries and dimensions are retained. Position clamps to available space; top margin reserves room for the heading. Omitted coordinates stay native.';legend.append(legendNote);appearance.append(legend);
+  appearance.append(button('Reset map appearance',()=>{remember();for(const key of ['map_hide_legend','map_hide_blips','map_hide_gangs','map_icon_scale','map_icon_tint','map_background','map_legend_x','map_legend_y','map_legend_fill','map_legend_opacity'])delete style[key];render()}));
   const note=document.createElement('small');note.textContent='Applies only to the live Map viewport. Icon scaling/tint affects native radar sprites, not triangle markers or the player arrow. Preview artwork is static.';appearance.append(note);
   d.append(appearance)
  }
