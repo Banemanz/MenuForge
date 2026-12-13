@@ -724,7 +724,7 @@ func compileWorkspace(ctx context.Context, browser, parent string, t Theme, impo
 		manifest = append(manifest, record)
 		fmt.Fprintf(&index, `<li><a href="%s/index.html">%s %s</a></li>`, name, name, html.EscapeString(p.Symbol))
 	}
-	index.WriteString("</ul>")
+	index.WriteString("</ul><p><a href=\"For%20AI%20HTML/README.md\">AI-assisted theme editing guide</a></p>")
 	if e = write(filepath.Join(dest, "index.html"), []byte(index.String())); e != nil {
 		return "", e
 	}
@@ -772,6 +772,10 @@ func compileWorkspace(ctx context.Context, browser, parent string, t Theme, impo
 		return "", e
 	}
 	if e = write(filepath.Join(dest, "INSTALL.txt"), []byte(workspaceInstall)); e != nil {
+		return "", e
+	}
+	// Include portable instructions even when the workspace is shared without source.
+	if e = exportAIGuides(dest); e != nil {
 		return "", e
 	}
 	// Publish only when the entire workspace and its native identity exist.

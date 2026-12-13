@@ -4,7 +4,8 @@ function widgetSpecs(){
  const groups=[];
  function add(key,name,values,min=20,minH=min){
   const [x,y,w,h]=values;
-  groups.push({key,name,min,minH,defaults:{x,y,w,h,enabled:true}})
+  const max=key==='content_widget'&&pid!==33||key==='map_widget'?80:95;
+  groups.push({key,name,min,minH,max,defaults:{x,y,w,h,enabled:true}})
  }
  if(pid===3)add('radio_widget','Radio stations',[5,87,90,10],5);
  if(pid===5)add('map_widget','Map viewport',[7,15,86,69]);
@@ -72,7 +73,7 @@ function drawWidget(stage,key){
    if(resize){
     v.w=Math.max(spec.min,Math.min(100-v.x,start.w+dx));v.h=Math.max(spec.minH,Math.min(100-v.y,start.h+dy))
    }else{
-    v.x=Math.max(0,Math.min(100-v.w,start.x+dx));v.y=Math.max(0,Math.min(100-v.h,start.y+dy))
+    v.x=Math.max(0,Math.min(spec.max,100-v.w,start.x+dx));v.y=Math.max(0,Math.min(spec.max,100-v.h,start.y+dy))
    }
    widgetRect(el,v);layout(el,v)
   };
@@ -102,7 +103,7 @@ function renderElements(){
  function change(p){
   remember();const v={...r,...p,enabled:true};
   v.w=Math.max(spec.min,Math.min(100,v.w));v.h=Math.max(spec.minH,Math.min(100,v.h));
-  v.x=Math.min(100-v.w,Math.max(0,v.x));v.y=Math.min(95,100-v.h,Math.max(0,v.y));
+  v.x=Math.min(spec.max,100-v.w,Math.max(0,v.x));v.y=Math.min(spec.max,100-v.h,Math.max(0,v.y));
   q()[k]=v;render()
  }
  const grid=document.createElement('div');grid.className='widget-grid';
@@ -127,8 +128,8 @@ function renderElements(){
    info.textContent+=' · check row overlap';
    d.append(button('Fit rows to left',()=>{
     const left=Math.min(...rows.map(t=>t.x)),right=Math.max(...rows.map(t=>t.x+t.w));
-    const start=Math.min(5,left),scale=(r.x-2-start)/(right-left);
-    if(rows.some(t=>t.w*scale<5)){state('Make more room for the audio rows first.');return}
+    const start=Math.max(0,Math.min(5,left)),scale=Math.min(1,(r.x-2-start)/(right-left));
+    if(!Number.isFinite(scale)||scale<=0||rows.some(t=>t.w*scale<5)){state('Make more room for the audio rows first.');return}
     remember();
     for(const t of rows){t.x=start+(t.x-left)*scale;t.w*=scale}
     render()

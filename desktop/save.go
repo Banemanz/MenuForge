@@ -50,7 +50,38 @@ func (target saveTarget) check() error {
 	return nil
 }
 
+// An exclusive lock prevents two cooperating editor processes from publishing
+// to the same workspace at once. A crash leaves the lock for manual recovery.
+func acquireWorkspaceSave(root string) (func(), error) {
+	path := filepath.Join(root, ".hudimizer-save.lock")
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	if os.IsExist(err) {
+		return nil, errors.New("workspace save already active; if the editor crashed, verify backups and remove .hudimizer-save.lock with both editors closed")
+	}
+	if err != nil {
+		return nil, err
+	}
+	if _, err = fmt.Fprintf(f, "pid=%d\nstarted=%s\n", os.Getpid(), time.Now().Format(time.RFC3339)); err != nil {
+		f.Close()
+		os.Remove(path)
+		return nil, err
+	}
+	if err = f.Close(); err != nil {
+		os.Remove(path)
+		return nil, err
+	}
+	return func() { _ = os.Remove(path) }, nil
+}
+
 func saveWorkspace(ctx context.Context, browser string, target saveTarget, theme Theme, imp Imported) (string, error) {
+	if e := target.check(); e != nil {
+		return "", e
+	}
+	release, e := acquireWorkspaceSave(target.Root)
+	if e != nil {
+		return "", e
+	}
+	defer release()
 	if e := target.check(); e != nil {
 		return "", e
 	}
@@ -74,6 +105,13 @@ func saveWorkspace(ctx context.Context, browser string, target saveTarget, theme
 		return "", e
 	}
 	if e = target.check(); e != nil {
+		return "", e
+	}
+	// Recheck generated files as well as the theme revision after compilation.
+	if _, e := reopenWorkspace(target.Root); e != nil {
+		return "", fmt.Errorf("workspace changed while compiling: %w", e)
+	}
+	if e = ctx.Err(); e != nil {
 		return "", e
 	}
 	return replaceGenerated(target.Root, staged, os.Rename)
@@ -102,7 +140,7 @@ func replaceGenerated(root, staged string, move func(string, string) error) (str
 		os.Remove(backup)
 		return "", fmt.Errorf("save rolled back: %w", cause)
 	}
-	names := []string{"index.html", "menu_table.bin", "cursor.hcr", "cursor.txd", "reference", "INSTALL.txt"}
+	names := []string{"index.html", "menu_table.bin", "cursor.hcr", "cursor.txd", "reference", "INSTALL.txt", "For AI HTML"}
 	for i := 0; i < 44; i++ {
 		names = append(names, fmt.Sprintf("%02d", i))
 	}
