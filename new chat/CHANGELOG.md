@@ -55,3 +55,5 @@ v0.24.2 — proportional cropped live preview, explicit fit/stretch, cached nati
 
 
 v0.24.3 — remove locally supported chroma-compatible residual water speckles, strict-key escape hatch, editor reference processing cache, session-only map PNG import and copy/paste live map widget across supported pages. No preset or record changes.
+
+v0.25 — Nightshift starter theme, complete precompiled 44-page install, default native pause-map and radio layout, coherent panels and dialog styling. Bound Chromium renderer lifetime to 11 pages per session. Matching editor starter JSON and actual export verified; no new native runtime hooks.
