@@ -33,3 +33,5 @@ On page 05 with live map enabled, optional map_legend_x / map_legend_y (0–100 
 
 ### Native waypoint on pause map
 On the same calibrated page 41 tile, map_overview_waypoint independently enables the player's existing waypoint (hollow diamond), map_overview_waypoint_color controls its RGB. Both markers use map_overview_size; either can be disabled. This is the actual native CODEWAY marker, not all radar blips; stale/inactive handles and invalid coordinates are rejected. The tile creation tool enables both markers. The browser preview does not know actual game position. Disable both before removing map art. New ASI required for 112-byte pause record.
+
+Map page 05 optional style fields: map_terrain_tint, map_water_color, map_unrevealed_color (hex #RRGGBB), map_unrevealed_opacity (integer 0–100; omission retains native alpha). These modify native menu capture only. Water color affects surrounding fill, not baked texture pixels. Requires runtime supporting HST1 128 bytes.

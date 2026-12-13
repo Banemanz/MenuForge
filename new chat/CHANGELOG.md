@@ -30,3 +30,9 @@ Legend component: independently configurable native legend anchor and panel RGB/
 Pause overview: native CODEWAY marker read-only trace decode, independently toggled player/waypoint with editable colors.
 
 Build scripts now generate matching ASI/editor targets; map component regression included in native suite.
+
+### Native map terrain appearance and repeatable ASI build
+- Map page 05 accepts an optional 128-byte HST1 record: terrain RGB at 112 (white default), surround-water RGB at 116, unrevealed overlay RGB at 120, flags at 124. Flags 0x100/0x200/0x400 enable water RGB/overlay RGB/overlay alpha respectively; low byte stores alpha. Earlier record sizes remain supported. No native menu action or discovery state changes.
+- Scoped signature-checked Hoodlum calls: 58662A -> 727420 (tile vertex color), 5759C9 -> 728350 (overview sprite color), 57549D and 575917 -> 727B60 (water surround), 575B0E -> 727B60 (unrevealed overlay). All default to native appearance. In-texture water pixels are not isolated. Not yet verified in GTA.
+- Actual complete Win32 ASI cross-compiled locally from verified Git blobs, SHA256 3e35b45d7ba8afa56844b83c02889e006f9f0693eab69914e74b6960f3df0efc. PE32 x86, all 30 KERNEL32/USER32 imports validated. Terrain regression passes 2,048 combinations with ASan/UBSan. Editor source integrated but not rebuilt here.
+- **Build the ASI directly**: bash Build-ASI-Linux.sh. Requires clang-cl, lld-link, objdump, Python 3, no Go, Chromium, GTA, or workspace. Output dist/Hudimizer.asi. In subsequent chats use the downloadable runtime source snapshot rather than relying on network clone or rebuilding the full editor. Keep GitHub source-only.
