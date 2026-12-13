@@ -18,3 +18,6 @@ Layers: inspect existing layers/shared_layers for supported kinds and fields. Ty
 
 ## Regeneration
 Never hand-edit .txd, .sfm, .hst, .hlt, .hwr, .hat, .hmo, .hcr, native.json or manifest hashes. Recompile via editor, then test. Inspect original backup if reverting. No original GTA file writes.
+
+## Map overview tiles
+On a static page with a real native Map navigation action (e.g. pause page 41 slot 2), use entry style button_height (1–100 percent, omitted/0 = automatic) with label_image to make a clickable image tile. Keep the full rectangle inside the screen and all other clickable rectangles disjoint. The native action and target remain unchanged. The editor's Create clickable map tile imports the stock overview from your own fronten2.txd and reflows other rows to the left. Add map overview creates a regular movable image layer, usable for noninteractive decorative maps. Neither overview displays live player position or blips; selecting the tile opens the interactive native map page. Page 05 offers compact/wide/native viewport presets. Do not set button_height on live rows or native capture pages.

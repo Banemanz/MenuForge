@@ -265,6 +265,9 @@ func (t Theme) validate() error {
 			}
 			count++
 			a, ok := v.Entries[strconv.Itoa(e.Slot)]
+			if a.Style != nil && a.Style.ButtonHeight != 0 && (!fullStatic(p.ID) || liveRows(p.ID) || a.X < 0 || a.Y < 0 || a.X+a.W > 100.00001 || a.Y+a.Style.ButtonHeight > 100.00001) {
+				return fmt.Errorf("page %d slot %d: explicit button height requires an in-bounds static page", p.ID, e.Slot)
+			}
 			if !ok || len([]rune(a.Label)) > 512 || !colorRE.MatchString(a.Color) || !colorRE.MatchString(a.Fill) || !num(a.X, -100, 100) || !num(a.Y, -100, 100) || !num(a.W, 1, 200) || !num(a.Size, .5, 20) || !num(a.Opacity, 0, 1) || fonts[a.Font] == "" || !validLiveFont(a.Font, v.fontSources()) || !a.Style.valid() || (a.Style != nil && !validLiveFont(a.Style.ValueFont, v.fontSources())) {
 				return fmt.Errorf("invalid entry %d:%d", p.ID, e.Slot)
 			}

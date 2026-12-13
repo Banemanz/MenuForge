@@ -10,6 +10,7 @@ import (
 // Optional presentation extensions preserve schema-1 legacy workspaces byte-for-byte
 // when omitted. Native identities remain independent of these fields.
 type EntryStyle struct {
+	ButtonHeight   float64 `json:"button_height,omitempty"` // static page hit-box height, percent of canvas
 	NoFill         bool    `json:"no_fill,omitempty"`
 	Gradient       string  `json:"gradient,omitempty"`
 	Angle          int     `json:"angle,omitempty"`
@@ -187,7 +188,7 @@ func validLiveFont(s string, data FontSources) bool {
 	return (s == "" || s == "native" || fonts[s] != "") && (!(strings.HasPrefix(s, "custom") || stockName(s)) || data[s] != "")
 }
 func (s *EntryStyle) valid() bool {
-	return s == nil || (validImageAsset(s.LabelImage) && validImageAsset(s.ValueImage) && len([]rune(s.ValueText)) <= 512 && optionalColor(s.ValueColor) && (s.ValueSize == 0 || num(s.ValueSize, .5, 20)) && weight(s.ValueWeight) && optionalColor(s.Gradient) && optionalColor(s.Border) && optionalColor(s.NativeColor) && s.NativeFont >= 0 && s.NativeFont <= 4 && (s.NativeScale == 0 || (s.NativeScale >= 50 && s.NativeScale <= 150)) && s.Angle >= 0 && s.Angle <= 360 && weight(s.Weight) && oneOf(s.Align, "", "left", "center", "right") && num(s.Radius, 0, 5) && num(s.Tracking, -.25, 1) && num(s.BorderWidth, 0, 1))
+	return s == nil || ((s.ButtonHeight == 0 || num(s.ButtonHeight, 1, 100)) && validImageAsset(s.LabelImage) && validImageAsset(s.ValueImage) && len([]rune(s.ValueText)) <= 512 && optionalColor(s.ValueColor) && (s.ValueSize == 0 || num(s.ValueSize, .5, 20)) && weight(s.ValueWeight) && optionalColor(s.Gradient) && optionalColor(s.Border) && optionalColor(s.NativeColor) && s.NativeFont >= 0 && s.NativeFont <= 4 && (s.NativeScale == 0 || (s.NativeScale >= 50 && s.NativeScale <= 150)) && s.Angle >= 0 && s.Angle <= 360 && weight(s.Weight) && oneOf(s.Align, "", "left", "center", "right") && num(s.Radius, 0, 5) && num(s.Tracking, -.25, 1) && num(s.BorderWidth, 0, 1))
 }
 func (s *PageStyle) valid(fontData FontSources) bool {
 	return s == nil || (optionalColor(s.Hover) && optionalColor(s.Pressed) && s.FocusTint >= 0 && s.FocusTint <= 60 && s.RevealMS >= 0 && s.RevealMS <= 1000 && oneOf(s.Marker, "", "underline", "rail", "corners", "none", "top") && validImageAsset(s.TitleImage) && validImageAsset(s.HelperImage) && len([]rune(s.HelperText)) <= 512 && (s.TitleImageW == 0 || num(s.TitleImageW, 1, 100)) && (s.TitleImageH == 0 || num(s.TitleImageH, 1, 100)) && validLiveFont(s.PanelFont, fontData) && validLiveFont(s.HelperFont, fontData) && optionalColor(s.PanelColor) && optionalColor(s.HelperColor) && (s.PanelSize == 0 || num(s.PanelSize, .5, 12)) && (s.HelperSize == 0 || num(s.HelperSize, .5, 12)) && weight(s.PanelWeight) && weight(s.HelperWeight) && optionalColor(s.PanelFill) && optionalColor(s.Gradient) && optionalColor(s.Selection) && optionalColor(s.NativeTint) && optionalColor(s.SliderFill) && optionalColor(s.SliderEmpty) && (s.SliderHeight == 0 || (s.SliderHeight >= 30 && s.SliderHeight <= 100)) && s.Angle >= 0 && s.Angle <= 360 && oneOf(s.ImageFit, "", "cover", "contain", "stretch") && optNum(s.ImageX, 0, 100) && optNum(s.ImageY, 0, 100) && optNum(s.TitleX, 0, 95) && optNum(s.TitleY, 0, 95) && (s.TitleSize == 0 || num(s.TitleSize, .5, 12)) && (s.TitleFont == "" || fonts[s.TitleFont] != "") && validLiveFont(s.TitleFont, fontData) && weight(s.TitleWeight) && oneOf(s.FadeCurve, "", "smooth", "in", "out") && s.FadeMS >= 0 && s.FadeMS <= 1000 && s.NativeFont >= 0 && s.NativeFont <= 4 && (s.NativeScale == 0 || (s.NativeScale >= 75 && s.NativeScale <= 125)))
@@ -204,6 +205,9 @@ func entryCSS(a VisualEntry) string {
 		return ""
 	}
 	var b strings.Builder
+	if s.ButtonHeight != 0 {
+		fmt.Fprintf(&b, "height:%g%%;overflow:hidden;", s.ButtonHeight)
+	}
 	if s.NoFill {
 		b.WriteString("background:transparent;")
 	} else if s.Gradient != "" {

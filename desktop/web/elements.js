@@ -1,5 +1,51 @@
 'use strict';
 let selectedWidget='';
+function staticMapTilePage(p){return [1,6,15,19,22,23,24,25,28,29,30,32,34,35,37,41].includes(p)}
+function nativeMapSlot(p){return pages[p].entries.find(e=>e.action_id===5&&e.target_page===5)?.slot}
+// The clickable tile is the existing Map action, not a decorative overlay or a new dispatch.
+function mapTileLayout(v,mapSlot,image){
+ const entry=v.entries[String(mapSlot)];
+ if(!entry||!image)return false;
+ const others=Object.entries(v.entries).filter(([k])=>k!==String(mapSlot));
+ if(others.length>8)return false;
+ const step=Math.min(9,65/Math.max(1,others.length));
+ others.forEach(([,a],i)=>{
+  a.x=7;a.y=19+i*step;a.w=49;a.size=Math.min(a.size,2.4);
+  if(a.style)delete a.style.button_height
+ });
+ Object.assign(entry,{x:62,y:18,w:32,size:2,opacity:1,font:'sans',fill:'#101820',color:'#ffffff'});
+ entry.style={...entry.style,button_height:60,label_image:image,no_fill:false,align:'center',radius:.3,border:'#8496a5',border_width:.12};
+ return true
+}
+async function mapArtwork(){
+ if(!window.HUDI_MAP_PREVIEW)throw Error('Import GTA SA or models/fronten2.txd first, or add a normal image layer with your own map.');
+ const response=await fetch(window.HUDI_MAP_PREVIEW);
+ if(!response.ok)throw Error('Map texture unavailable; import fronten2.txd again.');
+ return await new Promise((resolve,reject)=>{response.blob().then(blob=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob)},reject)})
+}
+async function addMapOverview(clickable){
+ const current=theme,page=pid;
+ try{
+  const image=await mapArtwork();
+  if(current!==theme||page!==pid)return;
+  if(clickable){
+   const mapSlot=nativeMapSlot(page);
+   if(mapSlot===undefined||!staticMapTilePage(page))return;
+   if(!confirm('Place the existing Map action in a large clickable tile and arrange the other buttons on the left?'))return;
+   remember();
+   if(!mapTileLayout(q(),mapSlot,image)){state('Map tile layout unavailable.');return}
+   slot=mapSlot;selectedWidget='';artPanel.open=false;render();
+   state('Map overview tile added. Its native action still opens the interactive Map page.');
+  }else{
+   const a=q().layers||[];
+   if(a.length>=64)throw Error('64 layers per page limit');
+   remember();q().layers=a;
+   artIndex=a.push({kind:'image',name:'Map overview',x:69,y:22,w:27,h:48,opacity:1,image,fit:'contain',stroke:'#8496a5',thickness:.1})-1;
+   sharedMode=false;selectedWidget='';artPanel.open=true;render();
+   state('Map overview added as an editable image layer. It is not live or clickable.');
+  }
+ }catch(err){state(String(err))}
+}
 function widgetSpecs(){
  const groups=[];
  function add(key,name,values,min=20,minH=min){
@@ -93,6 +139,8 @@ function renderElements(){
  list.replaceChildren();d.replaceChildren();
  const spec=groups.find(s=>s.key===selectedWidget);
  $('widget-inspector').hidden=!spec;
+ if(pid!==5)list.append(button('Add map overview',()=>addMapOverview(false)));
+ if(staticMapTilePage(pid)&&nativeMapSlot(pid)!==undefined)list.append(button('Create clickable map tile',()=>addMapOverview(true)));
  for(const s of groups)list.append(button(s.name,()=>{
   selectedWidget=s.key;artPanel.open=false;render();$('widget-inspector').parentElement.scrollTop=0
  },s===spec));
@@ -137,6 +185,7 @@ function renderElements(){
   }
  }else if(k==='map_widget'){
   info.textContent='The inner frame preserves the screen aspect ratio. Keep Back outside the box.';
+  d.append(button('Wide map',()=>change({x:7,y:15,w:86,h:69})),button('Compact map',()=>change({x:35,y:15,w:60,h:60})),button('Native full screen',()=>{remember();q()[k]={...r,enabled:false};render()}));
   d.append(button('Fit 16:9',()=>{const side=Math.min(r.w,r.h);change({w:side,h:side,x:r.x+(r.w-side)/2,y:r.y+(r.h-side)/2})}))
  }
  d.append(info)
