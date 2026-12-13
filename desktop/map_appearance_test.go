@@ -1,6 +1,12 @@
 package main
 
-import "testing"
+import (
+	"bytes"
+	"encoding/base64"
+	"image"
+	"image/png"
+	"testing"
+)
 
 func TestMapAppearanceRecord(t *testing.T) {
 	v := referenceTheme().Pages["5"]
@@ -13,4 +19,25 @@ func TestMapAppearanceRecord(t *testing.T) {
 	if len(styleRecord(5,v)) != 64 { t.Fatal("inactive appearance encoded") }
 	v.Style.MapIconScale = 201
 	if v.Style.mapAppearance(5) { t.Fatal("bad scale accepted") }
+}
+
+func TestOverviewMarkerModel(t *testing.T) {
+	v := referenceTheme().Pages["41"]
+	v.Style = &PageStyle{MapOverviewPlayer: true, MapOverviewSize: 3, MapOverviewColor: "#4deeff"}
+	if validOverviewMarker(41,v) { t.Fatal("missing map image accepted") }
+	img := func(w,h int) string {
+		var b bytes.Buffer
+		if err := png.Encode(&b,image.NewRGBA(image.Rect(0,0,w,h))); err != nil { t.Fatal(err) }
+		return "data:image/png;base64," + base64.StdEncoding.EncodeToString(b.Bytes())
+	}
+	a := v.Entries["2"]
+	a.Style = &EntryStyle{ButtonHeight: 60, LabelImage: img(16,16), Border:"#ffffff", BorderWidth:.12}
+	v.Entries["2"] = a
+	if !validOverviewMarker(41,v) || validOverviewMarker(5,v) { t.Fatal("overview page validation") }
+	b := styleRecord(41,v)
+	if len(b)!=96 || le.Uint32(b[80:])!=1 || le.Uint32(b[84:])!=3 || le.Uint32(b[88:])!=0x4deeff || le.Uint32(b[92:])!=12 { t.Fatal("overview encoding") }
+	a.Style.LabelImage = img(16,8)
+	if validOverviewMarker(41,v) { t.Fatal("non-square art accepted") }
+	v.Style.MapOverviewPlayer = false
+	if !validOverviewMarker(41,v) || len(styleRecord(41,v))!=64 { t.Fatal("disabled overview") }
 }

@@ -264,7 +264,7 @@ func (t Theme) validate() error {
 	for _, p := range native.Pages {
 		v, ok := t.Pages[strconv.Itoa(p.ID)]
 		v.stock = t.StockFonts
-		if !ok || !v.Motion.valid(p.ID) || !v.validLayers() || !colorRE.MatchString(v.Background) || !colorRE.MatchString(v.TitleColor) || len([]rune(v.Title)) > 512 || !v.validFontFiles() || !v.Style.valid(v.fontSources()) || !v.Style.mapAppearance(p.ID) || !validOverviewMarker(p.ID, v) || !v.Map.valid(p.ID) || !radioValid(v.Radio, p.ID) || !radioIconsValid(v.RadioIcons, p.ID) || !contentValid(v.Content, p.ID) || !helperValid(v.Helper, p.ID) || !briefValid(v.BriefBlocks, p.ID, v.fontSources()) || !rolesValid(v.ContentRoles, p.ID, v.fontSources()) || !keyRowsValid(v.KeyRows, p.ID, v.fontSources()) {
+		if !ok || !v.Motion.valid(p.ID) || !v.validLayers() || !colorRE.MatchString(v.Background) || !colorRE.MatchString(v.TitleColor) || len([]rune(v.Title)) > 512 || !v.validFontFiles() || !v.Style.valid(v.fontSources()) || !v.Style.mapAppearance(p.ID) || !v.Map.valid(p.ID) || !radioValid(v.Radio, p.ID) || !radioIconsValid(v.RadioIcons, p.ID) || !contentValid(v.Content, p.ID) || !helperValid(v.Helper, p.ID) || !briefValid(v.BriefBlocks, p.ID, v.fontSources()) || !rolesValid(v.ContentRoles, p.ID, v.fontSources()) || !keyRowsValid(v.KeyRows, p.ID, v.fontSources()) {
 			return fmt.Errorf("invalid page %d", p.ID)
 		}
 		if _, _, e := assetData(v.Image, imageTypes); e != nil {
@@ -286,6 +286,9 @@ func (t Theme) validate() error {
 			if !ok || len([]rune(a.Label)) > 512 || !colorRE.MatchString(a.Color) || !colorRE.MatchString(a.Fill) || !num(a.X, -100, 100) || !num(a.Y, -100, 100) || !num(a.W, 1, 200) || !num(a.Size, .5, 20) || !num(a.Opacity, 0, 1) || fonts[a.Font] == "" || !validLiveFont(a.Font, v.fontSources()) || !a.Style.valid() || (a.Style != nil && !validLiveFont(a.Style.ValueFont, v.fontSources())) {
 				return fmt.Errorf("invalid entry %d:%d", p.ID, e.Slot)
 			}
+		}
+		if !validOverviewMarker(p.ID, v) {
+			return fmt.Errorf("page %d: live map marker requires pause slot 2 with a square PNG and explicit button height (or disable the marker)", p.ID)
 		}
 		if err := validateNativeLabels(p, v); err != nil {
 			return err
