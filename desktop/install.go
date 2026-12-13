@@ -10,7 +10,10 @@ const workspaceInstall = `HUDIMIZER — INSTALLING AN EXPORTED WORKSPACE
    Wrong:   GTA San Andreas/hudimizer/hudimizer/manifest.json
 5. Launch GTA. F9 switches between custom and original menus.
 6. To edit again, run HudimizerEditor.exe inside the installed workspace and
-   choose Open Hudimizer workspace. Save workspace/Ctrl+S retains a backup,\n   or Export to a new empty parent directory.\n7. For AI-assisted editing read For AI HTML/README.md. Import a separate\n   edited JSON copy rather than hand-editing the generated HTML or theme.json.
+   choose Open Hudimizer workspace. Save workspace/Ctrl+S retains a backup,
+   or Export to a new empty parent directory.
+7. For AI-assisted editing read For AI HTML/README.md. Import a separate
+   edited JSON copy rather than hand-editing the generated HTML or theme.json.
 
 Do not merge an old workspace with a new one. This is an export, not a patch to
 GTA's original files. No original game TXD, GXT, fonts.dat or EXE is changed.

@@ -93,7 +93,12 @@ func saveWorkspace(ctx context.Context, browser string, target saveTarget, theme
 	if e != nil {
 		return "", e
 	}
-	defer os.RemoveAll(temp)
+	keepStage := false
+	defer func() {
+		if !keepStage {
+			os.RemoveAll(temp)
+		}
+	}()
 	staged, e := compileWorkspace(ctx, browser, temp, theme, imp, target.Width, target.Height, true)
 	if e != nil {
 		return "", e
@@ -114,7 +119,12 @@ func saveWorkspace(ctx context.Context, browser string, target saveTarget, theme
 	if e = ctx.Err(); e != nil {
 		return "", e
 	}
-	return replaceGenerated(target.Root, staged, os.Rename)
+	backup, err := replaceGenerated(target.Root, staged, os.Rename)
+	if err != nil && backup != "" {
+		keepStage = true
+		return backup, fmt.Errorf("%w; staged workspace retained at %s", err, staged)
+	}
+	return backup, err
 }
 
 // Publish by swapping the generated items only. The running Windows EXE,

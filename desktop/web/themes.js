@@ -133,6 +133,12 @@ function styleScene(v,id,n,single=false){
  for(const e of Object.values(v.entries)){
   e.color=ink;e.fill=bg;e.style={...e.style,gradient:'',border:'',native_color:ink}
  }
+ if(n===3&&!v.radio_widget){
+  // New preset layouts reserve actual space for all twelve stations.
+  // Do not overwrite a user's existing custom radio rectangle.
+  v.radio_widget=coast?{x:5,y:87,w:90,h:10,enabled:true}:{x:75,y:18,w:22,h:67,enabled:true};
+  if(!coast)for(const e of Object.values(v.entries)){e.x=7;e.w=64}
+ }
  if(!hero&&!options){
   if(single)art.push(mutedScene(id));
   box('Top rule',0,0,100,.55,accent);

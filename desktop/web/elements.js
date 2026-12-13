@@ -109,8 +109,8 @@ function renderElements(){
  const grid=document.createElement('div');grid.className='widget-grid';
  for(const [key,name] of Object.entries({x:'Left %',y:'Top %',w:'Width %',h:'Height %'})){
   const label=document.createElement('label'),i=document.createElement('input');label.textContent=name;
-  i.type='number';i.step='.1';i.min=key==='w'?spec.min:key==='h'?spec.minH:0;i.max=100;
-  i.value=Math.round(r[key]*100)/100;i.onchange=()=>change({[key]:Number(i.value)});label.append(i);grid.append(label)
+  i.type='number';i.step='.1';i.min=key==='w'?spec.min:key==='h'?spec.minH:0;i.max=key==='x'||key==='y'?spec.max:100;
+  i.value=Math.round(r[key]*100)/100;i.onchange=()=>{if(i.value.trim()===''||!Number.isFinite(Number(i.value))){renderElements();return}change({[key]:Number(i.value)})};label.append(i);grid.append(label)
  }
  d.append(grid);
  for(const factor of [.9,1.1])d.append(button(factor<1?'−10%':'+10%',()=>{
@@ -124,7 +124,7 @@ function renderElements(){
   info.textContent=g.columns+' columns × '+g.rows+' rows · automatic wrap';
   d.append(button('Bottom strip',()=>change(spec.defaults)),button('Right grid',()=>change({x:75,y:18,w:22,h:67})),button('Station artwork',()=>openStation(radioArtIndex)))
   const rows=Object.values(q().entries);
-  if(r.x>=35&&rows.some(t=>t.x+t.w>r.x-2)){
+  if(r.x>=35&&rows.length&&rows.some(t=>t.x+t.w>r.x-2)){
    info.textContent+=' · check row overlap';
    d.append(button('Fit rows to left',()=>{
     const left=Math.min(...rows.map(t=>t.x)),right=Math.max(...rows.map(t=>t.x+t.w));

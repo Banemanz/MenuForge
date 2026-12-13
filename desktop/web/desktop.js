@@ -26,14 +26,16 @@ $('save-workspace').onclick=async()=>{
  working=true;$('save-workspace').disabled=true;
  state('Building and verifying 44 pages…');
  try{
+  const submitted=JSON.stringify(theme);
   const r=await api('save',{Theme:theme,Expected:savePath});
-  state('Saved. Previous files in '+r.backup);
+  state((JSON.stringify(theme)===submitted?'Saved. ':'Saved earlier snapshot; newer edits are not saved. ')+ 'Previous files in '+r.backup);
  }catch(e){state(String(e))}
  finally{working=false;setSavePath(savePath)}
 };
 window.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){
   e.preventDefault();
+  if(document.querySelector('dialog[open]'))return;
   if(savePath)$('save-workspace').click();else if(!working)dialog('export')
  }
 });

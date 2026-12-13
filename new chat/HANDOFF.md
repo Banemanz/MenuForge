@@ -5,7 +5,7 @@ Read ../AGENTS.md first. Source is private Banemanz/hudimizer, main. The v0.23 b
 ## Current changes
 - Export writes the portable README and MODEL guide and links it from the offline page index. Save swaps the generated guide folder along with numbered pages; previous contents retained in the sibling backup. Existing workspaces remain compatible until next save/export; no schema change.
 - Save acquires an exclusive .hudimizer-save.lock, revalidates the model after acquiring, then reopens the original after compiling. It rejects concurrent cooperating editors. A crash may leave a stale lock; verify backup/staging and close all editors before removing it manually. No power-loss atomicity or lock against GTA/third-party editors.
-- Element numeric/drag coordinates and fit-audio-rows behavior tightened. This is not completion of all frontend features.
+- Element numeric/drag coordinates and fit-audio-rows behavior tightened. Presets reserve a nonoverlapping right-hand radio grid for new Liberty/Frontier audio pages and a bottom strip for Los Santos; existing custom radio rectangles are preserved. Save reports unsaved edits made while compiling and retains staging when rollback itself fails. This is not completion of all frontend features.
 - Cursor suppression is user-confirmed and closed. No Actions. Do not overwrite original game assets or alter game-owned map symbols/legend/zoom.
 
 ## Prior implementation context (v0.23 baseline)
