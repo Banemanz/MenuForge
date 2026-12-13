@@ -1,0 +1,28 @@
+# Hudimizer authoring contract (v0.24)
+
+Start with the user's **actual workspace** and matching editor/ASI. Read README.md and MODEL.md, then the theme's `theme.json`, `index.html` and numbered page previews. `theme.json` is the editable model; generated HTML/CSS, textures, layouts and native metadata are compiler output, not a live DOM inside GTA.
+
+## Design and validation checklist
+1. Copy `theme.json` to a new JSON file; preserve schema 1, native_sha256, all 44 page keys and every native slot key. Do not fabricate new native actions, addresses, GXT keys, save-slot identities or page IDs.
+2. Determine the target page IDs and the actual existing menu actions from `NN/native.json`. Prefer adapting positions, fonts, layers, labels and art over replacing native semantics. Shared layers may target a specific list of page IDs. Keep buttons inside the stage and nonoverlapping; keep Back/Resume reachable.
+3. Use the 16:9 editor canvas as the reference. x/y/w/h are percentages of the canvas, type size is canvas-width units, colors are #RRGGBB, ordinary opacity is 0–1. Map-specific opacity is an integer percent. Do not assume pixel coordinates. Use embedded local assets; preserve original user assets and fonts. Never request a game binary or upload copyrighted game data to redesign a theme.
+4. For a GTA V-style arrangement use tab-like native buttons and visual layers; for RDR1-like layouts use vertical native entries and large scenery layers. These are design patterns, not requirements to alter presets. Native buttons remain bound to their original action. Decorative text and shapes have no click action.
+5. Give the user the edited JSON, not a forged or partially regenerated installed workspace. Open original workspace, import edited JSON, inspect layout, Save workspace/Ctrl+S with GTA closed, or Export workspace into an empty parent. Preserve backup. Test actual game keyboard/mouse/controller navigation, settings, map, Back and F9 toggle.
+
+## Add Element and map choices
+The toolbar + Add Element picker adds visual layers or page-compatible native widgets. The same options are accessible in Elements. The read-only native map preview can be added on static pages 1,6,15,19,22,23,24,25,28,29,30,32,34,35,37,41. It never adds a native action and never calls PrintMap from an unrelated page. Before game load the native texture or live player may be unavailable; the widget omits unavailable content. A separate static map-art layer works anywhere the layer system is supported. Existing clickable Map action tiles have their own image and marker/crop fields. Page 5's interactive native map capture uses `map_widget`. Existing defaults and presets are not modified.
+
+For the independent preview, add a `pause_map_widget` object to the target page (historical name, not limited to Pause):
+
+```json
+{"pause_map_widget":{"x":38,"y":30,"w":54,"h":55,"enabled":true,"player":true,"waypoint":true,"blips":true},"map_effects":{"stretch":true,"key_water":true,"water_color":"#728cb0","tolerance":8,"water_alpha":25,"replacement_color":"#243549","left":15,"right":15,"top":8,"bottom":15}}
+```
+
+Merge these keys into the page, not the root. All preview geometry is bounded by the canvas; width and height >=5%. Keep the entire rectangle clear of clickable regions. On page 5 use `map_widget` instead (minimum 20% width/height; existing Back must remain clear). `map_effects` applies to these two native widget kinds, NOT to an ordinary image layer or baked clickable map tile. Their separate native and static appearance controls remain available.
+
+`stretch` false/omitted preserves source aspect. true fills the authored rectangle, so a wide or tall map distorts geometrically by design; marker projection and interactive capture inverse-pointer mapping use the same destination. `key_water` true applies water opacity, 0 means transparent and 100 opaque; default 0 when enabled. `water_color` is the source RGB key, default #728cb0; tolerance 0–64 RGB levels (default 8) uses maximum absolute channel difference with a two-level soft edge. `replacement_color` optional independently recolors matching pixels; omit it to keep original RGB. `left/right/top/bottom` are independent fade widths 0–50% of the destination, default 0. Ramps multiply at corners. The shader processes rendered pixels, not water geometry; other pixels of the same color can also match, and modded maps or terrain tint may require a different key. Preview marker overlays remain legible above the image. On the full interactive map the capture includes the native legend and blips, so fades/keying affect their pixels too. Existing `style.map_water_color` controls native map surround fill, distinct from this color key. If you need transparent surround, match the native surround/capture background to the key.
+
+Editor reference requires a locally imported map texture; the game uses the actual native texture. GPU shader creation failure falls back to opaque rendering. Effects do not change radar data, discovery state, or native menu actions. Matching v0.24 editor and ASI required; omit map_effects for older builds. HWR1/2/3 remain compatible; HWR4 is 560 bytes, HWR5 is 592 bytes with replacement RGB. Do not hand-edit binary records.
+
+## What is not supported yet
+Arbitrary HTML/CSS scripts, new native action IDs, general-purpose interactive controls, fully interactive map on arbitrary pages, complete independent legend scaling, individual radar icon artwork, and moving entity/contact overlays on preview are not implemented. Do not promise those capabilities. A visually similar authored theme does not imply game-tested parity. If a requested capability is absent, explain the constraint and propose a compatible composition.

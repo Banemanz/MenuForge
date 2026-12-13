@@ -1,3 +1,6 @@
+# CURRENT v0.24
+Read `new chat/CURRENT.md` and `desktop/web/For AI HTML/WORKFLOW.md` first. Preserve presets and native actions; source-only GitHub, no Actions. Build matching ASI and editor and supply update + full development ZIPs.
+
 # Hudimizer — instructions for development agents
 
 Read [new chat/HANDOFF.md](new%20chat/HANDOFF.md), [new chat/CHANGELOG.md](new%20chat/CHANGELOG.md), [RUNTIME.md](RUNTIME.md), [HOODLUM_EVIDENCE.md](HOODLUM_EVIDENCE.md), [CROSS_BUILD.md](CROSS_BUILD.md), [TXD_PIPELINE.md](TXD_PIPELINE.md), [RENDERER.md](RENDERER.md), [ASSET_DISCOVERY.md](ASSET_DISCOVERY.md), [SMOKE_TEST.md](SMOKE_TEST.md) and [PUBLISH.md](PUBLISH.md). For theme authors read the embedded [For AI HTML guides](desktop/web/For%20AI%20HTML/README.md). Source-only GitHub, no Actions. User confirmed Windows cursor suppression. Map viewport/overview, marker and legend work is now active; consult the current handoff for remaining boundaries. Target GTA SA classic PC Hoodlum 1.0 US x86. The active handoff supersedes historical scope and validation. Do not create more UPDATE_vXX.md files; maintain the consolidated handoff/changelog.

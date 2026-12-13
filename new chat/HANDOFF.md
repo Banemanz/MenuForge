@@ -1,3 +1,5 @@
+# Read CURRENT.md first for v0.24. Historical notes follow.
+
 # Hudimizer — active handoff, post-v0.23
 
 Read ../AGENTS.md first. Source is private Banemanz/hudimizer, main. The v0.23 baseline commit is 3481792a19bfbb20b01ced97bb31f8b82d2190ca. Prior release-specific Markdown is preserved in Git history at that commit, not scattered around the current checkout. The portable AI docs live in ../desktop/web/For AI HTML/ and are embedded into the Go editor and copied into each workspace. Theme authors should start there, not in native engineering files.
