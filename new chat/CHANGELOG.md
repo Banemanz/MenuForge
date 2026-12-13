@@ -52,3 +52,6 @@ v0.24.1 — free-aspect map resizing by default, explicit fit/fill controls, pla
 
 
 v0.24.2 — proportional cropped live preview, explicit fit/stretch, cached native water key with direct RGB/DXT lock and one-time render/readback fallback, matching marker UVs, HWR6, regression tests.
+
+
+v0.24.3 — remove locally supported chroma-compatible residual water speckles, strict-key escape hatch, editor reference processing cache, session-only map PNG import and copy/paste live map widget across supported pages. No preset or record changes.

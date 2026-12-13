@@ -1,3 +1,6 @@
+# CURRENT v0.24.3
+Read `new chat/CURRENT.md` first. User confirmed preview transparency works; contextual cleanup now reduces speckles. Keep presets unchanged and build both binaries.
+
 # CURRENT v0.24.2
 Read the latest section of `new chat/CURRENT.md` first. User prefers proportional expandable map viewports, not forced distortion. Build the matching ASI and editor, update AI guides, publish source only.
 

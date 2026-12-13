@@ -33,3 +33,6 @@ The native map widgets use the entire authored rectangle when map_effects.stretc
 
 ## v0.24.2 preview viewport
 `map_effects.viewport` (boolean) selects proportional cropped preview on supported static pages; mutually exclusive with `stretch`. `zoom` (50–400, omitted=180) is the world square side in % of canvas height, clamped to box dimensions. `pan_x` / `pan_y` (0–100, omitted=50) select travel within the full texture. Read-only preview only, not page 05. HWR6 = 624 bytes, flags @528 include bit 3, optional replacement RGB @560, zoom/pan @592/596/600, all remaining reserved DWORDs zero. Previous HWR formats retained. Water key for static preview is now cached into alpha-capable texture and multiplied by edge ramps. See WORKFLOW.md.
+
+## v0.24.3 water cleanup
+Existing map_effects fields are unchanged. For read-only native previews, tolerance > 0 enables conservative 3x3 contextual water classification of chroma-compatible variants; zero is strict. Clean water speckles sets tolerance to at least 12. This is a color heuristic, not a semantic water mask. Page 05 retains its existing strict shader. Copy/paste widget preserves map_effects and pause_map_widget, no native actions.
