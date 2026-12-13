@@ -34,7 +34,7 @@ async function addMapOverview(clickable){
    if(!confirm('Place the existing Map action in a large clickable tile and arrange the other buttons on the left?'))return;
    remember();
    if(!mapTileLayout(q(),mapSlot,image)){state('Map tile layout unavailable.');return}
-   if(page===41){q().style=q().style||{};q().style.map_overview_player=true;q().style.map_overview_waypoint=true}
+   if(page===41){q().style=q().style||{};q().style.map_overview_player=true;q().style.map_overview_waypoint=true;q().style.map_overview_blips=true;q().style.map_overview_centered=true}
    slot=mapSlot;selectedWidget='';artPanel.open=false;render();
    state('Map overview tile added. Its native action still opens the interactive Map page.');
   }else{
@@ -142,14 +142,20 @@ function renderElements(){
  $('widget-inspector').hidden=!spec;
  if(pid!==5)list.append(button('Add map overview',()=>addMapOverview(false)));
  if(staticMapTilePage(pid)&&nativeMapSlot(pid)!==undefined)list.append(button('Create clickable map tile',()=>addMapOverview(true)));
- if(pid===41&&(q().style?.map_overview_player||q().style?.map_overview_waypoint||(q().entries['2']?.style?.button_height&&q().entries['2'].style.label_image))){
+ if(pid===41&&(q().style?.map_overview_player||q().style?.map_overview_waypoint||q().style?.map_overview_blips||(q().entries['2']?.style?.button_height&&q().entries['2'].style.label_image))){
   list.append(button('Map tile marker',()=>{selectedWidget='map_overview';renderElements()}));
   if(selectedWidget==='map_overview'){
    $('widget-inspector').hidden=false;$('widget-heading').textContent='Live map markers';
    const style=q().style||(q().style={});
-   makeStyleFields(d,style,[['map_overview_player','Show live player position','checkbox',false],['map_overview_waypoint','Show current waypoint','checkbox',false],['map_overview_waypoint_color','Waypoint color','color','#ffb44d'],['map_overview_size','Marker size % of map','number',3,1,8],['map_overview_color','Marker color','color','#4deeff']]);
-   const note=document.createElement('small');note.textContent='Requires a square, north-up PNG of the whole SA map. Marker hidden in interiors and when native scripts hide map blips. Other artwork may not align.';d.append(note);
-   d.append(button('Disable markers',()=>{remember();delete style.map_overview_player;delete style.map_overview_waypoint;delete style.map_overview_waypoint_color;delete style.map_overview_size;delete style.map_overview_color;selectedWidget='';render()}));
+   makeStyleFields(d,style,[['map_overview_player','Show live player position','checkbox',false],['map_overview_waypoint','Show current waypoint','checkbox',false],['map_overview_waypoint_color','Waypoint color','color','#ffb44d'],['map_overview_size','Marker size % of map','number',3,1,8],['map_overview_color','Player marker color','color','#4deeff'],['map_overview_blips','Show live coordinate blips','checkbox',false],['map_overview_blip_color','Coordinate blip color','color','#d9e7ef'],['map_overview_blip_size','Coordinate blip size %','number',2,1,8],['map_overview_centered','Center map artwork','checkbox',false]]);
+   const ids=document.createElement('label');ids.textContent='Coordinate sprite allow-list (blank = all)';
+   const idsInput=document.createElement('input');idsInput.type='text';idsInput.placeholder='e.g. 8, 12, 15, 24';idsInput.value=(style.map_overview_sprite_ids||[]).join(', ');
+   idsInput.onchange=()=>{const raw=idsInput.value.trim();const values=raw?raw.split(/[ ,]+/).map(Number):[];
+    if(values.some(id=>!Number.isInteger(id)||id<1||id>63||id===41)||new Set(values).size!==values.length){state('Use unique sprite IDs 1–63 except 41 (waypoint).');return}
+    remember();if(values.length)style.map_overview_sprite_ids=values;else delete style.map_overview_sprite_ids;render()};
+   ids.append(idsInput);d.append(ids);
+   const note=document.createElement('small');note.textContent='Requires a square, north-up PNG of the whole SA map. Coordinate blips use the native visibility and discovery filters, rendered as generic diamonds. Entity blips and contact points are excluded. Preview markers are examples, not actual game coordinates.';d.append(note);
+   d.append(button('Disable markers',()=>{remember();delete style.map_overview_player;delete style.map_overview_waypoint;delete style.map_overview_waypoint_color;delete style.map_overview_blips;delete style.map_overview_blip_color;delete style.map_overview_blip_size;delete style.map_overview_sprite_ids;delete style.map_overview_centered;delete style.map_overview_size;delete style.map_overview_color;selectedWidget='';render()}));
    return;
   }
  }

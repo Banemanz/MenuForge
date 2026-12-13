@@ -37,6 +37,11 @@ type EntryStyle struct {
 	ValueItalic    bool    `json:"value_italic,omitempty"`
 }
 type PageStyle struct {
+	MapOverviewBlips bool `json:"map_overview_blips,omitempty"`
+	MapOverviewBlipColor string `json:"map_overview_blip_color,omitempty"`
+	MapOverviewBlipSize int `json:"map_overview_blip_size,omitempty"`
+	MapOverviewSpriteIDs []int `json:"map_overview_sprite_ids,omitempty"`
+	MapOverviewCentered bool `json:"map_overview_centered,omitempty"`
 	MapTerrainTint string `json:"map_terrain_tint,omitempty"`
 	MapWaterColor string `json:"map_water_color,omitempty"`
 	MapUnrevealedColor string `json:"map_unrevealed_color,omitempty"`
@@ -411,11 +416,13 @@ func styleRecord(p int, v VisualPage) []byte {
 			put(124, flags)
 		}
 	}
-	if p == 41 && s != nil && (s.MapOverviewPlayer || s.MapOverviewWaypoint) {
+	if p == 41 && s != nil && (s.MapOverviewPlayer || s.MapOverviewWaypoint || s.MapOverviewBlips) {
 		b = append(b, make([]byte, 96-len(b))...)
 		var flags uint32
 		if s.MapOverviewPlayer { flags |= 1 }
 		if s.MapOverviewWaypoint { flags |= 2 }
+		if s.MapOverviewBlips { flags |= 4 }
+		if s.MapOverviewCentered { flags |= 8 }
 		put(80, flags)
 		size := s.MapOverviewSize
 		if size == 0 { size = 3 }
@@ -423,12 +430,35 @@ func styleRecord(p int, v VisualPage) []byte {
 		put(88, rgb(s.MapOverviewColor, 0x4deeff))
 		a := v.Entries["2"]
 		if a.Style != nil && a.Style.Border != "" { put(92, uint32(math.Round(a.Style.BorderWidth*100))) }
-		if s.MapOverviewWaypoint {
+		if s.MapOverviewWaypoint || s.MapOverviewBlips || s.MapOverviewCentered {
 			b = append(b, make([]byte,16)...)
 			put(96, rgb(s.MapOverviewWaypointColor,0xffb44d))
 		}
+		if s.MapOverviewBlips || s.MapOverviewCentered {
+			b = append(b, make([]byte,16)...)
+			put(112, rgb(s.MapOverviewBlipColor,0xd9e7ef))
+			size := s.MapOverviewBlipSize
+			if size == 0 { size = 2 }
+			put(116, uint32(size))
+			low, high := overviewSpriteMasks(s.MapOverviewSpriteIDs)
+			put(120, low)
+			put(124, high)
+		}
 	}
 	return b
+}
+
+// Empty sprite allow-list uses all supported coordinate sprite IDs; CODEWAY
+// belongs to the separately configurable waypoint. Model validation rejects
+// duplicates and unsupported IDs before exporting.
+func overviewSpriteMasks(ids []int) (uint32, uint32) {
+	if len(ids)==0 { return 0xfffffffe, 0xfffffdff }
+	var low, high uint32
+	for _, id := range ids {
+		if id < 1 || id > 63 || id == 41 { continue }
+		if id < 32 { low |= uint32(1) << uint(id) } else { high |= uint32(1) << uint(id-32) }
+	}
+	return low, high
 }
 
 // Native text uses the game's 8-bit glyph mapping. Never substitute GXT tokens,

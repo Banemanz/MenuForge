@@ -122,7 +122,7 @@ function mutedScene(id){
 function styleScene(v,id,n,single=false){
  // Preset application reflows native buttons. A previously enabled marker
  // cannot survive a layout that replaces its calibrated map tile.
- if(n===41&&v.style){delete v.style.map_overview_player;delete v.style.map_overview_waypoint;delete v.style.map_overview_waypoint_color;delete v.style.map_overview_size;delete v.style.map_overview_color}
+ if(n===41&&v.style){delete v.style.map_overview_player;delete v.style.map_overview_waypoint;delete v.style.map_overview_waypoint_color;delete v.style.map_overview_blips;delete v.style.map_overview_blip_color;delete v.style.map_overview_blip_size;delete v.style.map_overview_sprite_ids;delete v.style.map_overview_centered;delete v.style.map_overview_size;delete v.style.map_overview_color}
  const west=id==='rdr',coast=id==='v',hero=n===41||n===34,options=n===33;
  const accent=west?'#ffb440':coast?'#6ae597':'#f4ca71',ink=west?'#ffeac2':'#f6f6f1';
  const bg=west?'#1d100f':coast?'#0c1c28':'#10161b',font=west?'serif':'sans';

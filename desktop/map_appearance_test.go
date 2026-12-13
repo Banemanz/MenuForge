@@ -64,3 +64,21 @@ func TestWaypointOverviewRecord(t *testing.T) {
 	if le.Uint32(b[80:])!=3 {t.Fatal("combined markers")}
 	if validOverviewMarker(41,v){t.Fatal("marker without image")}
 }
+
+func TestCoordinateOverviewRecord(t *testing.T) {
+	v := referenceTheme().Pages["41"]
+	v.Style = &PageStyle{MapOverviewBlips:true,MapOverviewCentered:true,MapOverviewBlipSize:2,MapOverviewBlipColor:"#123456",MapOverviewSpriteIDs:[]int{5,32,63}}
+	b := styleRecord(41,v)
+	if len(b)!=128 || le.Uint32(b[80:])!=12 || le.Uint32(b[112:])!=0x123456 || le.Uint32(b[116:])!=2 || le.Uint32(b[120:])!=32 || le.Uint32(b[124:])!=0x80000001 { t.Fatal("coordinate overview record") }
+	if validOverviewMarker(41,v) { t.Fatal("missing artwork") }
+	if !validOverviewSpriteIDs(v.Style.MapOverviewSpriteIDs) || validOverviewSpriteIDs([]int{41}) || validOverviewSpriteIDs([]int{5,5}) || validOverviewSpriteIDs([]int{64}) { t.Fatal("sprite list validation") }
+	v.Style.MapOverviewSpriteIDs=nil
+	b=styleRecord(41,v)
+	if le.Uint32(b[120:])!=0xfffffffe || le.Uint32(b[124:])!=0xfffffdff { t.Fatal("default sprite mask") }
+	v.Style.MapOverviewBlips=false
+	v.Style.MapOverviewPlayer=true
+	b=styleRecord(41,v)
+	if len(b)!=128 || le.Uint32(b[80:])!=9 { t.Fatal("centered player-only record") }
+	v.Style.MapOverviewCentered=false
+	if len(styleRecord(41,v))!=96 { t.Fatal("legacy player record changed") }
+}

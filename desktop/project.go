@@ -225,12 +225,21 @@ var fontTypes = map[string]string{"font/ttf": "ttf", "font/otf": "otf", "font/wo
 
 func num(v, lo, hi float64) bool { return v >= lo && v <= hi }
 // A live marker is calibrated for square, north-up full-world map artwork.
+func validOverviewSpriteIDs(ids []int) bool {
+	var seen [64]bool
+	for _, id := range ids {
+		if id < 1 || id > 63 || id == 41 || seen[id] { return false }
+		seen[id]=true
+	}
+	return true
+}
+
 func validOverviewMarker(p int, v VisualPage) bool {
 	s := v.Style
 	if s == nil { return true }
-	if !(s.MapOverviewPlayer || s.MapOverviewWaypoint || s.MapOverviewSize != 0 || s.MapOverviewColor != "" || s.MapOverviewWaypointColor != "") { return true }
-	if p != 41 || (s.MapOverviewSize != 0 && (s.MapOverviewSize < 1 || s.MapOverviewSize > 8)) || !optionalColor(s.MapOverviewColor) || !optionalColor(s.MapOverviewWaypointColor) { return false }
-	if !s.MapOverviewPlayer && !s.MapOverviewWaypoint { return true }
+	if !(s.MapOverviewPlayer || s.MapOverviewWaypoint || s.MapOverviewBlips || s.MapOverviewCentered || s.MapOverviewSize != 0 || s.MapOverviewColor != "" || s.MapOverviewWaypointColor != "" || s.MapOverviewBlipColor != "" || s.MapOverviewBlipSize != 0 || len(s.MapOverviewSpriteIDs) != 0) { return true }
+	if p != 41 || (s.MapOverviewSize != 0 && (s.MapOverviewSize < 1 || s.MapOverviewSize > 8)) || !optionalColor(s.MapOverviewColor) || !optionalColor(s.MapOverviewWaypointColor) || !optionalColor(s.MapOverviewBlipColor) || (s.MapOverviewBlipSize != 0 && (s.MapOverviewBlipSize < 1 || s.MapOverviewBlipSize > 8)) || !validOverviewSpriteIDs(s.MapOverviewSpriteIDs) { return false }
+	if !s.MapOverviewPlayer && !s.MapOverviewWaypoint && !s.MapOverviewBlips { return true }
 	a, ok := v.Entries["2"]
 	if !ok || a.Style == nil || a.Style.ButtonHeight == 0 || a.Style.LabelImage == "" { return false }
 	ext, b, err := assetData(a.Style.LabelImage, imageTypes)
@@ -442,7 +451,9 @@ func pageHTML(p Page, v VisualPage, dir string) (string, error) {
 		}
 		if a.Style != nil && a.Style.LabelImage != "" {
 			label = `<span class="label-source" style="visibility:hidden">` + label + `</span><span class="label-image" aria-hidden="true"></span>`
-			fmt.Fprintf(&css, "#slot-%d .label-image{position:absolute;inset:8%% 3%%;background-size:contain;background-repeat:no-repeat;background-position:left center;pointer-events:none}\n", e.Slot)
+			pos := "left"
+			if p.ID == 41 && e.Slot == 2 && v.Style != nil && v.Style.MapOverviewCentered { pos = "center" }
+			fmt.Fprintf(&css, "#slot-%d .label-image{position:absolute;inset:8%% 3%%;background-size:contain;background-repeat:no-repeat;background-position:%s center;pointer-events:none}\n", e.Slot,pos)
 		}
 		fmt.Fprintf(&items, `<button id="slot-%d" class="entry" data-page="%d" data-slot="%d" data-action-id="%d" data-gxt-key="%s" data-target-page="%d" data-entry-type="%d" data-x="%d" data-y="%d" data-align="%d" disabled>%s</button>`, e.Slot, p.ID, e.Slot, e.Action, esc(e.Key), e.Target, e.Type, e.X, e.Y, e.Align, label)
 	}
