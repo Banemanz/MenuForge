@@ -87,7 +87,7 @@ struct CursorGuard{bool owns=false;void* m;explicit CursorGuard(void* self):m(se
 bool loadText(u32 p){if(!textEnabled||p>=44)return false;if(textPage==p)return textPixels!=nullptr;clearText();textPage=p;wchar_t fn[260];u32 n=0;u8* meta=nullptr;if(path(fn,L"text.hat",p))meta=readfile(fn,16384,n);bool ok=meta&&readTextAtlas(meta,n,p,textAtlasData);freebuf(meta);if(!ok)return false;if(path(fn,L"text.txd",p))textPixels=readfile(fn,67109000,n);ok=textPixels&&atlasSurface(textAtlasData,textPixels,n,textSurface);if(!ok){freebuf(textPixels);textPixels=nullptr;detail("Hudimizer: invalid text atlas ","page",p);}return ok;}
 bool init(){wchar_t fn[260];u32 n;if(!path(fn,L"menu_table.bin"))return false;u8* data=readfile(fn,sizeof(kNativeTable),n);bool ok=data&&n==sizeof(kNativeTable)&&equalbytes(data,kNativeTable,n);if(!ok)detail("Hudimizer: workspace ","menu_table.bin size",n);freebuf(data);return ok;}
 bool workspaceOK(){if(!initialized){initialized=true;if(!init()){disabled=true;invalidate();debug("Hudimizer: workspace native table mismatch; use a complete exported hudimizer folder; vanilla retained\n");}}return !disabled;}
-void loadStyle(u32 p){if(p>=44||stylesRead[p])return;stylesRead[p]=true;wchar_t fn[260];u32 n=0;if(path(fn,L"style.hst",p)){u8* b=readfile(fn,112,n);if(b&&!readStyle(b,n,p,styles[p]))detail("Hudimizer: invalid style record ","page",p);freebuf(b);}if(path(fn,L"labels.hlt",p)){u8* b=readfile(fn,12+13*104,n);if(b&&!readLabels(b,n,p,labels[p]))detail("Hudimizer: invalid label record ","page",p);freebuf(b);}if(path(fn,L"widgets.hwr",p)){u8* b=readfile(fn,16+15*32,n);if(b&&!readWidgetLayout(b,n,p,widgetLayouts[p]))detail("Hudimizer: invalid widget layout ","page",p);freebuf(b);}}
+void loadStyle(u32 p){if(p>=44||stylesRead[p])return;stylesRead[p]=true;wchar_t fn[260];u32 n=0;if(path(fn,L"style.hst",p)){u8* b=readfile(fn,128,n);if(b&&!readStyle(b,n,p,styles[p]))detail("Hudimizer: invalid style record ","page",p);freebuf(b);}if(path(fn,L"labels.hlt",p)){u8* b=readfile(fn,12+13*104,n);if(b&&!readLabels(b,n,p,labels[p]))detail("Hudimizer: invalid label record ","page",p);freebuf(b);}if(path(fn,L"widgets.hwr",p)){u8* b=readfile(fn,16+15*32,n);if(b&&!readWidgetLayout(b,n,p,widgetLayouts[p]))detail("Hudimizer: invalid widget layout ","page",p);freebuf(b);}}
 void loadScene(u32 p,u32 layer,const u8* meta,u32 ms){
  if((layer!=0&&layer!=2)||p==7||p==33)return;
  wchar_t fn[260];u32 n=0;
@@ -220,6 +220,28 @@ void __fastcall mapRadarIconHook(void* sprite,void*,const LiveRect* r,const u32*
  u32 color=tintRGBA(*c,mapAppearance->mapIconTint);
  native(sprite,&rect,&color);
 }
+// These hooks affect only the native menu-map capture, never the gameplay radar.
+void __cdecl mapTerrainVerticesHook(const LiveRect* r,const u32* a,const u32* b,const u32* c,const u32* d){
+ auto native=(void(__cdecl*)(const LiveRect*,const u32*,const u32*,const u32*,const u32*))0x727420;
+ if(!mapAppearance||mapAppearance->terrainTint==0xffffff||!a||!b||!c||!d){native(r,a,b,c,d);return;}
+ u32 ca=tintRGBA(*a,mapAppearance->terrainTint),cb=tintRGBA(*b,mapAppearance->terrainTint),cc=tintRGBA(*c,mapAppearance->terrainTint),cd=tintRGBA(*d,mapAppearance->terrainTint);
+ native(r,&ca,&cb,&cc,&cd);
+}
+void __fastcall mapTerrainSpriteHook(void* sprite,void*,const LiveRect* r,const u32* c){
+ auto native=(void(__thiscall*)(void*,const LiveRect*,const u32*))0x728350;
+ if(!mapAppearance||mapAppearance->terrainTint==0xffffff||!c){native(sprite,r,c);return;}
+ u32 color=tintRGBA(*c,mapAppearance->terrainTint);native(sprite,r,&color);
+}
+void __cdecl mapWaterRectHook(const LiveRect* r,const u32* c){
+ auto native=(void(__cdecl*)(const LiveRect*,const u32*))0x727B60;
+ if(!mapAppearance||!(mapAppearance->terrainFlags&0x100)||!c){native(r,c);return;}
+ u32 color=mapWaterRGBA(*c,*mapAppearance);native(r,&color);
+}
+void __cdecl mapUnrevealedRectHook(const LiveRect* r,const u32* c){
+ auto native=(void(__cdecl*)(const LiveRect*,const u32*))0x727B60;
+ if(!mapAppearance||!(mapAppearance->terrainFlags&0x600)||!c){native(r,c);return;}
+ u32 color=mapUnrevealedRGBA(*c,*mapAppearance);native(r,&color);
+}
 void __fastcall mapLegendWindowHook(void* m,void*,const LiveRect* r,char* title,u32 fade,u32 color,u32 mode,u32 drawBox){
  using Native=void(__thiscall*)(void*,const LiveRect*,char*,u32,u32,u32,u32);
  auto native=(Native)0x573EE0;
@@ -333,7 +355,12 @@ bool install(){if((u32)GetModuleHandleW(nullptr)!=0x400000||!readable(table,size
  {0x5759E4,{0xe8,0x67,0x0c,0x01,0x00},(u32)&mapGangsHook,0},
  {0x5860F7,{0xe8,0x54,0x22,0x1a,0x00},(u32)&mapRadarIconHook,0},
  {0x5760A1,{0xe8,0x3a,0xde,0xff,0xff},(u32)&mapLegendWindowHook,0},
- {0x5761EB,{0xe8,0xb0,0xc6,0x00,0x00},(u32)&mapLegendRowHook,0}};
+ {0x5761EB,{0xe8,0xb0,0xc6,0x00,0x00},(u32)&mapLegendRowHook,0},
+ {0x58662A,{0xe8,0xf1,0x0d,0x1a,0x00},(u32)&mapTerrainVerticesHook,0},
+ {0x5759C9,{0xe8,0x82,0x29,0x1b,0x00},(u32)&mapTerrainSpriteHook,0},
+ {0x57549D,{0xe8,0xbe,0x26,0x1b,0x00},(u32)&mapWaterRectHook,0},
+ {0x575917,{0xe8,0x44,0x22,0x1b,0x00},(u32)&mapWaterRectHook,0},
+ {0x575B0E,{0xe8,0x4d,0x20,0x1b,0x00},(u32)&mapUnrevealedRectHook,0}};
  u32 count=0;for(auto& q:mapSites)if(readable(q.site,5)&&equalbytes((void*)q.site,q.before,5)&&VirtualProtect((void*)q.site,5,0x40,&q.prot)){u8 code[5]={0xe8};u32 rel=q.dest-q.site-5;copybytes(code+1,&rel,4);copybytes((void*)q.site,code,5);FlushInstructionCache(GetCurrentProcess(),(void*)q.site,5);DWORD tmp;VirtualProtect((void*)q.site,5,q.prot,&tmp);count++;if(q.site==0x5760A1)legendWindowInstalled=true;if(q.site==0x5761EB)legendRowsInstalled=true;}detail("Hudimizer: map appearance callsites ","installed",count);}
  if(textEnabled){Patch textSites[]={
  {0x57F877,{0xe8,0xe4,0x82,0x1a,0},(u32)&keyPanelRect,0},
@@ -350,4 +377,4 @@ bool install(){if((u32)GetModuleHandleW(nullptr)!=0x400000||!readable(table,size
  {0x57FD5F,{0xe8,0x9c,0xa9,0x19,0x00},(u32)&specialKeyHelpHook,0}};u32 count=0;for(auto& q:textSites)if(readable(q.site,5)&&equalbytes((void*)q.site,q.before,5)&&VirtualProtect((void*)q.site,5,0x40,&q.prot)){u8 code[5]={0xe8};u32 rel=q.dest-q.site-5;copybytes(code+1,&rel,4);copybytes((void*)q.site,code,5);FlushInstructionCache(GetCurrentProcess(),(void*)q.site,5);DWORD tmp;VirtualProtect((void*)q.site,5,q.prot,&tmp);count++;}detail("Hudimizer: special text callsites ","installed",count);}
  return true;}
 }
-extern "C" BOOL WIN DllMain(HINSTANCE h,DWORD reason,void*){if(reason==1){wchar_t module[260];DWORD n=GetModuleFileNameW(h,module,260);if(!n||n>=260)return 1;while(n&&module[n-1]!=L'\\')n--;if(!n)return 1;const wchar_t sub[]=L"hudimizer\\";if(n+sizeof(sub)/2>=260)return 1;copybytes(root,module,n*2);copybytes(root+n,sub,sizeof(sub));rootLen=n+sizeof(sub)/2-1;wchar_t ini[260];if(!path(ini,L"hudimizer.ini")||!path(logPath,L"Hudimizer.log"))return 1;toggleVK=GetPrivateProfileIntW(L"Hudimizer",L"ToggleVK",0,ini);if(toggleVK>255)toggleVK=0;cacheEnabled=GetPrivateProfileIntW(L"Hudimizer",L"TextureCache",1,ini)!=0;extendedMenus=GetPrivateProfileIntW(L"Hudimizer",L"FullStaticMenus",1,ini)!=0;backgroundEnabled=GetPrivateProfileIntW(L"Hudimizer",L"NativeContentBackgrounds",0,ini)!=0;liveEnabled=GetPrivateProfileIntW(L"Hudimizer",L"LiveNativeStyles",1,ini)!=0;rowEnabled=GetPrivateProfileIntW(L"Hudimizer",L"LiveRows",1,ini)!=0;textEnabled=GetPrivateProfileIntW(L"Hudimizer",L"LiveTextAtlas",1,ini)!=0;radioDirect=GetPrivateProfileIntW(L"Hudimizer",L"DirectRadioSelection",1,ini)!=0;hideOSCursor=GetPrivateProfileIntW(L"Hudimizer",L"HideWindowsCursor",1,ini)!=0;keepCursorShadow=GetPrivateProfileIntW(L"Hudimizer",L"NativeCursorShadow",0,ini)!=0;mapEnabled=GetPrivateProfileIntW(L"Hudimizer",L"ExperimentalMapWidget",1,ini)!=0;if(GetPrivateProfileIntW(L"Hudimizer",L"Enabled",0,ini))debug(install()?"Hudimizer: Hoodlum v0.23 hooks installed\n":"Hudimizer: hook signature or executable mapping mismatch; vanilla retained\n");}return 1;}
+extern "C" BOOL WIN DllMain(HINSTANCE h,DWORD reason,void*){if(reason==1){wchar_t module[260];DWORD n=GetModuleFileNameW(h,module,260);if(!n||n>=260)return 1;while(n&&module[n-1]!=L'\\')n--;if(!n)return 1;const wchar_t sub[]=L"hudimizer\\";if(n+sizeof(sub)/2>=260)return 1;copybytes(root,module,n*2);copybytes(root+n,sub,sizeof(sub));rootLen=n+sizeof(sub)/2-1;wchar_t ini[260];if(!path(ini,L"hudimizer.ini")||!path(logPath,L"Hudimizer.log"))return 1;toggleVK=GetPrivateProfileIntW(L"Hudimizer",L"ToggleVK",0,ini);if(toggleVK>255)toggleVK=0;cacheEnabled=GetPrivateProfileIntW(L"Hudimizer",L"TextureCache",1,ini)!=0;extendedMenus=GetPrivateProfileIntW(L"Hudimizer",L"FullStaticMenus",1,ini)!=0;backgroundEnabled=GetPrivateProfileIntW(L"Hudimizer",L"NativeContentBackgrounds",0,ini)!=0;liveEnabled=GetPrivateProfileIntW(L"Hudimizer",L"LiveNativeStyles",1,ini)!=0;rowEnabled=GetPrivateProfileIntW(L"Hudimizer",L"LiveRows",1,ini)!=0;textEnabled=GetPrivateProfileIntW(L"Hudimizer",L"LiveTextAtlas",1,ini)!=0;radioDirect=GetPrivateProfileIntW(L"Hudimizer",L"DirectRadioSelection",1,ini)!=0;hideOSCursor=GetPrivateProfileIntW(L"Hudimizer",L"HideWindowsCursor",1,ini)!=0;keepCursorShadow=GetPrivateProfileIntW(L"Hudimizer",L"NativeCursorShadow",0,ini)!=0;mapEnabled=GetPrivateProfileIntW(L"Hudimizer",L"ExperimentalMapWidget",1,ini)!=0;if(GetPrivateProfileIntW(L"Hudimizer",L"Enabled",0,ini))debug(install()?"Hudimizer: Hoodlum map terrain hooks installed\n":"Hudimizer: hook signature or executable mapping mismatch; vanilla retained\n");}return 1;}

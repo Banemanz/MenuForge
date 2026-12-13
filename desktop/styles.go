@@ -37,6 +37,10 @@ type EntryStyle struct {
 	ValueItalic    bool    `json:"value_italic,omitempty"`
 }
 type PageStyle struct {
+	MapTerrainTint string `json:"map_terrain_tint,omitempty"`
+	MapWaterColor string `json:"map_water_color,omitempty"`
+	MapUnrevealedColor string `json:"map_unrevealed_color,omitempty"`
+	MapUnrevealedOpacity *int `json:"map_unrevealed_opacity,omitempty"`
 	MapOverviewWaypoint bool `json:"map_overview_waypoint,omitempty"`
 	MapOverviewWaypointColor string `json:"map_overview_waypoint_color,omitempty"`
 	MapLegendX *float64 `json:"map_legend_x,omitempty"`
@@ -208,6 +212,10 @@ func (s *EntryStyle) valid() bool {
 func (s *PageStyle) valid(fontData FontSources) bool {
 	return s == nil || (optionalColor(s.Hover) && optionalColor(s.Pressed) && s.FocusTint >= 0 && s.FocusTint <= 60 && s.RevealMS >= 0 && s.RevealMS <= 1000 && oneOf(s.Marker, "", "underline", "rail", "corners", "none", "top") && validImageAsset(s.TitleImage) && validImageAsset(s.HelperImage) && len([]rune(s.HelperText)) <= 512 && (s.TitleImageW == 0 || num(s.TitleImageW, 1, 100)) && (s.TitleImageH == 0 || num(s.TitleImageH, 1, 100)) && validLiveFont(s.PanelFont, fontData) && validLiveFont(s.HelperFont, fontData) && optionalColor(s.PanelColor) && optionalColor(s.HelperColor) && (s.PanelSize == 0 || num(s.PanelSize, .5, 12)) && (s.HelperSize == 0 || num(s.HelperSize, .5, 12)) && weight(s.PanelWeight) && weight(s.HelperWeight) && optionalColor(s.PanelFill) && optionalColor(s.Gradient) && optionalColor(s.Selection) && optionalColor(s.NativeTint) && optionalColor(s.SliderFill) && optionalColor(s.SliderEmpty) && (s.SliderHeight == 0 || (s.SliderHeight >= 30 && s.SliderHeight <= 100)) && s.Angle >= 0 && s.Angle <= 360 && oneOf(s.ImageFit, "", "cover", "contain", "stretch") && optNum(s.ImageX, 0, 100) && optNum(s.ImageY, 0, 100) && optNum(s.TitleX, 0, 95) && optNum(s.TitleY, 0, 95) && (s.TitleSize == 0 || num(s.TitleSize, .5, 12)) && (s.TitleFont == "" || fonts[s.TitleFont] != "") && validLiveFont(s.TitleFont, fontData) && weight(s.TitleWeight) && oneOf(s.FadeCurve, "", "smooth", "in", "out") && s.FadeMS >= 0 && s.FadeMS <= 1000 && s.NativeFont >= 0 && s.NativeFont <= 4 && (s.NativeScale == 0 || (s.NativeScale >= 75 && s.NativeScale <= 125)))
 }
+func (s *PageStyle) hasMapTerrain() bool {
+	return s != nil && (s.MapTerrainTint != "" || s.MapWaterColor != "" || s.MapUnrevealedColor != "" || s.MapUnrevealedOpacity != nil)
+}
+
 func (s *PageStyle) hasMapLegend() bool {
 	return s != nil && (s.MapLegendX != nil || s.MapLegendY != nil || s.MapLegendFill != "" || s.MapLegendOpacity != nil)
 }
@@ -216,10 +224,10 @@ func (s *PageStyle) mapAppearance(p int) bool {
 	if s == nil {
 		return true
 	}
-	if !(s.MapHideLegend || s.MapHideBlips || s.MapHideGangs || s.MapIconScale != 0 || s.MapIconTint != "" || s.MapBackground != "" || s.hasMapLegend()) {
+	if !(s.MapHideLegend || s.MapHideBlips || s.MapHideGangs || s.MapIconScale != 0 || s.MapIconTint != "" || s.MapBackground != "" || s.hasMapLegend() || s.hasMapTerrain()) {
 		return true
 	}
-	return p == 5 && (s.MapIconScale == 0 || (s.MapIconScale >= 50 && s.MapIconScale <= 200)) && optionalColor(s.MapIconTint) && optionalColor(s.MapBackground) && optNum(s.MapLegendX, 0, 100) && optNum(s.MapLegendY, 0, 100) && optionalColor(s.MapLegendFill) && (s.MapLegendOpacity == nil || (*s.MapLegendOpacity >= 0 && *s.MapLegendOpacity <= 100))
+	return p == 5 && (s.MapIconScale == 0 || (s.MapIconScale >= 50 && s.MapIconScale <= 200)) && optionalColor(s.MapIconTint) && optionalColor(s.MapBackground) && optNum(s.MapLegendX, 0, 100) && optNum(s.MapLegendY, 0, 100) && optionalColor(s.MapLegendFill) && optionalColor(s.MapTerrainTint) && optionalColor(s.MapWaterColor) && optionalColor(s.MapUnrevealedColor) && (s.MapUnrevealedOpacity == nil || (*s.MapUnrevealedOpacity >= 0 && *s.MapUnrevealedOpacity <= 100)) && (s.MapLegendOpacity == nil || (*s.MapLegendOpacity >= 0 && *s.MapLegendOpacity <= 100))
 }
 
 func (m *MapWidget) valid(p int) bool {
@@ -370,7 +378,7 @@ func styleRecord(p int, v VisualPage) []byte {
 			put(32+i*4, uint32(math.Round(f*100)))
 		}
 	}
-	if p == 5 && v.Map != nil && v.Map.Enabled && s != nil && (s.MapHideLegend || s.MapHideBlips || s.MapHideGangs || s.MapIconScale != 0 || s.MapIconTint != "" || s.MapBackground != "" || s.hasMapLegend()) {
+	if p == 5 && v.Map != nil && v.Map.Enabled && s != nil && (s.MapHideLegend || s.MapHideBlips || s.MapHideGangs || s.MapIconScale != 0 || s.MapIconTint != "" || s.MapBackground != "" || s.hasMapLegend() || s.hasMapTerrain()) {
 		b = append(b, make([]byte, 96-len(b))...)
 		var flags uint32
 		if s.MapHideLegend { flags |= 1 }
@@ -382,7 +390,7 @@ func styleRecord(p int, v VisualPage) []byte {
 		put(84, uint32(scale))
 		put(88, rgb(s.MapIconTint, 0xffffff))
 		if s.MapBackground != "" { put(92, 0xff000000|rgb(s.MapBackground, 0)) }
-		if s.hasMapLegend() {
+		if s.hasMapLegend() || s.hasMapTerrain() {
 			b = append(b, make([]byte, 16)...)
 			put(96, 0xffffffff)
 			put(100, 0xffffffff)
@@ -392,6 +400,15 @@ func styleRecord(p int, v VisualPage) []byte {
 			if s.MapLegendFill != "" { flags |= 0x100; put(104, rgb(s.MapLegendFill,0)) }
 			if s.MapLegendOpacity != nil { flags |= 0x200 | uint32(math.Round(float64(*s.MapLegendOpacity)*255/100)) }
 			put(108, flags)
+		}
+		if s.hasMapTerrain() {
+			b = append(b, make([]byte, 16)...)
+			put(112, rgb(s.MapTerrainTint, 0xffffff))
+			var flags uint32
+			if s.MapWaterColor != "" { flags |= 0x100; put(116, rgb(s.MapWaterColor, 0)) }
+			if s.MapUnrevealedColor != "" { flags |= 0x200; put(120, rgb(s.MapUnrevealedColor, 0)) }
+			if s.MapUnrevealedOpacity != nil { flags |= 0x400 | uint32(math.Round(float64(*s.MapUnrevealedOpacity)*255/100)) }
+			put(124, flags)
 		}
 	}
 	if p == 41 && s != nil && (s.MapOverviewPlayer || s.MapOverviewWaypoint) {
