@@ -28,3 +28,5 @@ Live pause overview player marker: signature-gated native position, native proje
 Legend component: independently configurable native legend anchor and panel RGB/opacity, paired guarded callsites, validation and editor controls.
 
 Pause overview: native CODEWAY marker read-only trace decode, independently toggled player/waypoint with editable colors.
+
+Build scripts now generate matching ASI/editor targets; map component regression included in native suite.

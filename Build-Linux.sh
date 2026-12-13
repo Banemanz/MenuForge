@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 CXX=${CXX:-clang++}; CL=${CL:-clang-cl}; LINK=${LINK:-lld-link}
 b=build/freestanding; mkdir -p "$b" dist validation
-for t in "$CXX" "$CL" "$LINK" python3 objdump; do command -v "$t" >/dev/null; done
+for t in "$CXX" "$CL" "$LINK" python3 objdump go; do command -v "$t" >/dev/null; done
 if [[ ! -f hudimizer/menu_table.bin ]]; then
  command -v go >/dev/null
  tmp=$(mktemp -d)
@@ -11,7 +11,7 @@ if [[ ! -f hudimizer/menu_table.bin ]]; then
  mv "$tmp/hudimizer" ./hudimizer
  rmdir "$tmp"
 fi
-for test in core d3d live rows widgets dynamic text key_rows; do
+for test in core d3d live rows widgets dynamic text key_rows map_components; do
  "$CXX" -std=c++17 -O1 -g -fsanitize=address,undefined "runtime/freestanding/test_$test.cpp" -o "$b/test_$test"
  "$b/test_$test" hudimizer
 done
@@ -33,4 +33,10 @@ assert expected==actual,(expected,actual)
 print('PE32 x86 DLL; all declared imports verified; no external CRT')
 PY
 cp "$b/Hudimizer.asi" dist/Hudimizer.asi
-sha256sum dist/Hudimizer.asi
+# Build both editor targets from the same checked-out sources, with no network dependencies.
+(cd desktop
+ go test -count=1 ./...
+ GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags='-s -w -H windowsgui' -o ../dist/HudimizerEditor.exe .
+ GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o ../dist/HudimizerEditor-linux .
+)
+sha256sum dist/Hudimizer.asi dist/HudimizerEditor.exe dist/HudimizerEditor-linux
