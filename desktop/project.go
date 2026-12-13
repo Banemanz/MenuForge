@@ -51,6 +51,7 @@ type VisualEntry struct {
 	Style   *EntryStyle `json:"style,omitempty"`
 }
 type VisualPage struct {
+	Layers       []Layer `json:"layers,omitempty"`
 	stock        StockFaces
 	Background   string                 `json:"background"`
 	Image        string                 `json:"image"`
@@ -70,6 +71,7 @@ type VisualPage struct {
 	BriefBlocks  []BriefBlock           `json:"brief_blocks,omitempty"`
 }
 type Theme struct {
+	Shared     []Layer               `json:"shared_layers,omitempty"`
 	StockFonts StockFaces            `json:"stock_fonts,omitempty"`
 	Cursor     *CursorStyle          `json:"cursor,omitempty"`
 	Schema     int                   `json:"schema"`
@@ -222,6 +224,10 @@ var fontTypes = map[string]string{"font/ttf": "ttf", "font/otf": "otf", "font/wo
 
 func num(v, lo, hi float64) bool { return v >= lo && v <= hi }
 func (t Theme) validate() error {
+	if !(VisualPage{Layers: t.Shared}).validLayers() {
+		return errors.New("invalid shared layer or page-specific font")
+	}
+
 	if len(t.StockFonts) > 4 {
 		return errors.New("too many stock font faces")
 	}
@@ -242,7 +248,7 @@ func (t Theme) validate() error {
 	for _, p := range native.Pages {
 		v, ok := t.Pages[strconv.Itoa(p.ID)]
 		v.stock = t.StockFonts
-		if !ok || !colorRE.MatchString(v.Background) || !colorRE.MatchString(v.TitleColor) || len([]rune(v.Title)) > 512 || !v.validFontFiles() || !v.Style.valid(v.fontSources()) || !v.Map.valid(p.ID) || !radioValid(v.Radio, p.ID) || !radioIconsValid(v.RadioIcons, p.ID) || !contentValid(v.Content, p.ID) || !helperValid(v.Helper, p.ID) || !briefValid(v.BriefBlocks, p.ID, v.fontSources()) || !rolesValid(v.ContentRoles, p.ID, v.fontSources()) || !keyRowsValid(v.KeyRows, p.ID, v.fontSources()) {
+		if !ok || !v.validLayers() || !colorRE.MatchString(v.Background) || !colorRE.MatchString(v.TitleColor) || len([]rune(v.Title)) > 512 || !v.validFontFiles() || !v.Style.valid(v.fontSources()) || !v.Map.valid(p.ID) || !radioValid(v.Radio, p.ID) || !radioIconsValid(v.RadioIcons, p.ID) || !contentValid(v.Content, p.ID) || !helperValid(v.Helper, p.ID) || !briefValid(v.BriefBlocks, p.ID, v.fontSources()) || !rolesValid(v.ContentRoles, p.ID, v.fontSources()) || !keyRowsValid(v.KeyRows, p.ID, v.fontSources()) {
 			return fmt.Errorf("invalid page %d", p.ID)
 		}
 		if _, _, e := assetData(v.Image, imageTypes); e != nil {
@@ -359,7 +365,7 @@ func pageHTML(p Page, v VisualPage, dir string) (string, error) {
 		}
 		width := 16
 		for _, ch := range text {
-			width += int((f.Advances[ch-32] + 32) / 64)
+			width += int((f.Advances[stockIndex(ch)] + 32) / 64)
 		}
 		fmt.Fprintf(&css, "%s{display:inline-block;vertical-align:middle;width:%gem;max-width:100%%;height:1.2em;background-size:100%% 100%%;background-repeat:no-repeat;color:transparent!important;overflow:hidden;white-space:nowrap}\n", selector, float64(width)/64*1.2)
 		return `<span class="stock-label ` + name + `" aria-label="` + esc(text) + `">` + esc(text) + `</span>`, nil
@@ -418,7 +424,7 @@ func pageHTML(p Page, v VisualPage, dir string) (string, error) {
 		}
 		fmt.Fprintf(&items, `<button id="slot-%d" class="entry" data-page="%d" data-slot="%d" data-action-id="%d" data-gxt-key="%s" data-target-page="%d" data-entry-type="%d" data-x="%d" data-y="%d" data-align="%d" disabled>%s</button>`, e.Slot, p.ID, e.Slot, e.Action, esc(e.Key), e.Target, e.Type, e.X, e.Y, e.Align, label)
 	}
-	content := `<main class="stage"><h1 class="` + titleClass + `">` + titleText + `</h1>` + items.String() + `</main>`
+	content := `<main class="stage">` + layerMarkup(v.Layers) + `<h1 class="` + titleClass + `">` + titleText + `</h1>` + items.String() + `</main>`
 	head := `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`
 	end := `</head><body>` + content + `</body></html>`
 	if e := write(filepath.Join(dir, "style.css"), []byte(commonCSS+"\n"+css.String())); e != nil {

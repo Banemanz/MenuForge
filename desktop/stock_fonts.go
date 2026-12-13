@@ -317,6 +317,22 @@ func (f StockFace) decode() (image.Image, error) {
 func (t Theme) page(id int) VisualPage {
 	v := t.Pages[strconv.Itoa(id)]
 	v.stock = t.StockFonts
+	if len(t.Shared) > 0 {
+		var layers []Layer
+		for _, l := range t.Shared {
+			include := len(l.Pages) == 0
+			for _, p := range l.Pages {
+				if p == id {
+					include = true
+					break
+				}
+			}
+			if include {
+				layers = append(layers, l)
+			}
+		}
+		v.Layers = append(layers, v.Layers...)
+	}
 	return v
 }
 

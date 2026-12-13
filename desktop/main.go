@@ -454,7 +454,7 @@ func serve(browser string, listener net.Listener, token string, stop chan struct
 			name = "index.html"
 		}
 		switch name {
-		case "index.html", "editor.js", "data.js", "desktop.js", "studio.js":
+		case "index.html", "editor.js", "data.js", "desktop.js", "studio.js", "layers.js":
 		default:
 			http.NotFound(w, r)
 			return

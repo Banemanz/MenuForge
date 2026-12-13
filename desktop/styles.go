@@ -36,6 +36,7 @@ type EntryStyle struct {
 	ValueItalic    bool    `json:"value_italic,omitempty"`
 }
 type PageStyle struct {
+	Marker      string   `json:"marker,omitempty"`
 	Gradient    string   `json:"gradient,omitempty"`
 	Angle       int      `json:"angle,omitempty"`
 	ImageFit    string   `json:"image_fit,omitempty"`
@@ -185,7 +186,7 @@ func (s *EntryStyle) valid() bool {
 	return s == nil || (validImageAsset(s.LabelImage) && validImageAsset(s.ValueImage) && len([]rune(s.ValueText)) <= 512 && optionalColor(s.ValueColor) && (s.ValueSize == 0 || num(s.ValueSize, .5, 20)) && weight(s.ValueWeight) && optionalColor(s.Gradient) && optionalColor(s.Border) && optionalColor(s.NativeColor) && s.NativeFont >= 0 && s.NativeFont <= 4 && (s.NativeScale == 0 || (s.NativeScale >= 50 && s.NativeScale <= 150)) && s.Angle >= 0 && s.Angle <= 360 && weight(s.Weight) && oneOf(s.Align, "", "left", "center", "right") && num(s.Radius, 0, 5) && num(s.Tracking, -.25, 1) && num(s.BorderWidth, 0, 1))
 }
 func (s *PageStyle) valid(fontData FontSources) bool {
-	return s == nil || (validImageAsset(s.TitleImage) && validImageAsset(s.HelperImage) && len([]rune(s.HelperText)) <= 512 && (s.TitleImageW == 0 || num(s.TitleImageW, 1, 100)) && (s.TitleImageH == 0 || num(s.TitleImageH, 1, 100)) && validLiveFont(s.PanelFont, fontData) && validLiveFont(s.HelperFont, fontData) && optionalColor(s.PanelColor) && optionalColor(s.HelperColor) && (s.PanelSize == 0 || num(s.PanelSize, .5, 12)) && (s.HelperSize == 0 || num(s.HelperSize, .5, 12)) && weight(s.PanelWeight) && weight(s.HelperWeight) && optionalColor(s.PanelFill) && optionalColor(s.Gradient) && optionalColor(s.Selection) && optionalColor(s.NativeTint) && optionalColor(s.SliderFill) && optionalColor(s.SliderEmpty) && (s.SliderHeight == 0 || (s.SliderHeight >= 30 && s.SliderHeight <= 100)) && s.Angle >= 0 && s.Angle <= 360 && oneOf(s.ImageFit, "", "cover", "contain", "stretch") && optNum(s.ImageX, 0, 100) && optNum(s.ImageY, 0, 100) && optNum(s.TitleX, 0, 95) && optNum(s.TitleY, 0, 95) && (s.TitleSize == 0 || num(s.TitleSize, .5, 12)) && (s.TitleFont == "" || fonts[s.TitleFont] != "") && validLiveFont(s.TitleFont, fontData) && weight(s.TitleWeight) && oneOf(s.FadeCurve, "", "smooth", "in", "out") && s.FadeMS >= 0 && s.FadeMS <= 1000 && s.NativeFont >= 0 && s.NativeFont <= 4 && (s.NativeScale == 0 || (s.NativeScale >= 75 && s.NativeScale <= 125)))
+	return s == nil || (oneOf(s.Marker, "", "underline", "rail", "corners", "none", "top") && validImageAsset(s.TitleImage) && validImageAsset(s.HelperImage) && len([]rune(s.HelperText)) <= 512 && (s.TitleImageW == 0 || num(s.TitleImageW, 1, 100)) && (s.TitleImageH == 0 || num(s.TitleImageH, 1, 100)) && validLiveFont(s.PanelFont, fontData) && validLiveFont(s.HelperFont, fontData) && optionalColor(s.PanelColor) && optionalColor(s.HelperColor) && (s.PanelSize == 0 || num(s.PanelSize, .5, 12)) && (s.HelperSize == 0 || num(s.HelperSize, .5, 12)) && weight(s.PanelWeight) && weight(s.HelperWeight) && optionalColor(s.PanelFill) && optionalColor(s.Gradient) && optionalColor(s.Selection) && optionalColor(s.NativeTint) && optionalColor(s.SliderFill) && optionalColor(s.SliderEmpty) && (s.SliderHeight == 0 || (s.SliderHeight >= 30 && s.SliderHeight <= 100)) && s.Angle >= 0 && s.Angle <= 360 && oneOf(s.ImageFit, "", "cover", "contain", "stretch") && optNum(s.ImageX, 0, 100) && optNum(s.ImageY, 0, 100) && optNum(s.TitleX, 0, 95) && optNum(s.TitleY, 0, 95) && (s.TitleSize == 0 || num(s.TitleSize, .5, 12)) && (s.TitleFont == "" || fonts[s.TitleFont] != "") && validLiveFont(s.TitleFont, fontData) && weight(s.TitleWeight) && oneOf(s.FadeCurve, "", "smooth", "in", "out") && s.FadeMS >= 0 && s.FadeMS <= 1000 && s.NativeFont >= 0 && s.NativeFont <= 4 && (s.NativeScale == 0 || (s.NativeScale >= 75 && s.NativeScale <= 125)))
 }
 func (m *MapWidget) valid(p int) bool {
 	return m == nil || (p == 5 && num(m.X, 0, 80) && num(m.Y, 0, 80) && num(m.W, 20, 100) && num(m.H, 20, 100) && m.X+m.W <= 100.00001 && m.Y+m.H <= 100.00001)
@@ -296,7 +297,7 @@ func styleRecord(p int, v VisualPage) []byte {
 	put(56, 100)
 	if s != nil {
 		put(8, 0xff000000|rgb(s.Selection, 0xffcc66))
-		put(12, uint32(s.FadeMS)|map[string]uint32{"smooth": 1, "in": 2, "out": 3}[s.FadeCurve]<<16)
+		put(12, uint32(s.FadeMS)|map[string]uint32{"smooth": 1, "in": 2, "out": 3}[s.FadeCurve]<<16|map[string]uint32{"underline": 1, "rail": 2, "corners": 3, "none": 4, "top": 5}[s.Marker]<<18)
 		if s.BakedTitle || s.TitleImage != "" {
 			put(60, 1)
 		}

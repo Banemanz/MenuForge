@@ -1,3 +1,7 @@
+# Hudimizer v0.21
+
+[Layer editor and pause layouts](UPDATE_v21.md) • [Technical handoff](new%20chat/V21_HANDOFF.md)
+
 # Hudimizer v0.20
 
 See [v20 changes](UPDATE_v20.md) for control row ordering, binding offsets, extended GXT import, stock anchors and fade curves. Windows cursor suppression is user-confirmed.

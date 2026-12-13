@@ -2,12 +2,13 @@
 // HST1/HLT1: explicit, bounded presentation-only workspace data. Old workspaces
 // with no records use defaults. Native action identity is never writable here.
 struct LiveStyle {
- u32 selection=0xffffcc66,fade=0,font=0,scale=100,tint=0xffffff,map=0,x=0,y=0,w=0,h=0,fill=0,empty=0,sliderHeight=100,bakedTitle=0;
+ u32 selection=0xffffcc66,fade=0,font=0,scale=100,tint=0xffffff,map=0,x=0,y=0,w=0,h=0,fill=0,empty=0,sliderHeight=100,bakedTitle=0,marker=0;
 };
 inline bool readStyle(const u8* b,u32 n,u32 p,LiveStyle& out){
  if(!b||n!=64||p>=44||rd(b)!=0x31545348||rd(b+4)!=p||rd(b+60)>1)return false;
  LiveStyle s{rd(b+8),rd(b+12),rd(b+16),rd(b+20),rd(b+24),rd(b+28),rd(b+32),rd(b+36),rd(b+40),rd(b+44),rd(b+48),rd(b+52),rd(b+56),rd(b+60)};
- if((s.selection>>24)!=255||(s.fade&65535)>1000||(s.fade>>16)>3||s.font>4||s.scale<75||s.scale>125||s.tint>0xffffff||s.map>1||s.sliderHeight<30||s.sliderHeight>100||(s.fill&&(s.fill>>24)!=255)||(s.empty&&(s.empty>>24)!=255))return false;
+ s.marker=s.fade>>18;s.fade&=0x3ffff;
+ if(s.marker>5||(s.selection>>24)!=255||(s.fade&65535)>1000||(s.fade>>16)>3||s.font>4||s.scale<75||s.scale>125||s.tint>0xffffff||s.map>1||s.sliderHeight<30||s.sliderHeight>100||(s.fill&&(s.fill>>24)!=255)||(s.empty&&(s.empty>>24)!=255))return false;
  if(s.map){if(p!=5||s.x>8000||s.y>8000||s.w<2000||s.h<2000||s.w>10000||s.h>10000||s.x+s.w>10000||s.y+s.h>10000)return false;}
  else if(s.x||s.y||s.w||s.h)return false;
  out=s;return true;

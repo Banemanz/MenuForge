@@ -1,3 +1,6 @@
+# CURRENT v0.21
+Read UPDATE_v21.md and new chat/V21_HANDOFF.md. Cursor confirmed. Preserve native identity. GitHub source only, no Actions.
+
 # CURRENT v0.20
 Read UPDATE_v20.md and new chat/V20_HANDOFF.md first. Earlier sections are historical. Windows cursor suppression confirmed working by user. Map icon and legend work deferred. Keep GitHub source only. No Actions.
 

@@ -62,7 +62,7 @@ struct TextureCache {
 };
 // Normalized destination and source bands for a captured controls panel.
 struct PanelBand {float top,bottom,srcTop,srcBottom;};
-inline bool draw(Com* d,Com* gpu,View v,const Surface& s,int selected,int mx,int my,DrawStatus* status=nullptr,u32 selection=0xffffcc66,u32 alpha=255,const u8* bars=nullptr,const u8* segments=nullptr,u32 fill=0,u32 empty=0,const PanelBand* bands=nullptr,u32 count=0){
+inline bool draw(Com* d,Com* gpu,View v,const Surface& s,int selected,int mx,int my,DrawStatus* status=nullptr,u32 selection=0xffffcc66,u32 alpha=255,const u8* bars=nullptr,const u8* segments=nullptr,u32 fill=0,u32 empty=0,const PanelBand* bands=nullptr,u32 count=0,u32 marker=0){
  auto failure=[&](const char* name,HRESULT h){if(status)status->fail(name,h);};
  Com* state=nullptr;HRESULT hr=call(d,59,1u,&state);if(failed(hr)||!state){failure("CreateStateBlock",failed(hr)?hr:-1);return false;}
  hr=call(state,4);if(failed(hr)){failure("StateBlock Capture",hr);release(state);return false;}
@@ -88,7 +88,23 @@ inline bool draw(Com* d,Com* gpu,View v,const Surface& s,int selected,int mx,int
  struct CV{float x,y,z,rhw;DWORD color;};
  auto line=[&](float x,float y,float x2,float y2,DWORD c){CV a[]={{x-.5f,y-.5f,0,1,c},{x2-.5f,y2-.5f,0,1,c}};set(call(d,83,2u,1u,(void*)a,u32(sizeof(CV))));};
  if(ok){if(alpha<255)set(call(d,57,27u,0u));set(call(d,65,0u,(Com*)nullptr));set(call(d,89,0x44u));set(call(d,67,0u,2u,0u));set(call(d,67,0u,5u,0u));
- if(ok)for(u32 i=0;i<s.count;i++){const auto& q=s.regions[i];if(int(q.slot)==selected){float x=v.x+q.l*v.w/s.w,y=v.y+q.t*v.h/s.h,x2=v.x+q.r*v.w/s.w,y2=v.y+q.b*v.h/s.h;line(x,y,x2,y,selection);line(x2,y,x2,y2,selection);line(x2,y2,x,y2,selection);line(x,y2,x,y,selection);}}
+ if(ok)for(u32 i=0;i<s.count;i++){const auto& q=s.regions[i];if(int(q.slot)==selected){float x=v.x+q.l*v.w/s.w,y=v.y+q.t*v.h/s.h,x2=v.x+q.r*v.w/s.w,y2=v.y+q.b*v.h/s.h;
+ float thickness=(y2-y)*.11f;if(thickness<1)thickness=1;if(thickness>x2-x)thickness=x2-x;
+ if(marker==1||marker==2||marker==5){
+  float l=x,r=marker==2?x+thickness:x2,t=marker==1?y2-thickness:y,b=marker==5?y+thickness:y2;
+  CV a[]={{l,t,0,1,selection},{r,t,0,1,selection},{l,b,0,1,selection},{r,b,0,1,selection}};
+  set(call(d,83,5u,2u,(void*)a,u32(sizeof(CV))));
+ }else if(marker==3){
+  float w=(x2-x)*.12f,h=(y2-y)*.32f;
+  for(int j=0;j<4;j++){
+   float l=j&1?x2:x,t=j&2?y2:y;
+   line(l,t,l+(j&1?-w:w),t,selection);
+   line(l,t,l,t+(j&2?-h:h),selection);
+  }
+ }else if(!marker){
+  line(x,y,x2,y,selection);line(x2,y,x2,y2,selection);line(x2,y2,x,y2,selection);line(x,y2,x,y,selection);
+ }
+}}
  if(ok&&bars&&segments)for(u32 i=0;i<s.count;i++){auto& q=s.regions[i];if(segments[q.slot]!=16)continue;float x=v.x+q.l*v.w/s.w,y=v.y+q.t*v.h/s.h,w=(q.r-q.l)*v.w/s.w,h=(q.b-q.t)*v.h/s.h;for(u32 j=0;j<16;j++){float l=x+w*.56f+w*.025f*j,r=l+w*.019f,t=y+h*.32f,b=y+h*.68f;DWORD c=j<bars[q.slot]?(fill?fill:0xffaccbf1):(empty?empty:0xff4a5a6b);CV a[]={{l,t,0,1,c},{r,t,0,1,c},{l,b,0,1,c},{r,b,0,1,c}};set(call(d,83,5u,2u,(void*)a,u32(sizeof(CV))));}}
  (void)mx;(void)my;} // Cursor is handled by the deferred native cursor hook.
  hr=call(state,5);if(failed(hr)){ok=false;if(status)status->restoreFailed=true;failure("StateBlock Apply",hr);}release(state);return ok;
