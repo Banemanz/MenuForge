@@ -1,5 +1,4 @@
 'use strict';
-$('apply-preset').onclick=()=>{if($('preset').value&&confirm('Apply this preset? Text and native identities are retained; visual styles and background images are replaced.'))applyPreset($('preset').value,$('preset-scope').value)};
 const session=location.pathname.split('/')[1];
 let operation=null,working=false,locations={};fetch("api/location").then(r=>r.json()).then(r=>locations=r).catch(()=>{});
 function state(text){$('status').textContent=text;}

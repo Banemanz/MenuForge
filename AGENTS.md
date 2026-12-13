@@ -1,3 +1,6 @@
+# CURRENT v0.22
+Read UPDATE_v22.md and new chat/V22_HANDOFF.md. Windows cursor suppression confirmed by user. Keep native actions and maps intact. Source-only GitHub, no Actions.
+
 # CURRENT v0.21
 Read UPDATE_v21.md and new chat/V21_HANDOFF.md. Cursor confirmed. Preserve native identity. GitHub source only, no Actions.
 

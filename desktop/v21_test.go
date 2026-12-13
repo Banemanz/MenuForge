@@ -60,7 +60,11 @@ func TestCompositions(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer close()
-	for _, name := range []string{"metro", "range", "signal"} {
+	names := []string{"metro", "range", "signal"}
+	if os.Getenv("HUDIMIZER_V22") == "1" {
+		names = []string{"iv", "rdr", "v"}
+	}
+	for _, name := range names {
 		b, err := os.Open(filepath.Join(root, name+".json"))
 		if err != nil {
 			t.Fatal(err)
@@ -87,16 +91,23 @@ func TestCompositions(t *testing.T) {
 		if err = os.WriteFile(filepath.Join(root, name+".png"), shot, 0644); err != nil {
 			t.Fatal(err)
 		}
-		if len(th.Shared) != 4 {
+		if os.Getenv("HUDIMIZER_V22") != "1" && len(th.Shared) != 4 {
 			t.Fatal("missing shared trim")
 		}
 		{
-			dest, err := exportWorkspace(ctx, browser, t.TempDir(), th, Imported{}, 640, 360)
+			dir := t.TempDir()
+			if os.Getenv("HUDIMIZER_V22") == "1" {
+				dir = filepath.Join(root, name)
+				if err := os.MkdirAll(dir, 0755); err != nil {
+					t.Fatal(err)
+				}
+			}
+			dest, err := exportWorkspace(ctx, browser, dir, th, Imported{}, 640, 360)
 			if err != nil {
 				t.Fatal(err)
 			}
 			reopened, err := reopenWorkspace(dest)
-			if err != nil || len(reopened.Shared) != 4 || len(reopened.page(41).Layers) != len(th.page(41).Layers) {
+			if err != nil || len(reopened.Shared) != len(th.Shared) || len(reopened.page(41).Layers) != len(th.page(41).Layers) {
 				t.Fatal("roundtrip", err)
 			}
 		}

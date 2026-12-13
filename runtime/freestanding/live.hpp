@@ -2,16 +2,33 @@
 // HST1/HLT1: explicit, bounded presentation-only workspace data. Old workspaces
 // with no records use defaults. Native action identity is never writable here.
 struct LiveStyle {
- u32 selection=0xffffcc66,fade=0,font=0,scale=100,tint=0xffffff,map=0,x=0,y=0,w=0,h=0,fill=0,empty=0,sliderHeight=100,bakedTitle=0,marker=0;
+ u32 selection=0xffffcc66,fade=0,font=0,scale=100,tint=0xffffff,map=0,x=0,y=0,w=0,h=0,fill=0,empty=0,sliderHeight=100,bakedTitle=0,marker=0,hover=0,pressed=0,focusTint=0,revealMS=0;
 };
 inline bool readStyle(const u8* b,u32 n,u32 p,LiveStyle& out){
- if(!b||n!=64||p>=44||rd(b)!=0x31545348||rd(b+4)!=p||rd(b+60)>1)return false;
+ if(!b||(n!=64&&n!=80)||p>=44||rd(b)!=0x31545348||rd(b+4)!=p||rd(b+60)>1)return false;
  LiveStyle s{rd(b+8),rd(b+12),rd(b+16),rd(b+20),rd(b+24),rd(b+28),rd(b+32),rd(b+36),rd(b+40),rd(b+44),rd(b+48),rd(b+52),rd(b+56),rd(b+60)};
+ if(n==80){
+  s.hover=rd(b+64);s.pressed=rd(b+68);s.focusTint=rd(b+72);s.revealMS=rd(b+76);
+  if((s.hover&&s.hover>>24!=255)||(s.pressed&&s.pressed>>24!=255)||s.focusTint>60||s.revealMS>1000)return false;
+ }
  s.marker=s.fade>>18;s.fade&=0x3ffff;
  if(s.marker>5||(s.selection>>24)!=255||(s.fade&65535)>1000||(s.fade>>16)>3||s.font>4||s.scale<75||s.scale>125||s.tint>0xffffff||s.map>1||s.sliderHeight<30||s.sliderHeight>100||(s.fill&&(s.fill>>24)!=255)||(s.empty&&(s.empty>>24)!=255))return false;
  if(s.map){if(p!=5||s.x>8000||s.y>8000||s.w<2000||s.h<2000||s.w>10000||s.h>10000||s.x+s.w>10000||s.y+s.h>10000)return false;}
  else if(s.x||s.y||s.w||s.h)return false;
  out=s;return true;
+}
+struct FocusMotion {
+ u32 page=44,start=0;int slot=-1;
+ float update(u32 p,int target,u32 now,u32 duration){
+  if(page!=p||slot!=target){page=p;slot=target;start=now;}
+  u32 age=now-start;
+  if(!duration||age>=duration)return 1.f;
+  float t=1.f-float(age)/duration;return 1.f-t*t*t;
+ }
+};
+inline u32 focusColor(const LiveStyle& s,bool hovered,bool down){
+ if(hovered&&down&&s.pressed)return s.pressed;
+ return hovered&&s.hover?s.hover:s.selection;
 }
 inline u32 tintRGBA(u32 rgba,u32 rgb){return (rgba&0xff000000)|((rgba&255)*((rgb>>16)&255)/255)|((((rgba>>8)&255)*((rgb>>8)&255)/255)<<8)|((((rgba>>16)&255)*(rgb&255)/255)<<16);}
 inline u32 rgbToRGBA(u32 rgb,u32 alpha){return (alpha&0xff000000)|((rgb>>16)&255)|(rgb&0xff00)|((rgb&255)<<16);}

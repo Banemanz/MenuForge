@@ -12,16 +12,35 @@ function validLayers(p,asset){
  [l.color,l.stroke,l.end].every(c=>!c||/^#[a-f0-9]{6}$/i.test(c)));
 }
 function paintMarker(stage){
- const el=stage.querySelector('.entry.selected');if(!el)return;
- const s=q().style||{},m=s.marker||'',c=s.selection||'#ffcc66';
- if(m==='none')return;
- const mark=document.createElement('i');mark.className='marker '+m;mark.style.color=c;
- if(m==='underline'||m==='top'||m==='rail'){
-  mark.style.background=c;
-  if(m==='rail')mark.style.width=el.offsetHeight*.11+'px';
-  else {mark.style.height='11%';if(m==='underline')mark.style.top='auto'}
- }else if(!m)mark.style.border='1px solid '+c;
- el.append(mark)
+ const s=q().style||{},m=s.marker||'',base=s.selection||'#ffcc66';
+ function show(el,c){
+  stage.querySelectorAll('.marker').forEach(x=>x.remove());
+  if(!el)return;
+  const duration=s.reveal_ms||0;
+  function mark(cls){
+   const t=document.createElement('i');t.className='marker '+cls;t.style.color=c;el.append(t);return t
+  }
+  function sweep(t,axis){
+   if(duration){t.style.transformOrigin='top left';t.animate([{transform:'scale'+axis+'(0)'},{transform:'scale'+axis+'(1)'}],{duration,easing:'cubic-bezier(.33,1,.68,1)'})}
+  }
+  if(s.focus_tint){
+   const t=mark('tint');t.style.background=c;t.style.opacity=s.focus_tint/100;sweep(t,'X')
+  }
+  if(m==='none')return;
+  const t=mark(m);
+  if(m==='underline'||m==='top'||m==='rail'){
+   t.style.background=c;
+   if(m==='rail')t.style.width=el.offsetHeight*.11+'px';
+   else {t.style.height='11%';if(m==='underline')t.style.top='auto'}
+   sweep(t,m==='rail'?'Y':'X')
+  }else if(!m)t.style.border='1px solid '+c;
+ }
+ const selected=stage.querySelector('.entry.selected');show(selected,base);
+ stage.querySelectorAll('.entry').forEach(el=>{
+  el.onpointerenter=()=>show(el,s.hover||base);
+  el.onpointerleave=()=>show(selected,base);
+  el.addEventListener('pointerdown',()=>show(el,s.pressed||s.hover||base))
+ })
 }
 function artGeometry(el,l){
  Object.assign(el.style,{left:l.x+'%',top:l.y+'%',width:l.w+'%',height:l.h+'%',transform:'rotate('+(l.rotate||0)+'deg)'})

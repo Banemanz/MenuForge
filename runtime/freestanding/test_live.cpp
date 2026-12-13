@@ -19,5 +19,12 @@ u8 b[64]{};copybytes(b,"HST1",4);put(b+4,5);put(b+8,0xff12ab34);put(b+12,200);pu
   if(i<6)assert(s.marker==i&&s.fade==(200|(2<<16)));
  }
  put(b+12,200);assert(readStyle(b,64,5,s));assert(s.font==2&&s.scale==110&&s.map==1);assert(!readStyle(b,63,5,s)&&!readStyle(b,64,6,s));auto q=mapView({0,0,1000,500},s);assert(std::fabs(q.x-200)<.01&&std::fabs(q.y-100)<.01&&std::fabs(q.w-600)<.01&&std::fabs(q.h-300)<.01);assert(tintRGBA(0xff804020,0xffffff)==0xff804020);assert(tintRGBA(0xff804020,0xff0000)==0xff000020);assert(sliderRGBA(0xfff1cbac,s)==0xff0000ff);auto r=resizeSegment({0,0,10,20},50);assert(r.y1==10&&r.y2==20);assert(fadeAlpha(100,200)==127&&fadeAlpha(200,200)==255);put(b+40,10000);assert(!readStyle(b,64,5,s));put(b+40,8000);put(b+60,1);assert(readStyle(b,64,5,s)&&s.bakedTitle);put(b+60,2);assert(!readStyle(b,64,5,s));
+ u8 ext[80]{};copybytes(ext,b,64);put(ext+60,1);put(ext+40,8000);put(ext+12,200);
+ put(ext+64,0xff112233);put(ext+68,0xff556677);put(ext+72,20);put(ext+76,150);
+ LiveStyle fx;assert(readStyle(ext,80,5,fx));assert(!readStyle(ext,79,5,fx));
+ assert(focusColor(fx,true,true)==0xff556677&&focusColor(fx,true,false)==0xff112233&&focusColor(fx,false,true)==fx.selection);
+ put(ext+72,61);assert(!readStyle(ext,80,5,fx));
+ FocusMotion motion;assert(motion.update(41,1,0xfffffff0,100)==0);
+ assert(motion.update(41,1,34,100)==.875f&&motion.update(41,1,100,100)==1&&motion.update(41,2,105,100)==0);
  u8 labels[116]{};copybytes(labels,"HLT1",4);put(labels+4,41);put(labels+8,1);copybytes(labels+12,kNativeTable+41*226+11,8);copybytes(labels+20,"Return",7);LabelSet l;assert(readLabels(labels,116,41,l));assert(equalbytes(lookupLabel(l,(char*)labels+12),"Return",7));labels[20]='~';assert(!readLabels(labels,116,41,l));labels[20]='R';labels[12]='!';assert(!readLabels(labels,116,41,l));
  if(argc>1){int n=0;for(u32 p=0;p<44;p++){char id[]={char('0'+p/10),char('0'+p%10),0};auto base=std::string(argv[1])+"/"+id+"/";auto a=read(base+"style.hst"),b=read(base+"labels.hlt");if(a.empty()&&b.empty())continue;assert(readStyle(a.data(),a.size(),p,s)&&readLabels(b.data(),b.size(),p,l));n++;}std::cout<<n<<" exported style/label pairs verified\n";}std::cout<<"Style, geometry, tint, slider, fade and label validation passed\n";}

@@ -1,3 +1,7 @@
+# Hudimizer v0.22
+
+[Preset gallery, editor and selection effects](UPDATE_v22.md) • [Technical handoff](new%20chat/V22_HANDOFF.md)
+
 # Hudimizer v0.21
 
 [Layer editor and pause layouts](UPDATE_v21.md) • [Technical handoff](new%20chat/V21_HANDOFF.md)

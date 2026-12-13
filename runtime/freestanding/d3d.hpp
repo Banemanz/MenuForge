@@ -62,7 +62,7 @@ struct TextureCache {
 };
 // Normalized destination and source bands for a captured controls panel.
 struct PanelBand {float top,bottom,srcTop,srcBottom;};
-inline bool draw(Com* d,Com* gpu,View v,const Surface& s,int selected,int mx,int my,DrawStatus* status=nullptr,u32 selection=0xffffcc66,u32 alpha=255,const u8* bars=nullptr,const u8* segments=nullptr,u32 fill=0,u32 empty=0,const PanelBand* bands=nullptr,u32 count=0,u32 marker=0){
+inline bool draw(Com* d,Com* gpu,View v,const Surface& s,int selected,int mx,int my,DrawStatus* status=nullptr,u32 selection=0xffffcc66,u32 alpha=255,const u8* bars=nullptr,const u8* segments=nullptr,u32 fill=0,u32 empty=0,const PanelBand* bands=nullptr,u32 count=0,u32 marker=0,u32 focusTint=0,float progress=1.f){
  auto failure=[&](const char* name,HRESULT h){if(status)status->fail(name,h);};
  Com* state=nullptr;HRESULT hr=call(d,59,1u,&state);if(failed(hr)||!state){failure("CreateStateBlock",failed(hr)?hr:-1);return false;}
  hr=call(state,4);if(failed(hr)){failure("StateBlock Capture",hr);release(state);return false;}
@@ -89,6 +89,16 @@ inline bool draw(Com* d,Com* gpu,View v,const Surface& s,int selected,int mx,int
  auto line=[&](float x,float y,float x2,float y2,DWORD c){CV a[]={{x-.5f,y-.5f,0,1,c},{x2-.5f,y2-.5f,0,1,c}};set(call(d,83,2u,1u,(void*)a,u32(sizeof(CV))));};
  if(ok){if(alpha<255)set(call(d,57,27u,0u));set(call(d,65,0u,(Com*)nullptr));set(call(d,89,0x44u));set(call(d,67,0u,2u,0u));set(call(d,67,0u,5u,0u));
  if(ok)for(u32 i=0;i<s.count;i++){const auto& q=s.regions[i];if(int(q.slot)==selected){float x=v.x+q.l*v.w/s.w,y=v.y+q.t*v.h/s.h,x2=v.x+q.r*v.w/s.w,y2=v.y+q.b*v.h/s.h;
+ if(focusTint&&progress>0){
+  DWORD c=(selection&0xffffff)|((focusTint*alpha/100)<<24);
+  float right=x+(x2-x)*progress;
+  CV a[]={{x,y,0,1,c},{right,y,0,1,c},{x,y2,0,1,c},{right,y2,0,1,c}};
+  set(call(d,57,19u,5u));set(call(d,57,20u,6u));set(call(d,57,27u,1u));
+  if(ok)set(call(d,83,5u,2u,(void*)a,u32(sizeof(CV))));
+  set(call(d,57,27u,0u));
+ }
+ if(marker==1||marker==5)x2=x+(x2-x)*progress;
+ if(marker==2)y2=y+(y2-y)*progress;
  float thickness=(y2-y)*.11f;if(thickness<1)thickness=1;if(thickness>x2-x)thickness=x2-x;
  if(marker==1||marker==2||marker==5){
   float l=x,r=marker==2?x+thickness:x2,t=marker==1?y2-thickness:y,b=marker==5?y+thickness:y2;
