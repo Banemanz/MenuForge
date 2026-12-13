@@ -224,6 +224,21 @@ var imageTypes = map[string]string{"image/png": "png", "image/jpeg": "jpg", "ima
 var fontTypes = map[string]string{"font/ttf": "ttf", "font/otf": "otf", "font/woff": "woff", "font/woff2": "woff2"}
 
 func num(v, lo, hi float64) bool { return v >= lo && v <= hi }
+// A live marker is calibrated for square, north-up full-world map artwork.
+func validOverviewMarker(p int, v VisualPage) bool {
+	s := v.Style
+	if s == nil { return true }
+	if !(s.MapOverviewPlayer || s.MapOverviewSize != 0 || s.MapOverviewColor != "") { return true }
+	if p != 41 || (s.MapOverviewSize != 0 && (s.MapOverviewSize < 1 || s.MapOverviewSize > 8)) || !optionalColor(s.MapOverviewColor) { return false }
+	if !s.MapOverviewPlayer { return true }
+	a, ok := v.Entries["2"]
+	if !ok || a.Style == nil || a.Style.ButtonHeight == 0 || a.Style.LabelImage == "" { return false }
+	ext, b, err := assetData(a.Style.LabelImage, imageTypes)
+	if err != nil || ext != "png" { return false }
+	cfg, err := png.DecodeConfig(bytes.NewReader(b))
+	return err == nil && cfg.Width > 0 && cfg.Width == cfg.Height
+}
+
 func (t Theme) validate() error {
 	if !(VisualPage{Layers: t.Shared}).validLayers() {
 		return errors.New("invalid shared layer or page-specific font")
@@ -249,7 +264,7 @@ func (t Theme) validate() error {
 	for _, p := range native.Pages {
 		v, ok := t.Pages[strconv.Itoa(p.ID)]
 		v.stock = t.StockFonts
-		if !ok || !v.Motion.valid(p.ID) || !v.validLayers() || !colorRE.MatchString(v.Background) || !colorRE.MatchString(v.TitleColor) || len([]rune(v.Title)) > 512 || !v.validFontFiles() || !v.Style.valid(v.fontSources()) || !v.Style.mapAppearance(p.ID) || !v.Map.valid(p.ID) || !radioValid(v.Radio, p.ID) || !radioIconsValid(v.RadioIcons, p.ID) || !contentValid(v.Content, p.ID) || !helperValid(v.Helper, p.ID) || !briefValid(v.BriefBlocks, p.ID, v.fontSources()) || !rolesValid(v.ContentRoles, p.ID, v.fontSources()) || !keyRowsValid(v.KeyRows, p.ID, v.fontSources()) {
+		if !ok || !v.Motion.valid(p.ID) || !v.validLayers() || !colorRE.MatchString(v.Background) || !colorRE.MatchString(v.TitleColor) || len([]rune(v.Title)) > 512 || !v.validFontFiles() || !v.Style.valid(v.fontSources()) || !v.Style.mapAppearance(p.ID) || !validOverviewMarker(p.ID, v) || !v.Map.valid(p.ID) || !radioValid(v.Radio, p.ID) || !radioIconsValid(v.RadioIcons, p.ID) || !contentValid(v.Content, p.ID) || !helperValid(v.Helper, p.ID) || !briefValid(v.BriefBlocks, p.ID, v.fontSources()) || !rolesValid(v.ContentRoles, p.ID, v.fontSources()) || !keyRowsValid(v.KeyRows, p.ID, v.fontSources()) {
 			return fmt.Errorf("invalid page %d", p.ID)
 		}
 		if _, _, e := assetData(v.Image, imageTypes); e != nil {

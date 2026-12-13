@@ -1,4 +1,5 @@
 #pragma once
+#include "map_overview.hpp"
 // COM vtable slot numbers correspond to IDirect3DDevice9 (also inherited by Ex).
 // Each call uses stdcall on x86, with explicit interface pointer first.
 struct Com {void** v;};
@@ -62,7 +63,7 @@ struct TextureCache {
 };
 // Normalized destination and source bands for a captured controls panel.
 struct PanelBand {float top,bottom,srcTop,srcBottom;};
-inline bool draw(Com* d,Com* gpu,View v,const Surface& s,int selected,int mx,int my,DrawStatus* status=nullptr,u32 selection=0xffffcc66,u32 alpha=255,const u8* bars=nullptr,const u8* segments=nullptr,u32 fill=0,u32 empty=0,const PanelBand* bands=nullptr,u32 count=0,u32 marker=0,u32 focusTint=0,float progress=1.f,Com* scene=nullptr,View crop={}){
+inline bool draw(Com* d,Com* gpu,View v,const Surface& s,int selected,int mx,int my,DrawStatus* status=nullptr,u32 selection=0xffffcc66,u32 alpha=255,const u8* bars=nullptr,const u8* segments=nullptr,u32 fill=0,u32 empty=0,const PanelBand* bands=nullptr,u32 count=0,u32 marker=0,u32 focusTint=0,float progress=1.f,Com* scene=nullptr,View crop={},MapDot dot={}){
  auto failure=[&](const char* name,HRESULT h){if(status)status->fail(name,h);};
  Com* state=nullptr;HRESULT hr=call(d,59,1u,&state);if(failed(hr)||!state){failure("CreateStateBlock",failed(hr)?hr:-1);return false;}
  hr=call(state,4);if(failed(hr)){failure("StateBlock Capture",hr);release(state);return false;}
@@ -130,6 +131,13 @@ inline bool draw(Com* d,Com* gpu,View v,const Surface& s,int selected,int mx,int
  }
 }}
  if(ok&&bars&&segments)for(u32 i=0;i<s.count;i++){auto& q=s.regions[i];if(segments[q.slot]!=16)continue;float x=v.x+q.l*v.w/s.w,y=v.y+q.t*v.h/s.h,w=(q.r-q.l)*v.w/s.w,h=(q.b-q.t)*v.h/s.h;for(u32 j=0;j<16;j++){float l=x+w*.56f+w*.025f*j,r=l+w*.019f,t=y+h*.32f,b=y+h*.68f;DWORD c=j<bars[q.slot]?(fill?fill:0xffaccbf1):(empty?empty:0xff4a5a6b);CV a[]={{l,t,0,1,c},{r,t,0,1,c},{l,b,0,1,c},{r,b,0,1,c}};set(call(d,83,5u,2u,(void*)a,u32(sizeof(CV))));}}
+ if(ok&&dot.valid&&alpha==255){
+  auto diamond=[&](float radius,u32 color){
+   CV a[]={{dot.x,dot.y-radius,0,1,color},{dot.x-radius,dot.y,0,1,color},{dot.x+radius,dot.y,0,1,color},{dot.x,dot.y+radius,0,1,color}};
+   set(call(d,83,5u,2u,(void*)a,u32(sizeof(CV))));
+  };
+  diamond(dot.radius,0xff080b10);if(ok)diamond(dot.radius*.67f,dot.color);
+ }
  (void)mx;(void)my;} // Cursor is handled by the deferred native cursor hook.
  hr=call(state,5);if(failed(hr)){ok=false;if(status)status->restoreFailed=true;failure("StateBlock Apply",hr);}release(state);return ok;
 }

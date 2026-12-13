@@ -22,3 +22,5 @@ Historical notes can be retrieved using git show 3481792a19bfbb20b01ced97bb31f8b
 Post-0.23 map overview: stock map image layer, native clickable map navigation tile, static button heights and page 05 viewport presets. No new native hooks.
 
 Native map appearance: per-theme legend/blip/gang visibility, textured radar icon scaling/tint, configurable clear color, optional HST extension and primary disassembly audit.
+
+Live pause overview player marker: signature-gated native position, native projection, source-region mapping and editable marker size/color. Map background setting kept independent of legacy HWR layout.

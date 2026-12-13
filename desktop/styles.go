@@ -37,6 +37,10 @@ type EntryStyle struct {
 	ValueItalic    bool    `json:"value_italic,omitempty"`
 }
 type PageStyle struct {
+	MapBackground string  `json:"map_background,omitempty"`
+	MapOverviewPlayer bool `json:"map_overview_player,omitempty"`
+	MapOverviewSize int `json:"map_overview_size,omitempty"`
+	MapOverviewColor string `json:"map_overview_color,omitempty"`
 	MapHideLegend bool    `json:"map_hide_legend,omitempty"`
 	MapHideBlips  bool    `json:"map_hide_blips,omitempty"`
 	MapHideGangs  bool    `json:"map_hide_gangs,omitempty"`
@@ -202,10 +206,10 @@ func (s *PageStyle) mapAppearance(p int) bool {
 	if s == nil {
 		return true
 	}
-	if !(s.MapHideLegend || s.MapHideBlips || s.MapHideGangs || s.MapIconScale != 0 || s.MapIconTint != "") {
+	if !(s.MapHideLegend || s.MapHideBlips || s.MapHideGangs || s.MapIconScale != 0 || s.MapIconTint != "" || s.MapBackground != "") {
 		return true
 	}
-	return p == 5 && (s.MapIconScale == 0 || (s.MapIconScale >= 50 && s.MapIconScale <= 200)) && optionalColor(s.MapIconTint)
+	return p == 5 && (s.MapIconScale == 0 || (s.MapIconScale >= 50 && s.MapIconScale <= 200)) && optionalColor(s.MapIconTint) && optionalColor(s.MapBackground)
 }
 
 func (m *MapWidget) valid(p int) bool {
@@ -356,7 +360,7 @@ func styleRecord(p int, v VisualPage) []byte {
 			put(32+i*4, uint32(math.Round(f*100)))
 		}
 	}
-	if p == 5 && v.Map != nil && v.Map.Enabled && s != nil && (s.MapHideLegend || s.MapHideBlips || s.MapHideGangs || s.MapIconScale != 0 || s.MapIconTint != "") {
+	if p == 5 && v.Map != nil && v.Map.Enabled && s != nil && (s.MapHideLegend || s.MapHideBlips || s.MapHideGangs || s.MapIconScale != 0 || s.MapIconTint != "" || s.MapBackground != "") {
 		b = append(b, make([]byte, 96-len(b))...)
 		var flags uint32
 		if s.MapHideLegend { flags |= 1 }
@@ -367,6 +371,17 @@ func styleRecord(p int, v VisualPage) []byte {
 		if scale == 0 { scale = 100 }
 		put(84, uint32(scale))
 		put(88, rgb(s.MapIconTint, 0xffffff))
+		if s.MapBackground != "" { put(92, 0xff000000|rgb(s.MapBackground, 0)) }
+	}
+	if p == 41 && s != nil && s.MapOverviewPlayer {
+		b = append(b, make([]byte, 96-len(b))...)
+		put(80, 1)
+		size := s.MapOverviewSize
+		if size == 0 { size = 3 }
+		put(84, uint32(size))
+		put(88, rgb(s.MapOverviewColor, 0x4deeff))
+		a := v.Entries["2"]
+		if a.Style != nil && a.Style.Border != "" { put(92, uint32(math.Round(a.Style.BorderWidth*100))) }
 	}
 	return b
 }

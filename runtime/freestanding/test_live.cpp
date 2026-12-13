@@ -1,5 +1,6 @@
 #include "core.hpp"
 #include "live.hpp"
+#include "map_overview.hpp"
 #include <cassert>
 #include <fstream>
 #include <vector>
@@ -29,9 +30,18 @@ u8 b[64]{};copybytes(b,"HST1",4);put(b+4,5);put(b+8,0xff12ab34);put(b+12,200);pu
  assert(readStyle(mapExt,96,5,fx)&&fx.mapFlags==7&&fx.mapIconScale==150&&fx.mapIconTint==0x44aaff);
  assert(!readStyle(mapExt,95,5,fx));put(mapExt+80,8);assert(!readStyle(mapExt,96,5,fx));put(mapExt+80,7);
  put(mapExt+84,201);assert(!readStyle(mapExt,96,5,fx));put(mapExt+84,50);
- put(mapExt+92,1);assert(!readStyle(mapExt,96,5,fx));put(mapExt+92,0);
+ put(mapExt+92,1);assert(!readStyle(mapExt,96,5,fx));put(mapExt+92,0xff123456);assert(readStyle(mapExt,96,5,fx)&&fx.mapBackground==0xff123456);put(mapExt+92,0);
  put(mapExt+28,0);assert(!readStyle(mapExt,96,5,fx));put(mapExt+28,1);
  auto icon=scaleMapIcon({10,30,30,10},150);assert(icon.x1==5&&icon.y1==35&&icon.x2==35&&icon.y2==5);
+ u8 overview[96]{};copybytes(overview,ext,80);put(overview+4,41);put(overview+28,0);
+ for(int j=32;j<48;j+=4)put(overview+j,0);put(overview+72,20);put(overview+80,1);put(overview+84,3);put(overview+88,0x4deeff);put(overview+92,12);
+ assert(readStyle(overview,96,41,fx)&&fx.overviewSize==3&&fx.overviewBorder==12);
+ Surface tile{};tile.page=41;tile.w=1280;tile.h=720;tile.count=1;tile.regions[0]={2,800,140,1200,560};
+ auto center=mapOverviewDot(tile,{0,0,1280,720},0,0,3,0x4deeff,12);
+ assert(center.valid&&center.x==1000&&center.y==350);
+ auto nw=mapOverviewDot(tile,{0,0,1280,720},-2990,2990,3,0x4deeff,12);assert(nw.valid&&nw.x<center.x&&nw.y<center.y);
+ assert(!mapOverviewDot(tile,{0,0,1280,720},3000,0,3,0,12).valid);
+ put(overview+84,9);assert(!readStyle(overview,96,41,fx));
  FocusMotion motion;assert(motion.update(41,1,0xfffffff0,100)==0);
  assert(motion.update(41,1,34,100)==.875f&&motion.update(41,1,100,100)==1&&motion.update(41,2,105,100)==0);
  u8 labels[116]{};copybytes(labels,"HLT1",4);put(labels+4,41);put(labels+8,1);copybytes(labels+12,kNativeTable+41*226+11,8);copybytes(labels+20,"Return",7);LabelSet l;assert(readLabels(labels,116,41,l));assert(equalbytes(lookupLabel(l,(char*)labels+12),"Return",7));labels[20]='~';assert(!readLabels(labels,116,41,l));labels[20]='R';labels[12]='!';assert(!readLabels(labels,116,41,l));
