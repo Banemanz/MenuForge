@@ -650,7 +650,7 @@ func exportWorkspace(ctx context.Context, browser, parent string, t Theme, impor
 	if e = writeJSON(filepath.Join(dest, "manifest.json"), manifestRoot); e != nil {
 		return "", e
 	}
-	if e = write(filepath.Join(dest, "hudimizer.ini"), []byte("[Hudimizer]\nEnabled=1\nToggleVK=120\nTextureCache=1\nFullStaticMenus=1\nNativeContentBackgrounds=0\nLiveNativeStyles=1\nLiveRows=1\nLiveTextAtlas=1\nExperimentalMapWidget=1\n; F9: toggle custom/vanilla. TextureCache=0 uses transient textures.\n")); e != nil {
+	if e = write(filepath.Join(dest, "hudimizer.ini"), []byte("[Hudimizer]\nEnabled=1\nToggleVK=120\nTextureCache=1\nFullStaticMenus=1\nNativeContentBackgrounds=0\nLiveNativeStyles=1\nLiveRows=1\nLiveTextAtlas=1\nExperimentalMapWidget=1\nNativeCursorShadow=0\nDirectRadioSelection=1\n; F9: toggle custom/vanilla. TextureCache=0 uses transient textures.\n")); e != nil {
 		return "", e
 	}
 	// Publish only when the entire workspace and its native identity exist.

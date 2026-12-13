@@ -20,3 +20,22 @@ struct RadioFrame{RadioSprite sprites[12]{};u32 count=0;bool bad=false;void rese
  bool complete()const{return !bad&&count==12;}
  RadioSprite fitted(u32 i,View dest)const{auto s=sprites[i];if(!complete()||!(dest.w>0&&dest.h>0))return s;float l=sprites[0].x,t=sprites[0].y,r=l+sprites[0].w,b=t+sprites[0].h;for(u32 j=1;j<count;j++){auto a=sprites[j];if(a.x<l)l=a.x;if(a.y<t)t=a.y;if(a.x+a.w>r)r=a.x+a.w;if(a.y+a.h>b)b=a.y+a.h;}float f=dest.w/(r-l),g=dest.h/(b-t);if(g<f)f=g;float ox=dest.x+(dest.w-(r-l)*f)*.5f,oy=dest.y+(dest.h-(b-t)*f)*.5f;s.x=ox+(s.x-l)*f;s.y=oy+(s.y-t)*f;s.w*=f;s.h*=f;return s;}
 };
+// Selected station is drawn last, so derive IDs from the native sprite identity.
+struct RadioTargets{
+ View rects[12]{};u32 mask=0;bool bad=false;
+ void clear(){mask=0;bad=false;}
+ bool add(u32 station,View r){if(station<1||station>12||!(r.w>0&&r.h>0)||(mask&(1u<<(station-1)))){bad=true;return false;}rects[station-1]=r;mask|=1u<<(station-1);return true;}
+ bool ready()const{return !bad&&mask==0xfff;}
+ int hit(float x,float y,u32 selected)const{if(!ready())return 0;auto inside=[&](u32 i){auto r=rects[i-1];return x>=r.x&&y>=r.y&&x<r.x+r.w&&y<r.y+r.h;};if(selected>=1&&selected<=12&&inside(selected))return int(selected);for(u32 i=12;i>0;i--)if(inside(i))return int(i);return 0;}
+};
+struct RadioClickResult{bool consume=false;int station=0;};
+struct RadioClick{
+ int pressed=0;bool wasDown=false;
+ void clear(){pressed=0;wasDown=false;}
+ RadioClickResult update(int hit,bool now,bool old,bool usable,bool cancel){if(!usable||cancel){pressed=0;wasDown=now;return {};}
+  RadioClickResult r{};if(now&&!old&&!wasDown)pressed=hit;
+  if(pressed){r.consume=true;if(!now&&old){if(hit==pressed)r.station=pressed;pressed=0;}else if(!now&&!old){pressed=0;r.consume=false;}}
+  wasDown=now;return r;
+ }
+};
+inline int radioDelta(int current,int target){return current>=1&&current<=13&&target>=1&&target<=12?target-current:0;}

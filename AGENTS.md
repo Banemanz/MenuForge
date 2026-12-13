@@ -1,3 +1,7 @@
+# v0.18 current work
+
+Read UPDATE_v18.md and new chat/V18_HANDOFF.md first. The stock shadow itself was the likely second cursor; distinguish native foreground/shadow sites and do not draw a synthetic cursor. Direct logo retuning and bounded glyphs added. Actual gameplay unverified; retain original input/fallback, no original file writeback, no Actions.
+
 # v0.17 current work
 
 Read UPDATE_v17.md and new chat/V17_HANDOFF.md first. User confirmed Brief satisfactory in v16. Control rows now have independent presentation with native geometry; default synthetic cursor removed, optional private custom cursor. Both still need actual gameplay verification. Leave internal Mod Loader pages native for now. Do not claim row reordering or full parity.

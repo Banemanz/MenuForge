@@ -1,3 +1,7 @@
+# Hudimizer v0.18
+
+See [UPDATE_v18.md](UPDATE_v18.md): single native foreground cursor on replaced menus, direct radio logo selection, and clipped glyph rendering. Compatible with existing v0.17 workspaces; no asset re-export necessary.
+
 # v0.16 — brief and content text roles
 
 See UPDATE_v16.md. Four separately editable brief message blocks, scoped role styling for stats/map/key bindings, and expanded token handling. Both editor and ASI use the private text atlas. Export a new workspace for new records; original game assets are read-only.

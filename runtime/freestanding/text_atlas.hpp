@@ -24,6 +24,12 @@ struct TextBatch{
  TextVertex vertices[MaxQuads*6];u32 count=0;
  void reset(){count=0;}
  bool quad(const TextAtlas& a,View dst,View src,u32 color){if(count>=MaxQuads||!(dst.w>0&&dst.h>0&&src.w>0&&src.h>0))return false;float l=dst.x-.5f,t=dst.y-.5f,r=l+dst.w,b=t+dst.h;float u=src.x/a.width,v=src.y/a.height,ur=(src.x+src.w)/a.width,vb=(src.y+src.h)/a.height;TextVertex q[]={{l,t,0,1,color,u,v},{r,t,0,1,color,ur,v},{l,b,0,1,color,u,vb},{l,b,0,1,color,u,vb},{r,t,0,1,color,ur,v},{r,b,0,1,color,ur,vb}};copybytes(vertices+count*6,q,sizeof(q));count++;return true;}
+ // Bound each glyph to its widget, preserving source UVs instead of squeezing it.
+ bool clippedQuad(const TextAtlas& a,View dst,View src,View clip,u32 color){
+  if(!(dst.w>0&&dst.h>0&&clip.w>0&&clip.h>0))return false;
+  float l=dst.x>clip.x?dst.x:clip.x,t=dst.y>clip.y?dst.y:clip.y,r=dst.x+dst.w<clip.x+clip.w?dst.x+dst.w:clip.x+clip.w,b=dst.y+dst.h<clip.y+clip.h?dst.y+dst.h:clip.y+clip.h;
+  if(!(r>l&&b>t))return true;View uv{src.x+(l-dst.x)*src.w/dst.w,src.y+(t-dst.y)*src.h/dst.h,(r-l)*src.w/dst.w,(b-t)*src.h/dst.h};return quad(a,{l,t,r-l,b-t},uv,color);
+ }
  bool image(const TextAtlas& a,u32 id,View dst,u32 align){if(!id||id>a.images||!(dst.w>0&&dst.h>0))return false;u32 i=id-1;float w=dst.w,h=dst.h;if(w*imageCellH>h*imageCellW)w=h*imageCellW/imageCellH;else h=w*imageCellH/imageCellW;float x=dst.x+(align==2?dst.w-w:align==1?(dst.w-w)*.5f:0),y=dst.y+(dst.h-h)*.5f;return quad(a,{x,y,w,h},{float((i%imagesPerRow)*imageCellW),float(a.fonts*atlasRows*glyphCell+(i/imagesPerRow)*imageCellH),float(imageCellW),float(imageCellH)},0xffffffff);}
  // Theme color takes precedence over recognized native color control codes. Unknown tokens fall back.
  static bool normalize(const char* s,char (&out)[400],u32& n){n=0;if(!s||s[0]=='*')return false;for(u32 i=0;i<399&&s[i];i++){u8 c=u8(s[i]);if(c=='~'){if(!s[i+1]||!s[i+2]||s[i+2]!='~')return false;char k=s[i+1];if(k>='A'&&k<='Z')k+=32;if(k=='n'){out[n++]='\n';i+=2;continue;}if(k=='r'||k=='g'||k=='b'||k=='w'||k=='y'||k=='p'||k=='l'||k=='s'||k=='h'){i+=2;continue;}return false;}if(c=='\n'){out[n++]='\n';continue;}if(c=='\r')continue;if(c<32||c>126)return false;out[n++]=char(c);}return n>0;}
@@ -35,6 +41,6 @@ struct TextBatch{
   struct Line{u32 lo,hi;float w;};Line lines[64]{};u32 lc=0,pos=0;
   while(pos<n){if(lc>=64)return false;u32 start=pos,lastSpace=pos;while(pos<n&&chars[pos]!='\n'){if(chars[pos]==' ')lastSpace=pos;if(wrap&&pos>start&&width(start,pos+1)*scale>box.w){if(lastSpace>start)pos=lastSpace;break;}pos++;}lines[lc++]={start,pos,width(start,pos)};if(pos<n&&(chars[pos]=='\n'||chars[pos]==' '))pos++;else if(pos==start)pos++;}
   if(!lc)return false;float maxW=0;for(u32 i=0;i<lc;i++)if(lines[i].w>maxW)maxW=lines[i].w;float lineStep=40.f*leading*.01f;float f=box.w/maxW;if(scale>f)scale=f;f=box.h/(64.f+(lc-1)*lineStep);if(scale>f)scale=f;if(!(scale>0))return false;float y=box.y+(top?0:(box.h-(64.f+(lc-1)*lineStep)*scale)*.5f);
-  for(u32 i=0;i<lc;i++){auto l=lines[i];float w=l.w*scale;float pen=box.x+(s.align==2?box.w-w:s.align==1?(box.w-w)*.5f:0)+8*scale;for(u32 j=l.lo;j<l.hi;j++){u32 ch=u8(chars[j])-32;if(chars[j]!=' '){View d{pen-8*scale,y,64*scale,64*scale};View src{float((ch%32)*64),float((s.font-1)*192+(ch/32)*64),64,64};quad(a,d,src,s.color);}float step=a.advance[s.font-1][ch]/64.f+tracking/(em/40.f);if(step<1)step=1;pen+=step*scale;}y+=lineStep*scale;}return true;
+  for(u32 i=0;i<lc;i++){auto l=lines[i];float w=l.w*scale;float pen=box.x+(s.align==2?box.w-w:s.align==1?(box.w-w)*.5f:0)+8*scale;for(u32 j=l.lo;j<l.hi;j++){u32 ch=u8(chars[j])-32;if(chars[j]!=' '){View d{pen-8*scale,y,64*scale,64*scale};View src{float((ch%32)*64),float((s.font-1)*192+(ch/32)*64),64,64};clippedQuad(a,d,src,box,s.color);}float step=a.advance[s.font-1][ch]/64.f+tracking/(em/40.f);if(step<1)step=1;pen+=step*scale;}y+=lineStep*scale;}return true;
  }
 };
