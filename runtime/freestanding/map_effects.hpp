@@ -35,8 +35,10 @@ constexpr u32 code[]={
  op(18,4),dst(R,3,7),src(R,1,X),src(R,0),src(C,4), // non-water keeps source RGB
  op(18,4),dst(R,0,7),src(C,4,W),src(R,3),src(R,0),
  op(4,4),dst(R,0,8),src(R,1,X),src(C,1,Z),src(C,1,W),
- op(4,4),dst(R,2,3,true),src(T,0,X),src(C,2),src(C,3),
- op(4,4),dst(R,2,12,true),src(T,0,Y),src(C,2),src(C,3),
+ // PS 2.0 permits one distinct c# register per instruction.
+ op(1,2),dst(R,4),src(C,3),
+ op(4,4),dst(R,2,3,true),src(T,0,X),src(C,2),src(R,4),
+ op(4,4),dst(R,2,12,true),src(T,0,Y),src(C,2),src(R,4),
  op(5,3),dst(R,2,1),src(R,2,X),src(R,2,Y),
  op(5,3),dst(R,2,4),src(R,2,Z),src(R,2,W),
  op(5,3),dst(R,2,1),src(R,2,X),src(R,2,Z),
