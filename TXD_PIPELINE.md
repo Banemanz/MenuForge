@@ -1,4 +1,4 @@
-> **Current v0.10:** See UPDATE_v10.md and AGENTS.md first; this document also contains historical stage information.
+> Current scope: [active handoff](new%20chat/HANDOFF.md). Historical version statements below are retained as technical evidence.
 
 > Historical reference (v0.5 and earlier). For current v0.6 runtime and asset discovery, see RUNTIME.md and README.md.
 

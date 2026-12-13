@@ -1,11 +1,28 @@
-> **Current v0.9:** Read UPDATE_v09.md (in project root) first; it supersedes previous scope and validation.
+# Hudimizer — active handoff, post-v0.23
 
-> **Current v0.8:** Read [UPDATE_v08.md](../UPDATE_v08.md) first. It supersedes the older browser, texture lifetime, optional page scope and validation descriptions.
+Read ../AGENTS.md first. Source is private Banemanz/hudimizer, main. The v0.23 baseline commit is 3481792a19bfbb20b01ced97bb31f8b82d2190ca. Prior release-specific Markdown is preserved in Git history at that commit, not scattered around the current checkout. The portable AI docs live in ../desktop/web/For AI HTML/ and are embedded into the Go editor and copied into each workspace. Theme authors should start there, not in native engineering files.
 
-> **v0.7 update:** Read UPDATE_v07.md first. It supersedes earlier pure-device rejection, browser discovery, and test status. Use the freestanding compiled ASI; the legacy SDK runtime is historical.
+## Current changes
+- Export writes the portable README and MODEL guide and links it from the offline page index. Save swaps the generated guide folder along with numbered pages; previous contents retained in the sibling backup. Existing workspaces remain compatible until next save/export; no schema change.
+- Save acquires an exclusive .hudimizer-save.lock, revalidates the model after acquiring, then reopens the original after compiling. It rejects concurrent cooperating editors. A crash may leave a stale lock; verify backup/staging and close all editors before removing it manually. No power-loss atomicity or lock against GTA/third-party editors.
+- Element numeric/drag coordinates and fit-audio-rows behavior tightened. This is not completion of all frontend features.
+- Cursor suppression is user-confirmed and closed. No Actions. Do not overwrite original game assets or alter game-owned map symbols/legend/zoom.
 
-# v0.6b update
-Read CROSS_BUILD.md first. A real PE32 ASI now ships; its source is runtime/freestanding/runtime.cpp, core.hpp, win.hpp and d3d.hpp. Build-Linux.sh reproduces it without SDK. Keep the old SDK implementation as reference; do not silently diverge the two. See validation/linux-build.txt and pe-imports.txt. User uses Plugin-SDK 2025-10-25; no SDK dependency for this ASI. First limited in-game test now warranted, but not yet performed.
+## Prior implementation context (v0.23 baseline)
 
-# Hudimizer v0.6 handoff
-Read README.md, RUNTIME.md, SMOKE_TEST.md first. Older docs retain prior-stage details, superseded by these files. User wants independent drag/drop hudimizer workspace; never write back to stock exe/TXD/GXT. Primary authority: supplied Hoodlum assembly (105 parts) and safunct list, not Compact GTA-Reversed. Existing native table 9944 exact bytes, all 44 pages and 169 nonempty actions preserved; 3 pages enabled at runtime. Runtime source runtime/hudimizer.cpp, bridge.hpp, renderer/d3d9_surface.hpp. Windows one-click build unverified; portable test_bridge passes under ASan/UBSan. Editor Go sources desktop/, embedded web UI, Chromium compiler; private page TXDs and layout.sfm. Tests 12 Go, 16 Python, 44 C++ pixel comparisons. Original TXDs 23 decoded, not packaged. Native font atlas, overlays, dynamic widgets and renderer, custom map and save UI, animations, exact visuals and performance still pending. Next: successful x86 compile, scoped smoke test, use logs for compatibility, then native font/overlay reconstruction and dynamic widgets, retain data round-trip guarantees. Avoid introducing separate presenter. Original assets need read-only import from user's install. Old site/ and renderer/sample are historical reference fixtures, not runtime workspace.
+
+* desktop/web/elements.js uses existing page rectangles. HWR2 box 13 controls audio. StationGrid in runtime/freestanding/widget_layout.hpp maximizes the square cell size for 12 stations and centers partial rows. replayRadio maps native sprite identity to cell, custom image and click rectangle even when the active station is drawn last. Page 5 uses the existing live capture, aspect fit and inverse pointer path. The map checkbox remains in Live map. Dragging or changing its rectangle enables the viewport.
+* desktop/save.go binds the canonical hudimizer path, theme hash and page 41 resolution. The server compares the requested path, checks the original, stages and reopens before publication. Generated items move one by one with reverse rollback on errors. At v0.23 there was no interprocess lock; the new lock above addresses cooperating editors only. Use one editor at a time. Browser changes made after clicking Save require another save.
+* desktop/motion.go exports HMO1, scene.txd and overlay.txd plus the usual fallback. Check workspace_import.go for hash verification and scene.hpp, d3d.hpp and runtime.cpp for playback. Extra surfaces cost memory. Only background motion is implemented. This is not a general timeline.
+* HTA2 adds live Latin glyphs for native bytes 0x80 through 0xae. HTA1 remains readable. Atlas limits or older faces can reduce coverage. Native override labels still have restrictions. Key rows use a normalized height and inverse pointer transform in key_rows.hpp. Arbitrary Y coordinates and overlapping rows are outstanding.
+
+
+
+## Validation checklist
+New tests TestWorkspaceSaveLock and TestExportAIGuides, plus TestReplaceGenerated and TestSaveCopy. Run go test ./... from desktop, then Build-Linux.sh and cross-build the editor. Set HUDIMIZER_SAVE_FIXTURE to a disposable exported workspace and HUDIMIZER_BROWSER to Chromium for full save/export checks. Test old workspaces, new exports, Save and reopen, backup content, invalid JSON, and an interrupted replacement. Run tools/test_editor_ui_v23.py and all relevant older UI tests. These new changes have not been validated in the actual game or by a full repository build in the current pass. Prior validation remains historical, not a claim about this commit.
+
+## Remaining
+- Actual Hoodlum gameplay: 12-station wrapping and direct selection (first/middle/last), relative key row heights, bindings and inverse hit mapping; reposition stats/brief and hints; real localized Latin glyphs; animated scenes on transitions and reset; Windows save while editor runs.
+- True freeform binding Y coordinates and layout/input agreement; arbitrary animation timeline and independently animated art layers; fidelity comparison against actual original game capture; unsupported or mod-added pages require evidence, not guessed hooks.
+- User explicitly deferred map rendering/icons/legend and confirmed cursor suppression. Keep native fallback. No claims of pixel parity until tested.
+- Improve preset designs, collision-aware layout, editor preview fidelity and AI documentation alongside new supported model fields. Avoid arbitrary HTML inverse import promises.

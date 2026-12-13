@@ -1,10 +1,4 @@
-> **Current v0.10:** See UPDATE_v10.md and AGENTS.md first; this document also contains historical stage information.
-
-> **Current v0.9:** Read UPDATE_v09.md (in project root) first; it supersedes previous scope and validation.
-
-> **Current v0.8:** Read [UPDATE_v08.md](UPDATE_v08.md) first. It supersedes the older browser, texture lifetime, optional page scope and validation descriptions.
-
-> **v0.7 update:** Read UPDATE_v07.md first. It supersedes earlier pure-device rejection, browser discovery, and test status. Use the freestanding compiled ASI; the legacy SDK runtime is historical.
+> Current scope: [active handoff](new%20chat/HANDOFF.md). Historical version statements below are retained as technical evidence.
 
 # v0.6 Hoodlum runtime integration
 
@@ -15,26 +9,26 @@ Pointer bridge validates native slot sets (33:0..4, 34:0..2, 41:0..6), suppresse
 Base background importer: Hoodlum DrawBackground switch near 0x57B777; sprite slots 13–19 = back2..back8. Pages 2/9/10/16 back2; 1/26/33 back3; 0/28/35 back4; 3 back5 centered; 36/39 back6; 4/27 back7; 5/38 no base; default back8 right side. Composition based on 640x448 native coordinates, nearest-neighbor preview, not full stock visuals. Native text and conditional artwork pending. All three supplied dictionaries decoded: 13+8+2, inventory in extracted/stock_txd_inventory.json. Original user-provided files are not bundled.
 
 ## v0.12 runtime contract
-HWR2 (widgets.hwr; see actual exporter) adds per-row font/scale/tint and title/info/radio/content geometry. The editor and native loader share the fixed layout contract; all 44 records validated. Scoped radio and stats/brief hooks capture original draw commands, preserve native actions and replay on the private live surface only after capture completeness checks. Radio selection remains row-based. Panel scaling and native font state restoration require real-game tests. Background-only path opt-in (`NativeContentBackgrounds=1`), default native fallback. See UPDATE_v12.md for remaining screens.
+HWR2 (widgets.hwr; see actual exporter) adds per-row font/scale/tint and title/info/radio/content geometry. The editor and native loader share the fixed layout contract; all 44 records validated. Scoped radio and stats/brief hooks capture original draw commands, preserve native actions and replay on the private live surface only after capture completeness checks. Radio selection remains row-based. Panel scaling and native font state restoration require real-game tests. Background-only path opt-in (`NativeContentBackgrounds=1`), default native fallback. See new chat/CHANGELOG.md for remaining screens.
 
 ## v0.13 live-table adapter
-See UPDATE_v13.md for validated table operands, dynamic page 33/7 composition, extension HWR2 box and failure behavior. Processing pages have no custom input. Original table remains read-only and theme bindings stay immutable.
+See new chat/CHANGELOG.md for validated table operands, dynamic page 33/7 composition, extension HWR2 box and failure behavior. Processing pages have no custom input. Original table remains read-only and theme bindings stay immutable.
 
 ## v0.14
-Special screen capture uses same-frame deferred texture ownership; source/destination rectangles and a 500 ms presentation freshness guard gate native input transforms. No reset-sensitive texture retained between draws. Failure latch per special page; F9 resets. See UPDATE_v14.md for limitations.
+Special screen capture uses same-frame deferred texture ownership; source/destination rectangles and a 500 ms presentation freshness guard gate native input transforms. No reset-sensitive texture retained between draws. Failure latch per special page; F9 resets. See new chat/CHANGELOG.md for limitations.
 
 
 ## v0.15 text atlas
-See [UPDATE_v15.md](UPDATE_v15.md) for current implementation and constraints. Use the matching editor and ASI with schema-6 export; optional `LiveTextAtlas=0` restores native text.
+See [historical changelog](new%20chat/CHANGELOG.md) for current implementation and constraints. Use the matching editor and ASI with schema-6 export; optional `LiveTextAtlas=0` restores native text.
 
 ## v0.16 scoped text records
-See UPDATE_v16.md for HTA1 extension and verified callsites. Native menu functions remain authoritative for messages and inputs.
+See new chat/CHANGELOG.md for HTA1 extension and verified callsites. Native menu functions remain authoritative for messages and inputs.
 
 ## v0.17 control rows and cursor
-See UPDATE_v17.md. key_rows.hpp maps native label and value y positions to foot/vehicle row ordinals and clamps glyph boxes. Panel/highlight hooks retain original rectangles. CursorGuard defers the four native cursor sprite calls and replays them or replaces them with one optional private textured quad; the compositor no longer draws a synthetic cursor. Cursor asset cache uses existing reset-safe texture policy. External OS cursor is not changed. Native input and slot mapping remain unchanged.
+See new chat/CHANGELOG.md. key_rows.hpp maps native label and value y positions to foot/vehicle row ordinals and clamps glyph boxes. Panel/highlight hooks retain original rectangles. CursorGuard defers the four native cursor sprite calls and replays them or replaces them with one optional private textured quad; the compositor no longer draws a synthetic cursor. Cursor asset cache uses existing reset-safe texture policy. External OS cursor is not changed. Native input and slot mapping remain unchanged.
 
 ## v0.18
-Cursor replay explicitly tags the two shadow sites and two foreground sites. On a successfully replaced page only a matching shadow is omitted by default; malformed/overflow capture and vanilla fallback retain original draws. HCR1 remains optional. RadioTargets records presented logo geometry and native station identity; RadioClick owns a matched press/release and invokes verified native station scrolling once, with stale/focus/exit gates. Glyph batches clip geometry and UVs to authored text boxes. See UPDATE_v18.md.
+Cursor replay explicitly tags the two shadow sites and two foreground sites. On a successfully replaced page only a matching shadow is omitted by default; malformed/overflow capture and vanilla fallback retain original draws. HCR1 remains optional. RadioTargets records presented logo geometry and native station identity; RadioClick owns a matched press/release and invokes verified native station scrolling once, with stale/focus/exit gates. Glyph batches clip geometry and UVs to authored text boxes. See new chat/CHANGELOG.md.
 
 ## v0.19
-See UPDATE_v19.md for HWND cursor ownership and radio icon atlas records. No ShowCursor counter modification. Native map path unchanged.
+See new chat/CHANGELOG.md for HWND cursor ownership and radio icon atlas records. No ShowCursor counter modification. Native map path unchanged.

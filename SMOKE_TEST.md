@@ -1,8 +1,4 @@
-> **Current v0.10:** See UPDATE_v10.md and AGENTS.md first; this document also contains historical stage information.
-
-> **Current v0.8:** Read [UPDATE_v08.md](UPDATE_v08.md) first. It supersedes the older browser, texture lifetime, optional page scope and validation descriptions.
-
-> **v0.7 update:** Read UPDATE_v07.md first. It supersedes earlier pure-device rejection, browser discovery, and test status. Use the freestanding compiled ASI; the legacy SDK runtime is historical.
+> Current scope: [active handoff](new%20chat/HANDOFF.md). Historical version statements below are retained as technical evidence.
 
 # First gameplay smoke test (precompiled v0.6b)
 
@@ -17,4 +13,4 @@ Use a backup Hoodlum 1.0 US installation with an ASI loader; initially disable o
 This is an integration smoke test, NOT readiness for full visual or feature testing. Build itself and native game hooks have not been tested in Windows. If compilation fails, capture compiler diagnostics. Do not hot unload the ASI. A prebuilt ASI is now included; it was cross-compiled on Linux, not executed on Windows. See CROSS_BUILD.md.
 
 ## v0.10 suggested sequence
-Use complete v0.10 folder, backup previous theme. First confirm startup/pause/options, Mod Loader entry. Then check Audio, Display/Advanced, Mouse, Controls, Stats, Save/load (do not overwrite important saves). Try native font/tint and slider styling via editor; export to new folder and restart. For map, first verify unmodified native behavior. Opt in to viewport only in map page editor and test keyboard/controller zoom/pan; mouse mode should retain full-size map. F9 toggles original comparison, reloads style metadata. New map hook is experimental. If render breaks, disable ExperimentalMapWidget and LiveNativeStyles in INI, or disable mod, and keep log. Never assume new runtime positions for sliders/toggles/save slots. 
+Use complete v0.10 folder, backup previous theme. First confirm startup/pause/options, Mod Loader entry. Then check Audio, Display/Advanced, Mouse, Controls, Stats, Save/load (do not overwrite important saves). Try native font/tint and slider styling via editor; export to new folder and restart. For map, first verify unmodified native behavior. Opt in to viewport only in map page editor and test keyboard/controller zoom/pan; mouse mode should retain full-size map. F9 toggles original comparison, reloads style metadata. New map hook is experimental. If render breaks, disable ExperimentalMapWidget and LiveNativeStyles in INI, or disable mod, and keep log. Never assume new runtime positions for sliders/toggles/save slots.

@@ -1,10 +1,4 @@
-> **Current v0.10:** See UPDATE_v10.md and AGENTS.md first; this document also contains historical stage information.
-
-> **Current v0.9:** Read UPDATE_v09.md (in project root) first; it supersedes previous scope and validation.
-
-> **Current v0.8:** Read [UPDATE_v08.md](UPDATE_v08.md) first. It supersedes the older browser, texture lifetime, optional page scope and validation descriptions.
-
-> **v0.7 update:** Read UPDATE_v07.md first. It supersedes earlier pure-device rejection, browser discovery, and test status. Use the freestanding compiled ASI; the legacy SDK runtime is historical.
+> Current scope: [active handoff](new%20chat/HANDOFF.md). Historical version statements below are retained as technical evidence.
 
 # v0.6b — SDK-independent Linux cross-build
 

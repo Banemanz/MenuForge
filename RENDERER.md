@@ -1,6 +1,4 @@
-> **Current v0.10:** See UPDATE_v10.md and AGENTS.md first; this document also contains historical stage information.
-
-> **Current v0.8:** Read [UPDATE_v08.md](UPDATE_v08.md) first. It supersedes the older browser, texture lifetime, optional page scope and validation descriptions.
+> Current scope: [active handoff](new%20chat/HANDOFF.md). Historical version statements below are retained as technical evidence.
 
 > Historical reference (v0.5 and earlier). For current v0.6 runtime and asset discovery, see RUNTIME.md and README.md.
 
