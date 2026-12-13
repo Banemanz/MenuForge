@@ -71,11 +71,11 @@ inline Com* mapPostShader(Com* d,HRESULT& hr){
  if(d!=owner){release(shader);shader=nullptr;owner=d;result=call(d,106,MapPS::code,&shader);if(failed(result)||!shader){release(shader);shader=nullptr;if(!failed(result))result=-1;}}
  hr=result;return shader;
 }
-inline bool draw(Com* d,Com* gpu,View v,const Surface& s,int selected,int mx,int my,DrawStatus* status=nullptr,u32 selection=0xffffcc66,u32 alpha=255,const u8* bars=nullptr,const u8* segments=nullptr,u32 fill=0,u32 empty=0,const PanelBand* bands=nullptr,u32 count=0,u32 marker=0,u32 focusTint=0,float progress=1.f,Com* scene=nullptr,View crop={},MapDot dot={},MapDot waypoint={},const MapDotList* points=nullptr,const MapEffects* effects=nullptr){
+inline bool draw(Com* d,Com* gpu,View v,const Surface& s,int selected,int mx,int my,DrawStatus* status=nullptr,u32 selection=0xffffcc66,u32 alpha=255,const u8* bars=nullptr,const u8* segments=nullptr,u32 fill=0,u32 empty=0,const PanelBand* bands=nullptr,u32 count=0,u32 marker=0,u32 focusTint=0,float progress=1.f,Com* scene=nullptr,View crop={},MapDot dot={},MapDot waypoint={},const MapDotList* points=nullptr,const MapEffects* effects=nullptr,View mapUV={0,0,1,1},bool keyedTexture=false){
  auto failure=[&](const char* name,HRESULT h){if(status)status->fail(name,h);};
  Com* state=nullptr;HRESULT hr=call(d,59,1u,&state);if(failed(hr)||!state){failure("CreateStateBlock",failed(hr)?hr:-1);return false;}
  hr=call(state,4);if(failed(hr)){failure("StateBlock Capture",hr);release(state);return false;}
- struct V{float x,y,z,rhw,u,v;};float l=v.x-.5f,t=v.y-.5f,r=l+v.w,b=t+v.h;V verts[]={{l,t,0,1,0,0},{r,t,0,1,1,0},{l,b,0,1,0,1},{r,b,0,1,1,1}};
+ struct V{float x,y,z,rhw,u,v;};float l=v.x-.5f,t=v.y-.5f,r=l+v.w,b=t+v.h;V verts[]={{l,t,0,1,mapUV.x,mapUV.y},{r,t,0,1,mapUV.x+mapUV.w,mapUV.y},{l,b,0,1,mapUV.x,mapUV.y+mapUV.h},{r,b,0,1,mapUV.x+mapUV.w,mapUV.y+mapUV.h}};
  bool ok=true;auto set=[&](HRESULT h){if(failed(h)){ok=false;failure("SetState/DrawPrimitiveUP",h);}};
  set(call(d,92,(void*)nullptr));set(call(d,107,(void*)nullptr));set(call(d,89,0x104u));
  const u32 rs[][2]={{7,0},{14,0},{137,0},{22,1},{28,0},{15,0},{27,0},{174,0},{52,0},{194,0},{168,15},{152,0},{8,3},{16,1},{136,1},{29,0},{128,0},{171,1},{206,0}};
@@ -104,8 +104,8 @@ inline bool draw(Com* d,Com* gpu,View v,const Surface& s,int selected,int mx,int
  // a programmable shader; a failed creation/bind/constant upload keeps the
  // fixed-function edge fade instead of silently drawing an opaque map.
  Com* mapShader=nullptr;bool meshFade=false;
- if(ok&&effects&&effects->active()&&!scene&&!count){
-  if(effects->hasWater()){
+ if(ok&&effects&&(effects->active()||keyedTexture)&&!scene&&!count){
+  if(effects->hasWater()&&!keyedTexture&&!effects->viewport()){
    HRESULT ph=0;mapShader=mapPostShader(d,ph);
    if(mapShader){float constants[20];effects->constants(constants,alpha);
     ph=call(d,107,(void*)mapShader);if(!failed(ph))ph=call(d,109,0u,constants,5u);
@@ -113,14 +113,14 @@ inline bool draw(Com* d,Com* gpu,View v,const Surface& s,int selected,int mx,int
    }
    if(!mapShader&&status){status->effectsUnavailable=true;status->effectsHR=ph;}
   }
-  meshFade=!mapShader&&effects->hasEdges();
+  meshFade=!mapShader&&(effects->hasEdges()||keyedTexture);
   if(mapShader||meshFade){set(call(d,57,19u,5u));set(call(d,57,20u,6u));set(call(d,57,27u,1u));}
   if(meshFade){
    // XYZRHW | DIFFUSE | TEX1. RGB = texture * diffuse brightness;
    // alpha = vertex ramp (ignore undefined alpha in the native capture).
    set(call(d,89,0x144u));set(call(d,57,9u,2u));
    set(call(d,67,0u,1u,4u));set(call(d,67,0u,2u,2u));set(call(d,67,0u,3u,0u));
-   set(call(d,67,0u,4u,2u));set(call(d,67,0u,5u,0u));
+   set(call(d,67,0u,4u,keyedTexture?4u:2u));set(call(d,67,0u,5u,0u));if(keyedTexture)set(call(d,67,0u,6u,2u));
   }
  }
  if(ok&&count){
@@ -133,7 +133,7 @@ inline bool draw(Com* d,Com* gpu,View v,const Surface& s,int selected,int mx,int
  set(call(d,83,5u,2u,(void*)verts,u32(sizeof(V))));
  }
  }else if(ok&&meshFade){
-  static MapFadeMesh mesh{};mesh.build(v,*effects,alpha);
+  static MapFadeMesh mesh{};mesh.build(v,*effects,alpha,mapUV);
   if(mesh.count)set(call(d,83,4u,mesh.count/3,(void*)mesh.vertices,u32(sizeof(MapFadeVertex))));
  }else if(ok)set(call(d,83,5u,2u,(void*)verts,u32(sizeof(V))));
  if(mapShader)set(call(d,107,(void*)nullptr));

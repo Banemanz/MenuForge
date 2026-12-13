@@ -1,12 +1,13 @@
 #pragma once
 // HWR4 visual-only settings. Zero-initialized legacy settings are opaque/fit.
 struct MapEffects {
- u32 flags=0,key=0x728cb0,tolerance=0,waterAlpha=100,left=0,right=0,top=0,bottom=0,replacement=0;
+ u32 flags=0,key=0x728cb0,tolerance=0,waterAlpha=100,left=0,right=0,top=0,bottom=0,replacement=0,zoom=180,panX=50,panY=50;
  bool stretch()const{return (flags&1)!=0;}
+ bool viewport()const{return (flags&8)!=0;}
  bool hasWater()const{return (flags&6)!=0;}
  bool hasEdges()const{return left||right||top||bottom;}
  bool active()const{return hasWater()||hasEdges();}
- bool valid()const{return flags<=7&&replacement<=0xffffff&&key<=0xffffff&&tolerance<=64&&waterAlpha<=100&&left<=50&&right<=50&&top<=50&&bottom<=50;}
+ bool valid()const{return flags<=15&&!(stretch()&&viewport())&&zoom>=50&&zoom<=400&&panX<=100&&panY<=100&&replacement<=0xffffff&&key<=0xffffff&&tolerance<=64&&waterAlpha<=100&&left<=50&&right<=50&&top<=50&&bottom<=50;}
  void constants(float (&c)[20],u32 brightness)const{
   c[0]=float(key>>16&255)/255;c[1]=float(key>>8&255)/255;c[2]=float(key&255)/255;c[3]=brightness/255.f;
   // Two RGB levels of feathering around the key threshold.
@@ -66,13 +67,51 @@ struct MapFadeMesh{
   if(b)for(u32 i=1;i<=steps;i++)out[n++]=r+(1-r)*i/steps;
   out[n-1]=1;return n;
  }
- void build(View v,const MapEffects& e,u32 brightness){
+ void build(View v,const MapEffects& e,u32 brightness,View uv={0,0,1,1}){
   count=0;float xs[18],ys[18];u32 steps=(e.left||e.right)&&(e.top||e.bottom)?8:1;
   u32 nx=axis(xs,e.left,e.right,steps),ny=axis(ys,e.top,e.bottom,steps);
-  auto vertex=[&](u32 x,u32 y){float u=xs[x],t=ys[y];u32 a=u32(clamp(ramp(u,e.left,e.right)*ramp(t,e.top,e.bottom))*255+.5f);return MapFadeVertex{v.x+v.w*u-.5f,v.y+v.h*t-.5f,0,1,(a<<24)|brightness*0x010101u,u,t};};
+  auto vertex=[&](u32 x,u32 y){float u=xs[x],t=ys[y];u32 a=u32(clamp(ramp(u,e.left,e.right)*ramp(t,e.top,e.bottom))*255+.5f);return MapFadeVertex{v.x+v.w*u-.5f,v.y+v.h*t-.5f,0,1,(a<<24)|brightness*0x010101u,uv.x+u*uv.w,uv.y+t*uv.h};};
   for(u32 y=1;y<ny;y++)for(u32 x=1;x<nx;x++){
    auto a=vertex(x-1,y-1),b=vertex(x,y-1),c=vertex(x-1,y),d=vertex(x,y);
    vertices[count++]=a;vertices[count++]=b;vertices[count++]=c;vertices[count++]=c;vertices[count++]=b;vertices[count++]=d;
   }
  }
 };
+
+// Keep one world scale in canvas-height units. A wider box reveals more east/west;
+// clamp scale only when necessary to prevent sampling beyond the full map.
+inline View previewUV(View box,View canvas,const MapEffects& e){
+ if(!e.viewport()||!(box.w>0&&box.h>0&&canvas.h>0))return {0,0,1,1};
+ float side=canvas.h*e.zoom*.01f;if(side<box.w)side=box.w;if(side<box.h)side=box.h;
+ float w=box.w/side,h=box.h/side;return {(1-w)*e.panX*.01f,(1-h)*e.panY*.01f,w,h};
+}
+// Match source RGB before brightness modulation. Input is BGRA8, alpha ignored
+// deliberately: the original map capture's alpha is not meaningful.
+inline u32 keyMapPixel(u32 p,const MapEffects& e){
+ auto diff=[](int a,int b){int d=a-b;return d<0?-d:d;};
+ int d=diff((p>>16)&255,(e.key>>16)&255),g=diff((p>>8)&255,(e.key>>8)&255),b=diff(p&255,e.key&255);if(g>d)d=g;if(b>d)d=b;
+ int mix=d-int(e.tolerance);if(mix<0)mix=0;if(mix>2)mix=2;
+ u32 rgb=p&0xffffff;if(e.flags&4){rgb=0;for(u32 shift=0;shift<=16;shift+=8){u32 a=(p>>shift)&255,c=(e.replacement>>shift)&255;rgb|=((a*mix+c*(2-mix)+1)/2)<<shift;}}
+ u32 alpha=(e.flags&2)?(255*(e.waterAlpha*(2-mix)+100*mix)+100)/200:255;
+ return (alpha<<24)|rgb;
+}
+
+// Direct native level-0 lock path (managed textures). Compressed map formats
+// use RGB565 block endpoints; native alpha is intentionally replaced by key.
+inline u32 map565(u32 x){u32 r=(x>>11)&31,g=(x>>5)&63,b=x&31;return ((r<<3|r>>2)<<16)|((g<<2|g>>4)<<8)|(b<<3|b>>2);}
+inline u32 mixMapRGB(u32 a,u32 b,u32 wa,u32 wb,u32 div){u32 p=0;for(u32 s=0;s<=16;s+=8)p|=((((a>>s)&255)*wa+((b>>s)&255)*wb)/div)<<s;return p;}
+inline bool keyMapRows(const void* source,int pitch,u32 format,void* dest,int outPitch,u32 w,u32 h,const MapEffects& e){
+ if(!source||!dest||!w||!h||w>2048||h>2048||outPitch<int(w*4))return false;
+ bool dxt1=format==0x31545844u,dxt=dxt1||format==0x33545844u||format==0x35545844u;
+ u32 stride=dxt1?8:16,bytes=format==21||format==22?4:format==23||format==24||format==25?2:0;
+ if((!dxt&&!bytes)||pitch<int(dxt?((w+3)/4)*stride:w*bytes))return false;
+ for(u32 y=0;y<h;y++){
+  const u8* row=(const u8*)source+(dxt?y/4:y)*pitch;u8* dst=(u8*)dest+y*outPitch;
+  for(u32 x=0;x<w;x++){
+   u32 c=0;if(dxt){const u8* p=row+(x/4)*stride+(dxt1?0:8);u32 a=p[0]|u32(p[1])<<8,b=p[2]|u32(p[3])<<8;u32 c0=map565(a),c1=map565(b),i=(p[4+y%4]>>(2*(x%4)))&3;
+    c=i==0?c0:i==1?c1:(!dxt1||a>b)?mixMapRGB(c0,c1,4-i,i-1,3):i==2?mixMapRGB(c0,c1,1,1,2):0;
+   }else if(bytes==4)c=rd(row+x*4);else {u32 q=row[x*2]|u32(row[x*2+1])<<8;if(format==23)c=map565(q);else {u32 r=(q>>10)&31,g=(q>>5)&31,b=q&31;c=((r<<3|r>>2)<<16)|((g<<3|g>>2)<<8)|(b<<3|b>>2);}}
+   u32 v=keyMapPixel(c,e);copybytes(dst+x*4,&v,4);
+  }
+ }return true;
+}

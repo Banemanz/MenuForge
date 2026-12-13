@@ -2,11 +2,12 @@
 // Read-only world position projection for the stock overview texture.
 // Source geometry is the baked 16:9 page, not the current D3D viewport.
 struct MapDot {float x=0,y=0,radius=0;u32 color=0xff4deeff;bool valid=false;};
-inline MapDot mapPreviewDot(View r,float x,float y,u32 percent,u32 color){
+inline MapDot mapPreviewDot(View r,float x,float y,u32 percent,u32 color,View uv={0,0,1,1}){
  if(!(r.w>0&&r.h>0&&x>=-2990.f&&x<=2990.f&&y>=-2990.f&&y<=2990.f)||percent<1||percent>8)return {};
  float radius=(r.w<r.h?r.w:r.h)*percent*.005f;if(radius<1)radius=1;
  if(r.w<2*radius||r.h<2*radius)return {};
- float px=r.x+(x/5980.f+.5f)*r.w,py=r.y+(.5f-y/5980.f)*r.h;
+ float u=(x/5980.f+.5f-uv.x)/uv.w,t=(.5f-y/5980.f-uv.y)/uv.h;if(!(u>=0&&u<=1&&t>=0&&t<=1))return {};
+ float px=r.x+u*r.w,py=r.y+t*r.h;
  if(px<r.x+radius)px=r.x+radius;if(px>r.x+r.w-radius)px=r.x+r.w-radius;
  if(py<r.y+radius)py=r.y+radius;if(py>r.y+r.h-radius)py=r.y+r.h-radius;
  return {px,py,radius,0xff000000u|(color&0xffffff),true};

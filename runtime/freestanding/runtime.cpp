@@ -30,7 +30,8 @@ TextAtlas textAtlasData{};Surface textSurface{};TextBatch textBatch{};TextureCac
 void clearText(){textCache.clear();freebuf(textPixels);textPixels=nullptr;textPage=44;textQueue=false;textBatch.reset();}
 SpecialPresentation specialShown{};Com* specialTexture=nullptr;View specialSource{},specialDest{};u32 specialCaptured=44;bool mapInputInstalled=false,keyInputInstalled=false;
 FocusMotion motion{};
-void hide(){motion.page=44;radioTargets.clear();radioClick.clear();specialShown.clear();presentedDynamic=false;presentedMask=0;visibleRows=false;visible=44;pointer.clear();}
+void resetPreviewKey();
+void hide(){if(visible<44)resetPreviewKey();motion.page=44;radioTargets.clear();radioClick.clear();specialShown.clear();presentedDynamic=false;presentedMask=0;visibleRows=false;visible=44;pointer.clear();}
 struct SceneCache {
  SceneSpec spec{};
  TextureCache bgCache{},fgCache{};
@@ -88,7 +89,7 @@ struct CursorGuard{bool owns=false;void* m;explicit CursorGuard(void* self):m(se
 bool loadText(u32 p){if(!textEnabled||p>=44)return false;if(textPage==p)return textPixels!=nullptr;clearText();textPage=p;wchar_t fn[260];u32 n=0;u8* meta=nullptr;if(path(fn,L"text.hat",p))meta=readfile(fn,16384,n);bool ok=meta&&readTextAtlas(meta,n,p,textAtlasData);freebuf(meta);if(!ok)return false;if(path(fn,L"text.txd",p))textPixels=readfile(fn,67109000,n);ok=textPixels&&atlasSurface(textAtlasData,textPixels,n,textSurface);if(!ok){freebuf(textPixels);textPixels=nullptr;detail("Hudimizer: invalid text atlas ","page",p);}return ok;}
 bool init(){wchar_t fn[260];u32 n;if(!path(fn,L"menu_table.bin"))return false;u8* data=readfile(fn,sizeof(kNativeTable),n);bool ok=data&&n==sizeof(kNativeTable)&&equalbytes(data,kNativeTable,n);if(!ok)detail("Hudimizer: workspace ","menu_table.bin size",n);freebuf(data);return ok;}
 bool workspaceOK(){if(!initialized){initialized=true;if(!init()){disabled=true;invalidate();debug("Hudimizer: workspace native table mismatch; use a complete exported hudimizer folder; vanilla retained\n");}}return !disabled;}
-void loadStyle(u32 p){if(p>=44||stylesRead[p])return;stylesRead[p]=true;wchar_t fn[260];u32 n=0;if(path(fn,L"style.hst",p)){u8* b=readfile(fn,144,n);if(b&&!readStyle(b,n,p,styles[p]))detail("Hudimizer: invalid style record ","page",p);freebuf(b);}if(path(fn,L"labels.hlt",p)){u8* b=readfile(fn,12+13*104,n);if(b&&!readLabels(b,n,p,labels[p]))detail("Hudimizer: invalid label record ","page",p);freebuf(b);}if(path(fn,L"widgets.hwr",p)){u8* b=readfile(fn,16+18*32,n);if(b&&!readWidgetLayout(b,n,p,widgetLayouts[p]))detail("Hudimizer: invalid widget layout ","page",p);freebuf(b);}}
+void loadStyle(u32 p){if(p>=44||stylesRead[p])return;stylesRead[p]=true;wchar_t fn[260];u32 n=0;if(path(fn,L"style.hst",p)){u8* b=readfile(fn,144,n);if(b&&!readStyle(b,n,p,styles[p]))detail("Hudimizer: invalid style record ","page",p);freebuf(b);}if(path(fn,L"labels.hlt",p)){u8* b=readfile(fn,12+13*104,n);if(b&&!readLabels(b,n,p,labels[p]))detail("Hudimizer: invalid label record ","page",p);freebuf(b);}if(path(fn,L"widgets.hwr",p)){u8* b=readfile(fn,16+19*32,n);if(b){if(!readWidgetLayout(b,n,p,widgetLayouts[p]))detail("Hudimizer: invalid widget layout ","page",p);else if(widgetLayouts[p].box[15].placed()||widgetLayouts[p].effects.active()){detail("Hudimizer: map widget loaded ","page",p);detail("Hudimizer: map effects ","flags",widgetLayouts[p].effects.flags);}}freebuf(b);}}
 void loadScene(u32 p,u32 layer,const u8* meta,u32 ms){
  if((layer!=0&&layer!=2)||p==7||p==33)return;
  wchar_t fn[260];u32 n=0;
@@ -114,7 +115,7 @@ bool eligible(void* m,u32 p){return active(m)&&supported(p)&&(extendedMenus||p==
 Region extensionRect(const Surface& s,const WidgetBox& q){WidgetBox b=q.placed()?q:WidgetBox{700,8700,8600,1000};return {0,int(s.w*b.x/10000),int(s.h*b.y/10000),int(s.w*(b.x+b.w)/10000),int(s.h*(b.y+b.h)/10000)};}
 bool prepareDynamic(u32 p,RowPlan& plan){auto* t=livePage(p);if(!t)return false;if(p==33)return buildOptionsPlan(sourceSurface,t,extensionRect(sourceSurface,widgetLayouts[p].box[14]),plan);if(p==7)return buildMissionPlan(sourceSurface,t,plan);return false;}
 bool composeDynamic(u32 p,const RowPlan& plan){if(composedPixels&&samePlan(composedPlan,plan))return true;wchar_t fn[260];u32 n=0,m=0;u8* data=nullptr;u8* meta=nullptr;if(path(fn,L"background.txd",p))data=readfile(fn,67109000,n);if(path(fn,L"background.sfm",p))meta=readfile(fn,264,m);Surface bg{},out{};u8* pixels=nullptr;bool ok=data&&meta&&decode(data,n,meta,m,p,bg)&&backgroundReady(bg,p)&&bg.w==sourceSurface.w&&bg.h==sourceSurface.h;if(ok){pixels=(u8*)alloc(bg.w*bg.h*4);ok=pixels&&composePlan(sourceSurface,bg,plan,pixels,out);}freebuf(data);freebuf(meta);if(!ok){freebuf(pixels);return false;}textureCache.clear();freebuf(composedPixels);composedPixels=pixels;composedPlan=plan;surface=out;return true;}
-void toggle(){Com* d=getDevice();if(toggleVK&&focused(d)){bool held=(GetAsyncKeyState(int(toggleVK))&0x8000)!=0;if(held&&!toggleHeld){preview=!preview;invalidate();resetCursor();failedPage=44;lastBackground=44;mapCaptureFailed[0]=mapCaptureFailed[1]=false;for(u32 i=0;i<44;i++){stylesRead[i]=false;rowUnavailable[i]=false;styles[i]=LiveStyle{};labels[i].count=0;widgetLayouts[i]=WidgetLayout{};}debug(preview?"Hudimizer: custom display enabled\n":"Hudimizer: vanilla comparison enabled\n");}toggleHeld=held;}else toggleHeld=false;}
+void toggle(){Com* d=getDevice();if(toggleVK&&focused(d)){bool held=(GetAsyncKeyState(int(toggleVK))&0x8000)!=0;if(held&&!toggleHeld){preview=!preview;resetPreviewKey();invalidate();resetCursor();failedPage=44;lastBackground=44;mapCaptureFailed[0]=mapCaptureFailed[1]=false;for(u32 i=0;i<44;i++){stylesRead[i]=false;rowUnavailable[i]=false;styles[i]=LiveStyle{};labels[i].count=0;widgetLayouts[i]=WidgetLayout{};}debug(preview?"Hudimizer: custom display enabled\n":"Hudimizer: vanilla comparison enabled\n");}toggleHeld=held;}else toggleHeld=false;}
 // DrawBackground calls this before native standard labels/values. Background-only
 // texture has no hit regions; native input and all live content remain authoritative.
 using Standard=void(__thiscall*)(void*,unsigned char);
@@ -264,7 +265,7 @@ void __fastcall mapHook(void* m,void*){captureSpecial(m,5,(NativeContent)0x57513
 void __fastcall controlHook(void* m,void*){captureSpecial(m,38,(NativeContent)0x57F300);}
 bool finishSpecial(void* m,u32 p){if(specialCaptured!=p||!specialTexture)return false;Com* d=getDevice();if(!d)return false;((Flush)0x71A210)();DrawStatus st{};auto f=textureCache.acquire(d,surface,&st,cacheEnabled);bool mouse=field<u8>(m,0xb8)!=0;int mx=mouse?field<int>(m,0xbc):-1,my=mouse?field<int>(m,0xc0):-1;int selected=p==5&&hit(surface,specialSource,float(mx),float(my),1)==0?0:-1;bool ok=f.texture&&draw(d,f.texture,specialSource,surface,selected,mx,my,&st,styles[p].selection);f.finish();Surface panel{};panel.w=u32(specialSource.w);panel.h=u32(specialSource.h);PanelBand bands[30];u32 count=p==38?capturedOrder.slices(bands):0;
  if(ok)ok=draw(d,specialTexture,specialDest,panel,-1,mx,my,&st,0xffffcc66,255,nullptr,nullptr,0,0,bands,count,0,0,1,nullptr,{}, {},{},nullptr,p==5?&widgetLayouts[p].effects:nullptr);if(st.effectsUnavailable)reportMapShader(st.effectsHR);if(!ok){reportHR(st.stage?st.stage:"special composition",st.hr);if(!st.restoreFailed){DrawStatus fallback{};draw(d,specialTexture,specialSource,panel,-1,-1,-1,&fallback);if(fallback.restoreFailed)disabled=true;}else disabled=true;mapCaptureFailed[p==38]=true;hide();return false;}if(p==38)shownOrder=capturedOrder;specialShown={p,GetTickCount(),specialSource,specialDest};visible=p;visibleRows=false;presentedMask=p==5?1:0;presentedDynamic=false;view=specialSource;stamp=GetTickCount();if(lastPresented!=p)detail("Hudimizer: special viewport rendered ","page",p);lastPresented=p;return true;}
-MapDot currentOverviewDot(u32 p,const LiveStyle& style,View v,View area={}){
+MapDot currentOverviewDot(u32 p,const LiveStyle& style,View v,View area={},View uv={0,0,1,1}){
  if((p!=41&&area.w<=0)||!(style.overviewFlags&1)||!style.overviewSize||!mapEnabled)return {};
  // The supplied Hoodlum dump proves the hidden output pointer ABI and entry bytes.
  const u8 sig[]={0x8b,0x44,0x24,0x08,0x33,0xd2,0x3b,0xc2};
@@ -273,10 +274,10 @@ MapDot currentOverviewDot(u32 p,const LiveStyle& style,View v,View area={}){
  if(!*(u32*)0xb7cd98||*(u32*)0xb72914||*(u8*)0xa444a1||*(u8*)0xa444a4)return {};
  float pos[3]{};
  ((void(__cdecl*)(float*,int))0x56e010)(pos,0);
- if(area.w>0)return mapPreviewDot(area,pos[0],pos[1],style.overviewSize,style.overviewColor);
+ if(area.w>0)return mapPreviewDot(area,pos[0],pos[1],style.overviewSize,style.overviewColor,uv);
  return mapOverviewDot(surface,v,pos[0],pos[1],style.overviewSize,style.overviewColor,style.overviewBorder,(style.overviewFlags&8)!=0,style.overviewZoom,style.overviewPanX,style.overviewPanY);
 }
-MapDot currentWaypointDot(u32 p,const LiveStyle& style,View v,View area={}){
+MapDot currentWaypointDot(u32 p,const LiveStyle& style,View v,View area={},View uv={0,0,1,1}){
  if((p!=41&&area.w<=0)||!(style.overviewFlags&2)||!style.overviewSize||!mapEnabled)return {};
  // Native map input stores the CRadar handle, then assigns sprite 41 (CODEWAY).
  const u8 sig[]={0x89,0x46,0x2c,0xe8,0x8e,0xc7,0x00,0x00};
@@ -292,10 +293,10 @@ MapDot currentWaypointDot(u32 p,const LiveStyle& style,View v,View area={}){
  u8 trace[40];copybytes(trace,(void*)address,40);
  float x=0,y=0;
  if(!decodeWaypoint(handle,trace,40,x,y))return {};
- if(area.w>0)return mapPreviewDot(area,x,y,style.overviewSize,style.overviewWaypointColor);
+ if(area.w>0)return mapPreviewDot(area,x,y,style.overviewSize,style.overviewWaypointColor,uv);
  return mapOverviewDot(surface,v,x,y,style.overviewSize,style.overviewWaypointColor,style.overviewBorder,(style.overviewFlags&8)!=0,style.overviewZoom,style.overviewPanX,style.overviewPanY);
 }
-const MapDotList* currentOverviewBlips(u32 p,const LiveStyle& style,View v,View area={}){
+const MapDotList* currentOverviewBlips(u32 p,const LiveStyle& style,View v,View area={},View uv={0,0,1,1}){
  if((p!=41&&area.w<=0)||!(style.overviewFlags&4)||!mapEnabled)return nullptr;
  // Guard the original DrawBlips trace loop and native visibility predicates.
  const u8 traceSig[]={0xbf,0x14,0x87,0xba,0x00,0xeb,0x03};
@@ -323,7 +324,7 @@ const MapDotList* currentOverviewBlips(u32 p,const LiveStyle& style,View v,View 
   if(!visibleSprite[b.sprite])visibleSprite[b.sprite]=((char(__cdecl*)(int,signed char))0x583b40)(int(b.sprite),-99)?1:2;
   if(visibleSprite[b.sprite]!=1)continue;
   if(b.revealGate&&!allZones&&(!zoneReady||!((char(__cdecl*)(float,float))0x572130)(b.x,b.y)))continue;
-  points.add(area.w>0?mapPreviewDot(area,b.x,b.y,style.overviewBlipSize,style.overviewBlipColor):mapOverviewDot(surface,v,b.x,b.y,style.overviewBlipSize,style.overviewBlipColor,style.overviewBorder,(style.overviewFlags&8)!=0,style.overviewZoom,style.overviewPanX,style.overviewPanY));
+  points.add(area.w>0?mapPreviewDot(area,b.x,b.y,style.overviewBlipSize,style.overviewBlipColor,uv):mapOverviewDot(surface,v,b.x,b.y,style.overviewBlipSize,style.overviewBlipColor,style.overviewBorder,(style.overviewFlags&8)!=0,style.overviewZoom,style.overviewPanX,style.overviewPanY));
  }
  return &points;
 }
@@ -349,19 +350,53 @@ Com* nativePreviewTexture(Com* d){
  Com* owner=nullptr;HRESULT hr=call(t,3,&owner);bool same=!failed(hr)&&owner==d;release(owner);
  return same?t:nullptr;
 }
+// Static native overview is immutable while loaded. Cache keyed BGRA in
+// MANAGED or SYSTEMMEM; no GPU readback on subsequent frames.
+struct PreviewKeyCache {
+ Com* owner=nullptr;Com* source=nullptr;Com* staging=nullptr;bool managed=false;u32 w=0,h=0;MapEffects last{};bool attempted=false;
+ void clear(){release(staging);staging=nullptr;source=nullptr;owner=nullptr;attempted=false;}
+ bool same(Com* d,Com* t,const MapEffects& e){return owner==d&&source==t&&((last.flags^e.flags)&6)==0&&last.key==e.key&&last.tolerance==e.tolerance&&last.waterAlpha==e.waterAlpha&&last.replacement==e.replacement;}
+ bool fromRows(Com* d,const Surface& s,const Lock& l,u32 format,const MapEffects& e){
+  staging=makeTexture(d,s,1,nullptr);managed=staging!=nullptr;if(!staging)staging=makeTexture(d,s,2,nullptr);if(!staging)return false;
+  Lock out{};HRESULT hr=call(staging,19,0u,&out,(void*)nullptr,0u);bool ok=false;if(!failed(hr)){ok=keyMapRows(l.pixels,l.pitch,format,out.pixels,out.pitch,s.w,s.h,e);if(failed(call(staging,20,0u)))ok=false;}
+  if(!ok){release(staging);staging=nullptr;}return ok;
+ }
+ FrameTexture acquire(Com* d,Com* t,const MapEffects& e){
+  if(!same(d,t,e)){clear();owner=d;source=t;last=e;}
+  Surface s{};s.w=w;s.h=h;
+  if(staging)return managed?FrameTexture{staging,false}:FrameTexture{copyToGPU(d,staging,s,nullptr),true};
+  if(attempted)return {nullptr,false};attempted=true;
+  // D3DSURFACE_DESC is 8 DWORDs. Render the source once to an ARGB8 target
+  // to handle compressed, paletted, non-lockable and modded texture formats.
+  u32 desc[8]{};HRESULT dh=call(t,17,0u,desc);if(failed(dh)||!desc[6]||!desc[7]||desc[6]>2048||desc[7]>2048){detail("Hudimizer: preview texture description unavailable ","HRESULT",u32(dh));return {nullptr,false};}w=desc[6];h=desc[7];s.w=w;s.h=h;
+  Lock direct{};if(!failed(call(t,19,0u,&direct,(void*)nullptr,0x10u))){bool ok=fromRows(d,s,direct,desc[0],e);call(t,20,0u);if(ok){report("Hudimizer: native preview water-key cache ready (direct lock)\n");return managed?FrameTexture{staging,false}:FrameTexture{copyToGPU(d,staging,s,nullptr),true};}}
+  auto pr=probe(d);if(pr.error)return {nullptr,false};Com* capture=nullptr;bool drawn=false;View dst{0,0,float(w),float(h)};
+  auto result=captureMap(d,pr.viewport,dst,[&](){DrawStatus st{};drawn=draw(d,t,dst,s,-1,-1,-1,&st);if(st.restoreFailed)disabled=true;},&capture,0xff000000,w,h);
+  if(result.restoreFailed)disabled=true;
+  if(!drawn||!capture||result.restoreFailed){release(capture);detail("Hudimizer: preview key capture unavailable ","HRESULT",u32(result.hr));return {nullptr,false};}
+  Com* rt=nullptr;Com* sys=nullptr;HRESULT hr=call(capture,18,0u,&rt);if(!failed(hr)&&rt)hr=call(d,36,w,h,21u,2u,&sys,(void*)nullptr);if(!failed(hr)&&sys)hr=call(d,32,rt,sys);
+  if(!failed(hr)&&sys){Lock l{};hr=call(sys,13,&l,(void*)nullptr,0x10u);if(!failed(hr)){
+   fromRows(d,s,l,21u,e);
+   call(sys,14);
+  }}release(sys);release(rt);release(capture);
+  if(!staging){detail("Hudimizer: native preview water-key cache unavailable ","HRESULT",u32(hr));return {nullptr,false};}
+  report("Hudimizer: native preview water-key cache ready\n");return managed?FrameTexture{staging,false}:FrameTexture{copyToGPU(d,staging,s,nullptr),true};
+ }
+} previewKeyCache;
+void resetPreviewKey(){previewKeyCache.clear();}
 void drawPausePreview(Com* d,u32 p,View v,u32 alpha,const WidgetBox& box,const MapEffects& effects){
  if(!mapEnabled||!box.placed())return;
  View r=box.rect(v);float side=r.w<r.h?r.w:r.h;
  if(side<8)return;
- if(!effects.stretch())r={r.x+(r.w-side)*.5f,r.y+(r.h-side)*.5f,side,side};
+ if(!effects.stretch()&&!effects.viewport())r={r.x+(r.w-side)*.5f,r.y+(r.h-side)*.5f,side,side};
  // An independent decorative widget cannot cover a native action rectangle.
  for(u32 i=0;i<surface.count;i++){auto q=surface.regions[i];float l=v.x+q.l*v.w/surface.w,t=v.y+q.t*v.h/surface.h,rr=v.x+q.r*v.w/surface.w,b=v.y+q.b*v.h/surface.h;if(r.x<rr&&l<r.x+r.w&&r.y<b&&t<r.y+r.h)return;}
  auto* tex=nativePreviewTexture(d);if(!tex){report("Hudimizer: native pause map preview texture unavailable; widget omitted\n");return;}
  LiveStyle style{};style.overviewFlags=box.reserved;style.overviewSize=3;
  Surface panel{};panel.page=41;panel.w=panel.h=1;
- DrawStatus status{};
+ DrawStatus status{};View uv=previewUV(r,v,effects);FrameTexture keyed{};if(effects.hasWater())keyed=previewKeyCache.acquire(d,tex,effects);else previewKeyCache.clear();if(keyed.texture)tex=keyed.texture;
  // Native map image is opaque. Fade through black with the page, not vanilla.
- bool ok=draw(d,tex,r,panel,-1,-1,-1,&status,0xffffffff,alpha,nullptr,nullptr,0,0,nullptr,0,0,0,1,nullptr,{},alpha==255?currentOverviewDot(p,style,v,r):MapDot{},alpha==255?currentWaypointDot(p,style,v,r):MapDot{},alpha==255?currentOverviewBlips(p,style,v,r):nullptr,&effects);
+ bool ok=draw(d,tex,r,panel,-1,-1,-1,&status,0xffffffff,alpha,nullptr,nullptr,0,0,nullptr,0,0,0,1,nullptr,{},alpha==255?currentOverviewDot(p,style,v,r,uv):MapDot{},alpha==255?currentWaypointDot(p,style,v,r,uv):MapDot{},alpha==255?currentOverviewBlips(p,style,v,r,uv):nullptr,&effects,uv,keyed.texture!=nullptr);keyed.finish();
  if(status.effectsUnavailable)reportMapShader(status.effectsHR);
  if(!ok){reportHR(status.stage?status.stage:"pause map preview",status.hr);if(status.restoreFailed)disabled=true;}
 }
