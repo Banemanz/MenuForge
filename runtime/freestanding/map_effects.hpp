@@ -87,13 +87,45 @@ inline View previewUV(View box,View canvas,const MapEffects& e){
 }
 // Match source RGB before brightness modulation. Input is BGRA8, alpha ignored
 // deliberately: the original map capture's alpha is not meaningful.
-inline u32 keyMapPixel(u32 p,const MapEffects& e){
- auto diff=[](int a,int b){int d=a-b;return d<0?-d:d;};
- int d=diff((p>>16)&255,(e.key>>16)&255),g=diff((p>>8)&255,(e.key>>8)&255),b=diff(p&255,e.key&255);if(g>d)d=g;if(b>d)d=b;
- int mix=d-int(e.tolerance);if(mix<0)mix=0;if(mix>2)mix=2;
+inline int keyAbs(int v){return v<0?-v:v;}
+inline int keyMax(int a,int b){return a>b?a:b;}
+inline int keyDistance(u32 p,u32 k){return keyMax(keyAbs(int(p>>16&255)-int(k>>16&255)),keyMax(keyAbs(int(p>>8&255)-int(k>>8&255)),keyAbs(int(p&255)-int(k&255))));}
+inline bool waterCandidate(u32 p,const MapEffects& e){
+ int r=int(p>>16&255)-int(e.key>>16&255),g=int(p>>8&255)-int(e.key>>8&255),b=int(p&255)-int(e.key&255);
+ // Allow correlated brightness shifts from RGB565/DXT quantization, but not
+ // arbitrary colors. Chroma residual is bounded independently of brightness.
+ int chroma=keyMax(keyAbs(r-g),keyMax(keyAbs(g-b),keyAbs(r-b)));
+ int limit=int(e.tolerance)+24;if(limit>64)limit=64;
+ int chromaLimit=int(e.tolerance)+4;if(chromaLimit>16)chromaLimit=16;
+ return keyDistance(p,e.key)<=limit&&chroma<=chromaLimit;
+}
+inline u32 keyMapPixelMix(u32 p,const MapEffects& e,int mix){
+ if(mix<0)mix=0;if(mix>2)mix=2;
  u32 rgb=p&0xffffff;if(e.flags&4){rgb=0;for(u32 shift=0;shift<=16;shift+=8){u32 a=(p>>shift)&255,c=(e.replacement>>shift)&255;rgb|=((a*mix+c*(2-mix)+1)/2)<<shift;}}
  u32 alpha=(e.flags&2)?(255*(e.waterAlpha*(2-mix)+100*mix)+100)/200:255;
  return (alpha<<24)|rgb;
+}
+inline u32 keyMapPixel(u32 p,const MapEffects& e){return keyMapPixelMix(p,e,keyDistance(p,e.key)-int(e.tolerance));}
+
+// Remove only locally supported, chroma-compatible outliers. Strict tolerance
+// zero retains the old exact key. No flood fill across roads or coastline.
+// The sampler reads the immutable source, never a previously modified pixel.
+template<class Sample> inline u32 cleanMapPixel(u32 p,int x,int y,int w,int h,const MapEffects& e,Sample sample){
+ int mix=keyDistance(p,e.key)-int(e.tolerance);
+ if(e.tolerance&&mix>0&&waterCandidate(p,e)){
+  int strong=0,similar=0,total=0;
+  for(int dy=-1;dy<=1;dy++)for(int dx=-1;dx<=1;dx++){
+   if((!dx&&!dy)||x+dx<0||y+dy<0||x+dx>=w||y+dy>=h)continue;
+   u32 n=sample(x+dx,y+dy);++total;
+   if(keyDistance(n,e.key)<=int(e.tolerance))++strong;
+   if(waterCandidate(n,e)&&keyDistance(n,p)<=24)++similar;
+  }
+  // A water island surrounded by strict seeds, or a homogeneous patch of
+  // slightly shifted water. Require >=3 neighbors even at texture borders.
+  if(strong>=3&&strong*2>=total)mix=0;
+  else if(total>=3&&similar>=3&&similar*4>=total*3)mix=0;
+ }
+ return keyMapPixelMix(p,e,mix);
 }
 
 // Direct native level-0 lock path (managed textures). Compressed map formats
@@ -105,13 +137,17 @@ inline bool keyMapRows(const void* source,int pitch,u32 format,void* dest,int ou
  bool dxt1=format==0x31545844u,dxt=dxt1||format==0x33545844u||format==0x35545844u;
  u32 stride=dxt1?8:16,bytes=format==21||format==22?4:format==23||format==24||format==25?2:0;
  if((!dxt&&!bytes)||pitch<int(dxt?((w+3)/4)*stride:w*bytes))return false;
- for(u32 y=0;y<h;y++){
-  const u8* row=(const u8*)source+(dxt?y/4:y)*pitch;u8* dst=(u8*)dest+y*outPitch;
-  for(u32 x=0;x<w;x++){
+ auto sample=[&](int x,int y)->u32{
+   const u8* row=(const u8*)source+(dxt?y/4:y)*pitch;
    u32 c=0;if(dxt){const u8* p=row+(x/4)*stride+(dxt1?0:8);u32 a=p[0]|u32(p[1])<<8,b=p[2]|u32(p[3])<<8;u32 c0=map565(a),c1=map565(b),i=(p[4+y%4]>>(2*(x%4)))&3;
     c=i==0?c0:i==1?c1:(!dxt1||a>b)?mixMapRGB(c0,c1,4-i,i-1,3):i==2?mixMapRGB(c0,c1,1,1,2):0;
    }else if(bytes==4)c=rd(row+x*4);else {u32 q=row[x*2]|u32(row[x*2+1])<<8;if(format==23)c=map565(q);else {u32 r=(q>>10)&31,g=(q>>5)&31,b=q&31;c=((r<<3|r>>2)<<16)|((g<<3|g>>2)<<8)|(b<<3|b>>2);}}
-   u32 v=keyMapPixel(c,e);copybytes(dst+x*4,&v,4);
+   return c;
+ };
+ for(u32 y=0;y<h;y++){
+  u8* dst=(u8*)dest+y*outPitch;
+  for(u32 x=0;x<w;x++){
+   u32 v=cleanMapPixel(sample(x,y),x,y,w,h,e,sample);copybytes(dst+x*4,&v,4);
   }
  }return true;
 }

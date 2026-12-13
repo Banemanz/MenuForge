@@ -158,7 +158,7 @@ function renderElements(){
  list.replaceChildren();d.replaceChildren();
  const spec=groups.find(s=>s.key===selectedWidget);
  $('widget-inspector').hidden=!spec;
- if(staticMapTilePage(pid)&&!q().pause_map_widget)list.append(button('Add live map preview (SkyUI style)',addLivePreview));
+ if(staticMapTilePage(pid)&&!q().pause_map_widget){list.append(button('Add live map preview (SkyUI style)',addLivePreview));if(previewWidgetClip)list.append(button('Paste live map preview',pasteLivePreview));}
  renderElementPicker();
  if(pid!==5)list.append(button('Add map overview',()=>addMapOverview(false)));
  if(staticMapTilePage(pid)&&nativeMapSlot(pid)!==undefined){
@@ -246,7 +246,7 @@ function renderElements(){
   info.textContent='Native full-world map texture, live markers, no extra map action. Drag or resize; keep clear of native buttons. Open Map normally for interaction.';
   makeStyleFields(d,r,[['player','Show player','checkbox',true],['waypoint','Show waypoint','checkbox',true],['blips','Show coordinate blips','checkbox',true]]);
   mapEffectControls(d);
-  d.append(button('Make room on left',()=>{
+  d.append(button('Copy map widget',()=>{previewWidgetClip=JSON.parse(JSON.stringify({widget:r,effects:q().map_effects}));renderElements();state('Map widget copied. Select another compatible page and paste it.')}),button('Make room on left',()=>{
    const entries=Object.values(q().entries),right=r.x-2;if(right<20){state('Move preview to the right first.');return}
    remember();for(const a of entries){a.x=7;a.w=Math.min(a.w,right-7)}render()
   }),button('Remove live map preview',()=>{remember();delete q().pause_map_widget;delete q().map_effects;selectedWidget='';render()}));
@@ -290,29 +290,67 @@ function applyMapEdgeMask(el,e){
  if(edges.length){el.style.maskImage=edges.map(([dir,n])=>`linear-gradient(to ${dir},transparent,black ${n}%)`).join(',');el.style.maskComposite='intersect'}
 }
 // Editor reference only. The ASI applies matching math to the GPU texture.
+// Cache processed reference artwork for inspector-only changes (position, pan,
+// fade). The original reference remains untouched and is always the key source.
+let mapReferenceCache=null,previewWidgetClip=null;
+function cleanReferenceWater(d,e,cleanup=true){
+ const src=d.data,out=new Uint8ClampedArray(src),w=d.width,h=d.height;
+ const key=parseInt((e.water_color||'#728cb0').slice(1),16),rgb=[key>>16&255,key>>8&255,key&255];
+ const alpha=e.key_water?(e.water_alpha??0)/100:1,t=e.tolerance??8,repl=e.replacement_color?parseInt(e.replacement_color.slice(1),16):null;
+ const distance=(i,j)=>Math.max(Math.abs(src[i]-src[j]),Math.abs(src[i+1]-src[j+1]),Math.abs(src[i+2]-src[j+2]));
+ const delta=i=>Math.max(Math.abs(src[i]-rgb[0]),Math.abs(src[i+1]-rgb[1]),Math.abs(src[i+2]-rgb[2]));
+ const candidate=i=>{const r=src[i]-rgb[0],g=src[i+1]-rgb[1],b=src[i+2]-rgb[2];return delta(i)<=Math.min(64,t+24)&&Math.max(Math.abs(r-g),Math.abs(g-b),Math.abs(r-b))<=Math.min(16,t+4)};
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const i=4*(y*w+x);let mix=delta(i)-t;
+  if(cleanup&&t&&mix>0&&candidate(i)){
+   let strong=0,similar=0,total=0;
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+    if((!dx&&!dy)||x+dx<0||y+dy<0||x+dx>=w||y+dy>=h)continue;
+    const j=4*((y+dy)*w+x+dx);total++;if(delta(j)<=t)strong++;if(candidate(j)&&distance(i,j)<=24)similar++;
+   }
+   if((strong>=3&&strong*2>=total)||(total>=3&&similar>=3&&similar*4>=total*3))mix=0;
+  }
+  const k=Math.max(0,Math.min(1,mix/2));
+  if(repl!==null)for(let j=0;j<3;j++)out[i+j]=Math.round(src[i+j]*k+((repl>>(16-j*8))&255)*(1-k));
+  out[i+3]=Math.round(src[i+3]*(alpha+(1-alpha)*k));
+ }
+ d.data.set(out);
+}
 function previewMapEffects(im,e){
  if(!e)return;
  im.style.opacity='1';if(e.stretch)im.style.objectFit='fill';
  applyMapEdgeMask(im,e);
  if(!e.key_water&&!e.replacement_color)return;
+ const source=im.src,cleanup=pid!==5,signature=JSON.stringify([cleanup,!!e.key_water,e.water_color,e.tolerance,e.water_alpha,e.replacement_color]);
+ if(mapReferenceCache?.source===source&&mapReferenceCache.signature===signature){im.src=mapReferenceCache.image;return}
  const apply=()=>{if(!im.isConnected||!im.naturalWidth)return;
-  try{const c=document.createElement('canvas');const f=Math.min(1,1024/Math.max(im.naturalWidth,im.naturalHeight));c.width=Math.max(1,Math.round(im.naturalWidth*f));c.height=Math.max(1,Math.round(im.naturalHeight*f));const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0,c.width,c.height);const d=ctx.getImageData(0,0,c.width,c.height),k=parseInt((e.water_color||'#728cb0').slice(1),16),rgb=[k>>16&255,k>>8&255,k&255],a=e.key_water?(e.water_alpha??0)/100:1,t=e.tolerance??8,repl=e.replacement_color?parseInt(e.replacement_color.slice(1),16):null;for(let i=0;i<d.data.length;i+=4){const delta=Math.max(Math.abs(rgb[0]-d.data[i]),Math.abs(rgb[1]-d.data[i+1]),Math.abs(rgb[2]-d.data[i+2]));const k=Math.max(0,Math.min(1,(delta-t)/2));if(repl!==null)for(let j=0;j<3;j++)d.data[i+j]=Math.round(d.data[i+j]*k+((repl>>(16-j*8))&255)*(1-k));d.data[i+3]=Math.round(d.data[i+3]*(a+(1-a)*k))}ctx.putImageData(d,0,0);im.src=c.toDataURL('image/png')}catch(err){state('Map reference postprocessing unavailable: '+err.message)}
+  try{const c=document.createElement('canvas');const f=Math.min(1,1024/Math.max(im.naturalWidth,im.naturalHeight));c.width=Math.max(1,Math.round(im.naturalWidth*f));c.height=Math.max(1,Math.round(im.naturalHeight*f));const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0,c.width,c.height);const d=ctx.getImageData(0,0,c.width,c.height);cleanReferenceWater(d,e,cleanup);ctx.putImageData(d,0,0);const image=c.toDataURL('image/png');mapReferenceCache={source,signature,image};im.src=image}catch(err){state('Map reference postprocessing unavailable: '+err.message)}
  };if(im.complete)queueMicrotask(apply);else im.addEventListener('load',apply,{once:true});
+}
+function importMapReference(){
+ const file=document.createElement('input');file.type='file';file.accept='image/png';
+ file.onchange=async()=>{try{const f=file.files?.[0];if(!f)return;if(f.type!=='image/png'||f.size>12000000)throw Error('Choose a square PNG under 12 MB.');const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(f)});const im=new Image();im.src=data;await im.decode();if(!im.naturalWidth||im.naturalWidth!==im.naturalHeight)throw Error('Map reference must be a square full-world PNG.');window.HUDI_MAP_PREVIEW=data;mapReferenceCache=null;render();state('Reference loaded for this editor session only; GTA still uses its native map texture.')}catch(err){state(String(err))}};file.click()
 }
 function mapEffectControls(d){
  const details=document.createElement('details');details.open=true;const summary=document.createElement('summary');summary.textContent='Map transparency, color & aspect ratio';details.append(summary);
  const e=q().map_effects||{};
  // Only create a settings record when the author changes a control.
- const fields=[['key_water','Color-key water','checkbox',false],['water_color','Water key color','color','#728cb0'],['replacement_color','Replace matched water color','color','#25394a'],['tolerance','RGB tolerance (0–64)','number',8,0,64],['water_alpha','Water opacity %','number',0,0,100],['left','Left fade %','number',0,0,50],['right','Right fade %','number',0,0,50],['top','Top fade %','number',0,0,50],['bottom','Bottom fade %','number',0,0,50]];
+ const fields=[['key_water','Color-key water','checkbox',false],['water_color','Water key color','color','#728cb0'],['replacement_color','Replace matched water color','color','#25394a'],['tolerance','Water tolerance (0 = strict)','number',8,0,64],['water_alpha','Water opacity %','number',0,0,100],['left','Left fade %','number',0,0,50],['right','Right fade %','number',0,0,50],['top','Top fade %','number',0,0,50],['bottom','Bottom fade %','number',0,0,50]];
  // Proxy permits the existing inspector helper to commit the first change.
  const model=new Proxy(e,{set(o,k,v){q().map_effects=o;o[k]=v;return true},deleteProperty(o,k){delete o[k];return true}});
  if(q().pause_map_widget&&e.viewport)fields.unshift(['zoom','World scale (% canvas height)','number',180,50,400],['pan_x','Horizontal pan %','number',50,0,100],['pan_y','Vertical pan %','number',50,0,100]);
  makeStyleFields(details,model,fields);
+ if(pid!==5)details.append(button('Clean water speckles',()=>{remember();q().map_effects={...e,key_water:true,tolerance:Math.max(12,e.tolerance??8)};render()}),button('Strict water key',()=>{remember();q().map_effects={...e,tolerance:0};render()}));
+ details.append(button('Load map reference PNG',importMapReference));
  const preset=(l,r,t,b)=>{remember();q().map_effects={...e,left:l,right:r,top:t,bottom:b};render()};
  details.append(button('Left / right fade',()=>preset(15,15,0,0)),button('Top / bottom fade',()=>preset(0,0,15,15)),button('All sides fade',()=>preset(15,15,15,15)),button('Clear fades',()=>preset(0,0,0,0)),button('Reset map effects',()=>{remember();q().map_effects=e.viewport?{viewport:true,zoom:e.zoom,pan_x:e.pan_x,pan_y:e.pan_y}:e.stretch?{stretch:true}:undefined;render()}));
- const note=document.createElement('small');note.textContent='Water key matches rendered RGB; set a replacement color for recoloring even when transparency is off. Adjust key and tolerance for modded maps or tints. Edge fades are independent of map opacity. Preview markers remain visible. Runtime uses the actual native map.';details.append(note);d.append(details)
+ const note=document.createElement('small');note.textContent='Water cleanup uses nearby similar colors for the read-only native preview. Tolerance 0 disables cleanup; Clean water speckles increases tolerance to at least 12. Recoloring is independent of opacity. Edge fades are independent of map opacity. Preview markers remain visible. Runtime uses the actual native map.';details.append(note);d.append(details)
 }
 
+function pasteLivePreview(){
+ if(!staticMapTilePage(pid)||q().pause_map_widget||!previewWidgetClip)return;
+ remember();const copy=JSON.parse(JSON.stringify(previewWidgetClip));q().pause_map_widget=copy.widget;q().map_effects=copy.effects;selectedWidget='pause_map_widget';render();state('Map widget pasted. Check that it does not overlap the page buttons.');
+}
 function addLivePreview(){
  if(!staticMapTilePage(pid)||q().pause_map_widget)return;
  remember();q().pause_map_widget={x:65,y:18,w:30,h:60,enabled:true,player:true,waypoint:true,blips:true};q().map_effects={...q().map_effects,stretch:false,viewport:true};selectedWidget='pause_map_widget';render();state('Live map preview added. Position it away from native buttons.')
@@ -321,7 +359,7 @@ function renderElementPicker(){
  const picker=$('add-element-picker');if(!picker)return;picker.replaceChildren();
  const add=(label,fn)=>picker.append(button(label,()=>{picker.hidePopover();fn()}));
  for(const kind of artKinds)add('Add '+kind,()=>{const a=q().layers||[];if(a.length>=64){state('64 layers per page limit');return}remember();q().layers=a;artIndex=a.push({kind,name:kind+' '+(a.length+1),x:15,y:25,w:35,h:18,opacity:1,color:kind==='text'?'#ffffff':'#435770',...(kind==='text'?{text:'New heading',size:3,weight:700}:{})})-1;sharedMode=false;selectedWidget='';artPanel.open=true;render()});
- if(staticMapTilePage(pid)&&!q().pause_map_widget)add('Live map preview (SkyUI style)',addLivePreview);
+ if(staticMapTilePage(pid)&&!q().pause_map_widget){add('Live map preview (SkyUI style)',addLivePreview);if(previewWidgetClip)add('Paste live map preview',pasteLivePreview);}
  if(pid!==5)add('Decorative map artwork',()=>addMapOverview(false));
  if(staticMapTilePage(pid)&&nativeMapSlot(pid)!==undefined)add('Clickable map tile',()=>addMapOverview(true));
  for(const spec of widgetSpecs())add('Configure '+spec.name,()=>{selectedWidget=spec.key;artPanel.open=false;render()});
