@@ -11,7 +11,7 @@ if [[ ! -f hudimizer/menu_table.bin ]]; then
  mv "$tmp/hudimizer" ./hudimizer
  rmdir "$tmp"
 fi
-for test in core d3d live rows widgets dynamic text key_rows map_components; do
+for test in core d3d live rows widgets dynamic text key_rows map_components overview_blips overview_draw map_terrain; do
  "$CXX" -std=c++17 -O1 -g -fsanitize=address,undefined "runtime/freestanding/test_$test.cpp" -o "$b/test_$test"
  "$b/test_$test" hudimizer
 done

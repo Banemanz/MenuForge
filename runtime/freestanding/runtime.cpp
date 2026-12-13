@@ -304,7 +304,11 @@ const MapDotList* currentOverviewBlips(u32 p,const LiveStyle& style,View v){
     !readable(0x583b40,sizeof(displaySig))||!equalbytes((void*)0x583b40,displaySig,sizeof(displaySig))||
     !readable(0x408040,sizeof(thunkSig))||!equalbytes((void*)0x408040,thunkSig,sizeof(thunkSig))||
     !readable(0x583b45,sizeof(filterSig))||!equalbytes((void*)0x583b45,filterSig,sizeof(filterSig))||
-    !readable(0xba86f0,175*40)||!readable(0xb7cd98,4)||!readable(0xb72914,4)||!readable(0xa444a1,4))return nullptr;
+    !readable(0xba86f0,175*40)||!readable(0xb7cd98,4)||!readable(0xb7cd74,1)||!readable(0xb72914,4)||!readable(0xa444a1,4)||
+    !readable(0x15608b8,4)||!readable(0x52f59d,4))return nullptr;
+ // DisplayThisBlip resolves a Hoodlum-obfuscated global and uses player-in-focus.
+ // Fail closed on a modified pointer or non-single-player focus.
+ if(*(u8*)0xb7cd74||!readable(*(u32*)0x15608b8+*(u32*)0x52f59d,4))return nullptr;
  u32 ped=*(u32*)0xb7cd98;
  if(!ped||!readable(ped,0x30)||*(u8*)(ped+0x2f)||*(u32*)0xb72914||*(u8*)0xa444a1||*(u8*)0xa444a4)return nullptr;
  bool zoneReady=readable(0x572130,sizeof(zoneSig))&&equalbytes((void*)0x572130,zoneSig,sizeof(zoneSig))&&readable(0xba372c,104);

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+mkdir -p build/asi-tests
+for test in overview_blips overview_draw map_terrain; do
+ "${CXX:-clang++}" -std=c++17 -O1 -g -fsanitize=address,undefined "runtime/freestanding/test_$test.cpp" -o "build/asi-tests/test_$test"
+ "build/asi-tests/test_$test"
+done

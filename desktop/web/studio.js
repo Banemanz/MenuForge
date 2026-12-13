@@ -27,13 +27,13 @@ function renderTextProperties(){const p=$('text-page-props');p.replaceChildren()
 function previewOverviewMarkers(el,style){
  requestAnimationFrame(()=>{
   if(!el.isConnected)return;
-  const box=el.getBoundingClientRect(),w=box.width,h=box.height,side=Math.min(w*.94,h*.84);
+  const w=el.clientWidth,h=el.clientHeight,side=Math.min(w*.94,h*.84);
   if(side<4)return;
   const left=style.map_overview_centered?(w-side)/2:w*.03,top=(h-side)/2;
   const marker=(u,v,size,color,hollow=false)=>{
    const m=document.createElement('span'),d=Math.max(2,side*size*.01/Math.SQRT2);
    m.className='map-example-marker';m.title='Example marker — actual position supplied by GTA';
-   m.style.cssText=`position:absolute;left:${left+side*u}px;top:${top+side*v}px;width:${d}px;height:${d}px;transform:translate(-50%,-50%) rotate(45deg);background:${hollow?'#080b10':color};border:1px solid ${hollow?color:'#080b10'};box-shadow:0 0 0 1px #080b10;pointer-events:none;z-index:2`;
+   m.style.cssText=`position:absolute;left:${100*(left+side*u)/w}%;top:${100*(top+side*v)/h}%;width:${100*d/w}%;height:${100*d/h}%;transform:translate(-50%,-50%) rotate(45deg);background:${hollow?'#080b10':color};border:1px solid ${hollow?color:'#080b10'};box-shadow:0 0 0 1px #080b10;pointer-events:none;z-index:2`;
    el.append(m);
   };
   if(style.map_overview_blips)for(const [u,v] of [[.2,.26],[.42,.34],[.7,.29],[.28,.71],[.78,.67]])marker(u,v,style.map_overview_blip_size||2,style.map_overview_blip_color||'#d9e7ef');
