@@ -40,3 +40,6 @@ Build scripts now generate matching ASI/editor targets; map component regression
 Live pause-map coordinate blips with native visibility/discovery gating, sprite allow-list, independent size/color, legacy projection alignment fix and centered map artwork option. Batched marker rendering and regression tests; complete local x86 ASI build.
 
 Authored pause map crop, custom PNG import, live marker clipping, inspector reentrancy fix; complete local Windows editor and ASI build, Linux editor, 44-page save/export regression and reusable full development archive.
+
+
+Exclusive custom static/live-row input: native early hover bypass and slider latch clear; same-slot click ownership, opaque black-based fades. Optional native pause map preview widget, HWR3 record, overlap validation and marker toggles; defaults/presets untouched. New tests for input, fade, map projection, export/reopen and UI.
