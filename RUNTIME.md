@@ -29,3 +29,6 @@ See [UPDATE_v15.md](UPDATE_v15.md) for current implementation and constraints. U
 
 ## v0.16 scoped text records
 See UPDATE_v16.md for HTA1 extension and verified callsites. Native menu functions remain authoritative for messages and inputs.
+
+## v0.17 control rows and cursor
+See UPDATE_v17.md. key_rows.hpp maps native label and value y positions to foot/vehicle row ordinals and clamps glyph boxes. Panel/highlight hooks retain original rectangles. CursorGuard defers the four native cursor sprite calls and replays them or replaces them with one optional private textured quad; the compositor no longer draws a synthetic cursor. Cursor asset cache uses existing reset-safe texture policy. External OS cursor is not changed. Native input and slot mapping remain unchanged.

@@ -273,8 +273,12 @@ func atlasPlan(p Page, v VisualPage) (atlasRequest, [textRecords]atlasRecord) {
 			req.Extra = append(req.Extra, extraTextRecord{Style: atlasRecord{Font: addFont(f, w, italic), Size: uint32(math.Round(sz * 1000)), Color: atlasColor(c), Align: a, LabelImage: image}, Rect: [4]uint32{uint32(math.Round(b.X * 100)), uint32(math.Round(b.Y * 100)), uint32(math.Round(b.W * 100)), uint32(math.Round(b.H * 100))}, Leading: uint32(lead)})
 		}
 	}
-	if len(v.ContentRoles) > 0 && len(v.ContentRoles) == roleCount(p.ID) {
-		for _, b := range v.ContentRoles {
+	if len(v.ContentRoles) > 0 || (p.ID == 38 && len(v.KeyRows) == 53) {
+		roles := v.ContentRoles
+		if len(roles) == 0 {
+			roles = make([]ContentTextRole, roleCount(p.ID))
+		}
+		for _, b := range roles {
 			f := b.Font
 			if f == "" {
 				f = pf
@@ -299,7 +303,43 @@ func atlasPlan(p Page, v VisualPage) (atlasRequest, [textRecords]atlasRecord) {
 			if b.Color == "" && style.PanelColor == "" && (p.ID == 5 || p.ID == 38) {
 				flags = 1
 			}
-			req.Extra = append(req.Extra, extraTextRecord{Style: atlasRecord{Font: addFont(f, w, it), Size: uint32(math.Round(sz * 1000)), Color: atlasColor(c), Flags: flags, LabelImage: addImage(b.Image, "", f, w, it, c)}, Leading: 120})
+			req.Extra = append(req.Extra, extraTextRecord{Style: atlasRecord{Font: addFont(f, w, it), Size: uint32(math.Round(sz * 1000)), Color: atlasColor(c), Flags: flags, LabelImage: addImage(b.Image, b.Text, f, w, it, c)}, Leading: 120})
+		}
+	}
+	if p.ID == 38 && len(v.KeyRows) == 53 {
+		for _, row := range v.KeyRows {
+			for i, b := range []ContentTextRole{row.Label, row.Value} {
+				base := req.Extra[i].Style
+				f := b.Font
+				w := b.Weight
+				if w == 0 {
+					w = 400
+				}
+				if f != "" {
+					base.Font = addFont(f, w, b.Italic)
+				} else if b.Weight != 0 || b.Italic {
+					inherited := pf
+					if len(v.ContentRoles) == 4 && v.ContentRoles[i].Font != "" {
+						inherited = v.ContentRoles[i].Font
+					}
+					base.Font = addFont(inherited, w, b.Italic)
+				}
+				if b.Size != 0 {
+					base.Size = uint32(math.Round(b.Size * 1000))
+				}
+				if b.Color != "" {
+					base.Color = atlasColor(b.Color)
+					base.Flags = 0
+				}
+				if b.Image != "" || b.Text != "" {
+					if f == "" {
+						f = pf
+					}
+					c := fmt.Sprintf("#%06x", base.Color&0xffffff)
+					base.LabelImage = addImage(b.Image, b.Text, f, w, b.Italic, c)
+				}
+				req.Extra = append(req.Extra, extraTextRecord{Style: base, Leading: 120})
+			}
 		}
 	}
 	return req, rec

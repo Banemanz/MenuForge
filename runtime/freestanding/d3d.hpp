@@ -79,6 +79,6 @@ inline bool draw(Com* d,Com* gpu,View v,const Surface& s,int selected,int mx,int
  if(ok){if(alpha<255)set(call(d,57,27u,0u));set(call(d,65,0u,(Com*)nullptr));set(call(d,89,0x44u));set(call(d,67,0u,2u,0u));set(call(d,67,0u,5u,0u));
  if(ok)for(u32 i=0;i<s.count;i++){const auto& q=s.regions[i];if(int(q.slot)==selected){float x=v.x+q.l*v.w/s.w,y=v.y+q.t*v.h/s.h,x2=v.x+q.r*v.w/s.w,y2=v.y+q.b*v.h/s.h;line(x,y,x2,y,selection);line(x2,y,x2,y2,selection);line(x2,y2,x,y2,selection);line(x,y2,x,y,selection);}}
  if(ok&&bars&&segments)for(u32 i=0;i<s.count;i++){auto& q=s.regions[i];if(segments[q.slot]!=16)continue;float x=v.x+q.l*v.w/s.w,y=v.y+q.t*v.h/s.h,w=(q.r-q.l)*v.w/s.w,h=(q.b-q.t)*v.h/s.h;for(u32 j=0;j<16;j++){float l=x+w*.56f+w*.025f*j,r=l+w*.019f,t=y+h*.32f,b=y+h*.68f;DWORD c=j<bars[q.slot]?(fill?fill:0xffaccbf1):(empty?empty:0xff4a5a6b);CV a[]={{l,t,0,1,c},{r,t,0,1,c},{l,b,0,1,c},{r,b,0,1,c}};set(call(d,83,5u,2u,(void*)a,u32(sizeof(CV))));}}
- if(ok&&mx>=v.x&&my>=v.y&&mx<v.x+v.w&&my<v.y+v.h){line(float(mx),float(my),float(mx),float(my+15),0xffffffff);line(float(mx),float(my),float(mx+10),float(my+10),0xffffffff);line(float(mx+10),float(my+10),float(mx+4),float(my+10),0xffffffff);}}
+ (void)mx;(void)my;} // Cursor is handled by the deferred native cursor hook.
  hr=call(state,5);if(failed(hr)){ok=false;if(status)status->restoreFailed=true;failure("StateBlock Apply",hr);}release(state);return ok;
 }

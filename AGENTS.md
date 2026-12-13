@@ -1,3 +1,7 @@
+# v0.17 current work
+
+Read UPDATE_v17.md and new chat/V17_HANDOFF.md first. User confirmed Brief satisfactory in v16. Control rows now have independent presentation with native geometry; default synthetic cursor removed, optional private custom cursor. Both still need actual gameplay verification. Leave internal Mod Loader pages native for now. Do not claim row reordering or full parity.
+
 # v0.16 current work
 
 Read UPDATE_v16.md and new chat/V16_HANDOFF.md first. Brief four message blocks and native text roles are implemented but not game-verified. Old v0.15 logs confirm menu paths, not glyph presentation. Keep original actions/native data intact. Do not count role-level styles as individual control or visual parity. Compile locally and publish source without Actions.

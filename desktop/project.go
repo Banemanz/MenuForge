@@ -63,9 +63,11 @@ type VisualPage struct {
 	Content      *MapWidget             `json:"content_widget,omitempty"`
 	Helper       *MapWidget             `json:"helper_widget,omitempty"`
 	ContentRoles []ContentTextRole      `json:"content_roles,omitempty"`
+	KeyRows      []KeyRowStyle          `json:"key_rows,omitempty"`
 	BriefBlocks  []BriefBlock           `json:"brief_blocks,omitempty"`
 }
 type Theme struct {
+	Cursor    *CursorStyle          `json:"cursor,omitempty"`
 	Schema    int                   `json:"schema"`
 	NativeSHA string                `json:"native_sha256"`
 	Pages     map[string]VisualPage `json:"pages"`
@@ -186,12 +188,15 @@ var fontTypes = map[string]string{"font/ttf": "ttf", "font/otf": "otf", "font/wo
 
 func num(v, lo, hi float64) bool { return v >= lo && v <= hi }
 func (t Theme) validate() error {
+	if !cursorValid(t.Cursor) {
+		return errors.New("invalid cursor asset or geometry")
+	}
 	if t.Schema != 1 || t.NativeSHA != baseline || len(t.Pages) != 44 {
 		return errors.New("invalid theme fingerprint or page set")
 	}
 	for _, p := range native.Pages {
 		v, ok := t.Pages[strconv.Itoa(p.ID)]
-		if !ok || !colorRE.MatchString(v.Background) || !colorRE.MatchString(v.TitleColor) || len([]rune(v.Title)) > 512 || !v.Style.valid(v.FontData) || !v.Map.valid(p.ID) || !radioValid(v.Radio, p.ID) || !contentValid(v.Content, p.ID) || !helperValid(v.Helper, p.ID) || !briefValid(v.BriefBlocks, p.ID, v.FontData) || !rolesValid(v.ContentRoles, p.ID, v.FontData) {
+		if !ok || !colorRE.MatchString(v.Background) || !colorRE.MatchString(v.TitleColor) || len([]rune(v.Title)) > 512 || !v.Style.valid(v.FontData) || !v.Map.valid(p.ID) || !radioValid(v.Radio, p.ID) || !contentValid(v.Content, p.ID) || !helperValid(v.Helper, p.ID) || !briefValid(v.BriefBlocks, p.ID, v.FontData) || !rolesValid(v.ContentRoles, p.ID, v.FontData) || !keyRowsValid(v.KeyRows, p.ID, v.FontData) {
 			return fmt.Errorf("invalid page %d", p.ID)
 		}
 		if _, _, e := assetData(v.Image, imageTypes); e != nil {
@@ -478,6 +483,9 @@ func exportWorkspace(ctx context.Context, browser, parent string, t Theme, impor
 		return "", e
 	}
 	defer cleanup()
+	if e = exportCursor(c, t.Cursor, dest); e != nil {
+		return "", e
+	}
 	if e = writeJSON(filepath.Join(dest, "theme.json"), t); e != nil {
 		return "", e
 	}
@@ -629,7 +637,17 @@ func exportWorkspace(ctx context.Context, browser, parent string, t Theme, impor
 			return "", e
 		}
 	}
-	if e = writeJSON(filepath.Join(dest, "manifest.json"), map[string]any{"schema": 6, "native_sha256": baseline, "pages": manifest, "source_exe_sha256": imported.ExeHash, "native_exe_verified": imported.Verified, "limitations": "Static replacement, live native row capture, and native-content layers; not vanilla visual parity."}); e != nil {
+	manifestRoot := map[string]any{"schema": 7, "native_sha256": baseline, "pages": manifest, "source_exe_sha256": imported.ExeHash, "native_exe_verified": imported.Verified, "limitations": "Static replacement, live native row capture, and special native viewports; not vanilla visual parity."}
+	if t.Cursor != nil {
+		for _, f := range []string{"cursor.txd", "cursor.hcr"} {
+			b, err := os.ReadFile(filepath.Join(dest, f))
+			if err != nil {
+				return "", err
+			}
+			manifestRoot[f+"_sha256"] = hash(b)
+		}
+	}
+	if e = writeJSON(filepath.Join(dest, "manifest.json"), manifestRoot); e != nil {
 		return "", e
 	}
 	if e = write(filepath.Join(dest, "hudimizer.ini"), []byte("[Hudimizer]\nEnabled=1\nToggleVK=120\nTextureCache=1\nFullStaticMenus=1\nNativeContentBackgrounds=0\nLiveNativeStyles=1\nLiveRows=1\nLiveTextAtlas=1\nExperimentalMapWidget=1\n; F9: toggle custom/vanilla. TextureCache=0 uses transient textures.\n")); e != nil {

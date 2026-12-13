@@ -73,7 +73,14 @@ func widgetLayout(p Page, v VisualPage) []byte {
 			rect(14, q.X, q.Y, q.W, q.H)
 		}
 		if p.ID == 5 && v.Map != nil && v.Map.Enabled || p.ID == 38 && v.Content != nil {
-			put(16+14*32+16, color(v.Background))
+			c := v.Background
+			if p.ID == 38 {
+				c = "#24292e"
+				if v.Style != nil && v.Style.PanelFill != "" {
+					c = v.Style.PanelFill
+				}
+			}
+			put(16+14*32+16, color(c))
 		}
 	}
 	if p.ID == 0 || p.ID == 2 {

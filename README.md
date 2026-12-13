@@ -18,3 +18,6 @@ Back up your existing workspace. Copy compiled `Hudimizer.asi` and complete `hud
 
 ## v0.15 text atlas
 See [UPDATE_v15.md](UPDATE_v15.md) for current implementation and constraints. Use the matching editor and ASI with schema-6 export; optional `LiveTextAtlas=0` restores native text.
+
+### v0.17
+The Redefine Controls editor has separate foot/vehicle row presentation, and the global cursor inspector accepts optional custom art, size and hotspot. Default cursor is the original game cursor, not a Hudimizer-generated duplicate. See UPDATE_v17.md for validation and limitations.

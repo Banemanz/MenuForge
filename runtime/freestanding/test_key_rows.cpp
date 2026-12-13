@@ -1,0 +1,7 @@
+#include "core.hpp"
+#include "key_rows.hpp"
+#include "cursor.hpp"
+#include <cassert>
+#include <cmath>
+#include <iostream>
+int main(){for(auto v:{View{0,0,640,448},View{0,0,1920,1080},View{0,0,1280,720}})for(u32 mode=0;mode<2;mode++)for(bool joy:{false,true}){float step=keyRowStep(mode,joy,v);u32 n=mode?25:joy?28:22;for(u32 i=0;i<n;i++){float y=69*v.h/448+step*i;assert(keyRowIndex(mode,joy,y,v)==int(i+(mode?28:0)));assert(keyRowIndex(mode,joy,float(int(y)),v)==int(i+(mode?28:0)));auto l=keyTextBox(mode,joy,v,v.w*40/640,y,false);auto r=keyTextBox(mode,joy,v,v.w*270/640,y,true);assert(l.w>0&&r.w>0&&l.x+l.w<r.x&&l.h<step&&r.h<step);assert(l.y+l.h<=v.h);}assert(keyRowIndex(mode,joy,0,v)<0);}u8 b[24]={'H','C','R','1',64,0,0,0,32,0,0,0,200,0,0,0,0x88,0x13,0,0,0x10,0x27,0,0};CursorSpec c;assert(readCursor(b,24,c));auto r=cursorRect(c,{0,0,1000,600},100,200);assert(std::fabs(r.x-90)<.001&&std::fabs(r.y-190)<.001&&r.w==20&&r.h==10);b[4]=0;assert(!readCursor(b,24,c));assert(!readCursor(b,23,c));std::cout<<"key row geometry, native rounding, cursor hotspot and malformed data passed\n";}

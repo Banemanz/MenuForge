@@ -45,3 +45,6 @@ From Hoodlum assembly part 07: radio sprite draws 0x5747E3 and 0x5748F3 -> 0x728
 
 ## v0.14 special input
 Hoodlum part07: 0x58008D E8 3E 73 FF FF calls 0x5773D0 AdditionalOptionInput; 0x58006C E8 DF EE FF FF calls 0x57EF50 RedefineScreenUserInput. Both callees use ret 8. Input adapters preserve original arguments and return and temporarily inverse-map manager cursor +BC/+C0. Rendering callsites 0x57BA28 -> 0x575130 and 0x57BA66 -> 0x57F300 remain signature gated. CFont::SetOutlinePosition at 0x719590 (verified disassembly).
+
+## v0.17 controls and cursor
+DrawControllerSetupScreen labels at 0x57FA83/0x57FA9F use StretchY(69 + ordinal * step), reference height 448; DrawControllerBound at 0x57FAF5 receives 69 and truncates coordinates. Foot steps 11/15 (manager +0xD0), vehicle 13. Native row index arrays at 0x865598 and 0x865608. Foot indices: 0,2,3,12,13,11,10,4,5,6,7,14,15,16,22,23,24,26,27,28,29,34,36,37,38,39,42,1. Vehicle: 0,1,4,5,6,7,8,9,16,10,17,18,19,20,21,22,25,34,35,36,37,30,31,32,33. Value columns start at 270/640, step 75 (0x57EBB7). Rectangle sites 0x57F877 and 0x57EAD7 call 0x727B60. Cursor sites 0x57C0BC, 0x57C128, 0x57C1B2, 0x57C21E call 0x728350. Runtime checks original E8 signatures before installing. These are rendering hooks, not new native actions.

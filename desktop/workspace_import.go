@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"strings"
@@ -31,8 +32,10 @@ func reopenWorkspace(root string) (Theme, error) {
 		return t, e
 	}
 	var manifest struct {
-		Schema int `json:"schema"`
-		Pages  []struct {
+		Schema          int    `json:"schema"`
+		CursorSHA       string `json:"cursor.txd_sha256"`
+		CursorLayoutSHA string `json:"cursor.hcr_sha256"`
+		Pages           []struct {
 			Page   int    `json:"page"`
 			Text   string `json:"text_sha256"`
 			Layout string `json:"text_layout_sha256"`
@@ -41,6 +44,20 @@ func reopenWorkspace(root string) (Theme, error) {
 	if b, err := boundedFile(filepath.Join(root, "manifest.json"), 1<<20); err == nil {
 		if err = json.Unmarshal(b, &manifest); err != nil {
 			return t, err
+		}
+	}
+	if t.Cursor != nil {
+		b, err := boundedFile(filepath.Join(root, "cursor.hcr"), 24)
+		if err != nil || len(b) != 24 || string(b[:4]) != "HCR1" || hash(b) != manifest.CursorLayoutSHA {
+			return t, errors.New("cursor metadata differs")
+		}
+		w, h := le.Uint32(b[4:]), le.Uint32(b[8:])
+		if w == 0 || w > 128 || h == 0 || h > 128 || le.Uint32(b[12:]) != uint32(math.Round(t.Cursor.Size*100)) || le.Uint32(b[16:]) != uint32(math.Round(t.Cursor.HotX*100)) || le.Uint32(b[20:]) != uint32(math.Round(t.Cursor.HotY*100)) {
+			return t, errors.New("invalid cursor geometry")
+		}
+		tex, err := boundedFile(filepath.Join(root, "cursor.txd"), 128*128*4+256)
+		if err != nil || len(tex) != int(w*h*4)+168 || hash(tex) != manifest.CursorSHA {
+			return t, errors.New("cursor texture differs")
 		}
 	}
 	scratch, e := os.MkdirTemp("", "hudimizer-verify-")
@@ -82,7 +99,7 @@ func reopenWorkspace(root string) (Theme, error) {
 				h = 64
 			}
 			want := atlasHeader(p, v, req, rec, h)
-			meta, err := boundedFile(filepath.Join(dir, "text.hat"), 8192)
+			meta, err := boundedFile(filepath.Join(dir, "text.hat"), 16384)
 			if err != nil || len(meta) != len(want)+len(req.Fonts)*95*4 || !bytes.HasPrefix(meta, want) || hash(meta) != layoutSHA {
 				return t, fmt.Errorf("page %s text layout differs", name)
 			}
@@ -100,6 +117,10 @@ func reopenWorkspace(root string) (Theme, error) {
 		if manifest.Schema >= 4 {
 			got, err := boundedFile(filepath.Join(dir, "widgets.hwr"), 2048)
 			want := widgetLayout(p, v)
+			if manifest.Schema < 7 && p.ID == 38 && v.Content != nil {
+				n := atlasColor(v.Background)
+				le.PutUint32(want[16+14*32+16:], n)
+			}
 			if manifest.Schema < 5 && p.ID == 5 {
 				clear(want[16+14*32+16 : 16+14*32+20])
 			}

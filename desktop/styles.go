@@ -115,6 +115,7 @@ func briefValid(b []BriefBlock, p int, fontData string) bool {
 
 // Role-specific appearance for text emitted by audited native callsites.
 type ContentTextRole struct {
+	Text   string  `json:"text,omitempty"`
 	Font   string  `json:"font,omitempty"`
 	Size   float64 `json:"size,omitempty"`
 	Color  string  `json:"color,omitempty"`
@@ -140,7 +141,7 @@ func rolesValid(r []ContentTextRole, p int, data string) bool {
 		return false
 	}
 	for _, v := range r {
-		if !validLiveFont(v.Font, data) || !optionalColor(v.Color) || !weight(v.Weight) || !(v.Size == 0 || num(v.Size, .5, 12)) || !validImageAsset(v.Image) {
+		if !validLiveFont(v.Font, data) || !optionalColor(v.Color) || !weight(v.Weight) || !(v.Size == 0 || num(v.Size, .5, 12)) || !validImageAsset(v.Image) || len([]rune(v.Text)) > 512 {
 			return false
 		}
 	}
@@ -433,4 +434,28 @@ func widgetRecords(p Page, v VisualPage) map[string]any {
 		rows = append(rows, map[string]any{"slot": e.Slot, "action": e.Action, "gxt": e.Key, "kind": widgetKind(e.Action), "native_content": nativeBackground(p.ID)})
 	}
 	return map[string]any{"page": p.ID, "elements": rows, "map_widget": v.Map, "note": "Native values and input remain game-owned; metadata describes authoring elements, not simulated game state."}
+}
+
+// Key row overrides are presentation-only: foot rows 0..27, vehicle rows 28..52.
+// Native action identity, order, input rectangles and binding values stay in GTA.
+type KeyRowStyle struct {
+	Label ContentTextRole `json:"label"`
+	Value ContentTextRole `json:"value"`
+}
+
+func keyRowsValid(rows []KeyRowStyle, p int, data string) bool {
+	if len(rows) == 0 {
+		return true
+	}
+	if p != 38 || len(rows) != 53 {
+		return false
+	}
+	for _, r := range rows {
+		for _, v := range []ContentTextRole{r.Label, r.Value} {
+			if !validLiveFont(v.Font, data) || !optionalColor(v.Color) || !weight(v.Weight) || !(v.Size == 0 || num(v.Size, .5, 12)) || !validImageAsset(v.Image) || len([]rune(v.Text)) > 512 {
+				return false
+			}
+		}
+	}
+	return true
 }
