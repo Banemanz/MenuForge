@@ -24,19 +24,21 @@ struct Input {int selected;bool down,up,enter,exit;};
 struct Pointer {
  unsigned page=44;int pressed=-1,selected=-1;bool wasDown=false;
  void clear(){page=44;pressed=selected=-1;wasDown=false;}
- // Input is processed at the original game's final input dispatch callsite.
+ // Reference for authored input; the runtime bypasses native hover before this dispatch.
  Input apply(unsigned p,const safs::Surface& s,safs::View v,int x,int y,bool mouseMode,bool now,bool old,bool focused,int nativeSelection,bool down,bool up,bool enter,bool exit){
+  const uint16_t enabled=mask(p);
   if(page!=p){clear();page=p;selected=nativeSelection;}
-  if(!focused){pressed=-1;wasDown=now;return {nativeSelection,false,false,false,false};}
-  const int hit=s.hit(v,float(x),float(y),mask(p));
-  if(selected<0||selected>=12||!(mask(p)&(1u<<selected)))selected=(nativeSelection>=0&&nativeSelection<12&&(mask(p)&(1u<<nativeSelection)))?nativeSelection:firstSlot(mask(p));
-  if(mouseMode&&hit>=0&&!down&&!up)selected=hit;
-  if(now&&!old&&!wasDown)pressed=hit;
-  if(!now&&old){enter=pressed>=0&&hit==pressed; if(enter)selected=hit;pressed=-1;down=up=false;}
+  const auto valid=[&](int i){return i>=0&&i<12&&(enabled&(1u<<i));};
+  if(!valid(selected))selected=valid(nativeSelection)?nativeSelection:firstSlot(enabled);
+  if(!focused){pressed=-1;wasDown=now;return {selected,false,false,false,false};}
+  if(!mouseMode){pressed=-1;wasDown=now;if(valid(nativeSelection))selected=nativeSelection;return {selected,down,up,enter&&!exit,exit};}
+  const int h=s.hit(v,float(x),float(y),enabled);
+  if(h>=0&&!down&&!up)selected=h;
+  enter=false;
+  if(now&&!old&&!wasDown)pressed=h;
+  if(!now&&old){enter=pressed>=0&&h==pressed;if(enter)selected=h;pressed=-1;down=up=false;}
   if(!now&&!old)pressed=-1;
-  wasDown=now;
-  if(exit)enter=false;
-  return {selected,down,up,enter,exit};
+  wasDown=now;if(exit){enter=false;pressed=-1;}return {selected,down,up,enter,exit};
  }
 };
 }

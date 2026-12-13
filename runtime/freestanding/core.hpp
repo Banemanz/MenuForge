@@ -38,5 +38,20 @@ inline int firstSlot(u32 bits){for(int i=0;i<12;i++)if(bits&(1u<<i))return i;ret
 struct Input{int selected;bool down,up,enter,exit;};
 struct Pointer{u32 page;int pressed,selected;bool wasDown;
  void clear(){page=44;pressed=selected=-1;wasDown=false;}
- Input apply(u32 p,const Surface& s,View v,int x,int y,bool mouseMode,bool now,bool old,bool focused,int nativeSelection,bool down,bool up,bool enter,bool exit,u32 enabled=0){if(!enabled)enabled=mask(p);if(page!=p){clear();page=p;selected=nativeSelection;}if(!focused){pressed=-1;wasDown=now;return {nativeSelection,false,false,false,false};}int h=hit(s,v,float(x),float(y),enabled);if(selected<0||selected>=12||!(enabled&(1u<<selected)))selected=(nativeSelection>=0&&nativeSelection<12&&(enabled&(1u<<nativeSelection)))?nativeSelection:firstSlot(enabled);if(mouseMode&&h>=0&&!down&&!up)selected=h;if(now&&!old&&!wasDown)pressed=h;if(!now&&old){enter=pressed>=0&&h==pressed;if(enter)selected=h;pressed=-1;down=up=false;}if(!now&&!old)pressed=-1;wasDown=now;if(exit)enter=false;return {selected,down,up,enter,exit};}
+ // The original UserInput hover loop is bypassed when this page owns input.
+ // Mouse activation is generated only by a fresh press/release on the same authored slot.
+ Input apply(u32 p,const Surface& s,View v,int x,int y,bool mouseMode,bool now,bool old,bool focused,int nativeSelection,bool down,bool up,bool enter,bool exit,u32 enabled=0){
+  if(!enabled)enabled=mask(p);if(page!=p){clear();page=p;selected=nativeSelection;}
+  auto valid=[&](int i){return i>=0&&i<12&&(enabled&(1u<<i));};
+  if(!valid(selected))selected=valid(nativeSelection)?nativeSelection:firstSlot(enabled);
+  if(!focused){pressed=-1;wasDown=now;return {selected,false,false,false,false};}
+  if(!mouseMode){pressed=-1;wasDown=now;if(valid(nativeSelection))selected=nativeSelection;return {selected,down,up,enter&&!exit,exit};}
+  int h=hit(s,v,float(x),float(y),enabled);
+  if(h>=0&&!down&&!up)selected=h;
+  enter=false; // native mouse enter is never authoritative
+  if(now&&!old&&!wasDown)pressed=h;
+  if(!now&&old){enter=pressed>=0&&h==pressed;if(enter)selected=h;pressed=-1;down=up=false;}
+  if(!now&&!old)pressed=-1;
+  wasDown=now;if(exit){enter=false;pressed=-1;}return {selected,down,up,enter,exit};
+ }
 };
