@@ -41,3 +41,6 @@ Local Linux clang++ ASan/UBSan isolated harness copied the exact new HST reader,
 
 ## Legend component
 Page 05 optional HST1 112-byte record: x/y hundredths-percent @96/100 (FFFFFFFF = native), RGB @104, flags @108 (0x100 override RGB, 0x200 override alpha; alpha low byte). New paired signature-gated window and row callsites; move both by the same integer offset, clamp to native capture, preserve dynamic native sizing/list. Color and opacity independently configurable. No independent scaling yet. Pure map_components.hpp geometry compiled locally with sanitizer harness; full repo checkout blocked by DNS. See HOODLUM_EVIDENCE.md.
+
+## Waypoint overview
+Page 41 HST 96 legacy player marker retained; 112 extension for waypoint: flags @80 bit 0 player, bit 1 waypoint; waypoint RGB @96, remaining words zero. Two independently enabled markers, shared size, hollow waypoint diamond behind solid player diamond. Verified native manager+2C and radar trace generation/fields from user dump. No calls or mutations for waypoint. Tests: isolated map_components.hpp Linux ASan/UBSan 10,404 legend positions and 4,000 handle cases. Full build still blocked by container GitHub DNS; no gameplay validation. See HOODLUM_EVIDENCE.md.

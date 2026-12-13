@@ -30,3 +30,6 @@ Page 41's existing native Map slot 2 can show a live player diamond over a squar
 
 ### Legend panel controls
 On page 05 with live map enabled, optional map_legend_x / map_legend_y (0–100 percent of the captured viewport) anchor the native legend rectangle; omitted axes retain native placement. The native legend dimensions and item list remain unchanged. Placement clamps to available space, with a heading margin. map_legend_fill is #RRGGBB, map_legend_opacity is 0–100 (including zero); omit for native background. Reset removes the overrides. This requires the matching new ASI; 112-byte HST1 map extension.
+
+### Native waypoint on pause map
+On the same calibrated page 41 tile, map_overview_waypoint independently enables the player's existing waypoint (hollow diamond), map_overview_waypoint_color controls its RGB. Both markers use map_overview_size; either can be disabled. This is the actual native CODEWAY marker, not all radar blips; stale/inactive handles and invalid coordinates are rejected. The tile creation tool enables both markers. The browser preview does not know actual game position. Disable both before removing map art. New ASI required for 112-byte pause record.

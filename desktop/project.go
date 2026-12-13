@@ -228,9 +228,9 @@ func num(v, lo, hi float64) bool { return v >= lo && v <= hi }
 func validOverviewMarker(p int, v VisualPage) bool {
 	s := v.Style
 	if s == nil { return true }
-	if !(s.MapOverviewPlayer || s.MapOverviewSize != 0 || s.MapOverviewColor != "") { return true }
-	if p != 41 || (s.MapOverviewSize != 0 && (s.MapOverviewSize < 1 || s.MapOverviewSize > 8)) || !optionalColor(s.MapOverviewColor) { return false }
-	if !s.MapOverviewPlayer { return true }
+	if !(s.MapOverviewPlayer || s.MapOverviewWaypoint || s.MapOverviewSize != 0 || s.MapOverviewColor != "" || s.MapOverviewWaypointColor != "") { return true }
+	if p != 41 || (s.MapOverviewSize != 0 && (s.MapOverviewSize < 1 || s.MapOverviewSize > 8)) || !optionalColor(s.MapOverviewColor) || !optionalColor(s.MapOverviewWaypointColor) { return false }
+	if !s.MapOverviewPlayer && !s.MapOverviewWaypoint { return true }
 	a, ok := v.Entries["2"]
 	if !ok || a.Style == nil || a.Style.ButtonHeight == 0 || a.Style.LabelImage == "" { return false }
 	ext, b, err := assetData(a.Style.LabelImage, imageTypes)

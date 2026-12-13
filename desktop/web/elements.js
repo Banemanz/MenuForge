@@ -34,7 +34,7 @@ async function addMapOverview(clickable){
    if(!confirm('Place the existing Map action in a large clickable tile and arrange the other buttons on the left?'))return;
    remember();
    if(!mapTileLayout(q(),mapSlot,image)){state('Map tile layout unavailable.');return}
-   if(page===41){q().style=q().style||{};q().style.map_overview_player=true}
+   if(page===41){q().style=q().style||{};q().style.map_overview_player=true;q().style.map_overview_waypoint=true}
    slot=mapSlot;selectedWidget='';artPanel.open=false;render();
    state('Map overview tile added. Its native action still opens the interactive Map page.');
   }else{
@@ -142,14 +142,14 @@ function renderElements(){
  $('widget-inspector').hidden=!spec;
  if(pid!==5)list.append(button('Add map overview',()=>addMapOverview(false)));
  if(staticMapTilePage(pid)&&nativeMapSlot(pid)!==undefined)list.append(button('Create clickable map tile',()=>addMapOverview(true)));
- if(pid===41&&(q().style?.map_overview_player||(q().entries['2']?.style?.button_height&&q().entries['2'].style.label_image))){
+ if(pid===41&&(q().style?.map_overview_player||q().style?.map_overview_waypoint||(q().entries['2']?.style?.button_height&&q().entries['2'].style.label_image))){
   list.append(button('Map tile marker',()=>{selectedWidget='map_overview';renderElements()}));
   if(selectedWidget==='map_overview'){
-   $('widget-inspector').hidden=false;$('widget-heading').textContent='Live player marker';
+   $('widget-inspector').hidden=false;$('widget-heading').textContent='Live map markers';
    const style=q().style||(q().style={});
-   makeStyleFields(d,style,[['map_overview_player','Show live player position','checkbox',false],['map_overview_size','Marker size % of map','number',3,1,8],['map_overview_color','Marker color','color','#4deeff']]);
+   makeStyleFields(d,style,[['map_overview_player','Show live player position','checkbox',false],['map_overview_waypoint','Show current waypoint','checkbox',false],['map_overview_waypoint_color','Waypoint color','color','#ffb44d'],['map_overview_size','Marker size % of map','number',3,1,8],['map_overview_color','Marker color','color','#4deeff']]);
    const note=document.createElement('small');note.textContent='Requires a square, north-up PNG of the whole SA map. Marker hidden in interiors and when native scripts hide map blips. Other artwork may not align.';d.append(note);
-   d.append(button('Disable marker',()=>{remember();delete style.map_overview_player;delete style.map_overview_size;delete style.map_overview_color;selectedWidget='';render()}));
+   d.append(button('Disable markers',()=>{remember();delete style.map_overview_player;delete style.map_overview_waypoint;delete style.map_overview_waypoint_color;delete style.map_overview_size;delete style.map_overview_color;selectedWidget='';render()}));
    return;
   }
  }

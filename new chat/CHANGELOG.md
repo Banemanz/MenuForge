@@ -26,3 +26,5 @@ Native map appearance: per-theme legend/blip/gang visibility, textured radar ico
 Live pause overview player marker: signature-gated native position, native projection, source-region mapping and editable marker size/color. Map background setting kept independent of legacy HWR layout.
 
 Legend component: independently configurable native legend anchor and panel RGB/opacity, paired guarded callsites, validation and editor controls.
+
+Pause overview: native CODEWAY marker read-only trace decode, independently toggled player/waypoint with editable colors.

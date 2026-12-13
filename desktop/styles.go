@@ -37,6 +37,8 @@ type EntryStyle struct {
 	ValueItalic    bool    `json:"value_italic,omitempty"`
 }
 type PageStyle struct {
+	MapOverviewWaypoint bool `json:"map_overview_waypoint,omitempty"`
+	MapOverviewWaypointColor string `json:"map_overview_waypoint_color,omitempty"`
 	MapLegendX *float64 `json:"map_legend_x,omitempty"`
 	MapLegendY *float64 `json:"map_legend_y,omitempty"`
 	MapLegendFill string `json:"map_legend_fill,omitempty"`
@@ -392,15 +394,22 @@ func styleRecord(p int, v VisualPage) []byte {
 			put(108, flags)
 		}
 	}
-	if p == 41 && s != nil && s.MapOverviewPlayer {
+	if p == 41 && s != nil && (s.MapOverviewPlayer || s.MapOverviewWaypoint) {
 		b = append(b, make([]byte, 96-len(b))...)
-		put(80, 1)
+		var flags uint32
+		if s.MapOverviewPlayer { flags |= 1 }
+		if s.MapOverviewWaypoint { flags |= 2 }
+		put(80, flags)
 		size := s.MapOverviewSize
 		if size == 0 { size = 3 }
 		put(84, uint32(size))
 		put(88, rgb(s.MapOverviewColor, 0x4deeff))
 		a := v.Entries["2"]
 		if a.Style != nil && a.Style.Border != "" { put(92, uint32(math.Round(a.Style.BorderWidth*100))) }
+		if s.MapOverviewWaypoint {
+			b = append(b, make([]byte,16)...)
+			put(96, rgb(s.MapOverviewWaypointColor,0xffb44d))
+		}
 	}
 	return b
 }

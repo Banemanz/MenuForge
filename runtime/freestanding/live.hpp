@@ -2,7 +2,7 @@
 // HST1/HLT1: explicit, bounded presentation-only workspace data. Old workspaces
 // with no records use defaults. Native action identity is never writable here.
 struct LiveStyle {
- u32 selection=0xffffcc66,fade=0,font=0,scale=100,tint=0xffffff,map=0,x=0,y=0,w=0,h=0,fill=0,empty=0,sliderHeight=100,bakedTitle=0,marker=0,hover=0,pressed=0,focusTint=0,revealMS=0,mapFlags=0,mapIconScale=100,mapIconTint=0xffffff,mapBackground=0,overviewSize=0,overviewColor=0x4deeff,overviewBorder=0,legendX=0xffffffffu,legendY=0xffffffffu,legendFill=0,legendFlags=0;
+ u32 selection=0xffffcc66,fade=0,font=0,scale=100,tint=0xffffff,map=0,x=0,y=0,w=0,h=0,fill=0,empty=0,sliderHeight=100,bakedTitle=0,marker=0,hover=0,pressed=0,focusTint=0,revealMS=0,mapFlags=0,mapIconScale=100,mapIconTint=0xffffff,mapBackground=0,overviewSize=0,overviewColor=0x4deeff,overviewBorder=0,overviewFlags=0,overviewWaypointColor=0xffb44d,legendX=0xffffffffu,legendY=0xffffffffu,legendFill=0,legendFlags=0;
 };
 inline bool readStyle(const u8* b,u32 n,u32 p,LiveStyle& out){
  if(!b||(n!=64&&n!=80&&n!=96&&n!=112)||p>=44||rd(b)!=0x31545348||rd(b+4)!=p||rd(b+60)>1)return false;
@@ -17,10 +17,14 @@ inline bool readStyle(const u8* b,u32 n,u32 p,LiveStyle& out){
    if(s.map!=1||s.mapFlags>7||s.mapIconScale<50||s.mapIconScale>200||s.mapIconTint>0xffffff||(s.mapBackground&&s.mapBackground>>24!=255))return false;
   }else if(p==41){
    s.overviewSize=rd(b+84);s.overviewColor=rd(b+88);s.overviewBorder=rd(b+92);
-   if(s.map||rd(b+80)!=1||s.overviewSize<1||s.overviewSize>8||s.overviewColor>0xffffff||s.overviewBorder>100)return false;
+   s.overviewFlags=rd(b+80);
+   if(s.map||s.overviewFlags<1||s.overviewFlags>3||(n==96&&s.overviewFlags!=1)||(n==112&&!(s.overviewFlags&2))||s.overviewSize<1||s.overviewSize>8||s.overviewColor>0xffffff||s.overviewBorder>100)return false;
   }else return false;
  }
- if(n==112){
+ if(n==112&&p==41){
+  s.overviewWaypointColor=rd(b+96);
+  if(s.overviewWaypointColor>0xffffff||rd(b+100)||rd(b+104)||rd(b+108))return false;
+ }else if(n==112){
   if(p!=5)return false;
   s.legendX=rd(b+96);s.legendY=rd(b+100);s.legendFill=rd(b+104);s.legendFlags=rd(b+108);
   if((s.legendX>10000&&s.legendX!=0xffffffffu)||(s.legendY>10000&&s.legendY!=0xffffffffu)||s.legendFill>0xffffff||s.legendFlags>0x3ff||(!(s.legendFlags&0x100)&&s.legendFill)||(!(s.legendFlags&0x200)&&(s.legendFlags&255)))return false;

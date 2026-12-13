@@ -53,3 +53,14 @@ func TestLegendPlacementRecord(t *testing.T) {
 	x=101
 	if v.Style.mapAppearance(5){t.Fatal("invalid anchor")}
 }
+
+func TestWaypointOverviewRecord(t *testing.T) {
+	v := referenceTheme().Pages["41"]
+	v.Style = &PageStyle{MapOverviewWaypoint:true,MapOverviewWaypointColor:"#ffb44d"}
+	b := styleRecord(41,v)
+	if len(b)!=112||le.Uint32(b[80:])!=2||le.Uint32(b[96:])!=0xffb44d {t.Fatal("waypoint-only record")}
+	v.Style.MapOverviewPlayer=true
+	b=styleRecord(41,v)
+	if le.Uint32(b[80:])!=3 {t.Fatal("combined markers")}
+	if validOverviewMarker(41,v){t.Fatal("marker without image")}
+}

@@ -48,6 +48,15 @@ u8 b[64]{};copybytes(b,"HST1",4);put(b+4,5);put(b+8,0xff12ab34);put(b+12,200);pu
  assert(readStyle(legend,112,5,fx)&&fx.legendX==500&&fx.legendFlags==0x300);
  put(legend+100,10001);assert(!readStyle(legend,112,5,fx));put(legend+100,10000);
  auto d=legendOffset({64,400,576,224},{0,0,640,448},500,10000);assert(d.valid&&d.x==-32&&d.y==48);
+ u8 wp[112]{};copybytes(wp,overview,96);put(wp+84,3);put(wp+80,3);put(wp+96,0xffb44d);
+ assert(readStyle(wp,112,41,fx)&&fx.overviewFlags==3&&fx.overviewWaypointColor==0xffb44d);
+ assert(!readStyle(wp,96,41,fx));put(wp+80,2);assert(readStyle(wp,112,41,fx)&&fx.overviewFlags==2);
+ put(wp+100,1);assert(!readStyle(wp,112,41,fx));
+ u8 trace[40]{};trace[20]=7;trace[36]=41;trace[37]=2;trace[38]=18;
+ float wx=1234,wy=-567,xx=0,yy=0;copybytes(trace+8,&wx,4);copybytes(trace+12,&wy,4);
+ assert(decodeWaypoint(7u<<16,trace,40,xx,yy)&&xx==wx&&yy==wy);
+ assert(!decodeWaypoint(6u<<16,trace,40,xx,yy));assert(!decodeWaypoint((7u<<16)|175,trace,40,xx,yy));
+ trace[37]=0;assert(!decodeWaypoint(7u<<16,trace,40,xx,yy));
  FocusMotion motion;assert(motion.update(41,1,0xfffffff0,100)==0);
  assert(motion.update(41,1,34,100)==.875f&&motion.update(41,1,100,100)==1&&motion.update(41,2,105,100)==0);
  u8 labels[116]{};copybytes(labels,"HLT1",4);put(labels+4,41);put(labels+8,1);copybytes(labels+12,kNativeTable+41*226+11,8);copybytes(labels+20,"Return",7);LabelSet l;assert(readLabels(labels,116,41,l));assert(equalbytes(lookupLabel(l,(char*)labels+12),"Return",7));labels[20]='~';assert(!readLabels(labels,116,41,l));labels[20]='R';labels[12]='!';assert(!readLabels(labels,116,41,l));

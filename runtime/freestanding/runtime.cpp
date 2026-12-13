@@ -242,7 +242,7 @@ void __fastcall controlHook(void* m,void*){captureSpecial(m,38,(NativeContent)0x
 bool finishSpecial(void* m,u32 p){if(specialCaptured!=p||!specialTexture)return false;Com* d=getDevice();if(!d)return false;((Flush)0x71A210)();DrawStatus st{};auto f=textureCache.acquire(d,surface,&st,cacheEnabled);bool mouse=field<u8>(m,0xb8)!=0;int mx=mouse?field<int>(m,0xbc):-1,my=mouse?field<int>(m,0xc0):-1;int selected=p==5&&hit(surface,specialSource,float(mx),float(my),1)==0?0:-1;bool ok=f.texture&&draw(d,f.texture,specialSource,surface,selected,mx,my,&st,styles[p].selection);f.finish();Surface panel{};panel.w=u32(specialSource.w);panel.h=u32(specialSource.h);PanelBand bands[30];u32 count=p==38?capturedOrder.slices(bands):0;
  if(ok)ok=draw(d,specialTexture,specialDest,panel,-1,mx,my,&st,0xffffcc66,255,nullptr,nullptr,0,0,bands,count);if(!ok){reportHR(st.stage?st.stage:"special composition",st.hr);if(!st.restoreFailed){DrawStatus fallback{};draw(d,specialTexture,specialSource,panel,-1,-1,-1,&fallback);if(fallback.restoreFailed)disabled=true;}else disabled=true;mapCaptureFailed[p==38]=true;hide();return false;}if(p==38)shownOrder=capturedOrder;specialShown={p,GetTickCount(),specialSource,specialDest};visible=p;visibleRows=false;presentedMask=p==5?1:0;presentedDynamic=false;view=specialSource;stamp=GetTickCount();if(lastPresented!=p)detail("Hudimizer: special viewport rendered ","page",p);lastPresented=p;return true;}
 MapDot currentOverviewDot(u32 p,const LiveStyle& style,View v){
- if(p!=41||!style.overviewSize||!mapEnabled)return {};
+ if(p!=41||!(style.overviewFlags&1)||!style.overviewSize||!mapEnabled)return {};
  // The supplied Hoodlum dump proves the hidden output pointer ABI and entry bytes.
  const u8 sig[]={0x8b,0x44,0x24,0x08,0x33,0xd2,0x3b,0xc2};
  if(!readable(0x56e010,sizeof(sig))||!equalbytes((void*)0x56e010,sig,sizeof(sig))||
@@ -251,6 +251,24 @@ MapDot currentOverviewDot(u32 p,const LiveStyle& style,View v){
  float pos[3]{};
  ((void(__cdecl*)(float*,int))0x56e010)(pos,0);
  return mapOverviewDot(surface,v,pos[0],pos[1],style.overviewSize,style.overviewColor,style.overviewBorder);
+}
+MapDot currentWaypointDot(u32 p,const LiveStyle& style,View v){
+ if(p!=41||!(style.overviewFlags&2)||!style.overviewSize||!mapEnabled)return {};
+ // Native map input stores the CRadar handle, then assigns sprite 41 (CODEWAY).
+ const u8 sig[]={0x89,0x46,0x2c,0xe8,0x8e,0xc7,0x00,0x00};
+ const u8 traceSig[]={0xa0,0x15,0x87,0xba,0x00,0x53,0x56};
+ if(!readable(0x5775da,sizeof(sig))||!equalbytes((void*)0x5775da,sig,sizeof(sig))||
+    !readable(0x583820,sizeof(traceSig))||!equalbytes((void*)0x583820,traceSig,sizeof(traceSig))||
+    !readable(manager+0x2c,4)||!readable(0xb7cd98,4)||!readable(0xb72914,4)||!readable(0xa444a1,4))return {};
+ if(!*(u32*)0xb7cd98||*(u32*)0xb72914||*(u8*)0xa444a1||*(u8*)0xa444a4)return {};
+ u32 handle=*(u32*)(manager+0x2c),index=handle&0xffff;
+ if(!handle||index>=175||!(handle>>16))return {};
+ u32 address=0xba86f0+40*index;
+ if(!readable(address,40))return {};
+ u8 trace[40];copybytes(trace,(void*)address,40);
+ float x=0,y=0;
+ if(!decodeWaypoint(handle,trace,40,x,y))return {};
+ return mapOverviewDot(surface,v,x,y,style.overviewSize,style.overviewWaypointColor,style.overviewBorder);
 }
 char __fastcall drawHook(void* m,void*){OSCursorFrame os(m);cursorFrame.custom=false;CursorGuard cursor(m);release(specialTexture);specialTexture=nullptr;specialCaptured=44;rows.page=44;rows.collecting=false;if((u32)m==manager&&!disabled)toggle();char result=((Draw)drawAddr)(m);if(disabled||(u32)m!=manager){release(specialTexture);specialTexture=nullptr;invalidate();return result;}u32 p=field<u8>(m,0x15d);if(p!=lastVisit){lastVisit=p;detail("Hudimizer: visit ","page",p);}if(specialTexture){bool ok=finishSpecial(m,p);release(specialTexture);specialTexture=nullptr;if(ok){cursorFrame.custom=true;return result;}}specialShown.clear();bool dynamic=p==33||p==7;RowPlan plan{};u32 required=p<44?kNativeHitSlots[p]:0;bool planned=!dynamic;if(dynamic&&loaded==p&&loadedBackground==2){loadStyle(p);planned=prepareDynamic(p,plan);if(planned)required=plan.mask;}bool useRows=rowEligible(m,p)&&planned&&rows.complete(p,required)&&(p!=3||radio.complete())&&((p!=0&&p!=2)||panel.complete(p))&&loaded==p&&loadedBackground==2&&readable(fontState,fontBytes);if(useRows&&dynamic&&!composeDynamic(p,plan)){useRows=false;report("Hudimizer: dynamic page composition failed; native retained\n");}if((!eligible(m,p)&&!useRows)||!preview){if(rowPage(p)&&rows.page==p&&lastRowFallback!=p){lastRowFallback=p;detail("Hudimizer: live capture incomplete; native retained ","page",p);detail("Hudimizer: capture ","label mask",rows.labels);detail("Hudimizer: capture ","row count",u32(rows.row+1));detail("Hudimizer: capture ","invalid",rows.bad?1:0);}hide();lastPresented=44;return result;}lastBackground=44;
  if(!workspaceOK())return result;loadStyle(p);if(lastPresented!=p){lastPresented=p;fadeStart=GetTickCount();}
@@ -275,7 +293,7 @@ char __fastcall drawHook(void* m,void*){OSCursorFrame os(m);cursorFrame.custom=f
  }
  if(!frame.texture)frame=textureCache.acquire(d,surface,&status,cacheEnabled);
  View uv=back.texture?scene.spec.crop(elapsed-(useRows?0:(appearance.fade&65535))):View{};
- bool ok=frame.texture&&draw(d,frame.texture,v,surface,selected,mouse?field<int>(m,0xbc):-1,mouse?field<int>(m,0xc0):-1,&status,accent,alpha,useRows?rows.bars:nullptr,useRows?rows.segments:nullptr,styles[p].fill,styles[p].empty,nullptr,0,appearance.marker,appearance.focusTint,progress,back.texture,uv,alpha==255&&!useRows?currentOverviewDot(p,appearance,v):MapDot{});frame.finish();back.finish();
+ bool ok=frame.texture&&draw(d,frame.texture,v,surface,selected,mouse?field<int>(m,0xbc):-1,mouse?field<int>(m,0xc0):-1,&status,accent,alpha,useRows?rows.bars:nullptr,useRows?rows.segments:nullptr,styles[p].fill,styles[p].empty,nullptr,0,appearance.marker,appearance.focusTint,progress,back.texture,uv,alpha==255&&!useRows?currentOverviewDot(p,appearance,v):MapDot{},alpha==255&&!useRows?currentWaypointDot(p,appearance,v):MapDot{});frame.finish();back.finish();
  if(!ok){reportHR(status.stage?status.stage:"D3D9 upload/draw failed",status.hr);if(status.restoreFailed){disabled=true;debug("Hudimizer: state restoration failed; custom rendering disabled until restart\n");}invalidate();return result;}
  if(useRows){replayRows(d,v);lastRowFallback=44;}else if(textPage!=p)clearText();if(p!=3){radioTargets.clear();radioClick.clear();}if(visible!=p||visibleRows!=useRows){if(useRows)detail("Hudimizer: live rows rendered ","page",p);debug(!cacheEnabled?"Hudimizer: transient upload mode\n":textureCache.managed?"Hudimizer: managed page cache\n":"Hudimizer: system-memory page cache\n");char msg[]="Hudimizer: page 00: custom page rendered\n";msg[16]=char('0'+p/10);msg[17]=char('0'+p%10);debug(msg);lastMsg=nullptr;}visible=p;visibleRows=useRows;presentedMask=useRows?required:mask(p);presentedDynamic=useRows&&dynamic;if(presentedDynamic){auto* t=livePage(p);if(t)copybytes(presentedPage,t,226);else hide();}stamp=GetTickCount();view=v;pointer.selected=selected;cursorFrame.custom=true;return result;}
 void __fastcall inputHook(void* m,void*,int down,int up,int enter,int exit,int wheel){auto native=(Process)inputAddr;if((u32)m!=manager){native(m,down,up,enter,exit,wheel);return;}u32 p=field<u8>(m,0x15d);if(specialShown.valid(p,GetTickCount())&&specialPage(p)){if(p==5&&field<u8>(m,0xb8)&&focused(getDevice())){int h=hit(surface,view,float(field<int>(m,0xbc)),float(field<int>(m,0xc0)),1);bool now=*(u8*)0xB73418!=0,old=*(u8*)0xB7342C!=0;if(now&&!old)pointer.pressed=h;if(!now&&old){if(h==0&&pointer.pressed==0){exit=1;enter=0;}pointer.pressed=-1;}}native(m,down,up,enter,exit,wheel);if(field<u8>(m,0x15d)!=p)hide();return;}if(!disabled&&presentedMask&&visible==p&&u32(GetTickCount()-stamp)<500&&(eligible(m,p)||(visibleRows&&rowEligible(m,p)))&&(!presentedDynamic||sameSemanticPage(livePage(p),presentedPage))&&loaded==p&&pageData){Com* d=getDevice();
