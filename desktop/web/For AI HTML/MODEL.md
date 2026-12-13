@@ -30,3 +30,6 @@ The `pause_map_widget` name is historical: it now works on supported static page
 
 ## v0.24.1 correction
 The native map widgets use the entire authored rectangle when map_effects.stretch is true. New previews and width/height edits explicitly set this flag; previously saved fitted layouts stay fitted until resized or switched. For shader-free edge-only fades, fixed-function interpolated vertex alpha composites over the custom page; a rejected water shader preserves edge fades and logs its HRESULT. No schema or HWR version change.
+
+## v0.24.2 preview viewport
+`map_effects.viewport` (boolean) selects proportional cropped preview on supported static pages; mutually exclusive with `stretch`. `zoom` (50–400, omitted=180) is the world square side in % of canvas height, clamped to box dimensions. `pan_x` / `pan_y` (0–100, omitted=50) select travel within the full texture. Read-only preview only, not page 05. HWR6 = 624 bytes, flags @528 include bit 3, optional replacement RGB @560, zoom/pan @592/596/600, all remaining reserved DWORDs zero. Previous HWR formats retained. Water key for static preview is now cached into alpha-capable texture and multiplied by edge ramps. See WORKFLOW.md.

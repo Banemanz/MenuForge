@@ -49,3 +49,6 @@ v0.24 — reusable live map preview on 16 static pages; + Add Element picker; ma
 
 
 v0.24.1 — free-aspect map resizing by default, explicit fit/fill controls, placeholder fades, fixed-function map edge fade mesh and water-shader failure fallback with HRESULT. No presets or record format changes.
+
+
+v0.24.2 — proportional cropped live preview, explicit fit/stretch, cached native water key with direct RGB/DXT lock and one-time render/readback fallback, matching marker UVs, HWR6, regression tests.
