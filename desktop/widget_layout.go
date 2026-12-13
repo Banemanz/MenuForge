@@ -9,14 +9,15 @@ import (
 // HWR2 is independent of native action identity. 12 slots, title, radio strip and data panel.
 func widgetLayout(p Page, v VisualPage) []byte {
 	count := 15
-	if p.ID == 41 && v.PauseMap != nil && v.PauseMap.Enabled {
+	if v.PauseMap != nil && v.PauseMap.Enabled {
 		count = 16
 	}
+	if v.MapEffects != nil && ((v.PauseMap != nil && v.PauseMap.Enabled) || (p.ID == 5 && v.Map != nil && v.Map.Enabled)) { count = 17; if v.MapEffects.ReplacementColor != "" { count = 18 } }
 	b := make([]byte, 16+count*32)
 	copy(b, "HWR2")
 	if count == 16 {
 		copy(b, "HWR3")
-	}
+	} else if count == 17 { copy(b, "HWR4") } else if count == 18 { copy(b, "HWR5") }
 	le.PutUint32(b[4:], uint32(p.ID))
 	le.PutUint32(b[8:], uint32(count))
 	put := func(i int, n uint32) { le.PutUint32(b[i:], n) }
@@ -100,7 +101,7 @@ func widgetLayout(p Page, v VisualPage) []byte {
 			rect(14, 7, 18, 86, 60)
 		}
 	}
-	if count == 16 {
+	if count >= 16 && v.PauseMap != nil && v.PauseMap.Enabled {
 		q := v.PauseMap
 		rect(15, q.X, q.Y, q.W, q.H)
 		put(16+15*32+16, 0xffffffff)
@@ -116,7 +117,16 @@ func widgetLayout(p Page, v VisualPage) []byte {
 		}
 		put(16+15*32+28, flags)
 	}
-	return b
+ if count >= 17 {
+  e := v.MapEffects
+  flags := uint32(0)
+  if e.Stretch { flags |= 1 }; if e.KeyWater { flags |= 2 }; if count == 18 { flags |= 4; put(560,color(e.ReplacementColor)&0xffffff) }
+  tol, alpha := 8, 0
+  if e.Tolerance != nil { tol = *e.Tolerance }; if e.WaterAlpha != nil { alpha = *e.WaterAlpha }
+  if e.WaterColor == "" { e0 := *e; e0.WaterColor = "#728cb0"; e = &e0 }
+  for i,n := range []uint32{flags,(color(e.WaterColor)&0xffffff),uint32(tol),uint32(alpha),uint32(e.Left),uint32(e.Right),uint32(e.Top),uint32(e.Bottom)} { put(528+i*4,n) }
+ }
+ return b
 }
 func radioValid(r *MapWidget, p int) bool {
 	return r == nil || (p == 3 && num(r.X, 0, 95) && num(r.Y, 0, 95) && num(r.W, 5, 100) && num(r.H, 5, 100) && r.X+r.W <= 100.00001 && r.Y+r.H <= 100.00001)
@@ -203,7 +213,7 @@ type PauseMapWidget struct {
 }
 
 func (m *PauseMapWidget) valid(p int) bool {
-	return m == nil || (p == 41 && num(m.X, 0, 95) && num(m.Y, 0, 95) && num(m.W, 5, 100) && num(m.H, 5, 100) && m.X+m.W <= 100.00001 && m.Y+m.H <= 100.00001)
+	return m == nil || (fullStatic(p) && !liveRows(p) && num(m.X, 0, 95) && num(m.Y, 0, 95) && num(m.W, 5, 100) && num(m.H, 5, 100) && m.X+m.W <= 100.00001 && m.Y+m.H <= 100.00001)
 }
 func pauseMapLayoutClear(sfm []byte, m *PauseMapWidget) bool {
 	if m == nil || !m.Enabled {
@@ -218,4 +228,26 @@ func pauseMapMarkup(m *PauseMapWidget) string {
 	// Baked fallback deliberately uses no map or placeholder text: the native
 	// texture is drawn independently at runtime and never appears in theme assets.
 	return fmt.Sprintf(`<div aria-hidden="true" style="position:absolute;left:%g%%;top:%g%%;width:%g%%;height:%g%%;pointer-events:none"></div>`, m.X, m.Y, m.W, m.H)
+}
+
+// Map-only postprocessing shared by the native preview and page 05 capture.
+// Omitting it preserves original HWR2/HWR3 records and presets.
+type MapEffects struct {
+ Stretch bool `json:"stretch,omitempty"`
+ KeyWater bool `json:"key_water,omitempty"`
+ WaterColor string `json:"water_color,omitempty"`
+ ReplacementColor string `json:"replacement_color,omitempty"`
+ Tolerance *int `json:"tolerance,omitempty"`
+ WaterAlpha *int `json:"water_alpha,omitempty"`
+ Left int `json:"left,omitempty"`
+ Right int `json:"right,omitempty"`
+ Top int `json:"top,omitempty"`
+ Bottom int `json:"bottom,omitempty"`
+}
+func (e *MapEffects) valid(p int) bool {
+ if e == nil { return true }
+ if p != 5 && (!fullStatic(p)||liveRows(p)) {return false}
+ if !optionalColor(e.WaterColor)||!optionalColor(e.ReplacementColor)||(e.Tolerance!=nil&&(*e.Tolerance<0||*e.Tolerance>64))||(e.WaterAlpha!=nil&&(*e.WaterAlpha<0||*e.WaterAlpha>100)){return false}
+ for _,v:=range []int{e.Left,e.Right,e.Top,e.Bottom}{if v<0||v>50{return false}}
+ return true
 }

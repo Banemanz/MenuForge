@@ -54,7 +54,7 @@ function widgetSpecs(){
   const max=key==='content_widget'&&pid!==33||key==='map_widget'?80:95;
   groups.push({key,name,min,minH,max,defaults:{x,y,w,h,enabled:true}})
  }
- if(pid===41&&q().pause_map_widget)add('pause_map_widget','Live map preview',[65,18,30,60],5);
+ if(staticMapTilePage(pid)&&q().pause_map_widget)add('pause_map_widget','Live map preview',[65,18,30,60],5);
  if(pid===3)add('radio_widget','Radio stations',[5,87,90,10],5);
  if(pid===5)add('map_widget','Map viewport',[7,15,86,69]);
  if(pid===0)add('content_widget','Statistics panel',[42,12,53,76]);
@@ -84,10 +84,12 @@ function layoutStations(el,r){
  })
 }
 function fitMap(el,r){
+ if(q().map_effects?.stretch){widgetRect(el.querySelector('.map-frame'),{x:0,y:0,w:100,h:100});return}
  const w=Math.min(r.w,r.h);
  widgetRect(el.querySelector('.map-frame'),{x:50-50*w/r.w,y:50-50*w/r.h,w:100*w/r.w,h:100*w/r.h})
 }
 function fitPausePreview(el,r){
+ if(q().map_effects?.stretch){widgetRect(el.querySelector('.map-frame'),{x:0,y:0,w:100,h:100});return}
  const side=Math.min(r.w*16,r.h*9);
  widgetRect(el.querySelector('.map-frame'),{x:50-50*side/(r.w*16),y:50-50*side/(r.h*9),w:100*side/(r.w*16),h:100*side/(r.h*9)})
 }
@@ -105,7 +107,7 @@ function drawWidget(stage,key){
   }
  }else{
   const frame=document.createElement('div');frame.className='map-frame';
-  if(window.HUDI_MAP_PREVIEW){const im=new Image();im.src=window.HUDI_MAP_PREVIEW;im.alt='Imported map reference';frame.append(im)}
+  if(window.HUDI_MAP_PREVIEW){const im=new Image();im.src=window.HUDI_MAP_PREVIEW;im.alt='Imported map reference';frame.append(im);if(key==='map_widget'||key==='pause_map_widget'){previewMapEffects(im,q().map_effects);if(q().map_effects){frame.style.background='transparent';el.style.background='transparent'}}}
   const caption=document.createElement('span');caption.textContent=key==='pause_map_widget'?'Native map preview · reference artwork':r.enabled?'Live map · fitted viewport':'Native full screen · drag to enable';frame.append(caption);el.append(frame)
  }
  const layout=radio?layoutStations:key==='pause_map_widget'?fitPausePreview:fitMap;
@@ -145,9 +147,8 @@ function renderElements(){
  list.replaceChildren();d.replaceChildren();
  const spec=groups.find(s=>s.key===selectedWidget);
  $('widget-inspector').hidden=!spec;
- if(pid===41&&!q().pause_map_widget)list.append(button('Add live map preview (SkyUI style)',()=>{
-  remember();q().pause_map_widget={x:65,y:18,w:30,h:60,enabled:true,player:true,waypoint:true,blips:true};selectedWidget='pause_map_widget';render();state('Live map preview added. Position it away from native buttons.')
- }));
+ if(staticMapTilePage(pid)&&!q().pause_map_widget)list.append(button('Add live map preview (SkyUI style)',addLivePreview));
+ renderElementPicker();
  if(pid!==5)list.append(button('Add map overview',()=>addMapOverview(false)));
  if(staticMapTilePage(pid)&&nativeMapSlot(pid)!==undefined){
   list.append(button('Create clickable map tile',()=>addMapOverview(true)));
@@ -226,12 +227,14 @@ function renderElements(){
  }else if(k==='pause_map_widget'){
   info.textContent='Native full-world map texture, live markers, no extra map action. Drag or resize; keep clear of native buttons. Open Map normally for interaction.';
   makeStyleFields(d,r,[['player','Show player','checkbox',true],['waypoint','Show waypoint','checkbox',true],['blips','Show coordinate blips','checkbox',true]]);
+  mapEffectControls(d);
   d.append(button('Make room on left',()=>{
    const entries=Object.values(q().entries),right=r.x-2;if(right<20){state('Move preview to the right first.');return}
    remember();for(const a of entries){a.x=7;a.w=Math.min(a.w,right-7)}render()
-  }),button('Remove live map preview',()=>{remember();delete q().pause_map_widget;selectedWidget='';render()}));
+  }),button('Remove live map preview',()=>{remember();delete q().pause_map_widget;delete q().map_effects;selectedWidget='';render()}));
  }else if(k==='map_widget'){
-  info.textContent='The inner frame preserves the screen aspect ratio. Keep Back outside the box.';
+  info.textContent='Fit or stretch the native map. Keep Back outside the box.';
+  mapEffectControls(d);
   d.append(button('Wide map',()=>change({x:7,y:15,w:86,h:69})),button('Compact map',()=>change({x:35,y:15,w:60,h:60})),button('Native full screen',()=>{remember();q()[k]={...r,enabled:false};render()}));
   d.append(button('Fit 16:9',()=>{const side=Math.min(r.w,r.h);change({w:side,h:side,x:r.x+(r.w-side)/2,y:r.y+(r.h-side)/2})}));
   const style=q().style||(q().style={});
@@ -260,4 +263,44 @@ function renderElements(){
   d.append(appearance)
  }
  d.append(info)
+}
+
+
+// Editor reference only. The ASI applies identical math to the GPU texture.
+function previewMapEffects(im,e){
+ if(!e)return;
+ im.style.opacity='1';if(e.stretch)im.style.objectFit='fill';
+ const edges=[['right',e.left],['left',e.right],['bottom',e.top],['top',e.bottom]].filter(x=>x[1]>0);
+ if(edges.length){im.style.maskImage=edges.map(([dir,n])=>`linear-gradient(to ${dir},transparent,black ${n}%)`).join(',');im.style.maskComposite='intersect'}
+ if(!e.key_water&&!e.replacement_color)return;
+ const apply=()=>{if(!im.isConnected||!im.naturalWidth)return;
+  try{const c=document.createElement('canvas');const f=Math.min(1,1024/Math.max(im.naturalWidth,im.naturalHeight));c.width=Math.max(1,Math.round(im.naturalWidth*f));c.height=Math.max(1,Math.round(im.naturalHeight*f));const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0,c.width,c.height);const d=ctx.getImageData(0,0,c.width,c.height),k=parseInt((e.water_color||'#728cb0').slice(1),16),rgb=[k>>16&255,k>>8&255,k&255],a=e.key_water?(e.water_alpha??0)/100:1,t=e.tolerance??8,repl=e.replacement_color?parseInt(e.replacement_color.slice(1),16):null;for(let i=0;i<d.data.length;i+=4){const delta=Math.max(Math.abs(rgb[0]-d.data[i]),Math.abs(rgb[1]-d.data[i+1]),Math.abs(rgb[2]-d.data[i+2]));const k=Math.max(0,Math.min(1,(delta-t)/2));if(repl!==null)for(let j=0;j<3;j++)d.data[i+j]=Math.round(d.data[i+j]*k+((repl>>(16-j*8))&255)*(1-k));d.data[i+3]=Math.round(d.data[i+3]*(a+(1-a)*k))}ctx.putImageData(d,0,0);im.src=c.toDataURL('image/png')}catch(err){state('Map reference postprocessing unavailable: '+err.message)}
+ };if(im.complete)queueMicrotask(apply);else im.addEventListener('load',apply,{once:true});
+}
+function mapEffectControls(d){
+ const details=document.createElement('details');details.open=true;const summary=document.createElement('summary');summary.textContent='Map transparency, color & aspect ratio';details.append(summary);
+ const e=q().map_effects||{};
+ // Only create a settings record when the author changes a control.
+ const fields=[['stretch','Stretch to widget rectangle','checkbox',false],['key_water','Color-key water','checkbox',false],['water_color','Water key color','color','#728cb0'],['replacement_color','Replace matched water color','color','#25394a'],['tolerance','RGB tolerance (0–64)','number',8,0,64],['water_alpha','Water opacity %','number',0,0,100],['left','Left fade %','number',0,0,50],['right','Right fade %','number',0,0,50],['top','Top fade %','number',0,0,50],['bottom','Bottom fade %','number',0,0,50]];
+ // Proxy permits the existing inspector helper to commit the first change.
+ const model=new Proxy(e,{set(o,k,v){q().map_effects=o;o[k]=v;return true},deleteProperty(o,k){delete o[k];return true}});
+ makeStyleFields(details,model,fields);
+ const preset=(l,r,t,b)=>{remember();q().map_effects={...e,left:l,right:r,top:t,bottom:b};render()};
+ details.append(button('Left / right fade',()=>preset(15,15,0,0)),button('Top / bottom fade',()=>preset(0,0,15,15)),button('All sides fade',()=>preset(15,15,15,15)),button('Clear fades',()=>preset(0,0,0,0)),button('Reset map effects',()=>{remember();delete q().map_effects;render()}));
+ const note=document.createElement('small');note.textContent='Water key matches rendered RGB; set a replacement color for recoloring even when transparency is off. Adjust key and tolerance for modded maps or tints. Edge fades are independent of map opacity. Preview markers remain visible. Runtime uses the actual native map.';details.append(note);d.append(details)
+}
+
+function addLivePreview(){
+ if(!staticMapTilePage(pid)||q().pause_map_widget)return;
+ remember();q().pause_map_widget={x:65,y:18,w:30,h:60,enabled:true,player:true,waypoint:true,blips:true};selectedWidget='pause_map_widget';render();state('Live map preview added. Position it away from native buttons.')
+}
+function renderElementPicker(){
+ const picker=$('add-element-picker');if(!picker)return;picker.replaceChildren();
+ const add=(label,fn)=>picker.append(button(label,()=>{picker.hidePopover();fn()}));
+ for(const kind of artKinds)add('Add '+kind,()=>{const a=q().layers||[];if(a.length>=64){state('64 layers per page limit');return}remember();q().layers=a;artIndex=a.push({kind,name:kind+' '+(a.length+1),x:15,y:25,w:35,h:18,opacity:1,color:kind==='text'?'#ffffff':'#435770',...(kind==='text'?{text:'New heading',size:3,weight:700}:{})})-1;sharedMode=false;selectedWidget='';artPanel.open=true;render()});
+ if(staticMapTilePage(pid)&&!q().pause_map_widget)add('Live map preview (SkyUI style)',addLivePreview);
+ if(pid!==5)add('Decorative map artwork',()=>addMapOverview(false));
+ if(staticMapTilePage(pid)&&nativeMapSlot(pid)!==undefined)add('Clickable map tile',()=>addMapOverview(true));
+ for(const spec of widgetSpecs())add('Configure '+spec.name,()=>{selectedWidget=spec.key;artPanel.open=false;render()});
+ const note=document.createElement('small');note.textContent='Native widgets depend on page compatibility. Existing game action slots are not duplicated.';picker.append(note)
 }

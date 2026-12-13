@@ -64,6 +64,7 @@ type VisualPage struct {
 	Style        *PageStyle             `json:"style,omitempty"`
 	Map          *MapWidget             `json:"map_widget,omitempty"`
 	PauseMap     *PauseMapWidget        `json:"pause_map_widget,omitempty"`
+	MapEffects   *MapEffects            `json:"map_effects,omitempty"`
 	RadioIcons   map[string]string      `json:"radio_icons,omitempty"`
 	Radio        *MapWidget             `json:"radio_widget,omitempty"`
 	Content      *MapWidget             `json:"content_widget,omitempty"`
@@ -276,7 +277,7 @@ func (t Theme) validate() error {
 	for _, p := range native.Pages {
 		v, ok := t.Pages[strconv.Itoa(p.ID)]
 		v.stock = t.StockFonts
-		if !ok || !v.Motion.valid(p.ID) || !v.validLayers() || !colorRE.MatchString(v.Background) || !colorRE.MatchString(v.TitleColor) || len([]rune(v.Title)) > 512 || !v.validFontFiles() || !v.Style.valid(v.fontSources()) || !v.Style.mapAppearance(p.ID) || !v.Map.valid(p.ID) || !v.PauseMap.valid(p.ID) || !radioValid(v.Radio, p.ID) || !radioIconsValid(v.RadioIcons, p.ID) || !contentValid(v.Content, p.ID) || !helperValid(v.Helper, p.ID) || !briefValid(v.BriefBlocks, p.ID, v.fontSources()) || !rolesValid(v.ContentRoles, p.ID, v.fontSources()) || !keyRowsValid(v.KeyRows, p.ID, v.fontSources()) {
+		if !ok || !v.Motion.valid(p.ID) || !v.validLayers() || !colorRE.MatchString(v.Background) || !colorRE.MatchString(v.TitleColor) || len([]rune(v.Title)) > 512 || !v.validFontFiles() || !v.Style.valid(v.fontSources()) || !v.Style.mapAppearance(p.ID) || !v.Map.valid(p.ID) || !v.PauseMap.valid(p.ID) || !v.MapEffects.valid(p.ID) || !radioValid(v.Radio, p.ID) || !radioIconsValid(v.RadioIcons, p.ID) || !contentValid(v.Content, p.ID) || !helperValid(v.Helper, p.ID) || !briefValid(v.BriefBlocks, p.ID, v.fontSources()) || !rolesValid(v.ContentRoles, p.ID, v.fontSources()) || !keyRowsValid(v.KeyRows, p.ID, v.fontSources()) {
 			return fmt.Errorf("invalid page %d", p.ID)
 		}
 		if _, _, e := assetData(v.Image, imageTypes); e != nil {
@@ -686,8 +687,8 @@ func compileWorkspace(ctx context.Context, browser, parent string, t Theme, impo
 		if e = writeJSON(filepath.Join(dir, "widgets.json"), widgetRecords(p, t.Pages[strconv.Itoa(p.ID)])); e != nil {
 			return "", e
 		}
-		if p.ID == 41 && !pauseMapLayoutClear(layout, t.Pages["41"].PauseMap) {
-			return "", fmt.Errorf("page 41: keep live map preview clear of clickable buttons")
+		if !pauseMapLayoutClear(layout, t.Pages[strconv.Itoa(p.ID)].PauseMap) {
+			return "", fmt.Errorf("page %02d: keep live map preview clear of clickable buttons",p.ID)
 		}
 		if p.ID == 5 && !mapLayoutClear(layout, t.Pages[strconv.Itoa(p.ID)].Map) {
 			return "", fmt.Errorf("page 05: keep the Back button outside the interactive map viewport")
