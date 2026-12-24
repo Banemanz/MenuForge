@@ -38,7 +38,7 @@ func TestMapCropModel(t *testing.T){
  v.Style.MapOverviewPanX=new(int);*v.Style.MapOverviewPanX=-1;if validOverviewMarker(41,v){t.Fatal("invalid pan")}
 }
 func TestMapCropExport(t *testing.T){
- if os.Getenv("HUDIMIZER_CROP_INTEGRATION")!="1"{t.Skip("set HUDIMIZER_CROP_INTEGRATION=1")}
+ if os.Getenv("MENUFORGE_CROP_INTEGRATION")!="1"{t.Skip("set MENUFORGE_CROP_INTEGRATION=1")}
  theme:=mapCropFixture(t);browser,err:=browserPath();if err!=nil{t.Fatal(err)}
  ctx,cancel:=context.WithTimeout(context.Background(),2*time.Minute);defer cancel()
  path,err:=exportWorkspace(ctx,browser,t.TempDir(),theme,Imported{},640,360);if err!=nil{t.Fatal(err)}

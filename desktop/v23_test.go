@@ -10,12 +10,12 @@ import (
 
 func TestReplaceGenerated(t *testing.T) {
 	parent := t.TempDir()
-	root, stage := filepath.Join(parent, "hudimizer"), filepath.Join(parent, "stage")
+	root, stage := filepath.Join(parent, "menuforge"), filepath.Join(parent, "stage")
 	for _, d := range []string{root, stage} {
 		if err := os.Mkdir(d, 0755); err != nil {
 			t.Fatal(err)
 		}
-		for _, name := range []string{"index.html", "theme.json", "Hudimizer.ini", "HudimizerEditor.exe"} {
+		for _, name := range []string{"index.html", "theme.json", "MenuForge.ini", "MenuForgeEditor.exe"} {
 			if err := os.WriteFile(filepath.Join(d, name), []byte(d), 0644); err != nil {
 				t.Fatal(err)
 			}
@@ -47,15 +47,15 @@ func TestReplaceGenerated(t *testing.T) {
 	}
 	check(backup, "theme.json", root)
 	check(root, "theme.json", stage)
-	check(root, "Hudimizer.ini", root)
-	check(root, "HudimizerEditor.exe", root)
+	check(root, "MenuForge.ini", root)
+	check(root, "MenuForgeEditor.exe", root)
 }
 func TestSaveCopy(t *testing.T) {
-	fixture := os.Getenv("HUDIMIZER_SAVE_FIXTURE")
+	fixture := os.Getenv("MENUFORGE_SAVE_FIXTURE")
 	if fixture == "" {
 		t.Skip("set fixture to a sample workspace")
 	}
-	root := filepath.Join(t.TempDir(), "hudimizer")
+	root := filepath.Join(t.TempDir(), "menuforge")
 	if e := os.CopyFS(root, os.DirFS(fixture)); e != nil {
 		t.Fatal(e)
 	}

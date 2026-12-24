@@ -90,7 +90,7 @@ func TestStockFontReconstruction(t *testing.T) {
 	if count == 0 {
 		t.Fatal("empty glyphs")
 	}
-	if os.Getenv("HUDIMIZER_INTEGRATION") != "1" {
+	if os.Getenv("MENUFORGE_INTEGRATION") != "1" {
 		return
 	}
 	browser, e := browserPath()
@@ -99,7 +99,7 @@ func TestStockFontReconstruction(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
-	if parent := os.Getenv("HUDIMIZER_V19_STOCK_EXPORT"); parent != "" {
+	if parent := os.Getenv("MENUFORGE_V19_STOCK_EXPORT"); parent != "" {
 		d, e := exportWorkspace(ctx, browser, parent, theme, imp, 640, 360)
 		if e != nil {
 			t.Fatal(e)
@@ -158,7 +158,7 @@ func TestMultipleFontFiles(t *testing.T) {
 	if rec[0].Font == rec[15].Font || len(r.FontFiles) != 2 {
 		t.Fatal("font slots not independent")
 	}
-	if os.Getenv("HUDIMIZER_INTEGRATION") != "1" {
+	if os.Getenv("MENUFORGE_INTEGRATION") != "1" {
 		return
 	}
 	browser, e := browserPath()
@@ -209,7 +209,7 @@ func TestRadioArtwork(t *testing.T) {
 	if len(req.Extra) != 12 || req.Extra[0].Style.LabelImage == 0 || req.Extra[1].Style.LabelImage != 0 || req.Extra[11].Style.LabelImage == 0 {
 		t.Fatal("radio artwork plan")
 	}
-	if os.Getenv("HUDIMIZER_INTEGRATION") != "1" {
+	if os.Getenv("MENUFORGE_INTEGRATION") != "1" {
 		return
 	}
 	browser, e := browserPath()
@@ -223,7 +223,7 @@ func TestRadioArtwork(t *testing.T) {
 		t.Fatal(e)
 	}
 	defer close()
-	d := os.Getenv("HUDIMIZER_RADIO_EXPORT")
+	d := os.Getenv("MENUFORGE_RADIO_EXPORT")
 	if d == "" {
 		d = t.TempDir()
 	}

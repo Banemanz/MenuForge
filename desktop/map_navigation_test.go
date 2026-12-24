@@ -12,7 +12,7 @@ func TestEmbeddedStarterMaps(t *testing.T){
 }
 
 func TestPresetMapRaster(t *testing.T){
- parent:=os.Getenv("HUDIMIZER_PRESET_MAP_TEST_DIR");if parent==""{t.Skip("set HUDIMIZER_PRESET_MAP_TEST_DIR to the Chromium preset fixture folder")}
+ parent:=os.Getenv("MENUFORGE_PRESET_MAP_TEST_DIR");if parent==""{t.Skip("set MENUFORGE_PRESET_MAP_TEST_DIR to the Chromium preset fixture folder")}
  browser,err:=browserPath();if err!=nil{t.Fatal(err)};ctx,cancel:=context.WithTimeout(context.Background(),time.Minute);defer cancel()
  c,cleanup,err:=openRenderer(ctx,browser,1280,720);if err!=nil{t.Fatal(err)};defer cleanup()
  for _,name:=range []string{"iv","rdr","v"}{

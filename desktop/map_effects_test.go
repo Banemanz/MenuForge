@@ -24,7 +24,7 @@ func TestMapEffectsRecords(t *testing.T) {
 }
 
 func TestMapEffectsExport(t *testing.T) {
- if os.Getenv("HUDIMIZER_EFFECTS_INTEGRATION")!="1" {t.Skip("set HUDIMIZER_EFFECTS_INTEGRATION=1")}
+ if os.Getenv("MENUFORGE_EFFECTS_INTEGRATION")!="1" {t.Skip("set MENUFORGE_EFFECTS_INTEGRATION=1")}
  theme:=referenceTheme()
  for _,id:=range []int{34,41} {
   k:=strconv.Itoa(id);v:=theme.Pages[k];i:=0

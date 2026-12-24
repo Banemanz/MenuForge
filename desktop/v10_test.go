@@ -62,10 +62,10 @@ func TestPresets(t *testing.T) {
 			if e = v.validate(); e != nil {
 				t.Fatal(e)
 			}
-			if os.Getenv("HUDIMIZER_PRESETS_EXPORT") == "" {
+			if os.Getenv("MENUFORGE_PRESETS_EXPORT") == "" {
 				return
 			}
-			parent := filepath.Join(os.Getenv("HUDIMIZER_PRESETS_EXPORT"), name)
+			parent := filepath.Join(os.Getenv("MENUFORGE_PRESETS_EXPORT"), name)
 			os.MkdirAll(parent, 0755)
 			browser, e := browserPath()
 			if e != nil {

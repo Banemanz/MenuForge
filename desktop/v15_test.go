@@ -34,7 +34,7 @@ func TestTextAtlasPlan(t *testing.T) {
 	}
 }
 func TestTextAtlasAssets(t *testing.T) {
-	if os.Getenv("HUDIMIZER_INTEGRATION") != "1" {
+	if os.Getenv("MENUFORGE_INTEGRATION") != "1" {
 		t.Skip("integration disabled")
 	}
 	browser, e := browserPath()

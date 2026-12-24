@@ -48,7 +48,7 @@ func TestBriefAndContentRoles(t *testing.T) {
 			t.Fatal("role not compiled")
 		}
 	}
-	if os.Getenv("HUDIMIZER_INTEGRATION") == "1" {
+	if os.Getenv("MENUFORGE_INTEGRATION") == "1" {
 		browser, e := browserPath()
 		if e != nil {
 			t.Fatal(e)

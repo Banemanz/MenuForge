@@ -12,9 +12,9 @@ import (
 )
 
 func TestAllStockSamples(t *testing.T) {
-	root := os.Getenv("HUDIMIZER_SAMPLE_DIR")
+	root := os.Getenv("MENUFORGE_SAMPLE_DIR")
 	if root == "" {
-		t.Skip("set HUDIMIZER_SAMPLE_DIR")
+		t.Skip("set MENUFORGE_SAMPLE_DIR")
 	}
 	for i, want := range []int{13, 8, 2} {
 		name := fmt.Sprintf("fronten%d.txd", i+1)
@@ -35,9 +35,9 @@ func TestAllStockSamples(t *testing.T) {
 	}
 }
 func TestSmokeWorkspace(t *testing.T) {
-	parent := os.Getenv("HUDIMIZER_SMOKE_EXPORT")
+	parent := os.Getenv("MENUFORGE_SMOKE_EXPORT")
 	if parent == "" {
-		t.Skip("set HUDIMIZER_SMOKE_EXPORT")
+		t.Skip("set MENUFORGE_SMOKE_EXPORT")
 	}
 	b, e := os.ReadFile(filepath.Join("web", "example-theme.json"))
 	if e != nil {
@@ -54,7 +54,7 @@ func TestSmokeWorkspace(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
 	w, h := 640, 360
-	if os.Getenv("HUDIMIZER_HD_SAMPLE") == "1" {
+	if os.Getenv("MENUFORGE_HD_SAMPLE") == "1" {
 		w, h = 1280, 720
 	}
 	dest, e := exportWorkspace(ctx, browser, parent, v, Imported{}, w, h)
@@ -68,7 +68,7 @@ func TestSmokeWorkspace(t *testing.T) {
 }
 
 func TestNativeBackgroundReference(t *testing.T) {
-	root := os.Getenv("HUDIMIZER_SAMPLE_DIR")
+	root := os.Getenv("MENUFORGE_SAMPLE_DIR")
 	if root == "" {
 		t.Skip("set sample directory")
 	}

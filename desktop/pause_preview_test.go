@@ -15,7 +15,7 @@ func TestPausePreview(t *testing.T){
  b:=widgetLayout(native.Pages[41],v);if len(b)!=528||string(b[:4])!="HWR3"||le.Uint32(b[8:])!=16||le.Uint32(b[496:])!=6500||le.Uint32(b[500:])!=1800||le.Uint32(b[524:])!=7{t.Fatal("preview record")}
  if v.PauseMap.valid(5){t.Fatal("preview allowed on wrong page")};v.PauseMap.Enabled=false;if len(widgetLayout(native.Pages[41],v))!=496{t.Fatal("disabled widget changed record")};v.PauseMap.Enabled=true
  for _,t0:=range []Theme{referenceTheme(),defaultTheme()}{for _,p:=range t0.Pages{if p.PauseMap!=nil{t.Fatal("preset/default changed")}}}
- if os.Getenv("HUDIMIZER_PREVIEW_INTEGRATION")!="1"{return}
+ if os.Getenv("MENUFORGE_PREVIEW_INTEGRATION")!="1"{return}
  browser,err:=browserPath();if err!=nil{t.Fatal(err)};ctx,cancel:=context.WithTimeout(context.Background(),2*time.Minute);defer cancel()
  path,err:=exportWorkspace(ctx,browser,t.TempDir(),theme,Imported{},640,360);if err!=nil{t.Fatal(err)}
  actual,err:=reopenWorkspace(path);if err!=nil{t.Fatal(err)};if !actual.Pages["41"].PauseMap.Enabled||!actual.Pages["41"].PauseMap.Blips{t.Fatal("lost optional preview")}

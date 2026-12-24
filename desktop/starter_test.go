@@ -18,7 +18,7 @@ func TestStarterInstall(t *testing.T) {
  if th.Pages["41"].PauseMap==nil||!th.Pages["41"].MapEffects.Viewport{t.Fatal("missing map preview")}
  applyStarterMap(&th)
  if err:=th.validate();err!=nil{t.Fatal(err)}
- parent:=os.Getenv("HUDIMIZER_STARTER_EXPORT");if parent==""{return}
+ parent:=os.Getenv("MENUFORGE_STARTER_EXPORT");if parent==""{return}
  browser,err:=browserPath();if err!=nil{t.Fatal(err)}
  ctx,cancel:=context.WithTimeout(context.Background(),4*time.Minute);defer cancel()
  path,err:=exportWorkspace(ctx,browser,parent,th,Imported{},1280,720);if err!=nil{t.Fatal(err)}

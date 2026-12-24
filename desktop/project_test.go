@@ -84,7 +84,7 @@ func TestPEImport(t *testing.T) {
 	}
 }
 func TestSampleTXD(t *testing.T) {
-	path := os.Getenv("HUDIMIZER_SAMPLE_TXD")
+	path := os.Getenv("MENUFORGE_SAMPLE_TXD")
 	if path == "" {
 		t.Skip("set sample TXD path")
 	}
@@ -111,7 +111,7 @@ func TestSampleTXD(t *testing.T) {
 	if !bytes.Equal(r.SourceFiles[filepath.Base(path)], b) {
 		t.Fatal("raw copy differs")
 	}
-	if d := os.Getenv("HUDIMIZER_ASSET_PREVIEWS"); d != "" {
+	if d := os.Getenv("MENUFORGE_ASSET_PREVIEWS"); d != "" {
 		os.MkdirAll(d, 0755)
 		for _, a := range r.Assets {
 			if e = os.WriteFile(filepath.Join(d, a.Name+".png"), a.PNG, 0644); e != nil {
@@ -141,14 +141,14 @@ func TestTXDCodec(t *testing.T) {
 	}
 }
 func TestDesktopExport(t *testing.T) {
-	if os.Getenv("HUDIMIZER_INTEGRATION") != "1" {
+	if os.Getenv("MENUFORGE_INTEGRATION") != "1" {
 		t.Skip("integration disabled")
 	}
 	browser, e := browserPath()
 	if e != nil {
 		t.Fatal(e)
 	}
-	d := os.Getenv("HUDIMIZER_EXPORT_PARENT")
+	d := os.Getenv("MENUFORGE_EXPORT_PARENT")
 	if d == "" {
 		d = t.TempDir()
 	}
@@ -161,7 +161,7 @@ func TestDesktopExport(t *testing.T) {
 	p.Entries["0"] = a
 	v.Pages["34"] = p
 	imp := Imported{}
-	if path := os.Getenv("HUDIMIZER_SAMPLE_TXD"); path != "" {
+	if path := os.Getenv("MENUFORGE_SAMPLE_TXD"); path != "" {
 		imp, e = importSource(path)
 		if e != nil {
 			t.Fatal(e)

@@ -42,7 +42,7 @@ func TestKeyRowsAndCursor(t *testing.T) {
 	if len(atlasHeader(native.Pages[38], v, req, rec, h)) != 48+27*32+110*52 {
 		t.Fatal("atlas layout")
 	}
-	if os.Getenv("HUDIMIZER_INTEGRATION") != "1" {
+	if os.Getenv("MENUFORGE_INTEGRATION") != "1" {
 		return
 	}
 	browser, e := browserPath()
@@ -51,7 +51,7 @@ func TestKeyRowsAndCursor(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
-	dir := os.Getenv("HUDIMIZER_V17_EXPORT")
+	dir := os.Getenv("MENUFORGE_V17_EXPORT")
 	if dir != "" {
 		dest, e := exportWorkspace(ctx, browser, dir, theme, Imported{}, 640, 360)
 		if e != nil {

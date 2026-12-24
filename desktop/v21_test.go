@@ -45,7 +45,7 @@ func TestArtLayers(t *testing.T) {
 }
 
 func TestCompositions(t *testing.T) {
-	root := os.Getenv("HUDIMIZER_TEST_DIR")
+	root := os.Getenv("MENUFORGE_TEST_DIR")
 	if root == "" {
 		t.Skip("run tools/test_editor_ui_v21.py first")
 	}
@@ -61,7 +61,7 @@ func TestCompositions(t *testing.T) {
 	}
 	defer close()
 	names := []string{"metro", "range", "signal"}
-	if os.Getenv("HUDIMIZER_V22") == "1" {
+	if os.Getenv("MENUFORGE_V22") == "1" {
 		names = []string{"iv", "rdr", "v"}
 	}
 	for _, name := range names {
@@ -91,12 +91,12 @@ func TestCompositions(t *testing.T) {
 		if err = os.WriteFile(filepath.Join(root, name+".png"), shot, 0644); err != nil {
 			t.Fatal(err)
 		}
-		if os.Getenv("HUDIMIZER_V22") != "1" && len(th.Shared) != 4 {
+		if os.Getenv("MENUFORGE_V22") != "1" && len(th.Shared) != 4 {
 			t.Fatal("missing shared trim")
 		}
 		{
 			dir := t.TempDir()
-			if os.Getenv("HUDIMIZER_V22") == "1" {
+			if os.Getenv("MENUFORGE_V22") == "1" {
 				dir = filepath.Join(root, name)
 				if err := os.MkdirAll(dir, 0755); err != nil {
 					t.Fatal(err)

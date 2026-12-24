@@ -36,11 +36,11 @@ func TestBrowserPortableAndAlternateLocations(t *testing.T) {
 	if got := firstBrowser([]string{root, `"` + q + `"`}); got != q {
 		t.Fatalf("registry-like: %q", got)
 	}
-	t.Setenv("HUDIMIZER_BROWSER", `"`+q+`"`)
+	t.Setenv("MENUFORGE_BROWSER", `"`+q+`"`)
 	if got, e := browserPath(); e != nil || got != q {
 		t.Fatalf("explicit: %q %v", got, e)
 	}
-	t.Setenv("HUDIMIZER_BROWSER", filepath.Join(root, "missing.exe"))
+	t.Setenv("MENUFORGE_BROWSER", filepath.Join(root, "missing.exe"))
 	if _, e := browserPath(); e == nil {
 		t.Fatal("invalid override ignored")
 	}
