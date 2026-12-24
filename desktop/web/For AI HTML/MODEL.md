@@ -36,3 +36,7 @@ The native map widgets use the entire authored rectangle when map_effects.stretc
 
 ## v0.24.3 water cleanup
 Existing map_effects fields are unchanged. For read-only native previews, tolerance > 0 enables conservative 3x3 contextual water classification of chroma-compatible variants; zero is strict. Clean water speckles sets tolerance to at least 12. This is a color heuristic, not a semantic water mask. Page 05 retains its existing strict shader. Copy/paste widget preserves map_effects and pause_map_widget, no native actions.
+
+
+## v0.26 native preview artwork
+Optional `pause_map_widget.art` is an embedded square PNG data URL (maximum dimension 2048, encoded asset limit 16,000,100 characters). The authored alpha and colors are preserved, and `map_effects` controls crop/fit/stretch and edge fades, not color key/recolor on authored art. The optional generated `NN/map-preview.hmp` is HMP1 magic, width and height u32 LE, zero reserved u32, followed by exactly width×height×4 straight BGRA bytes, top down. Export manifest page `map_preview_sha256` and canonical decode are checked on reopening. Do not hand-edit the compiled file. Removing artwork removes the sidecar at next save. No change to HWR or schema 1/7, existing themes need no re-export for native quality improvements. Runtime map upscaling applies to native and authored sources <=512 pixels per side, disable with INI PreviewUpscale=0. This is only for the independent preview; the main interactive map remains native capture.

@@ -61,8 +61,8 @@ try:
   page.get_by_text('Copy map widget',exact=True).click()
   page.evaluate('setPage(41)')
   original=page.evaluate('JSON.stringify(q().entries)')
-  page.locator('#add-element').click()
-  page.locator('#add-element-picker').get_by_text('Paste live map preview',exact=True).click()
+  page.get_by_role('button',name='Live map preview',exact=True).click()
+  page.get_by_text('Replace map widget from clipboard',exact=True).click()
   assert page.evaluate('q().pause_map_widget.w===28 && q().map_effects.tolerance>=12 && q().map_effects.viewport')
   assert page.evaluate('JSON.stringify(q().entries)')==original
   page.evaluate('setPage(34)')

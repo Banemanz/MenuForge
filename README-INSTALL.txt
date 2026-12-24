@@ -28,3 +28,10 @@ Read hudimizer/For AI HTML/README.md to redesign with AI.
 Validation: native regression suite and Go tests passed; real Chromium exported
 and reopened the full 44-page workspace. Windows binaries cross-compiled on
 Linux. Actual GTA gameplay with this default theme remains unverified.
+
+
+v0.26: Native preview water matte and 2x edge-aware upscaling are automatic.
+To use your own transparent map PNG, select Live map preview in the editor,
+Use custom map PNG in game, then Save workspace. Use a square full-world
+north-up map <=2048x2048; authored alpha overrides color key. No map art bundled.
+Set PreviewUpscale=0 in [Hudimizer] to turn off cached 2x scaling.

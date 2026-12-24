@@ -1,3 +1,6 @@
+# CURRENT v0.26
+Read `new chat/CURRENT.md` first; map quality and authored PNG alpha. Build matching ASI/editor, preserve presets and native actions.
+
 # CURRENT v0.24.3
 Read `new chat/CURRENT.md` first. User confirmed preview transparency works; contextual cleanup now reduces speckles. Keep presets unchanged and build both binaries.
 
