@@ -205,12 +205,12 @@ func (c *cdp) eval(expr string, out any) error {
 	return nil
 }
 func openRenderer(ctx context.Context, browser string, w, h int) (*cdp, func(), error) {
-	profile, e := os.MkdirTemp("", "hudimizer-render-")
+	profile, e := os.MkdirTemp("", "menuforge-render-")
 	if e != nil {
 		return nil, nil, e
 	}
 	args := []string{"--headless=new", "--remote-debugging-port=0", "--remote-debugging-address=127.0.0.1", "--user-data-dir=" + profile, "--disable-background-networking", "--disable-extensions", "--no-first-run", "--no-default-browser-check", "--disable-sync", "--disable-component-update", "--disable-gpu", "--hide-scrollbars", "about:blank"}
-	if os.Getenv("HUDIMIZER_NO_SANDBOX") == "1" {
+	if os.Getenv("MENUFORGE_NO_SANDBOX") == "1" {
 		args = append(args, "--no-sandbox")
 	}
 	cmd := exec.CommandContext(ctx, browser, args...)

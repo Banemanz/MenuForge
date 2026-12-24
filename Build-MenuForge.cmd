@@ -12,19 +12,19 @@ for %%L in (kernel32 user32) do (
  lld-link /lib /def:runtime\freestanding\%%L.def /machine:x86 /out:build\win32\%%L.lib || goto failed
 )
 python runtime\freestanding\undecorate_imports.py build\win32\kernel32.lib build\win32\user32.lib || goto failed
-lld-link /dll /machine:x86 /nodefaultlib /entry:DllMain@12 /out:build\win32\Hudimizer.asi build\win32\runtime.obj build\win32\kernel32.lib build\win32\user32.lib /dynamicbase /nxcompat /safeseh:no /timestamp:0 || goto failed
-copy /y build\win32\Hudimizer.asi dist\Hudimizer.asi >nul || goto failed
+lld-link /dll /machine:x86 /nodefaultlib /entry:DllMain@12 /out:build\win32\MenuForge.asi build\win32\runtime.obj build\win32\kernel32.lib build\win32\user32.lib /dynamicbase /nxcompat /safeseh:no /timestamp:0 || goto failed
+copy /y build\win32\MenuForge.asi dist\MenuForge.asi >nul || goto failed
 pushd desktop
 set CGO_ENABLED=0
 set GOOS=windows
 set GOARCH=amd64
-go build -trimpath -ldflags="-s -w -H windowsgui" -o ..\dist\HudimizerEditor.exe .
+go build -trimpath -ldflags="-s -w -H windowsgui" -o ..\dist\MenuForgeEditor.exe .
 if errorlevel 1 (
  popd
  goto failed
 )
 popd
-echo Built matching dist\Hudimizer.asi and dist\HudimizerEditor.exe.
+echo Built matching dist\MenuForge.asi and dist\MenuForgeEditor.exe.
 pause
 exit /b 0
 :missing

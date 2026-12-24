@@ -205,7 +205,7 @@ func provisionBrowser() (string, error) {
 		if err != nil {
 			return "", err
 		}
-		root = filepath.Join(dir, "Hudimizer", "browser")
+		root = filepath.Join(dir, "MenuForge", "browser")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Minute)
 	defer cancel()

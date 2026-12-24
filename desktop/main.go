@@ -185,7 +185,7 @@ func serve(browser string, listener net.Listener, token string, stop chan struct
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Referrer-Policy", "no-referrer")
-		if r.Method != "GET" && r.Header.Get("X-Hudimizer") != token {
+		if r.Method != "GET" && r.Header.Get("X-MenuForge") != token {
 			http.Error(w, "invalid session", 403)
 			return
 		}
@@ -232,8 +232,8 @@ func serve(browser string, listener net.Listener, token string, stop chan struct
 		// Opening is read-only. Explicit save uses a server-bound target.
 		cleanPath := strings.Trim(strings.TrimSpace(req.Path), `"`)
 		if req.Kind == "workspace" || (req.Kind == "" && isWorkspace(cleanPath)) {
-			if !isWorkspace(cleanPath) && isWorkspace(filepath.Join(cleanPath, "hudimizer")) {
-				cleanPath = filepath.Join(cleanPath, "hudimizer")
+			if !isWorkspace(cleanPath) && isWorkspace(filepath.Join(cleanPath, "menuforge")) {
+				cleanPath = filepath.Join(cleanPath, "menuforge")
 			}
 			t, e := reopenWorkspace(cleanPath)
 			var restored Imported
@@ -437,7 +437,7 @@ func serve(browser string, listener net.Listener, token string, stop chan struct
 		if runtime.GOOS == "windows" {
 			if exe, err := os.Executable(); err == nil {
 				if b, err := boundedFile(exe, 64<<20); err == nil {
-					if err = write(filepath.Join(path, "HudimizerEditor.exe"), b); err != nil {
+					if err = write(filepath.Join(path, "MenuForgeEditor.exe"), b); err != nil {
 						jsonReply(w, map[string]any{"path": path, "pages": 44, "warning": "Could not copy editor EXE: " + err.Error()})
 						return
 					}
@@ -534,7 +534,7 @@ func run() error {
 		}
 	} else if *browserArg != "" {
 		browser, e = explicitBrowser(*browserArg)
-	} else if runtime.GOOS == "windows" && os.Getenv("HUDIMIZER_BROWSER") == "" {
+	} else if runtime.GOOS == "windows" && os.Getenv("MENUFORGE_BROWSER") == "" {
 		browser, e = provisionBrowser()
 		if e != nil {
 			return fmt.Errorf("automatic portable Chromium download failed: %w. Relaunch to retry, or use --browser to override", e)
@@ -542,7 +542,7 @@ func run() error {
 	} else {
 		browser, e = browserPath()
 	}
-	if e != nil && !*choose && !*headless && *browserArg == "" && os.Getenv("HUDIMIZER_BROWSER") == "" {
+	if e != nil && !*choose && !*headless && *browserArg == "" && os.Getenv("MENUFORGE_BROWSER") == "" {
 		discoveryError := e
 		browser, e = chooseBrowser()
 		if e != nil {
@@ -571,13 +571,13 @@ func run() error {
 	if *headless {
 		<-stop
 	} else {
-		profile, e := os.MkdirTemp("", "hudimizer-editor-")
+		profile, e := os.MkdirTemp("", "menuforge-editor-")
 		if e != nil {
 			return e
 		}
 		defer os.RemoveAll(profile)
 		args := []string{"--app=" + url, "--user-data-dir=" + profile, "--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--disable-sync", "--disable-extensions"}
-		if os.Getenv("HUDIMIZER_NO_SANDBOX") == "1" {
+		if os.Getenv("MENUFORGE_NO_SANDBOX") == "1" {
 			args = append(args, "--no-sandbox")
 		}
 		cmd := exec.Command(browser, args...)
@@ -599,7 +599,7 @@ func run() error {
 }
 func main() {
 	if e := run(); e != nil {
-		fmt.Fprintln(os.Stderr, "Hudimizer:", e)
+		fmt.Fprintln(os.Stderr, "MenuForge:", e)
 		showError(e)
 		os.Exit(1)
 	}

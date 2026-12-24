@@ -1,16 +1,16 @@
 /build/
 /dist/
-/hudimizer/HudimizerEditor.exe
-/hudimizer/browser/
-/hudimizer/reference/
-/hudimizer/Hudimizer.log
+/menuforge/MenuForgeEditor.exe
+/menuforge/browser/
+/menuforge/reference/
+/menuforge/MenuForge.log
 *.asi
 *.exe
 __pycache__/
 *.pyc
 *.log.old
 
-/hudimizer/
+/menuforge/
 /renderer/sample/
 /site/
 /example-theme/

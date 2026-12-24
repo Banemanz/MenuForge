@@ -26,8 +26,8 @@ func bindSaveTarget(root string) (saveTarget, error) {
 	if e != nil {
 		return saveTarget{}, e
 	}
-	if !strings.EqualFold(filepath.Base(root), "hudimizer") {
-		return saveTarget{}, errors.New("save requires a hudimizer directory")
+	if !strings.EqualFold(filepath.Base(root), "menuforge") {
+		return saveTarget{}, errors.New("save requires a menuforge directory")
 	}
 	raw, e := boundedFile(filepath.Join(root, "theme.json"), 128<<20)
 	if e != nil {
@@ -53,10 +53,10 @@ func (target saveTarget) check() error {
 // An exclusive lock prevents two cooperating editor processes from publishing
 // to the same workspace at once. A crash leaves the lock for manual recovery.
 func acquireWorkspaceSave(root string) (func(), error) {
-	path := filepath.Join(root, ".hudimizer-save.lock")
+	path := filepath.Join(root, ".menuforge-save.lock")
 	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
 	if os.IsExist(err) {
-		return nil, errors.New("workspace save already active; if the editor crashed, verify backups and remove .hudimizer-save.lock with both editors closed")
+		return nil, errors.New("workspace save already active; if the editor crashed, verify backups and remove .menuforge-save.lock with both editors closed")
 	}
 	if err != nil {
 		return nil, err
@@ -89,7 +89,7 @@ func saveWorkspace(ctx context.Context, browser string, target saveTarget, theme
 		return "", fmt.Errorf("verify original: %w", e)
 	}
 	parent := filepath.Dir(target.Root)
-	temp, e := os.MkdirTemp(parent, ".hudimizer-save-")
+	temp, e := os.MkdirTemp(parent, ".menuforge-save-")
 	if e != nil {
 		return "", e
 	}
@@ -130,7 +130,7 @@ func saveWorkspace(ctx context.Context, browser string, target saveTarget, theme
 // Publish by swapping the generated items only. The running Windows EXE,
 // browser, custom INI and other root files are never renamed or opened for write.
 func replaceGenerated(root, staged string, move func(string, string) error) (string, error) {
-	backup, e := os.MkdirTemp(filepath.Dir(root), "hudimizer-backup-"+time.Now().Format("20060102-150405")+"-")
+	backup, e := os.MkdirTemp(filepath.Dir(root), "menuforge-backup-"+time.Now().Format("20060102-150405")+"-")
 	if e != nil {
 		return "", e
 	}

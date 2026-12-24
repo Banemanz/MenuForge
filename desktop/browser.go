@@ -60,7 +60,7 @@ func preferenceFile() string {
 	if e != nil {
 		return ""
 	}
-	return filepath.Join(dir, "Hudimizer", "browser-path.txt")
+	return filepath.Join(dir, "MenuForge", "browser-path.txt")
 }
 func rememberBrowser(p string) error {
 	file := preferenceFile()
@@ -73,7 +73,7 @@ func rememberBrowser(p string) error {
 	return os.WriteFile(file, []byte(p+"\n"), 0600)
 }
 func browserPath() (string, error) {
-	if p := os.Getenv("HUDIMIZER_BROWSER"); p != "" {
+	if p := os.Getenv("MENUFORGE_BROWSER"); p != "" {
 		return explicitBrowser(p)
 	}
 	if file := preferenceFile(); file != "" {
@@ -98,5 +98,5 @@ func browserPath() (string, error) {
 			return filepath.Abs(p)
 		}
 	}
-	return "", errors.New("No supported Chromium-based browser found. Choose an installed browser executable (Chrome, Edge, Brave, Vivaldi or Chromium), or place a portable Chromium under browser/ next to HudimizerEditor.exe. You can also use --browser or HUDIMIZER_BROWSER. Firefox alone cannot compile the current theme format.")
+	return "", errors.New("No supported Chromium-based browser found. Choose an installed browser executable (Chrome, Edge, Brave, Vivaldi or Chromium), or place a portable Chromium under browser/ next to MenuForgeEditor.exe. You can also use --browser or MENUFORGE_BROWSER. Firefox alone cannot compile the current theme format.")
 }

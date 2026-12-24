@@ -10,8 +10,8 @@ for lib in kernel32 user32; do
  lld-link /lib /def:$s/$lib.def /machine:x86 /out:$b/$lib.lib
 done
 python3 "$s/undecorate_imports.py" "$b/kernel32.lib" "$b/user32.lib"
-lld-link /dll /machine:x86 /nodefaultlib /entry:DllMain@12 /out:$b/Hudimizer.asi "$b/runtime.obj" "$b/kernel32.lib" "$b/user32.lib" /dynamicbase /nxcompat /safeseh:no /timestamp:0
-objdump -p "$b/Hudimizer.asi" > "$b/pe-imports.txt"
+lld-link /dll /machine:x86 /nodefaultlib /entry:DllMain@12 /out:$b/MenuForge.asi "$b/runtime.obj" "$b/kernel32.lib" "$b/user32.lib" /dynamicbase /nxcompat /safeseh:no /timestamp:0
+objdump -p "$b/MenuForge.asi" > "$b/pe-imports.txt"
 python3 - "$b/pe-imports.txt" <<'PY'
 import re,sys,pathlib
 s=pathlib.Path(sys.argv[1]).read_text()
@@ -24,5 +24,5 @@ actual=set(re.findall(r'<none>\s+[0-9a-f]+\s+(\S+)',s))
 assert actual==expected,(actual-expected,expected-actual)
 print(f'PE32 x86: {len(actual)} verified imports, no external CRT')
 PY
-cp "$b/Hudimizer.asi" dist/Hudimizer.asi
-sha256sum dist/Hudimizer.asi
+cp "$b/MenuForge.asi" dist/MenuForge.asi
+sha256sum dist/MenuForge.asi

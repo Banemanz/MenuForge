@@ -618,11 +618,11 @@ func compileWorkspace(ctx context.Context, browser, parent string, t Theme, impo
 			}
 		}
 	}
-	final := filepath.Join(parent, "hudimizer")
+	final := filepath.Join(parent, "menuforge")
 	if _, err := os.Lstat(final); !os.IsNotExist(err) {
 		return "", errors.New("export destination already exists; choose a new parent folder")
 	}
-	dest, e := os.MkdirTemp(parent, ".hudimizer-export-")
+	dest, e := os.MkdirTemp(parent, ".menuforge-export-")
 	if e != nil {
 		return "", e
 	}
@@ -648,7 +648,7 @@ func compileWorkspace(ctx context.Context, browser, parent string, t Theme, impo
 	}
 	var manifest []map[string]any
 	var index strings.Builder
-	index.WriteString("<!doctype html><meta charset=utf-8><title>Hudimizer workspace</title><h1>Hudimizer pages</h1><p>Offline previews only</p><ul>")
+	index.WriteString("<!doctype html><meta charset=utf-8><title>MenuForge workspace</title><h1>MenuForge pages</h1><p>Offline previews only</p><ul>")
 	for _, p := range native.Pages {
 		// Bound renderer lifetime so Chromium does not accumulate page/atlas state.
 		if p.ID > 0 && p.ID%11 == 0 {
@@ -824,7 +824,7 @@ func compileWorkspace(ctx context.Context, browser, parent string, t Theme, impo
 	if e = writeJSON(filepath.Join(dest, "manifest.json"), manifestRoot); e != nil {
 		return "", e
 	}
-	if e = write(filepath.Join(dest, "hudimizer.ini"), []byte("[Hudimizer]\nEnabled=1\nToggleVK=120\nTextureCache=1\nFullStaticMenus=1\nNativeContentBackgrounds=0\nLiveNativeStyles=1\nLiveRows=1\nLiveTextAtlas=1\nExperimentalMapWidget=1\nNativeCursorShadow=0\nHideWindowsCursor=1\nDirectRadioSelection=1\n; F9: toggle custom/vanilla. TextureCache=0 uses transient textures.\n")); e != nil {
+	if e = write(filepath.Join(dest, "menuforge.ini"), []byte("[MenuForge]\nEnabled=1\nToggleVK=120\nTextureCache=1\nFullStaticMenus=1\nNativeContentBackgrounds=0\nLiveNativeStyles=1\nLiveRows=1\nLiveTextAtlas=1\nExperimentalMapWidget=1\nNativeCursorShadow=0\nHideWindowsCursor=1\nDirectRadioSelection=1\n; F9: toggle custom/vanilla. TextureCache=0 uses transient textures.\n")); e != nil {
 		return "", e
 	}
 	if e = write(filepath.Join(dest, "INSTALL.txt"), []byte(workspaceInstall)); e != nil {

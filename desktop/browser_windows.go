@@ -63,7 +63,7 @@ type openFileName struct {
 }
 
 func chooseBrowser() (string, error) {
-	title, _ := syscall.UTF16PtrFromString("Hudimizer: select Chrome / Edge / Brave / Chromium executable")
+	title, _ := syscall.UTF16PtrFromString("MenuForge: select Chrome / Edge / Brave / Chromium executable")
 	// Explicit double NUL, embedded separators (UTF16FromString rejects embedded NUL).
 	filter := []uint16{}
 	for _, s := range []string{"Browser executables (*.exe)", "*.exe", ""} {
