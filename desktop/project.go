@@ -773,6 +773,10 @@ func compileWorkspace(ctx context.Context, browser, parent string, t Theme, impo
 				return "", err
 			}
 		}
+		if m:=t.Pages[strconv.Itoa(p.ID)].PauseMap;m!=nil&&m.Enabled&&m.Art!="" {
+            art,err:=encodeMapArt(m.Art);if err!=nil{return "",fmt.Errorf("page %s map artwork: %w",name,err)}
+            if err=write(filepath.Join(dir,"map-preview.hmp"),art);err!=nil{return "",err};record["map_preview_sha256"]=hash(art)
+        }
 		manifest = append(manifest, record)
 		fmt.Fprintf(&index, `<li><a href="%s/index.html">%s %s</a></li>`, name, name, html.EscapeString(p.Symbol))
 	}

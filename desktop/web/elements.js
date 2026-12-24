@@ -117,9 +117,10 @@ function drawWidget(stage,key){
   }
  }else{
   const frame=document.createElement('div');frame.className='map-frame';
-  if((key==='map_widget'||key==='pause_map_widget')&&!window.HUDI_MAP_PREVIEW){applyMapEdgeMask(frame,q().map_effects);if(q().map_effects)el.style.background='transparent'}
-  if(window.HUDI_MAP_PREVIEW){const im=new Image();im.src=window.HUDI_MAP_PREVIEW;im.alt='Imported map reference';frame.append(im);if(key==='map_widget'||key==='pause_map_widget'){previewMapEffects(im,q().map_effects);if(q().map_effects){frame.style.background='transparent';el.style.background='transparent'}}}
-  const caption=document.createElement('span');caption.textContent=key==='pause_map_widget'?'Native map preview · reference artwork':r.enabled?'Live map · fitted viewport':'Native full screen · drag to enable';frame.append(caption);el.append(frame)
+  const authored=key==='pause_map_widget'&&r.art,reference=authored||window.HUDI_MAP_PREVIEW;
+  if((key==='map_widget'||key==='pause_map_widget')&&!reference){applyMapEdgeMask(frame,q().map_effects);if(q().map_effects)el.style.background='transparent'}
+  if(reference){const im=new Image();im.src=reference;im.alt='Imported map reference';frame.append(im);if(key==='map_widget'||key==='pause_map_widget'){if(authored){im.style.opacity='1';applyMapEdgeMask(im,q().map_effects)}else previewMapEffects(im,q().map_effects);if(authored||q().map_effects){frame.style.background='transparent';el.style.background='transparent'}}}
+  const caption=document.createElement('span');caption.textContent=key==='pause_map_widget'?(authored?'Custom map · PNG alpha':'Native map preview · reference artwork'):r.enabled?'Live map · fitted viewport':'Native full screen · drag to enable';frame.append(caption);el.append(frame)
  }
  const layout=radio?layoutStations:key==='pause_map_widget'?fitPausePreview:fitMap;
  layout(el,r);
@@ -246,7 +247,11 @@ function renderElements(){
   info.textContent='Native full-world map texture, live markers, no extra map action. Drag or resize; keep clear of native buttons. Open Map normally for interaction.';
   makeStyleFields(d,r,[['player','Show player','checkbox',true],['waypoint','Show waypoint','checkbox',true],['blips','Show coordinate blips','checkbox',true]]);
   mapEffectControls(d);
-  d.append(button('Copy map widget',()=>{previewWidgetClip=JSON.parse(JSON.stringify({widget:r,effects:q().map_effects}));renderElements();state('Map widget copied. Select another compatible page and paste it.')}),button('Make room on left',()=>{
+  d.append(button('Use custom map PNG in game',()=>importNativeMapArt(r)),button('Restore native map artwork',()=>{remember();delete r.art;render()}));
+  if(r.art){const note=document.createElement('small');note.textContent='Custom PNG alpha is authoritative. Water key/recolor do not change it. Zoom, edge fades and live markers still apply.';d.append(note)}
+  d.append(button('Copy map widget',()=>{previewWidgetClip=JSON.parse(JSON.stringify({widget:r,effects:q().map_effects}));renderElements();state('Map widget copied. Select another compatible page and paste it.')}));
+  if(previewWidgetClip)d.append(button('Replace map widget from clipboard',()=>{if(confirm('Replace this map widget and its effects? Existing menu buttons are unchanged.'))pasteLivePreview(true)}));
+  d.append(button('Make room on left',()=>{
    const entries=Object.values(q().entries),right=r.x-2;if(right<20){state('Move preview to the right first.');return}
    remember();for(const a of entries){a.x=7;a.w=Math.min(a.w,right-7)}render()
   }),button('Remove live map preview',()=>{remember();delete q().pause_map_widget;delete q().map_effects;selectedWidget='';render()}));
@@ -300,19 +305,38 @@ function cleanReferenceWater(d,e,cleanup=true){
  const distance=(i,j)=>Math.max(Math.abs(src[i]-src[j]),Math.abs(src[i+1]-src[j+1]),Math.abs(src[i+2]-src[j+2]));
  const delta=i=>Math.max(Math.abs(src[i]-rgb[0]),Math.abs(src[i+1]-rgb[1]),Math.abs(src[i+2]-rgb[2]));
  const candidate=i=>{const r=src[i]-rgb[0],g=src[i+1]-rgb[1],b=src[i+2]-rgb[2];return delta(i)<=Math.min(64,t+24)&&Math.max(Math.abs(r-g),Math.abs(g-b),Math.abs(r-b))<=Math.min(16,t+4)};
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-  const i=4*(y*w+x);let mix=delta(i)-t;
-  if(cleanup&&t&&mix>0&&candidate(i)){
-   let strong=0,similar=0,total=0;
-   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
-    if((!dx&&!dy)||x+dx<0||y+dy<0||x+dx>=w||y+dy>=h)continue;
-    const j=4*((y+dy)*w+x+dx);total++;if(delta(j)<=t)strong++;if(candidate(j)&&distance(i,j)<=24)similar++;
+ const mask=new Uint8Array(w*h),queue=new Uint32Array(w*h);let tail=0,head=0;
+ const weak=i=>{const r=src[i]-rgb[0],g=src[i+1]-rgb[1],b=src[i+2]-rgb[2];return delta(i)<=Math.min(72,t+32)&&Math.max(Math.abs(r-g),Math.abs(g-b),Math.abs(r-b))<=Math.min(24,t+8)};
+ if(cleanup&&t){
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const n=y*w+x,i=4*n;let seed=delta(i)<=t;
+   if(!seed&&candidate(i)){
+    let strong=0,similar=0,total=0;
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+     if((!dx&&!dy)||x+dx<0||y+dy<0||x+dx>=w||y+dy>=h)continue;
+     const j=4*((y+dy)*w+x+dx);total++;if(delta(j)<=t)strong++;if(candidate(j)&&distance(i,j)<=24)similar++;
+    }
+    seed=(strong>=3&&strong*2>=total)||(total>=3&&similar>=3&&similar*4>=total*3);
    }
-   if((strong>=3&&strong*2>=total)||(total>=3&&similar>=3&&similar*4>=total*3))mix=0;
+   mask[n]=seed?2:weak(i)?1:0;if(seed)queue[tail++]=n;
   }
-  const k=Math.max(0,Math.min(1,mix/2));
+  const visit=n=>{if(mask[n]===1){mask[n]=2;queue[tail++]=n}};
+  while(head<tail){const n=queue[head++],x=n%w,y=Math.floor(n/w);if(x)visit(n-1);if(x+1<w)visit(n+1);if(y)visit(n-w);if(y+1<h)visit(n+w)}
+ }
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const n=y*w+x,i=4*n,mix=mask[n]===2?0:delta(i)-t,k=Math.max(0,Math.min(1,mix/2));
   if(repl!==null)for(let j=0;j<3;j++)out[i+j]=Math.round(src[i+j]*k+((repl>>(16-j*8))&255)*(1-k));
   out[i+3]=Math.round(src[i+3]*(alpha+(1-alpha)*k));
+  if(!cleanup||!t||mask[n]===2||!e.key_water||alpha!==0||repl!==null)continue;
+  let near=false;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<w&&yy<h&&mask[yy*w+xx]===2)near=true}
+  if(!near)continue;
+  const pr=src[i]-rgb[0],pg=src[i+1]-rgb[1],pb=src[i+2]-rgb[2];let best=7,a=255,fg=i;
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+   const xx=x+dx,yy=y+dy;if((!dx&&!dy)||xx<0||yy<0||xx>=w||yy>=h)continue;const n2=yy*w+xx,j=n2*4;if(mask[n2])continue;
+   const r=src[j]-rgb[0],g=src[j+1]-rgb[1],b=src[j+2]-rgb[2],den=r*r+g*g+b*b,dot=pr*r+pg*g+pb*b;if(den<2304||dot<=0||dot>=den)continue;
+   const v=Math.round(dot*255/den);if(v<24||v>224)continue;const error=Math.max(Math.abs(pr-Math.trunc(r*v/255)),Math.abs(pg-Math.trunc(g*v/255)),Math.abs(pb-Math.trunc(b*v/255)));if(error<best){best=error;a=v;fg=j}
+  }
+  if(a!==255){out.set(src.subarray(fg,fg+3),i);out[i+3]=Math.round(a*src[i+3]/255)}
  }
  d.data.set(out);
 }
@@ -326,6 +350,10 @@ function previewMapEffects(im,e){
  const apply=()=>{if(!im.isConnected||!im.naturalWidth)return;
   try{const c=document.createElement('canvas');const f=Math.min(1,1024/Math.max(im.naturalWidth,im.naturalHeight));c.width=Math.max(1,Math.round(im.naturalWidth*f));c.height=Math.max(1,Math.round(im.naturalHeight*f));const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0,c.width,c.height);const d=ctx.getImageData(0,0,c.width,c.height);cleanReferenceWater(d,e,cleanup);ctx.putImageData(d,0,0);const image=c.toDataURL('image/png');mapReferenceCache={source,signature,image};im.src=image}catch(err){state('Map reference postprocessing unavailable: '+err.message)}
  };if(im.complete)queueMicrotask(apply);else im.addEventListener('load',apply,{once:true});
+}
+function importNativeMapArt(widget){
+ const file=document.createElement('input');file.type='file';file.accept='image/png';const page=pid,original=theme;
+ file.onchange=async()=>{try{const f=file.files?.[0];if(!f)return;if(f.type!=='image/png'||f.size>12000000)throw Error('Choose a PNG under 12 MB.');const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(f)});const im=new Image();im.src=data;await im.decode();if(!im.naturalWidth||im.naturalWidth!==im.naturalHeight||im.naturalWidth>2048)throw Error('Choose a square north-up full-world PNG up to 2048 × 2048.');if(pid!==page||theme!==original||q().pause_map_widget!==widget)return;remember();widget.art=data;render();state('Custom in-game map selected. Save workspace to compile the artwork. PNG alpha is retained.')}catch(err){state(String(err))}};file.click()
 }
 function importMapReference(){
  const file=document.createElement('input');file.type='file';file.accept='image/png';
@@ -344,11 +372,11 @@ function mapEffectControls(d){
  details.append(button('Load map reference PNG',importMapReference));
  const preset=(l,r,t,b)=>{remember();q().map_effects={...e,left:l,right:r,top:t,bottom:b};render()};
  details.append(button('Left / right fade',()=>preset(15,15,0,0)),button('Top / bottom fade',()=>preset(0,0,15,15)),button('All sides fade',()=>preset(15,15,15,15)),button('Clear fades',()=>preset(0,0,0,0)),button('Reset map effects',()=>{remember();q().map_effects=e.viewport?{viewport:true,zoom:e.zoom,pan_x:e.pan_x,pan_y:e.pan_y}:e.stretch?{stretch:true}:undefined;render()}));
- const note=document.createElement('small');note.textContent='Water cleanup uses nearby similar colors for the read-only native preview. Tolerance 0 disables cleanup; Clean water speckles increases tolerance to at least 12. Recoloring is independent of opacity. Edge fades are independent of map opacity. Preview markers remain visible. Runtime uses the actual native map.';details.append(note);d.append(details)
+ const note=document.createElement('small');note.textContent='Water cleanup connects chroma-compatible channels and estimates mixed shoreline pixels on the read-only native preview. Tolerance 0 disables cleanup; Clean water speckles increases tolerance to at least 12. Recoloring is independent of opacity. Edge fades are independent of map opacity. Preview markers remain visible. Runtime uses the actual native map.';details.append(note);d.append(details)
 }
 
-function pasteLivePreview(){
- if(!staticMapTilePage(pid)||q().pause_map_widget||!previewWidgetClip)return;
+function pasteLivePreview(replace=false){
+ if(!staticMapTilePage(pid)||(!replace&&q().pause_map_widget)||!previewWidgetClip)return;
  remember();const copy=JSON.parse(JSON.stringify(previewWidgetClip));q().pause_map_widget=copy.widget;q().map_effects=copy.effects;selectedWidget='pause_map_widget';render();state('Map widget pasted. Check that it does not overlap the page buttons.');
 }
 function addLivePreview(){

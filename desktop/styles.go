@@ -593,7 +593,7 @@ func widgetRecords(p Page, v VisualPage) map[string]any {
 		rows = append(rows, map[string]any{"slot": e.Slot, "action": e.Action, "gxt": e.Key, "kind": widgetKind(e.Action), "native_content": nativeBackground(p.ID)})
 	}
 	out := map[string]any{"page": p.ID, "elements": rows, "map_widget": v.Map, "note": "Native values and input remain game-owned; metadata describes authoring elements, not simulated game state."}
- if v.PauseMap!=nil {out["pause_map_widget"]=v.PauseMap};return out
+ if v.PauseMap!=nil {m:=*v.PauseMap;if m.Art!=""{out["map_preview_art"]=true;m.Art=""};out["pause_map_widget"]=&m};return out
 }
 
 // Key row overrides are presentation-only: foot rows 0..27, vehicle rows 28..52.

@@ -37,6 +37,7 @@ func reopenWorkspace(root string) (Theme, error) {
 		CursorLayoutSHA string `json:"cursor.hcr_sha256"`
 		Pages           []struct {
 			Page    int    `json:"page"`
+            MapPreview string `json:"map_preview_sha256"`
 			Scene   string `json:"scene.txd_sha256"`
 			Overlay string `json:"overlay.txd_sha256"`
 			Motion  string `json:"motion.hmo_sha256"`
@@ -76,6 +77,11 @@ func reopenWorkspace(root string) (Theme, error) {
 			return t, fmt.Errorf("page %s native identity differs", name)
 		}
 		v := t.page(p.ID)
+        if v.PauseMap!=nil&&v.PauseMap.Enabled&&v.PauseMap.Art!="" {
+            want,err:=encodeMapArt(v.PauseMap.Art);if err!=nil{return t,err};got,err:=boundedFile(filepath.Join(dir,"map-preview.hmp"),16+2048*2048*4)
+            expected:="";for _,a:=range manifest.Pages{if a.Page==p.ID{expected=a.MapPreview;break}}
+            if err!=nil||!bytes.Equal(want,got)||hash(got)!=expected{return t,fmt.Errorf("page %s map preview artwork differs",name)}
+        } else if _,err:=os.Lstat(filepath.Join(dir,"map-preview.hmp"));!os.IsNotExist(err){return t,fmt.Errorf("page %s unexpected map preview artwork",name)}
 		if v.Motion != nil {
 			var bg, fg, meta string
 			for _, a := range manifest.Pages {

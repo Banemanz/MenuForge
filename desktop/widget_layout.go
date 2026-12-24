@@ -207,13 +207,14 @@ func radioIconsValid(icons map[string]string, p int) bool {
 // Independent read-only native map widget; absent by default and never a new action.
 type PauseMapWidget struct {
 	MapWidget
+	Art string `json:"art,omitempty"`
 	Player   bool `json:"player,omitempty"`
 	Waypoint bool `json:"waypoint,omitempty"`
 	Blips    bool `json:"blips,omitempty"`
 }
 
 func (m *PauseMapWidget) valid(p int) bool {
-	return m == nil || (fullStatic(p) && !liveRows(p) && num(m.X, 0, 95) && num(m.Y, 0, 95) && num(m.W, 5, 100) && num(m.H, 5, 100) && m.X+m.W <= 100.00001 && m.Y+m.H <= 100.00001)
+	return m == nil || (fullStatic(p) && !liveRows(p) && num(m.X, 0, 95) && num(m.Y, 0, 95) && num(m.W, 5, 100) && num(m.H, 5, 100) && m.X+m.W <= 100.00001 && m.Y+m.H <= 100.00001 && validMapArt(m.Art))
 }
 func pauseMapLayoutClear(sfm []byte, m *PauseMapWidget) bool {
 	if m == nil || !m.Enabled {
