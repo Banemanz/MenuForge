@@ -246,12 +246,12 @@ function renderElements(){
  }else if(k==='pause_map_widget'){
   info.textContent=pid===41?'Click the preview in-game to open the native Map page. Drag or resize here; keep clear of buttons.':'Read-only map preview with live markers when available. Drag or resize; keep clear of buttons.';
   makeStyleFields(d,r,[['player','Show player','checkbox',true],['waypoint','Show waypoint','checkbox',true],['blips','Show coordinate blips','checkbox',true]]);
-  mapEffectControls(d);
   if(pid===41)makeStyleFields(d,r,[['read_only','Disable click to open Map','checkbox',false]]);
   if(window.HUDI_STARTER_MAPS?.waterless)d.append(button('Use HD transparent map',()=>{remember();r.art=window.HUDI_STARTER_MAPS.waterless;render()}));
   if(window.HUDI_STARTER_MAPS?.watered)d.append(button('Use HD map with water',()=>{remember();r.art=window.HUDI_STARTER_MAPS.watered;render()}));
   d.append(button('Use custom map PNG in game' ,()=>importNativeMapArt(r)),button('Restore native map artwork',()=>{remember();delete r.art;render()}));
   if(r.art){const note=document.createElement('small');note.textContent='Custom PNG alpha is authoritative. Water key/recolor do not change it. Zoom, edge fades and live markers still apply.';d.append(note)}
+  mapEffectControls(d);
   d.append(button('Copy map widget',()=>{previewWidgetClip=JSON.parse(JSON.stringify({widget:r,effects:q().map_effects}));renderElements();state('Map widget copied. Select another compatible page and paste it.')}));
   if(previewWidgetClip)d.append(button('Replace map widget from clipboard',()=>{if(confirm('Replace this map widget and its effects? Existing menu buttons are unchanged.'))pasteLivePreview(true)}));
   d.append(button('Make room on left',()=>{
