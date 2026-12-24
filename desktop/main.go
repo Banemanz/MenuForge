@@ -29,7 +29,28 @@ func isGameImport(path string) bool {
 	st, e := os.Stat(path)
 	return e == nil && (st.IsDir() || strings.EqualFold(filepath.Ext(path), ".exe"))
 }
-func importSource(path string) (Imported, error) {
+func importSource(path string) (Imported, error) { return importLanguage(path, "") }
+
+// Resolve only the stock Latin language files, with the same path checks as TXD references.
+func stockGXT(root, language string) (string, error) {
+	switch language {
+	case "":
+		language = "american"
+	case "american", "spanish", "french", "german", "italian":
+	default:
+		return "", errors.New("unknown stock language")
+	}
+	path, err := casePath(root, "text/"+language+".gxt")
+	if err != nil {
+		return "", err
+	}
+	path, err = filepath.EvalSymlinks(path)
+	if err != nil || !under(path, root) {
+		return "", errors.New("GXT outside game directory")
+	}
+	return path, nil
+}
+func importLanguage(path, language string) (Imported, error) {
 	var out Imported
 	out.SourceFiles = map[string][]byte{}
 	path, e := filepath.Abs(strings.Trim(strings.TrimSpace(path), `"`))
@@ -49,7 +70,14 @@ func importSource(path string) (Imported, error) {
 	if st.IsDir() || strings.EqualFold(filepath.Ext(path), ".exe") {
 		exe := path
 		if st.IsDir() {
-			exe = filepath.Join(path, "gta_sa.exe")
+			exe, e = casePath(path, "gta_sa.exe")
+			if e != nil {
+				return out, e
+			}
+			exe, e = filepath.EvalSymlinks(exe)
+			if e != nil || !under(exe, path) {
+				return out, errors.New("executable outside game directory")
+			}
 		}
 		raw, e := peTable(exe)
 		if e != nil {
@@ -65,7 +93,22 @@ func importSource(path string) (Imported, error) {
 		out.ExeHash = hash(b)
 		out.Verified = true
 		out.GameRoot = filepath.Dir(exe)
-		gxt = filepath.Join(out.GameRoot, "text", "american.gxt")
+		gxt, e = stockGXT(out.GameRoot, language)
+		if e != nil {
+			if !os.IsNotExist(e) {
+				return out, e
+			}
+			if language != "" && language != "american" {
+				out.Warnings = append(out.Warnings, language+".gxt unavailable, trying American English")
+				gxt, e = stockGXT(out.GameRoot, "american")
+				if e != nil && !os.IsNotExist(e) {
+					return out, e
+				}
+			}
+			if gxt == "" {
+				out.Warnings = append(out.Warnings, "No stock GXT found. Unresolved labels retain their keys.")
+			}
+		}
 		for _, spec := range stockPaths {
 			p, err := casePath(out.GameRoot, spec.Path)
 			if err != nil {
@@ -142,7 +185,11 @@ func importSource(path string) (Imported, error) {
 			if e != nil {
 				return out, e
 			}
-			out.SourceFiles[filepath.Base(gxt)] = b
+			name := filepath.Base(gxt)
+			if out.GameRoot != "" {
+				name = strings.ToLower(name)
+			}
+			out.SourceFiles[name] = b
 			out.Text, e = gxtMenuText(b)
 			if e != nil {
 				out.Warnings = append(out.Warnings, "GXT preview unavailable: "+e.Error())
@@ -226,8 +273,9 @@ func serve(browser string, listener net.Listener, token string, stop chan struct
 			return
 		}
 		var req struct {
-			Path string
-			Kind string
+			Path     string
+			Kind     string
+			Language string
 		}
 		if e := readRequest(w, r, &req); e != nil {
 			fail(w, e)
@@ -282,7 +330,7 @@ func serve(browser string, listener net.Listener, token string, stop chan struct
 			fail(w, errors.New("select a TXD or GXT reference"))
 			return
 		}
-		v, e := importSource(req.Path)
+		v, e := importLanguage(req.Path, req.Language)
 		mu.Lock()
 		busy = false
 		if e != nil {
@@ -337,6 +385,15 @@ func serve(browser string, listener net.Listener, token string, stop chan struct
 				result["warnings"] = append(append([]string{}, imp.Warnings...), "Stock font reconstruction unavailable: "+err.Error())
 			}
 			result["theme"] = t
+		}
+		if v.Verified {
+			n := 0
+			for _, a := range v.Text {
+				if a.Decoded || a.ASCII {
+					n++
+				}
+			}
+			result["summary"] = fmt.Sprintf("%d localized keys · %d original files", n, len(v.SourceFiles))
 		}
 		if v.Text != nil {
 			result["text"] = v.Text

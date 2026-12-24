@@ -47,6 +47,10 @@ func (r RadarStyle) valid() bool {
 }
 
 type PageStyle struct {
+ MapInfo bool `json:"map_info,omitempty"`
+ RouteDash bool `json:"route_dash,omitempty"`
+ RouteColor string `json:"route_color,omitempty"`
+ RouteWidth int `json:"route_width,omitempty"`
  MainArt string `json:"main_art,omitempty"`
  FullMap bool `json:"full_map,omitempty"`
  GPS bool `json:"gps,omitempty"`
@@ -258,7 +262,7 @@ func (s *PageStyle) legendMask() (uint64, bool) {
 }
 
 func (s *PageStyle) extendedMap() bool {
-	return s.FullMap || s.GPS || s.MainArt!="" || s.MapLegendScale != 0 || s.MapLegendIcon != nil || len(s.MapRadarIcons) != 0 || s.MapIconOpacity != nil || len(s.MapLegendHidden) != 0
+	return s.MapInfo || s.RouteDash || s.RouteColor!="" || s.RouteWidth!=0 || s.FullMap || s.GPS || s.MainArt!="" || s.MapLegendScale != 0 || s.MapLegendIcon != nil || len(s.MapRadarIcons) != 0 || s.MapIconOpacity != nil || len(s.MapLegendHidden) != 0
 }
 
 func (s *PageStyle) mapAppearance(p int) bool {
@@ -268,7 +272,7 @@ func (s *PageStyle) mapAppearance(p int) bool {
 	if !(s.extendedMap() || s.MapHideLegend || s.MapHideBlips || s.MapHideGangs || s.MapIconScale != 0 || s.MapIconTint != "" || s.MapBackground != "" || s.hasMapLegend() || s.hasMapTerrain()) {
 		return true
 	}
-	if !validMapArt(s.MainArt){return false}
+	if !optionalColor(s.RouteColor)||s.RouteWidth<0||s.RouteWidth>10||!validMapArt(s.MainArt){return false}
  if s.MapLegendScale!=0 && (s.MapLegendScale<50 || s.MapLegendScale>175) {return false}
  if s.MapLegendIcon != nil && !s.MapLegendIcon.valid() { return false }
 	for key, icon := range s.MapRadarIcons {
@@ -478,8 +482,17 @@ func styleRecord(p int, v VisualPage) []byte {
    if s.FullMap{flags|=1}
    if s.GPS{flags|=2}
    if s.MainArt!=""{flags|=4}
-   if s.MapLegendScale!=0||flags!=0 {scale:=s.MapLegendScale;if scale==0{scale=100};b=le.AppendUint32(b,uint32(scale))}
+   if s.MapLegendScale!=0||flags!=0||s.MapInfo||s.RouteDash||s.RouteWidth!=0||s.RouteColor!="" {scale:=s.MapLegendScale;if scale==0{scale=100};b=le.AppendUint32(b,uint32(scale))}
+   if s.MapInfo{flags|=8}
+   if s.RouteDash{flags|=16}
+   if s.MapInfo||s.RouteDash||s.RouteWidth!=0||s.RouteColor!=""{flags|=32}
    if flags!=0{b=le.AppendUint32(b,flags)}
+   if flags&32!=0{
+    var color uint32
+    if s.RouteColor!=""{color=0xff000000|rgb(s.RouteColor,0)}
+    b=le.AppendUint32(b,color)
+    b=le.AppendUint32(b,uint32(s.RouteWidth))
+   }
 			for key, icon := range s.MapRadarIcons {
 				id, err := strconv.Atoi(key)
 				if err != nil || id < 1 || id > 63 { continue }

@@ -36,7 +36,7 @@ func TestMapEffectsExport(t *testing.T) {
   for _,e:=range native.Pages[id].Entries {if e.Action==0 {continue};key:=strconv.Itoa(e.Slot);a:=v.Entries[key];a.X=7;a.Y=19+float64(i)*9;a.W=49;a.Size=2.4;v.Entries[key]=a;i++}
   v.PauseMap=&PauseMapWidget{MapWidget:MapWidget{X:65,Y:18,W:30,H:60,Enabled:true},Player:true};v.MapEffects=&MapEffects{Viewport:true,Zoom:180,KeyWater:true,ReplacementColor:"#123456",Left:15,Right:12};theme.Pages[k]=v
  }
- v:=theme.Pages["5"];v.Map=&MapWidget{X:7,Y:15,W:86,H:69,Enabled:true};v.MapEffects=&MapEffects{Stretch:true,Top:20,Bottom:12,ReplacementColor:"#112233"};v.Style=radarExample();v.Style.MainArt=testMapPNG(128,128);v.Style.FullMap=true;v.Style.GPS=true;v.Style.MapLegendScale=130;v.Style.RadarArt=map[string]string{"41":testMapPNG(32,32)};theme.Pages["5"]=v
+ v:=theme.Pages["5"];v.Map=&MapWidget{X:7,Y:15,W:86,H:69,Enabled:true};v.MapEffects=&MapEffects{Stretch:true,Top:20,Bottom:12,ReplacementColor:"#112233"};v.Style=radarExample();v.Style.MainArt=testMapPNG(128,128);v.Style.FullMap=true;v.Style.GPS=true;v.Style.RouteColor="#fcb445";v.Style.RouteWidth=7;v.Style.RouteDash=true;v.Style.MapInfo=true;v.Style.MapLegendScale=130;v.Style.RadarArt=map[string]string{"41":testMapPNG(32,32)};theme.Pages["5"]=v
  browser,err:=browserPath();if err!=nil{t.Fatal(err)};ctx,cancel:=context.WithTimeout(context.Background(),2*time.Minute);defer cancel()
  path,err:=exportWorkspace(ctx,browser,t.TempDir(),theme,Imported{},640,360);if err!=nil{t.Fatal(err)}
  got,err:=reopenWorkspace(path);if err!=nil{t.Fatal(err)}

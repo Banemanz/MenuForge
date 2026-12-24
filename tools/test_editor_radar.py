@@ -20,6 +20,8 @@ try:
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(url)
+        if os.getenv("HOME_SCREEN"):
+            page.locator("#stage").screenshot(path=os.getenv("HOME_SCREEN"))
         page.evaluate("setPage(5)")
         page.get_by_text("Map viewport", exact=True).first.click()
         panel = page.locator("#widget-fields")
@@ -38,10 +40,18 @@ try:
         dialog=page.locator("dialog[open]")
         dialog.get_by_label("Fullscreen",exact=False).check()
         dialog.get_by_label("GPS",exact=False).check()
+        dialog.get_by_label("Dashed line").check()
+        dialog.get_by_label("Zoom and distance").check()
+        dialog.get_by_label("Width (px)").fill("6")
+        canvas=dialog.locator("canvas")
+        canvas.hover()
+        page.mouse.wheel(0,-100)
+        canvas.click(position={"x":400,"y":130})
+        page.wait_for_timeout(180)
         if os.getenv("MAP_SCREEN"):
             dialog.screenshot(path=os.getenv("MAP_SCREEN"))
         dialog.get_by_text("Apply map settings").click()
-        assert page.evaluate("q().style.full_map && q().style.gps && q().map_widget.enabled")
+        assert page.evaluate("q().style.map_info && q().style.route_dash && q().style.route_width===6 && q().style.full_map && q().style.gps && q().map_widget.enabled")
         with page.expect_file_chooser() as pick:
             panel.get_by_text("Import world PNG",exact=True).click()
         pick.value.set_files({"name":"world.png","mimeType":"image/png","buffer":png.getvalue()})

@@ -1,3 +1,7 @@
+# CURRENT v0.33 local candidate
+
+Read [V033_HANDOFF.md](V033_HANDOFF.md) first. Apply v0.33 over v0.32. Earlier entries are historical.
+
 # CURRENT v0.32 local candidate
 
 Read [V032_HANDOFF.md](V032_HANDOFF.md) first. v0.31 is on main. The v0.32 source and binaries remain local. Prioritize the live checks in SMOKE_TEST.md, especially fullscreen pointer calibration, Ex transfers and Windows startup. Road routing remains open. Older sections below are historical.

@@ -1,3 +1,7 @@
+# v0.33 live priorities
+
+Check both GPS load orders, modified map projection fallback, distance near edges, stock multilingual imports and hardware D3D9Ex uploads. Road pathfinding remains external.
+
 # v0.32 priorities
 
 Read [V032_HANDOFF.md](V032_HANDOFF.md) first. v0.31 is on main. The v0.32 source and binaries remain local. Prioritize the live checks in SMOKE_TEST.md, especially fullscreen pointer calibration, Ex transfers and Windows startup. Road routing remains open. Older sections below are historical.

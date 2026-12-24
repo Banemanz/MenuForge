@@ -147,7 +147,7 @@ bool loadText(u32 p){if(!textEnabled||p>=44)return false;if(textPage==p)return t
 bool init(){wchar_t fn[260];u32 n;if(!path(fn,L"menu_table.bin"))return false;u8* data=readfile(fn,sizeof(kNativeTable),n);bool ok=data&&n==sizeof(kNativeTable)&&equalbytes(data,kNativeTable,n);if(!ok)detail("MenuForge: workspace ","menu_table.bin size",n);freebuf(data);return ok;}
 bool workspaceOK(){if(!initialized){initialized=true;if(!init()){disabled=true;invalidate();debug("MenuForge: workspace native table mismatch; use a complete exported menuforge folder; vanilla retained\n");}}return !disabled;}
 RadarTable radarTable{};
-void loadStyle(u32 p){if(p>=44||stylesRead[p])return;stylesRead[p]=true;wchar_t fn[260];u32 n=0;if(path(fn,L"style.hst",p)){u8* b=readfile(fn,664,n);if(b&&!readStyle(b,n,p,styles[p],&radarTable))detail("MenuForge: invalid style record ","page",p);freebuf(b);}if(path(fn,L"labels.hlt",p)){u8* b=readfile(fn,12+13*104,n);if(b&&!readLabels(b,n,p,labels[p]))detail("MenuForge: invalid label record ","page",p);freebuf(b);}if(path(fn,L"widgets.hwr",p)){u8* b=readfile(fn,16+19*32,n);if(b){if(!readWidgetLayout(b,n,p,widgetLayouts[p]))detail("MenuForge: invalid widget layout ","page",p);else if(widgetLayouts[p].box[15].placed()||widgetLayouts[p].effects.active()){detail("MenuForge: map widget loaded ","page",p);detail("MenuForge: map effects ","flags",widgetLayouts[p].effects.flags);}}freebuf(b);}}
+void loadStyle(u32 p){if(p>=44||stylesRead[p])return;stylesRead[p]=true;wchar_t fn[260];u32 n=0;if(path(fn,L"style.hst",p)){u8* b=readfile(fn,672,n);if(b&&!readStyle(b,n,p,styles[p],&radarTable))detail("MenuForge: invalid style record ","page",p);freebuf(b);}if(path(fn,L"labels.hlt",p)){u8* b=readfile(fn,12+13*104,n);if(b&&!readLabels(b,n,p,labels[p]))detail("MenuForge: invalid label record ","page",p);freebuf(b);}if(path(fn,L"widgets.hwr",p)){u8* b=readfile(fn,16+19*32,n);if(b){if(!readWidgetLayout(b,n,p,widgetLayouts[p]))detail("MenuForge: invalid widget layout ","page",p);else if(widgetLayouts[p].box[15].placed()||widgetLayouts[p].effects.active()){detail("MenuForge: map widget loaded ","page",p);detail("MenuForge: map effects ","flags",widgetLayouts[p].effects.flags);}}freebuf(b);}}
 void loadScene(u32 p,u32 layer,const u8* meta,u32 ms){
  if((layer!=0&&layer!=2)||p==7||p==33)return;
  wchar_t fn[260];u32 n=0;
@@ -244,7 +244,13 @@ struct ScopedPointer{void* m;int x,y;u8 mode;bool changed=false;ScopedPointer(vo
  ~ScopedPointer(){if(changed){field<int>(m,0xbc)=x;field<int>(m,0xc0)=y;}}};
 using ExtraInput=char(__thiscall*)(void*,u8*,u8*);
 // The presented map remains owned until it is actually replaced or hidden.
-bool mapPresented(u32 p){return p==5&&visible==5&&specialShown.page==5&&specialShown.dst.w>0&&specialShown.dst.h>0&&!disabled&&preview;}
+bool ownMap=true,sharedOverlay=false,externalGPS=false;
+bool gpsPlugin(){return GetModuleHandleW(L"SA.GPS.REDUX.asi")||GetModuleHandleW(L"GPS.asi")||GetModuleHandleW(L"GPSLine.asi");}
+bool originalMapCanvas(){
+ const u8 scale[]={0xd9,5,0x34,0x8b,0x85,0},frame[]={0xe8,0x65,0x1f,0x1b,0};
+ return readable(0x57526e,6)&&equalbytes((void*)0x57526e,scale,6)&&readable(0x575bf6,5)&&equalbytes((void*)0x575bf6,frame,5);
+}
+bool mapPresented(u32 p){return ownMap&&p==5&&visible==5&&specialShown.page==5&&specialShown.dst.w>0&&specialShown.dst.h>0&&!disabled&&preview;}
 struct ScopedMapMouse{
  void* m;u8 mode;u8 now[5]{},old[5]{};bool blocked=false,leftOnly=false;
  ScopedMapMouse(void* self,View dst):m(self),mode(field<u8>(self,0xb8)){
@@ -334,8 +340,26 @@ void __cdecl mapBlipsHook(){
 View worldMap{};
 void mainTerrain();
 Guide waypointGuide(View src,View dst);
+void __cdecl terrainPass(){
+ // Mirror PrintMap's conditional skip before the overlay call.
+ if(sharedOverlay&&!*(u8*)0xba8270&&*(u8*)(0xba6748+0x78))return;
+ if(mapAppearance&&(mapAppearance->mapMode&14))mainTerrain();
+}
+// Shared overlay mode leaves plugin-sdk's DrawRadarOverlay event untouched.
+// The original five-byte AL load precedes TEST AL,AL. Both paths join here.
+__declspec(naked) void sharedTerrain(){
+ __asm {
+  pushfd
+  pushad
+  call terrainPass
+  popad
+  popfd
+  mov al, byte ptr ds:[0xBA8270]
+  ret
+ }
+}
 void __cdecl mapGangsHook(bool always){
- if(mapAppearance&&(mapAppearance->mapMode&6))mainTerrain();
+ terrainPass();
  if(!mapAppearance||!(mapAppearance->mapFlags&4))((void(__cdecl*)(bool))0x586650)(always);}
 void drawMapIcon(void* sprite,const LiveRect* r,const u32* c,bool legend){
  using DrawSprite=void(__thiscall*)(void*,const LiveRect*,const u32*);
@@ -401,16 +425,30 @@ void captureSpecial(void* m,u32 p,NativeContent native){if(field<u8>(m,0x15d)!=p
  if(p==38&&tf.texture)capturedOrder.build(textAtlasData,field<u8>(m,0xb7),field<u8>(m,0xd0)!=0);
  worldMap={};
  ScopedPointer ptr(m,mapWindow(v,p==5&&(style.mapMode&1)),dest,p==38?&capturedOrder:nullptr);specialText.active=tf.texture!=nullptr;specialText.bounds=v;specialText.count=0;textQueue=specialText.active;textBatch.reset();{ScopedMapAppearance appearance(m,p==5?&style:nullptr);if(p==5)artwork.begin(d);native(m);if(p==5)artwork.end();}specialText.active=false;textQueue=false;((Flush)0x71A210)();if(tf.texture&&!drawTextBatch(d,tf.texture,textBatch,&textStatus)&&!textStatus.restoreFailed)fallbackSpecialText();},&specialTexture,p==5&&style.mapBackground?style.mapBackground:(box.color?box.color:0xff16191du));tf.finish();if(textStatus.restoreFailed){disabled=true;reportHR("special text state restoration",textStatus.hr);}if(result.restoreFailed){disabled=true;reportHR("special target restoration",result.hr);return;}if(!result.invoked){native(m);return;}if(result.drawn&&specialTexture){specialCaptured=p;specialSource=v;specialDest=dest;}else{mapCaptureFailed[p==38]=true;reportHR("special capture",result.hr);}}
-void __fastcall mapHook(void* m,void*){captureSpecial(m,5,(NativeContent)0x575130);}
+void __fastcall mapHook(void* m,void*){
+ if(ownMap&&visible!=5){
+  externalGPS=gpsPlugin();
+  if(!originalMapCanvas()){
+   ownMap=false;debug("MenuForge: external map canvas detected, retaining native projection and input\n");
+  }
+ }
+ if(!ownMap){((NativeContent)0x575130)(m);return;}
+ captureSpecial(m,5,(NativeContent)0x575130);
+}
 void __fastcall controlHook(void* m,void*){captureSpecial(m,38,(NativeContent)0x57F300);}
 bool finishSpecial(void* m,u32 p){if(specialCaptured!=p||!specialTexture)return false;Com* d=getDevice();if(!d)return false;((Flush)0x71A210)();DrawStatus st{};bool full=p==5&&(styles[p].mapMode&1);
  View src=mapWindow(specialSource,full);
  View crop{src.x/specialSource.w,src.y/specialSource.h,src.w/specialSource.w,src.h/specialSource.h};
  Guide guide{};
- if(p==5&&(styles[p].mapMode&2)&&!legendShift.valid&&worldMap.w>0)guide=waypointGuide(src,specialDest);
+ if(p==5&&(styles[p].mapMode&10)&&!legendShift.valid&&worldMap.w>0)guide=waypointGuide(src,specialDest);
  bool skipBase=full&&!widgetLayouts[5].effects.active();
  auto f=skipBase?FrameTexture{}:textureCache.acquire(d,surface,&st,cacheEnabled);bool mouse=field<u8>(m,0xb8)!=0;int mx=mouse?field<int>(m,0xbc):-1,my=mouse?field<int>(m,0xc0):-1;int selected=p==5&&hit(surface,specialSource,float(mx),float(my),1)==0?0:-1;bool ok=skipBase||(f.texture&&draw(d,f.texture,specialSource,surface,selected,mx,my,&st,styles[p].selection));f.finish();Surface panel{};panel.w=u32(specialSource.w);panel.h=u32(specialSource.h);PanelBand bands[30];u32 count=p==38?capturedOrder.slices(bands):0;
  if(ok)ok=draw(d,specialTexture,specialDest,panel,-1,mx,my,&st,0xffffcc66,255,nullptr,nullptr,0,0,bands,count,0,0,1,nullptr,{}, {},{},nullptr,p==5?&widgetLayouts[p].effects:nullptr,crop,false,guide);if(st.effectsUnavailable)reportMapShader(st.effectsHR);if(!ok){reportHR(st.stage?st.stage:"special composition",st.hr);if(!st.restoreFailed){DrawStatus fallback{};draw(d,specialTexture,specialSource,panel,-1,-1,-1,&fallback);if(fallback.restoreFailed)disabled=true;}else disabled=true;mapCaptureFailed[p==38]=true;hide();return false;}if(p==38)shownOrder=capturedOrder;specialShown={p,GetTickCount(),src,specialDest};visible=p;visibleRows=false;presentedMask=p==5?1:0;presentedDynamic=false;view=specialSource;stamp=GetTickCount();if(lastPresented!=p)detail("MenuForge: special viewport rendered ","page",p);lastPresented=p;return true;}
+// Measure to the world position, independent of the marker's edge padding.
+MapDot guideDot(View r,float x,float y){
+ if(!(r.w>0&&r.h>0&&x>=-2990&&x<=2990&&y>=-2990&&y<=2990))return {};
+ return {r.x+(.5f+x/5980)*r.w,r.y+(.5f-y/5980)*r.h,1,0,true};
+}
 MapDot currentOverviewDot(u32 p,const LiveStyle& style,View v,View area={},View uv={0,0,1,1}){
  if((p!=41&&area.w<=0)||!(style.overviewFlags&1)||!style.overviewSize||!mapEnabled)return {};
  // The supplied Hoodlum dump proves the hidden output pointer ABI and entry bytes.
@@ -420,6 +458,7 @@ MapDot currentOverviewDot(u32 p,const LiveStyle& style,View v,View area={},View 
  if(!*(u32*)0xb7cd98||*(u32*)0xb72914||*(u8*)0xa444a1||*(u8*)0xa444a4)return {};
  float pos[3]{};
  ((void(__cdecl*)(float*,int))0x56e010)(pos,0);
+ if(p==5&&area.w>0)return guideDot(area,pos[0],pos[1]);
  if(area.w>0)return mapPreviewDot(area,pos[0],pos[1],style.overviewSize,style.overviewColor,uv);
  return mapOverviewDot(surface,v,pos[0],pos[1],style.overviewSize,style.overviewColor,style.overviewBorder,(style.overviewFlags&8)!=0,style.overviewZoom,style.overviewPanX,style.overviewPanY);
 }
@@ -439,6 +478,7 @@ MapDot currentWaypointDot(u32 p,const LiveStyle& style,View v,View area={},View 
  u8 trace[40];copybytes(trace,(void*)address,40);
  float x=0,y=0;
  if(!decodeWaypoint(handle,trace,40,x,y))return {};
+ if(p==5&&area.w>0)return guideDot(area,x,y);
  if(area.w>0)return mapPreviewDot(area,x,y,style.overviewSize,style.overviewWaypointColor,uv);
  return mapOverviewDot(surface,v,x,y,style.overviewSize,style.overviewWaypointColor,style.overviewBorder,(style.overviewFlags&8)!=0,style.overviewZoom,style.overviewPanX,style.overviewPanY);
 }
@@ -582,7 +622,18 @@ Guide waypointGuide(View src,View dst){
  View clip{};
  if(styles[5].mapMode&1)clip=dst;
  else clip=project({specialSource.w*62/640,specialSource.h*62/448,specialSource.w*516/640,specialSource.h*324/448});
- return clipGuide(currentOverviewDot(5,s,{},area),currentWaypointDot(5,s,{},area),clip,styles[5].selection);
+ auto& style=styles[5];
+ auto a=currentOverviewDot(5,s,{},area),b=currentWaypointDot(5,s,{},area);
+ u32 color=style.routeColor?style.routeColor:style.selection;
+ Guide g=(style.mapMode&2)&&!externalGPS?clipGuide(a,b,clip,color):Guide{};
+ g.color=color;g.clip=clip;g.width=style.routeWidth?float(style.routeWidth):3;
+ g.dashed=(style.mapMode&16)!=0;g.info=(style.mapMode&8)!=0;
+ if(g.info){
+  g.zoom10=u32(10*area.w/clip.w+.5f);
+  g.target=a.valid&&b.valid;
+  if(g.target)g.metres=u32(5980*guideLength((a.x-b.x)/area.w,(a.y-b.y)/area.h)+.5f);
+ }
+ return g;
 }
 void resetPreviewKey(){previewKeyCache.clear();previewArtCache.clear();previewArtPage=44;}
 void drawPausePreview(Com* d,u32 p,View v,u32 alpha,const WidgetBox& box,const MapEffects& effects){
@@ -711,9 +762,14 @@ bool install(){if((u32)GetModuleHandleW(nullptr)!=0x400000||!readable(table,size
  // Menu closing tail jump, checked against Hoodlum 57B477.
  Patch closing{0x57B477,{0xe9,0xf4,0xb6,0xff,0xff},(u32)&menuCloseHook,0};if(hideOSCursor&&readable(closing.site,5)&&equalbytes((void*)closing.site,closing.before,5)&&VirtualProtect((void*)closing.site,5,0x40,&closing.prot)){u8 code[5]={0xe9};u32 rel=closing.dest-closing.site-5;copybytes(code+1,&rel,4);copybytes((void*)closing.site,code,5);FlushInstructionCache(GetCurrentProcess(),(void*)closing.site,5);DWORD tmp;VirtualProtect((void*)closing.site,5,closing.prot,&tmp);closeHookInstalled=true;}
  // Optional layer hook: do not overwrite third-party detours.
+ ownMap=ownMap&&mapEnabled&&originalMapCanvas();
+ if(!ownMap)debug("MenuForge: page 05 delegated to native or external renderer\n");
+ externalGPS=gpsPlugin();
+ const u8 overlay[]={0xe8,0x67,0x0c,1,0};
+ sharedOverlay=sharedOverlay||externalGPS||!readable(0x5759e4,5)||!equalbytes((void*)0x5759e4,overlay,5);
  Patch layers[]={{0x57BA58,{0xe8,0x43,0xda,0xff,0xff},(u32)&standardHook,0},{0x57BA28,{0xe8,0x03,0x97,0xff,0xff},(u32)&mapHook,0},{0x57BA66,{0xe8,0x95,0x38,0,0},(u32)&controlHook,0}};
- if(backgroundEnabled||liveEnabled||mapEnabled||rowEnabled)for(auto& q:layers){if(readable(q.site,5)&&equalbytes((void*)q.site,q.before,5)&&VirtualProtect((void*)q.site,5,0x40,&q.prot)){u8 code[5]={0xe8};u32 rel=q.dest-q.site-5;copybytes(code+1,&rel,4);copybytes((void*)q.site,code,5);FlushInstructionCache(GetCurrentProcess(),(void*)q.site,5);DWORD tmp;VirtualProtect((void*)q.site,5,q.prot,&tmp);detail("MenuForge: native-content hook ","installed at",q.site);}else detail("MenuForge: native-content hook ","not installed at",q.site);}
- Patch inputs[]={{0x58008D,{0xe8,0x3e,0x73,0xff,0xff},(u32)&mapInputHook,0},{0x58006C,{0xe8,0xdf,0xee,0xff,0xff},(u32)&keyInputHook,0}};for(auto& q:inputs){if(readable(q.site,5)&&equalbytes((void*)q.site,q.before,5)&&VirtualProtect((void*)q.site,5,0x40,&q.prot)){u8 code[5]={0xe8};u32 rel=q.dest-q.site-5;copybytes(code+1,&rel,4);copybytes((void*)q.site,code,5);FlushInstructionCache(GetCurrentProcess(),(void*)q.site,5);DWORD tmp;VirtualProtect((void*)q.site,5,q.prot,&tmp);if(q.site==0x58008D)mapInputInstalled=true;else keyInputInstalled=true;}}
+ if(backgroundEnabled||liveEnabled||mapEnabled||rowEnabled)for(auto& q:layers){if(q.site==0x57BA28&&!ownMap)continue;if(readable(q.site,5)&&equalbytes((void*)q.site,q.before,5)&&VirtualProtect((void*)q.site,5,0x40,&q.prot)){u8 code[5]={0xe8};u32 rel=q.dest-q.site-5;copybytes(code+1,&rel,4);copybytes((void*)q.site,code,5);FlushInstructionCache(GetCurrentProcess(),(void*)q.site,5);DWORD tmp;VirtualProtect((void*)q.site,5,q.prot,&tmp);detail("MenuForge: native-content hook ","installed at",q.site);}else detail("MenuForge: native-content hook ","not installed at",q.site);}
+ Patch inputs[]={{0x58008D,{0xe8,0x3e,0x73,0xff,0xff},(u32)&mapInputHook,0},{0x58006C,{0xe8,0xdf,0xee,0xff,0xff},(u32)&keyInputHook,0}};for(auto& q:inputs){if(q.site==0x58008D&&!ownMap)continue;if(readable(q.site,5)&&equalbytes((void*)q.site,q.before,5)&&VirtualProtect((void*)q.site,5,0x40,&q.prot)){u8 code[5]={0xe8};u32 rel=q.dest-q.site-5;copybytes(code+1,&rel,4);copybytes((void*)q.site,code,5);FlushInstructionCache(GetCurrentProcess(),(void*)q.site,5);DWORD tmp;VirtualProtect((void*)q.site,5,q.prot,&tmp);if(q.site==0x58008D)mapInputInstalled=true;else keyInputInstalled=true;}}
  if(liveEnabled){Patch visual[]={
 #include "live_calls.inc"
  };u32 installed=0,radioInstalled=0,panelInstalled=0;for(auto& q:visual){if(readable(q.site,5)&&equalbytes((void*)q.site,q.before,5)&&VirtualProtect((void*)q.site,5,0x40,&q.prot)){u8 code[5]={0xe8};u32 rel=q.dest-q.site-5;copybytes(code+1,&rel,4);copybytes((void*)q.site,code,5);FlushInstructionCache(GetCurrentProcess(),(void*)q.site,5);DWORD tmp;VirtualProtect((void*)q.site,5,q.prot,&tmp);if(q.site==0x5747E3||q.site==0x5748F3)radioInstalled++;else if(q.site<0x576320||q.site==0x579541||q.site==0x57954A||(q.site>=0x576320&&q.site<0x576855))panelInstalled++;else installed++;}}rowHooks=installed==33;radioHooks=radioInstalled==2;panelHooks=panelInstalled==10;detail("MenuForge: scoped native style callsites ","installed",installed);detail("MenuForge: radio capture sites ","installed",radioInstalled);detail("MenuForge: stats/brief capture sites ","installed",panelInstalled);}
@@ -721,7 +777,7 @@ bool install(){if((u32)GetModuleHandleW(nullptr)!=0x400000||!readable(table,size
  bool cursorOK=true;for(auto& q:cursors)if(!readable(q.site,5)||!equalbytes((void*)q.site,q.before,5))cursorOK=false;
  if(cursorOK){u32 n=0;for(auto& q:cursors){if(!VirtualProtect((void*)q.site,5,0x40,&q.prot)){cursorOK=false;break;}n++;}if(cursorOK){for(auto& q:cursors){u8 code[5]={0xe8};u32 rel=q.dest-q.site-5;copybytes(code+1,&rel,4);copybytes((void*)q.site,code,5);FlushInstructionCache(GetCurrentProcess(),(void*)q.site,5);}cursorHooks=true;}while(n){auto& q=cursors[--n];DWORD tmp;VirtualProtect((void*)q.site,5,q.prot,&tmp);}}
  debug(cursorHooks?"MenuForge: cursor hooks installed (native foreground; shadow optional)\n":"MenuForge: cursor hooks unavailable; native cursor retained\n");
- if(mapEnabled){Patch mapSites[]={
+ if(ownMap&&mapInputInstalled){Patch mapSites[]={
  {0x575B44,{0xe8,0x07,0x25,0x01,0x00},(u32)&mapBlipsHook,0},
  {0x5759E4,{0xe8,0x67,0x0c,0x01,0x00},(u32)&mapGangsHook,0},
  {0x574001,{0xe8,0xfa,0x66,0x1a,0x00},(u32)&legendTitleHook,0},
@@ -741,7 +797,14 @@ bool install(){if((u32)GetModuleHandleW(nullptr)!=0x400000||!readable(table,size
  {0x57549D,{0xe8,0xbe,0x26,0x1b,0x00},(u32)&mapWaterRectHook,0},
  {0x575917,{0xe8,0x44,0x22,0x1b,0x00},(u32)&mapWaterRectHook,0},
  {0x575B0E,{0xe8,0x4d,0x20,0x1b,0x00},(u32)&mapUnrevealedRectHook,0}};
- u32 count=0;for(auto& q:mapSites)if(readable(q.site,5)&&equalbytes((void*)q.site,q.before,5)&&VirtualProtect((void*)q.site,5,0x40,&q.prot)){u8 code[5]={0xe8};u32 rel=q.dest-q.site-5;copybytes(code+1,&rel,4);copybytes((void*)q.site,code,5);FlushInstructionCache(GetCurrentProcess(),(void*)q.site,5);DWORD tmp;VirtualProtect((void*)q.site,5,q.prot,&tmp);count++;if(q.site==0x574001||(q.site>=0x582DEE&&q.site<=0x5831CB))legendSites++;if(q.site==0x5760A1)legendWindowInstalled=true;if(q.site==0x5761EB)legendRowsInstalled=true;}detail("MenuForge: map appearance callsites ","installed",count);}
+ if(sharedOverlay){
+  // Use the terrain join only if its continuation still matches Hoodlum.
+  const u8 next[]={0x84,0xc0,0x75,0x0b};
+  mapSites[1]={0x5759CE,{0xa0,0x70,0x82,0xba,0},(u32)&sharedTerrain,0};
+  if(!readable(0x5759d3,4)||!equalbytes((void*)0x5759d3,next,4))mapSites[1].dest=0;
+  debug("MenuForge: shared radar overlay, external gang visibility and routing retained\n");
+ }
+ u32 count=0;for(auto& q:mapSites)if(q.dest&&readable(q.site,5)&&equalbytes((void*)q.site,q.before,5)&&VirtualProtect((void*)q.site,5,0x40,&q.prot)){u8 code[5]={0xe8};u32 rel=q.dest-q.site-5;copybytes(code+1,&rel,4);copybytes((void*)q.site,code,5);FlushInstructionCache(GetCurrentProcess(),(void*)q.site,5);DWORD tmp;VirtualProtect((void*)q.site,5,q.prot,&tmp);count++;if(q.site==0x574001||(q.site>=0x582DEE&&q.site<=0x5831CB))legendSites++;if(q.site==0x5760A1)legendWindowInstalled=true;if(q.site==0x5761EB)legendRowsInstalled=true;}detail("MenuForge: map appearance callsites ","installed",count);}
  if(textEnabled){Patch textSites[]={
  {0x57F877,{0xe8,0xe4,0x82,0x1a,0},(u32)&keyPanelRect,0},
  {0x57EAD7,{0xe8,0x84,0x90,0x1a,0},(u32)&keyHighlightRect,0},
@@ -753,7 +816,7 @@ bool install(){if((u32)GetModuleHandleW(nullptr)!=0x400000||!readable(table,size
  {0x57F78C,{0xe8,0x6f,0xaf,0x19,0x00},(u32)&specialKeyHeadingHook,0},
  {0x57F7CB,{0xe8,0x30,0xaf,0x19,0x00},(u32)&specialKeyHeadingHook,0},
  {0x57FAD1,{0xe8,0x2a,0xac,0x19,0x00},(u32)&specialKeyTextHook,0},
- {0x57FD5F,{0xe8,0x9c,0xa9,0x19,0x00},(u32)&specialKeyHelpHook,0}};u32 count=0;for(auto& q:textSites)if(readable(q.site,5)&&equalbytes((void*)q.site,q.before,5)&&VirtualProtect((void*)q.site,5,0x40,&q.prot)){u8 code[5]={0xe8};u32 rel=q.dest-q.site-5;copybytes(code+1,&rel,4);copybytes((void*)q.site,code,5);FlushInstructionCache(GetCurrentProcess(),(void*)q.site,5);DWORD tmp;VirtualProtect((void*)q.site,5,q.prot,&tmp);count++;}detail("MenuForge: special text callsites ","installed",count);}
+ {0x57FD5F,{0xe8,0x9c,0xa9,0x19,0x00},(u32)&specialKeyHelpHook,0}};u32 count=0;for(auto& q:textSites)if((ownMap||q.site!=0x575F89)&&readable(q.site,5)&&equalbytes((void*)q.site,q.before,5)&&VirtualProtect((void*)q.site,5,0x40,&q.prot)){u8 code[5]={0xe8};u32 rel=q.dest-q.site-5;copybytes(code+1,&rel,4);copybytes((void*)q.site,code,5);FlushInstructionCache(GetCurrentProcess(),(void*)q.site,5);DWORD tmp;VirtualProtect((void*)q.site,5,q.prot,&tmp);count++;}detail("MenuForge: special text callsites ","installed",count);}
  return true;}
 }
-extern "C" BOOL WIN DllMain(HINSTANCE h,DWORD reason,void*){if(reason==1){wchar_t module[260];DWORD n=GetModuleFileNameW(h,module,260);if(!n||n>=260)return 1;while(n&&module[n-1]!=L'\\')n--;if(!n)return 1;const wchar_t sub[]=L"menuforge\\";if(n+sizeof(sub)/2>=260)return 1;copybytes(root,module,n*2);copybytes(root+n,sub,sizeof(sub));rootLen=n+sizeof(sub)/2-1;wchar_t ini[260];if(!path(ini,L"menuforge.ini")||!path(logPath,L"MenuForge.log"))return 1;toggleVK=GetPrivateProfileIntW(L"MenuForge",L"ToggleVK",0,ini);if(toggleVK>255)toggleVK=0;cacheEnabled=GetPrivateProfileIntW(L"MenuForge",L"TextureCache",1,ini)!=0;extendedMenus=GetPrivateProfileIntW(L"MenuForge",L"FullStaticMenus",1,ini)!=0;backgroundEnabled=GetPrivateProfileIntW(L"MenuForge",L"NativeContentBackgrounds",0,ini)!=0;liveEnabled=GetPrivateProfileIntW(L"MenuForge",L"LiveNativeStyles",1,ini)!=0;rowEnabled=GetPrivateProfileIntW(L"MenuForge",L"LiveRows",1,ini)!=0;textEnabled=GetPrivateProfileIntW(L"MenuForge",L"LiveTextAtlas",1,ini)!=0;radioDirect=GetPrivateProfileIntW(L"MenuForge",L"DirectRadioSelection",1,ini)!=0;hideOSCursor=GetPrivateProfileIntW(L"MenuForge",L"HideWindowsCursor",1,ini)!=0;keepCursorShadow=GetPrivateProfileIntW(L"MenuForge",L"NativeCursorShadow",0,ini)!=0;previewUpscale=GetPrivateProfileIntW(L"MenuForge",L"PreviewUpscale",1,ini)!=0;mapEnabled=GetPrivateProfileIntW(L"MenuForge",L"ExperimentalMapWidget",1,ini)!=0;if(GetPrivateProfileIntW(L"MenuForge",L"Enabled",0,ini))debug(install()?"MenuForge: Hoodlum exclusive input + pause preview hooks installed\n":"MenuForge: hook signature or executable mapping mismatch; vanilla retained\n");}return 1;}
+extern "C" BOOL WIN DllMain(HINSTANCE h,DWORD reason,void*){if(reason==1){wchar_t module[260];DWORD n=GetModuleFileNameW(h,module,260);if(!n||n>=260)return 1;while(n&&module[n-1]!=L'\\')n--;if(!n)return 1;const wchar_t sub[]=L"menuforge\\";if(n+sizeof(sub)/2>=260)return 1;copybytes(root,module,n*2);copybytes(root+n,sub,sizeof(sub));rootLen=n+sizeof(sub)/2-1;wchar_t ini[260];if(!path(ini,L"menuforge.ini")||!path(logPath,L"MenuForge.log"))return 1;toggleVK=GetPrivateProfileIntW(L"MenuForge",L"ToggleVK",0,ini);if(toggleVK>255)toggleVK=0;cacheEnabled=GetPrivateProfileIntW(L"MenuForge",L"TextureCache",1,ini)!=0;extendedMenus=GetPrivateProfileIntW(L"MenuForge",L"FullStaticMenus",1,ini)!=0;backgroundEnabled=GetPrivateProfileIntW(L"MenuForge",L"NativeContentBackgrounds",0,ini)!=0;liveEnabled=GetPrivateProfileIntW(L"MenuForge",L"LiveNativeStyles",1,ini)!=0;rowEnabled=GetPrivateProfileIntW(L"MenuForge",L"LiveRows",1,ini)!=0;textEnabled=GetPrivateProfileIntW(L"MenuForge",L"LiveTextAtlas",1,ini)!=0;radioDirect=GetPrivateProfileIntW(L"MenuForge",L"DirectRadioSelection",1,ini)!=0;hideOSCursor=GetPrivateProfileIntW(L"MenuForge",L"HideWindowsCursor",1,ini)!=0;keepCursorShadow=GetPrivateProfileIntW(L"MenuForge",L"NativeCursorShadow",0,ini)!=0;previewUpscale=GetPrivateProfileIntW(L"MenuForge",L"PreviewUpscale",1,ini)!=0;ownMap=!GetPrivateProfileIntW(L"MenuForge",L"NativeMap",0,ini);sharedOverlay=GetPrivateProfileIntW(L"MenuForge",L"SharedRadarOverlay",0,ini)!=0;mapEnabled=GetPrivateProfileIntW(L"MenuForge",L"ExperimentalMapWidget",1,ini)!=0;if(GetPrivateProfileIntW(L"MenuForge",L"Enabled",0,ini))debug(install()?"MenuForge: Hoodlum exclusive input + pause preview hooks installed\n":"MenuForge: hook signature or executable mapping mismatch; vanilla retained\n");}return 1;}

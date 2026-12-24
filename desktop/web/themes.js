@@ -133,7 +133,7 @@ function styleScene(v,id,n,single=false){
  else delete v.motion;
  v.image=hero||options?landscape(id):'';v.background=bg;v.title_color=ink;
  v.style={...v.style,marker:west?'rail':coast?'top':'underline',focus_tint:west?24:coast?20:12,button_pulse:true,reveal_ms:170,selection:accent,hover:'#ffffff',pressed:west?'#fa4826':coast?'#22db90':'#ffad31',fade_ms:240,fade_curve:'out',slider_fill:accent,slider_empty:'#464547',native_tint:ink,panel_color:ink,panel_fill:bg,gradient:west?'#4d1913':coast?'#234153':'#30383c',angle:135,image_fit:'cover'};
- if(n===5)Object.assign(v.style,{map_background:bg,map_legend_fill:bg,map_legend_opacity:92,map_terrain_tint:west?'#ffe4ca':coast?'#d7f7ff':'#faf4e8',map_water_color:west?'#705046':coast?'#296282':'#405869'});
+ if(n===5)Object.assign(v.style,{map_info:true,route_color:accent,map_background:bg,map_legend_fill:bg,map_legend_opacity:92,map_terrain_tint:west?'#ffe4ca':coast?'#d7f7ff':'#faf4e8',map_water_color:west?'#705046':coast?'#296282':'#405869'});
  for(const e of Object.values(v.entries)){
   e.color=ink;e.fill=bg;e.style={...e.style,gradient:'',border:'',native_color:ink}
  }
@@ -145,7 +145,11 @@ function styleScene(v,id,n,single=false){
  }
  if(!hero&&!options){
   if(single)art.push(mutedScene(id));
-  box('Top rule',0,0,100,.55,accent);
+  box('Header wash',0,0,100,13,bg,.46);
+  box('Top rule',0,0,100,.33,accent);
+  box('Header line',5.5,13,89,.12,ink,.35);
+  box('Chapter marker',5.5,12.8,7,.45,accent);
+  if(n!==5&&n!==38)caption(String(n).padStart(2,'0'),88,4,6,5,1.45,accent,{align:'right',font:'mono'});
   box('Edge',0,0,.55,100,accent,.6);
   box('Lower rule',0,99.55,100,.45,accent,.8);
   v.layers=art;return

@@ -15,10 +15,10 @@ struct LiveStyle {
  RadarStyle legendIconDefault()const{return {legendScale,legendOpacity,legendTint};}
 
  u32 selection=0xffffcc66,fade=0,font=0,scale=100,tint=0xffffff,map=0,x=0,y=0,w=0,h=0,fill=0,empty=0,sliderHeight=100,bakedTitle=0,marker=0,hover=0,pressed=0,focusTint=0,revealMS=0,mapFlags=0,mapIconScale=100,mapIconTint=0xffffff,mapBackground=0,overviewSize=0,overviewColor=0x4deeff,overviewBorder=0,overviewFlags=0,overviewWaypointColor=0xffb44d,legendX=0xffffffffu,legendY=0xffffffffu,legendFill=0,legendFlags=0,terrainTint=0xffffff,waterColor=0,unrevealedColor=0,terrainFlags=0,overviewBlipColor=0xd9e7ef,overviewBlipSize=2,overviewMaskLow=0xfffffffeu,overviewMaskHigh=0xfffffdffu,overviewZoom=100,overviewPanX=50,overviewPanY=50,mapIconOpacity=100,legendHiddenLow=0,legendHiddenHigh=0,legendPanel=100,legendScale=100,legendOpacity=100,legendTint=0xffffff;
- bool pulse=false;u32 mapMode=0;
+ bool pulse=false;u32 mapMode=0,routeColor=0,routeWidth=0;
 };
 inline bool readStyle(const u8* b,u32 n,u32 p,LiveStyle& out,RadarTable* table=nullptr){
- if(!b||(n!=64&&n!=80&&n!=96&&n!=112&&n!=128&&n!=656&&n!=664&&n!=660&&n!=144)||p>=44||rd(b)!=0x31545348||rd(b+4)!=p||rd(b+60)>1)return false;
+ if(!b||(n!=64&&n!=80&&n!=96&&n!=112&&n!=128&&n!=656&&n!=672&&n!=664&&n!=660&&n!=144)||p>=44||rd(b)!=0x31545348||rd(b+4)!=p||rd(b+60)>1)return false;
  LiveStyle s{rd(b+8),rd(b+12),rd(b+16),rd(b+20),rd(b+24),rd(b+28),rd(b+32),rd(b+36),rd(b+40),rd(b+44),rd(b+48),rd(b+52),rd(b+56),rd(b+60)};
  if(n>=80){
   s.hover=rd(b+64);s.pressed=rd(b+68);s.focusTint=rd(b+72);s.revealMS=rd(b+76)&0x7fffffff;s.pulse=rd(b+76)>>31;
@@ -51,6 +51,10 @@ inline bool readStyle(const u8* b,u32 n,u32 p,LiveStyle& out,RadarTable* table=n
   if(s.terrainTint>0xffffff||s.waterColor>0xffffff||s.unrevealedColor>0xffffff||s.terrainFlags>0x7ff||(!(s.terrainFlags&0x100)&&s.waterColor)||(!(s.terrainFlags&0x200)&&s.unrevealedColor)||(!(s.terrainFlags&0x400)&&(s.terrainFlags&255)))return false;
  }
  if(n>=656){
+  if(n==672){
+   s.mapMode=rd(b+660);s.routeColor=rd(b+664);s.routeWidth=rd(b+668);
+   if(s.mapMode<32||s.mapMode>63||s.routeWidth>10||(s.routeColor&&s.routeColor>>24!=255))return false;
+  }
   if(n==664){s.mapMode=rd(b+660);if(!s.mapMode||s.mapMode>7)return false;}
   if(n>=660){s.legendPanel=rd(b+656);if(s.legendPanel<50||s.legendPanel>175)return false;}
   s.mapIconOpacity=rd(b+128);s.legendHiddenLow=rd(b+132);s.legendHiddenHigh=rd(b+136);

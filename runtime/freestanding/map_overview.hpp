@@ -44,7 +44,14 @@ inline MapDot mapOverviewDot(const Surface& s,View v,float worldX,float worldY,u
 }
 
 // At most 175 native traces, plus the separately styled player and waypoint.
-struct Guide {MapDot a{},b{};u32 color=0;};
+struct Guide {
+ MapDot a{},b{};u32 color=0;
+ View clip{};
+ float width=3;
+ bool dashed=false,info=false;
+ u32 metres=0,zoom10=0;
+ bool target=false;
+};
 // Clip in projected space, including routes with both ends outside.
 inline Guide clipGuide(MapDot a,MapDot b,View v,u32 color){
  if(!a.valid||!b.valid)return {};

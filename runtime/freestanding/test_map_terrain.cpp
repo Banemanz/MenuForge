@@ -6,15 +6,30 @@
 #include "map_overview.hpp"
 #include "widget_layout.hpp"
 #include "special.hpp"
+#include "guide.hpp"
 static void put(u8* b,u32 off,u32 v){for(unsigned i=0;i<4;++i)b[off+i]=u8(v>>(i*8));}
 int main(){
- u8 b[664]{};put(b,0,0x31545348);put(b,4,5);put(b,8,0xffffffff);put(b,20,100);put(b,24,0xffffff);put(b,28,1);put(b,40,10000);put(b,44,10000);put(b,56,100);put(b,84,100);put(b,88,0xffffff);put(b,96,0xffffffff);put(b,100,0xffffffff);put(b,112,0xffffff);
+ u8 b[672]{};put(b,0,0x31545348);put(b,4,5);put(b,8,0xffffffff);put(b,20,100);put(b,24,0xffffff);put(b,28,1);put(b,40,10000);put(b,44,10000);put(b,56,100);put(b,84,100);put(b,88,0xffffff);put(b,96,0xffffffff);put(b,100,0xffffffff);put(b,112,0xffffff);
  RadarTable table{};LiveStyle extended{};
  put(b,128,25);put(b,132,2);put(b,136,0x80000001);put(b,140,85);put(b,144,60);put(b,148,0x1144ee);
  put(b,472,150|(90<<8));put(b,476,0x112233);
  assert(readStyle(b,656,5,extended,&table)&&extended.legendScale==85&&extended.mapIconOpacity==25);
  put(b,656,100);put(b,660,7);put(b,76,0x800000a0);
  assert(readStyle(b,664,5,extended,&table)&&extended.mapMode==7&&extended.pulse&&extended.revealMS==160);
+ put(b,660,63);put(b,664,0xff88ee44);put(b,668,8);
+ assert(readStyle(b,672,5,extended)&&extended.routeWidth==8&&extended.routeColor==0xff88ee44);
+ put(b,668,11);assert(!readStyle(b,672,5,extended));put(b,668,3);
+ put(b,664,1);assert(!readStyle(b,672,5,extended));put(b,664,0);
+ static GuideMesh mesh{};
+ Guide g{};g.clip={0,0,3840,2160};g.info=g.target=true;g.metres=8181;g.zoom10=134;
+ g.a={0,0,0,0,true};g.b={3840,2160,0,0,true};
+ for(int i=1;i<=10;i++)for(int j=0;j<2;j++){
+  g.width=i;g.dashed=j;mesh.build(g);
+  assert(mesh.count>12&&mesh.count%6==0&&mesh.count<=GuideMesh::Capacity);
+ }
+ mesh.build({});assert(mesh.count==0);
+ assert(guideLength(3,4)>4.999f&&guideLength(3,4)<5.001f);
+ puts("Map readout, route batch and style limits passed");
  put(b,660,8);assert(!readStyle(b,664,5,extended));put(b,76,0);
  for(float width:{800.f,1280.f,1920.f,2560.f,3440.f,3840.f}){
   View dst{0,0,width,1080},src=mapWindow(dst,true);

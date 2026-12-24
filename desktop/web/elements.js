@@ -505,48 +505,104 @@ function renderElementPicker(){
  const note=document.createElement('small');note.textContent='Native widgets depend on page compatibility. Existing game action slots are not duplicated.';picker.append(note)
 }
 
+// The studio camera and demo target never enter the theme or game state.
 function configureMap(){
- const style=q().style,dialog=document.createElement('dialog');
- dialog.style.cssText='background:#101c24;color:#e3f3ee;width:min(760px,90vw);max-width:90vw;padding:24px;border:1px solid #486257;border-radius:14px';
- dialog.innerHTML='<h2>World map</h2><canvas width="960" height="540" style="width:100%;background:#243947"></canvas><p>Illustrative preview · sample positions and zoom. GTA controls pan, zoom and the waypoint.</p><section style="display:flex;gap:14px;flex-wrap:wrap"></section><p></p>';
+ const style=q().style??={},dialog=document.createElement('dialog');
+ dialog.id='map-studio';
+ dialog.innerHTML='<header><strong>World map</strong><small>PAGE 05  /  PREVIEW</small></header><canvas width="960" height="540" aria-label="Sample world map"></canvas><nav></nav><section></section><footer></footer>';
  const canvas=dialog.querySelector('canvas'),ctx=canvas.getContext('2d'),controls=dialog.querySelector('section');
- const draft={full_map:!!style.full_map,gps:!!style.gps,map_terrain_tint:style.map_terrain_tint||'#ffffff',map_water_color:style.map_water_color||'#728cb0'};
- const im=new Image();
- function preview(){
-  const full=draft.full_map;
-  ctx.fillStyle='#0e1a22';ctx.fillRect(0,0,960,540);
-  if(!full){
-   ctx.fillStyle='#000';ctx.fillRect(90,48,780,439);
-   ctx.fillStyle='#d9e7ef';ctx.font='bold 18px sans-serif';ctx.fillText('Map',90,33);ctx.fillText('Back',90,519);
+ const draft={full_map:!!style.full_map,gps:!!style.gps,map_info:!!style.map_info,route_dash:!!style.route_dash,route_width:style.route_width||3,route_color:style.route_color||style.selection||'#ffcc66',map_terrain_tint:style.map_terrain_tint||'#ffffff',map_water_color:style.map_water_color||'#728cb0'};
+ const im=new Image(),player=[.36,.59],target=[.67,.41];
+ let zoom=1,cx=480,cy=270,drag=null,frame=0;
+ const size=()=>draft.full_map?[1020*zoom,1020*zoom]:[640*zoom,515*zoom];
+ const aperture=()=>draft.full_map?[0,0,960,540]:[166,109,628,317];
+ const point=e=>{
+  const b=canvas.getBoundingClientRect();
+  return [(e.clientX-b.left)*960/b.width,(e.clientY-b.top)*540/b.height];
+ };
+ function refresh(){if(!frame)frame=requestAnimationFrame(paint)}
+ function paint(){
+  frame=0;
+  const [w,h]=size(),[l,t,a,b]=aperture();
+  cx=Math.min(l+w/2,Math.max(l+a-w/2,cx));cy=Math.min(t+h/2,Math.max(t+b-h/2,cy));
+  ctx.fillStyle='#0d171f';ctx.fillRect(0,0,960,540);
+  if(!draft.full_map){
+   ctx.fillStyle='#030608';ctx.fillRect(90,48,780,439);
+   ctx.fillStyle='#ddece9';ctx.font='bold 20px sans-serif';ctx.fillText('Map',90,33);ctx.fillText('Back',90,519);
    ctx.font='14px sans-serif';ctx.fillText('SCROLL   /   ZOOM   /   TARGET   /   LEGEND',513,464);
   }
-  ctx.save();ctx.beginPath();ctx.rect(...(full?[0,0,960,540]:[166,109,628,317]));ctx.clip();
+  ctx.save();ctx.beginPath();ctx.rect(l,t,a,b);ctx.clip();
   ctx.fillStyle=draft.map_water_color;ctx.fillRect(0,0,960,540);
   if(im.naturalWidth){
-   const w=full?1020:640,h=full?1020:515;
-   ctx.drawImage(im,480-w/2,270-h/2,w,h);
-   ctx.globalCompositeOperation='multiply';ctx.fillStyle=draft.map_terrain_tint;ctx.fillRect(0,0,960,540);ctx.globalCompositeOperation='source-over';
-  }else{ctx.fillStyle='#fff';ctx.font='18px sans-serif';ctx.fillText('Import a world PNG to preview terrain',320,256)}
+   ctx.drawImage(im,cx-w/2,cy-h/2,w,h);
+   ctx.globalCompositeOperation='multiply';ctx.fillStyle=draft.map_terrain_tint;ctx.fillRect(l,t,a,b);ctx.globalCompositeOperation='source-over';
+  }else{ctx.fillStyle='#fff';ctx.font='18px sans-serif';ctx.fillText('Import a world PNG to preview terrain',320,245)}
+  const project=([x,y])=>[cx+(x-.5)*w,cy+(y-.5)*h];
+  const [px,py]=project(player),[tx,ty]=project(target);
   if(draft.gps){
-   ctx.strokeStyle=style.selection||'#ffcc66';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(342,356);ctx.lineTo(648,183);ctx.stroke();
-   for(const [x,y,c] of [[342,356,'white'],[648,183,'#ff5544']]){
-    ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='#10202a';ctx.lineWidth=3;ctx.stroke();
-   }
+   const width=draft.route_width;
+   if(draft.route_dash)ctx.setLineDash([width*2+5,width+4]);
+   ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(tx,ty);
+   for(const [c,n] of [['#101a24',width+2],[draft.route_color,width]]){ctx.strokeStyle=c;ctx.lineWidth=n;ctx.stroke()}
+   ctx.setLineDash([]);
+  }
+  for(const [x,y,color] of [[px,py,'#fcfffe'],[tx,ty,'#ff7354']]){
+   ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4);ctx.fillStyle='#08161e';ctx.fillRect(-9,-9,18,18);ctx.fillStyle=color;ctx.fillRect(-6,-6,12,12);ctx.restore();
+  }
+  if(draft.map_info){
+   const metres=Math.round(5980*Math.hypot(player[0]-target[0],player[1]-target[1]));
+   ctx.fillStyle='#111e27';ctx.fillRect(l+14,t+14,240,42);
+   ctx.fillStyle=draft.route_color;ctx.fillRect(l+14,t+14,3,42);
+   ctx.font='bold 17px monospace';ctx.fillText('D '+metres+' m',l+133,t+41);
+   ctx.fillStyle='#eef6ff';ctx.fillText((w/a).toFixed(1)+'×',l+34,t+41);
   }
   ctx.restore();
  }
- im.onload=preview;
- const src=style.main_art||window.HUDI_STARTER_MAPS?.watered||window.HUDI_MAP_PREVIEW;
- if(src)im.src=src;
- for(const [key,name] of [['full_map','Fullscreen · hide frame and controls'],['gps','GPS · direct waypoint line'],['map_terrain_tint','Terrain tint'],['map_water_color','Outer water']]){
-  const label=document.createElement('label'),input=document.createElement('input');
-  input.type=typeof draft[key]==='boolean'?'checkbox':'color';
-  const prop=input.type==='checkbox'?'checked':'value';input[prop]=draft[key];
-  input.oninput=()=>{draft[key]=input[prop];preview()};
-  label.append(input,' '+name);controls.append(label);
+ function scale(f,x=480,y=270){
+  const z=Math.max(1,Math.min(8,zoom*f));
+  cx=x+(cx-x)*z/zoom;cy=y+(cy-y)*z/zoom;zoom=z;refresh();
  }
- dialog.append(button('Apply map settings',()=>{
-  remember();Object.assign(style,draft);q().map_widget={...(q().map_widget||{x:7,y:15,w:86,h:69}),enabled:true};dialog.close();render()
- }),button('Cancel',()=>dialog.close()));
- document.body.append(dialog);dialog.onclose=()=>dialog.remove();dialog.showModal();preview();
+ canvas.onwheel=e=>{e.preventDefault();scale(e.deltaY<0?1.15:1/1.15,...point(e))};
+ canvas.onpointerdown=e=>{
+  if(e.button)return;
+  const [x,y]=point(e),[l,t,w,h]=aperture();
+  if(x<l||x>l+w||y<t||y>t+h)return;
+  canvas.setPointerCapture(e.pointerId);drag={x,y,cx,cy,moved:false};
+ };
+ canvas.onpointermove=e=>{
+  if(!drag)return;
+  const [x,y]=point(e);
+  if(Math.hypot(x-drag.x,y-drag.y)>4)drag.moved=true;
+  if(drag.moved){cx=drag.cx+x-drag.x;cy=drag.cy+y-drag.y;refresh()}
+ };
+ canvas.onpointerup=()=>{
+  if(drag&&!drag.moved){
+   const [w,h]=size();target[0]=(drag.x-cx)/w+.5;target[1]=(drag.y-cy)/h+.5;refresh();
+  }
+  drag=null;
+ };
+ canvas.onlostpointercapture=()=>drag=null;
+ const hint=document.createElement('small');hint.textContent='Drag to pan · Click to move the sample waypoint · D = direct distance';
+ dialog.querySelector('nav').append(button('−',()=>scale(.8)),button('+',()=>scale(1.25)),button('Recenter',()=>{cx=480;cy=270;zoom=1;refresh()}),hint);
+ im.onload=refresh;
+ const src=style.main_art||window.HUDI_MAP_PREVIEW||window.HUDI_STARTER_MAPS?.watered;
+ if(src)im.src=src;
+ const changed=new Set();
+ for(const [key,name] of [['full_map','Fullscreen · hide frame'],['gps','GPS · direct line'],['map_info','Zoom and distance'],['route_dash','Dashed line'],['map_terrain_tint','Terrain tint'],['map_water_color','Outer water'],['route_color','Route color'],['route_width','Width (px)']]){
+  const label=document.createElement('label'),input=document.createElement('input');
+  input.type=typeof draft[key]==='boolean'?'checkbox':key==='route_width'?'number':'color';
+  if(input.type==='number'){input.min=1;input.max=10;input.required=true}
+  const prop=input.type==='checkbox'?'checked':'value';input[prop]=draft[key];
+  input.oninput=()=>{
+   if(!input.validity.valid)return;
+   draft[key]=input.type==='number'?input.valueAsNumber:input[prop];changed.add(key);refresh();
+  };
+  label.append(name,input);controls.append(label);
+ }
+ dialog.querySelector('footer').append(button('Cancel',()=>dialog.close()),button('Apply map settings',()=>{
+  for(const input of controls.querySelectorAll('input'))if(!input.reportValidity())return;
+  remember();for(const key of changed)style[key]=draft[key];
+  q().map_widget={...(q().map_widget||{x:7,y:15,w:86,h:69}),enabled:true};dialog.close();render();
+ }));
+ document.body.append(dialog);dialog.onclose=()=>{im.onload=null;cancelAnimationFrame(frame);dialog.remove()};dialog.showModal();paint();
 }
