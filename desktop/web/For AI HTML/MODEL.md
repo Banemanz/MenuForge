@@ -1,4 +1,4 @@
-# Hudimizer theme model
+# MenuForge theme model
 
 Canonical JSON schema 1: native_sha256, pages (un-padded decimal page IDs), optional cursor, stock_fonts and shared_layers. All 44 pages and existing native entry keys are immutable. Canvas 16:9; positions, widths and widget rectangles are percentages, font sizes are canvas-width units. Preserve actual native actions and GXT keys. Images/fonts use embedded data URLs. HTML is generated offline and is not executed inside GTA.
 
@@ -47,3 +47,6 @@ No model or binary record change. Positive water tolerance enables opponent-colo
 
 ## v0.28 navigation and HD starter
 `pause_map_widget.read_only` is an optional boolean, page 41 only. Omitted/false aliases a successfully rendered preview rectangle to native slot 2, target page 5. The authored map and original Map button are distinct press/release targets. True disables the alias; non-pause pages are inherently read-only. HWR slot 15 flags at byte 524 use bits 0–2 for markers and bit 3 for this read-only override. Older ASIs reject the bit-3 record, so use matching binaries. No record size/version change. `art` remains an authoritative embedded PNG, not a native TXD replacement. HD starter choices are ordinary `art` data URLs in the saved theme, not a new asset URI schema. Source-only editor builds omit the choices when local starter PNGs are absent. Page 05 still uses native rendering and the existing inverse pointer transform; the HD artwork is not substituted for its interactive tiles.
+
+## v0.29 storage
+Model schema 1 and manifest schema 7 unchanged. Generated textures may have MFC1 lossless disk envelope, manifest asset_storage=MFC1-or-raw and asset_sha256 contains decoded hashes for generated paths. Raw legacy accepted by new editor/runtime. This is a storage format, not a new theme property. Never edit generated files; use matching MenuForge binaries.

@@ -1,15 +1,20 @@
-# Hudimizer
+# MenuForge v0.29
 
-Customizable GTA San Andreas classic PC Hoodlum frontend. Edit all 44 page models with the desktop visual editor; actual native support varies by page. Existing game actions and dynamic values remain game-owned.
+Formerly Hudimizer. MenuForge is a native GTA San Andreas classic frontend replacement and visual authoring tool, not an in-game browser. It targets the Hoodlum 1.0 US x86 executable and keeps GTA's native action and state machine while replacing presentation. The editor compiles HTML/CSS offline with Chromium; the ASI draws private textures and native live content on the existing D3D9 device.
 
-## Install and use
-Close GTA, back up the existing workspace, and copy matching Hudimizer.asi beside gta_sa.exe with an ASI loader. Copy the full hudimizer folder beside it. HudimizerEditor.exe belongs inside that workspace. Open an existing workspace or import vanilla assets read-only. Export to a fresh parent outside the game, or use Save workspace/Ctrl+S on a bound workspace. Save recompiles 44 pages and retains a sibling backup. F9 compares native/custom. Never overwrite original GTA files.
+## Install
+- Back up old `Hudimizer.asi` and `hudimizer/`; disable/remove the old ASI before loading MenuForge. Never load both.
+- Extract `MenuForge.asi` and `menuforge/` beside `gta_sa.exe` (ASI loader required). The full release has all 44 precompiled pages, Nightshift defaults and supplied HD preview map. No export required.
+- Open `menuforge/MenuForgeEditor.exe` to edit. Open workspace, modify, Save workspace (Ctrl+S) with GTA closed. The editor uses an existing Chromium-based browser or a per-user shared portable browser if needed. F9 toggles native/custom.
+- To migrate a previous workspace losslessly, run `Compact-Workspace.cmd` beside the editor, select old workspace and existing output parent outside GTA. It copies generated components, preserves theme and decoded texture bytes, translates the old INI section, and validates the new workspace before publishing. Original stays untouched. See [STORAGE.md](STORAGE.md).
 
-## AI-assisted themes
-Share the theme JSON and [For AI HTML guide](desktop/web/For%20AI%20HTML/README.md), or a complete workspace with its guide folder. The editable model is theme.json; numbered HTML/CSS are generated previews, not executable game menus. AI should return a separate edited JSON, which is imported and compiled in the editor. New exports include the guide automatically.
+## Build (source, no Actions)
+- Linux: `bash Build-Linux.sh` (clang-cl, lld-link, clang++, Python 3, Go 1.23+). `bash Build-ASI-Linux.sh` builds only the freestanding Win32 ASI. Windows: `Build-MenuForge.cmd` with the same compiler/linker/Go on PATH.
+- Set `MENUFORGE_BROWSER=/path/to/chromium`; for an isolated root Linux test container only, `MENUFORGE_NO_SANDBOX=1`. Do not disable browser sandbox on normal machines.
+- Optional supplied 2048-square starter PNGs are local only. `python tools/prepare_starter_maps.py waterless.webp watered.webp` before building; source-only clones fall back to native map.
+- Real 44-page export/reopen: `cd desktop && MENUFORGE_STARTER_EXPORT=/existing/empty/parent go test -run TestStarterInstall -v`. See [STORAGE.md](STORAGE.md) and [new chat/CURRENT.md](new%20chat/CURRENT.md).
 
-## Current capabilities
-Static and live-row page candidates, native fallback, editable typography and decorative layers, individual radio artwork, adaptive radio grid, movable map/content panels, relative control-row heights, custom fonts and Latin text atlas, animated background presets, hover/press/selection styles and workspace saves. Native map capture, keybinding interactions, localized glyphs and exact vanilla appearance require actual game validation. Cursor suppression was confirmed by the user. See the [active handoff](new%20chat/HANDOFF.md) for boundaries.
+## Development handoff
+Read [AGENTS.md](AGENTS.md), [new chat/CURRENT.md](new%20chat/CURRENT.md), [new chat/FINISHING_QUEUE.md](new%20chat/FINISHING_QUEUE.md), [STORAGE.md](STORAGE.md), [HOODLUM_EVIDENCE.md](HOODLUM_EVIDENCE.md), and `desktop/web/For AI HTML/`. Historical sections of other docs may refer to missing older update files; current handoff supersedes them. Runtime `runtime/freestanding/runtime.cpp` is shipping source, not legacy `runtime/menuforge.cpp`. Original native data, addresses and record identifiers are unchanged by rebrand. No new native hooks in v0.29.
 
-## Build and development
-Run `./Build-Linux.sh` for the freestanding Win32 ASI, Windows and Linux editors, Go tests and native regression tests. On Windows run `Build-Hudimizer.cmd` for matching ASI/editor (LLVM, Python and Go required). See [AGENTS.md](AGENTS.md), [CROSS_BUILD.md](CROSS_BUILD.md) and the [consolidated changelog](new%20chat/CHANGELOG.md). No Actions. Source-only repository; proprietary game assets not included.
+Runtime supports authored static menu geometry, live native rows/text, special map/key views, radio, stats/brief, cursor, independent preview maps with native/custom art and click-to-Map. Some pages still fall back to native and full visual parity is not complete. Actual GTA test of v0.29 is outstanding; offline validation is not gameplay validation. Do not ship game assets or binaries other than user-supplied release art; source only on GitHub.

@@ -1,0 +1,34 @@
+# MenuForge lossless generated workspace storage (v0.29)
+
+## Measured baseline
+The v0.28 full install expands to 552.592 MiB. 121 generated map and TXD assets alone total 557,305,552 bytes. Text atlases ~194 MB, menu textures ~162 MB, background ~96 MB, live ~88 MB and the HD map ~16.8 MB. The ZIP was already compressed but extracted files were raw BGRA. New packing yields 61,676,247 bytes for the identical 121 assets (88.93% reduction). No GPU compression, resampling, atlas pruning, font degradation or alpha quantization. The full installation includes the editor, editable PNG data and metadata; browser caches and retained workspace backups are separate.
+
+## Wire format: MFC1
+All integers little-endian. Original filenames retained deliberately so no change to existing native record references or per-page loader. Files inside reference/ are never compressed, and original game TXDs never touched. A generated `.txd` or `map-preview.hmp` may start with MFC1 instead of raw magic. It is a private disk envelope, not a standard TXD. The canonical decoded bytes are exactly the old file. Files too small or with savings below 16 bytes stay raw.
+
+| Offset | Field |
+|---|---|
+| 0 | ASCII MFC1 |
+| 4 | u32 decoded byte size |
+| 8 | u32 compressed payload length, excluding 16-byte header |
+| 12 | u32 FNV-1a of decoded bytes (corruption check, not authentication) |
+| 16 | bounded LZ token stream |
+
+Token high nibble = literal length; low nibble = match length minus four. If nibble=15 append extension bytes, adding 255 until a byte below 255. Copy literal bytes. Unless end of payload, read a nonzero LE u16 backward offset, read match length extension if needed, and copy match (overlap intentional). Final sequence has zero low nibble and only literals (may be empty). Reject truncation, offset before start, decoded overrun, wrong length, invalid checksum or trailing bytes. Packed length must be smaller than decoded length. Decoded size capped at min(per-asset limit, 64 MiB+512). Native parser checks before allocating and existing TXD/HMP parsers validate after decode. Go encoder uses a 64K-entry hash table, no external dependencies; ASI has no new imports. Disk decode is on asset load, not a new per-frame step. Existing page/device cache behavior unchanged; D3D9Ex transient upload remains a separate issue. FNV is not a cryptographic authenticity mechanism.
+
+## Source boundaries
+`desktop/packed_assets.go`: packAsset, unpackAsset, readCompiledAsset, compactGenerated, verifyPackedAssets. Compiler generates all old raw files, computes original per-page manifest hashes, then compacts in its unpublished stage and records `asset_storage: "MFC1-or-raw"` and `asset_sha256` mapping allowlisted generated paths to decoded SHA256. Manifest schema remains 7, model schema remains 1. Reopen checks those hashes, prior HMP/text/cursor/motion validations still see decoded bytes. Raw old workspaces remain readable. Do not run generic TXD editors on an MFC1 envelope; decode first. The legacy renderer/tools are not the shipping ASI and may expect raw TXD.
+
+`runtime/freestanding/packed_assets.hpp` validates/decompresses with caller-owned buffer. `runtime.cpp::readfile` checks magic after bounded disk read and allocates only validated raw size; corruption returns null to the existing fallback paths. No D3D state/format modifications. Existing game assets remain loaded through GTA. Never install old Hudimizer ASI with a packed workspace; it cannot decode MFC1.
+
+## Migration and verification
+`MenuForgeEditor.exe --compact-copy "C:\\old\\hudimizer" --compact-destination "C:\\existing-output-parent"` (or supplied CMD). Source is read-only; output must be outside GTA, not nested in source, and contain no existing menuforge directory. It copies generated files/references, does not copy old binaries, log, browser or backup; preserves editable model and decoded content; converts legacy INI section (ASCII/UTF-8; verify unusual encodings). It does not reraster, use Chromium or modify native identity. It validates source and final stage, then publishes. Use matching v0.29 ASI/editor. Back up old ASI/folder; never load both. Keep source backup until actual game test. Normal export/save packs automatically and retains normal transactional rollback. Existing backup folders remain intentionally; delete only when you have verified the replacement and no longer need rollback.
+
+Test commands (Linux):
+```
+cd desktop
+MENUFORGE_PACK_AUDIT=/path/to/old/workspace MENUFORGE_PACK_FIXTURES=/existing/empty/fixture-dir go test -run 'TestPacked|TestCompactCopy' -v
+cd ..
+MENUFORGE_PACK_FIXTURES=/existing/empty/fixture-dir bash Test-ASI-Linux.sh
+```
+Native fixture runner compares every Go-encoded asset to original bytes, with ASan/UBSan. Keep user art fixtures outside GitHub. Real default export/reopen at 1280x720 and full previous-workspace migration passed locally. Test actual GTA page switches, F9 fallback, map preview, custom cursor, motion backgrounds, live text and device reset. Measure first-load and repeated-page latency before changing caches.

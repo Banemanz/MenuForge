@@ -1,4 +1,2 @@
-> Current scope: [active handoff](new%20chat/HANDOFF.md). Historical version statements below are retained as technical evidence.
-
 # Publishing
-Private repository https://github.com/Banemanz/hudimizer. Source checkout omits generated workspaces, raw game assets, executables, and build outputs. Build-Linux.sh generates the sample from the embedded theme if missing (requires Go and Chromium), then builds and tests the ASI. Build editor using README. Never force-push or run Actions without user request. The installation ZIP is a separate artifact.
+Source-only https://github.com/Banemanz/MenuForge. Never run Actions or force-push. Local Build-Linux.sh / Build-MenuForge.cmd build matching runtime and editor. Release ZIP includes generated workspace and user-supplied optional map art; never publish original game executable or stock assets. See new chat/V029_HANDOFF.md and STORAGE.md.

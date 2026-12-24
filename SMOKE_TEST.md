@@ -2,13 +2,13 @@
 
 # First gameplay smoke test (precompiled v0.6b)
 
-Use a backup Hoodlum 1.0 US installation with an ASI loader; initially disable other frontend replacements. Use the supplied dist/Hudimizer.asi; no build is needed. The older Build-Hudimizer.cmd is optional. Copy ASI and bundled hudimizer folder beside gta_sa.exe. Enabled=1, ToggleVK=120 (F9). Test with 16:9 resolution first.
+Use a backup Hoodlum 1.0 US installation with an ASI loader; initially disable other frontend replacements. Use the supplied dist/MenuForge.asi; no build is needed. The older Build-MenuForge.cmd is optional. Copy ASI and bundled menuforge folder beside gta_sa.exe. Enabled=1, ToggleVK=120 (F9). Test with 16:9 resolution first.
 
 1. Main menu should show sample artwork. Move mouse, hover, press/release outside an item, navigate keyboard/controller. Verify correct highlight. F9 should switch back to vanilla and back to custom.
 2. Enter Options (custom) and then its submenus (vanilla). Back should restore custom options, then main. Test Escape/back and click outside. Do not alter saves or select destructive actions in first test.
 3. Start a new session only in disposable test install. Open pause menu; resume; inspect native map/brief/stats, back to custom. All other screens deliberately vanilla.
 4. Alt-tab, test focus and F9. Change resolution through native options only after basic success; no resource should remain across Reset, but actual compatibility unverified. Later test SkyGfx, SAD3D9Ex and SAFrameGen separately.
-5. Inspect hudimizer/Hudimizer.log for 'Hoodlum smoke hooks installed' and 'page 34: custom page rendered'. If it reports a mismatch or D3D failure, native retained. Pure devices are now attempted; send the new diagnostic and flags if rendering fails. If crash, incorrect selection, black screen or device state corruption: quit, disable via Enabled=0 or remove ASI. Send log and screenshot; no original assets were altered.
+5. Inspect menuforge/MenuForge.log for 'Hoodlum smoke hooks installed' and 'page 34: custom page rendered'. If it reports a mismatch or D3D failure, native retained. Pure devices are now attempted; send the new diagnostic and flags if rendering fails. If crash, incorrect selection, black screen or device state corruption: quit, disable via Enabled=0 or remove ASI. Send log and screenshot; no original assets were altered.
 
 This is an integration smoke test, NOT readiness for full visual or feature testing. Build itself and native game hooks have not been tested in Windows. If compilation fails, capture compiler diagnostics. Do not hot unload the ASI. A prebuilt ASI is now included; it was cross-compiled on Linux, not executed on Windows. See CROSS_BUILD.md.
 

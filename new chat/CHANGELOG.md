@@ -65,3 +65,6 @@ v0.27 — opponent-color water classification, bounded gap repair, wider local f
 
 
 v0.28 — supplied transparent and watered 2048² starter art, clickable pause map alias (optional read-only), page 05 exclusive Back handling and scoped outside-viewport mouse input, larger themed default Map page, compatible named preset geometry, native click and real Chromium raster regression tests.
+
+
+v0.29 — MenuForge rebrand, exact lossless MFC1 disk envelopes, verified old-workspace compact-copy migration, shared portable browser fallback, detailed current finishing queue. No changes to native hooks, layout or rendering fidelity.

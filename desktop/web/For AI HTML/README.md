@@ -1,6 +1,6 @@
-# For AI HTML — redesigning a Hudimizer workspace
+# For AI HTML — redesigning a MenuForge workspace
 
-Read **WORKFLOW.md** first for the current v0.24 authoring workflow, reusable widgets, map effects, and tested limits. Read MODEL.md for model field details, then inspect the user's actual theme.json and relevant numbered HTML/native.json previews. Preserve all native identities and every existing page/entry key.
+Read **WORKFLOW.md** first for the current authoring workflow, reusable widgets, map effects, and tested limits. Read MODEL.md for model field details, then inspect the user's actual theme.json and relevant numbered HTML/native.json previews. Preserve all native identities and every existing page/entry key.
 
 Return a separate edited theme JSON, not changed compiled files. Open the original workspace in the matching editor, import the new JSON, preview it, and Save workspace (Ctrl+S) or Export workspace into an empty parent. Close GTA before saving; save retains a sibling backup. F9 switches between custom and original presentation. Never replace original GTA assets or forge generated hashes.
 
