@@ -40,3 +40,12 @@ v0.27: Cleaner native map matte and improved 2x reconstruction automatically
 apply to existing workspaces. Use Sample water from reference for a modified
 map palette. No HD map or TXD replacement required. Actual in-game quality
 may vary with source compression and color palette.
+
+
+v0.28: Default Nightshift preview uses your supplied transparent 2048x2048
+map. Select Live map preview in the editor to choose the watered HD map,
+restore native map artwork (for modded maps), or import your own PNG.
+Click the visible pause map to open Map; Disable click to open Map makes it
+read-only. The actual interactive Map page still uses GTA's original map.
+Use the update ZIP to preserve existing themes. Choose the HD artwork and Save
+workspace to update a custom theme, or install the full default workspace.

@@ -62,3 +62,6 @@ v0.25 — Nightshift starter theme, complete precompiled 44-page install, defaul
 v0.26 — connected chroma-bounded water mask, mixed shoreline matte, invisible RGB bleed, alpha-aware 2× cartographic scaling, actual transparent PNG import into independent map widgets (HMP1), verified per-page artwork export/reopen, clipboard replacement, editor mask parity. No new native hook addresses or preset changes.
 
 v0.27 — opponent-color water classification, bounded gap repair, wider local foreground/water fit, deblock and alpha-aware anti-ringing cubic/diagonal 2x reconstruction, reference water sampler, real-image probe and synthetic regressions. Existing workspaces/presets unchanged.
+
+
+v0.28 — supplied transparent and watered 2048² starter art, clickable pause map alias (optional read-only), page 05 exclusive Back handling and scoped outside-viewport mouse input, larger themed default Map page, compatible named preset geometry, native click and real Chromium raster regression tests.

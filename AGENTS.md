@@ -1,3 +1,6 @@
+# CURRENT v0.28
+Read `new chat/CURRENT.md` first. User-supplied HD starter maps in the development ZIP; preserve native option and source-only GitHub. Build both binaries and verify actual exports.
+
 # CURRENT v0.27
 Read `new chat/CURRENT.md` first. Use actual supplied map fixtures privately; do not bundle stock game assets. Preserve presets and native actions.
 

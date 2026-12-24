@@ -43,3 +43,7 @@ Optional `pause_map_widget.art` is an embedded square PNG data URL (maximum dime
 
 ## v0.27 native map quality
 No model or binary record change. Positive water tolerance enables opponent-color matching, bounded reconnect and local mixed-pixel matting on independent previews; zero remains strict. Sample water from reference sets map_effects.water_color from the original imported reference. Alpha-aware cubic 2x enhancement applies to sources <=512x512; PreviewUpscale=0 disables it. Authored PNG alpha remains authoritative. Source artwork is never replaced.
+
+
+## v0.28 navigation and HD starter
+`pause_map_widget.read_only` is an optional boolean, page 41 only. Omitted/false aliases a successfully rendered preview rectangle to native slot 2, target page 5. The authored map and original Map button are distinct press/release targets. True disables the alias; non-pause pages are inherently read-only. HWR slot 15 flags at byte 524 use bits 0–2 for markers and bit 3 for this read-only override. Older ASIs reject the bit-3 record, so use matching binaries. No record size/version change. `art` remains an authoritative embedded PNG, not a native TXD replacement. HD starter choices are ordinary `art` data URLs in the saved theme, not a new asset URI schema. Source-only editor builds omit the choices when local starter PNGs are absent. Page 05 still uses native rendering and the existing inverse pointer transform; the HD artwork is not substituted for its interactive tiles.
