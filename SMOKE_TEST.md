@@ -14,3 +14,11 @@ This is an integration smoke test, NOT readiness for full visual or feature test
 
 ## v0.10 suggested sequence
 Use complete v0.10 folder, backup previous theme. First confirm startup/pause/options, Mod Loader entry. Then check Audio, Display/Advanced, Mouse, Controls, Stats, Save/load (do not overwrite important saves). Try native font/tint and slider styling via editor; export to new folder and restart. For map, first verify unmodified native behavior. Opt in to viewport only in map page editor and test keyboard/controller zoom/pan; mouse mode should retain full-size map. F9 toggles original comparison, reloads style metadata. New map hook is experimental. If render breaks, disable ExperimentalMapWidget and LiveNativeStyles in INI, or disable mod, and keep log. Never assume new runtime positions for sliders/toggles/save slots.
+
+## v0.30 manual acceptance in Hoodlum 1.0 US
+
+1. Keep one ASI enabled. Confirm default menu, mouse, controller, Mod Loader options, save/load, radio and pause. Toggle F9 and return. Check for stale hit regions.
+2. In the editor, select page 05 Map viewport. Keep Back clear. Set radar opacity 50%, override ID 41 to 150% size and 100% opacity, tint the legend separately, and hide a known positive legend ID. Save, reopen and confirm values. Compare with an unmodified theme in the same save. Verify the legend preference, wanted/negative symbols and gameplay minimap remain native.
+3. Set a waypoint, pan and zoom. Hold the left mouse button outside the viewport and cross in. Start inside, leave and return while held. Neither should restart map dragging until a fresh press. Check the wheel, right-click and controller, then click Back and use the pause preview to return.
+4. Place moving text and a fixed shape behind a button on a static page. Verify animation without hit-area drift, then turn off motion and check both layers remain. Repeat with a shared layer on a live page.
+5. Test user PNG and native preview with 100%, zoomed and corner crops. Check seams after device reset, Alt-Tab and F9. Compare pure classic and Ex CPU time, GPU upload bytes and page-change latency. Record device, wrapper, resolution and logs. A dirty rectangle is a hint, so measure before making performance claims.

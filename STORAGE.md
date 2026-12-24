@@ -32,3 +32,7 @@ cd ..
 MENUFORGE_PACK_FIXTURES=/existing/empty/fixture-dir bash Test-ASI-Linux.sh
 ```
 Native fixture runner compares every Go-encoded asset to original bytes, with ASan/UBSan. Keep user art fixtures outside GitHub. Real default export/reopen at 1280x720 and full previous-workspace migration passed locally. Test actual GTA page switches, F9 fallback, map preview, custom cursor, motion backgrounds, live text and device reset. Measure first-load and repeated-page latency before changing caches.
+
+## v0.30 compatibility
+
+The MFC1 wire format and decoded hash rules are unchanged. The optional page 05 extended style is a separate 656-byte HST1 record. Use the matching pair when adopting the new controls. The supplied source-only starter export used native preview fallback and packed 120 generated textures from 540,528,320 to 54,805,508 bytes. This set excludes the optional HD artwork. The Go export test and native differential fixture readers now decode the envelope before TXD parsing. The legacy standalone TXD tools still expect decoded input.

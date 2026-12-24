@@ -1,3 +1,9 @@
+# CURRENT v0.30 — MenuForge
+
+Read [V030_HANDOFF.md](V030_HANDOFF.md), [FINISHING_QUEUE.md](FINISHING_QUEUE.md), [V029_HANDOFF.md](V029_HANDOFF.md) and ../STORAGE.md. The new handoff covers page 05, scene layers, D3D9Ex and packed test fixtures. Actual game and Windows driver tests remain outstanding.
+
+---
+
 # CURRENT v0.29 — MenuForge
 
 Read [V029_HANDOFF.md](V029_HANDOFF.md), [FINISHING_QUEUE.md](FINISHING_QUEUE.md) and ../STORAGE.md first. They supersede all older branding and storage details. Historical v0.28 and earlier notes follow.

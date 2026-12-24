@@ -50,3 +50,20 @@ No model or binary record change. Positive water tolerance enables opponent-colo
 
 ## v0.29 storage
 Model schema 1 and manifest schema 7 unchanged. Generated textures may have MFC1 lossless disk envelope, manifest asset_storage=MFC1-or-raw and asset_sha256 contains decoded hashes for generated paths. Raw legacy accepted by new editor/runtime. This is a storage format, not a new theme property. Never edit generated files; use matching MenuForge binaries.
+
+## v0.30 map and motion controls
+
+On page 5 with the map widget enabled, these optional style fields affect presentation only.
+
+```json
+{
+  "map_icon_opacity": 80,
+  "map_radar_icons": {"41":{"scale":150,"opacity":100,"tint":"#ffc060"}},
+  "map_legend_icon":{"scale":90,"opacity":100,"tint":"#ffffff"},
+  "map_legend_hidden":[8,12]
+}
+```
+
+Radar overrides use decimal sprite keys 1 through 63 without leading zeros. Each override replaces global scale, opacity and tint. Scale is 50–200%, opacity 0–100% multiplies native alpha, tint multiplies RGB. Legend sprite styling uses a separate object and does not resize text, special shapes or the panel. Hidden positive legend IDs must be unique. A skipped row leaves its space. Neither setting reveals undiscovered markers. Use the matching ASI and editor.
+
+Optional layer boolean `move_with_scene` joins the page background pan or zoom. Applies to local and shared artwork, behind fixed layers, preserving order within the moving group. Omit `front` or set it false. Without scene motion the layer stays still. Close the layer panel for playback. Native controls and hit regions stay fixed.

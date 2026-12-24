@@ -34,6 +34,7 @@ type Layer struct {
 	Fit       string  `json:"fit,omitempty"`
 	Hidden    bool    `json:"hidden,omitempty"`
 	Locked    bool    `json:"locked,omitempty"`
+	MoveWithScene bool `json:"move_with_scene,omitempty"`
 	Front     bool    `json:"front,omitempty"`
 }
 
@@ -42,7 +43,7 @@ func (v VisualPage) validLayers() bool {
 		return false
 	}
 	for _, a := range v.Layers {
-		if len(a.Pages) > 44 {
+		if len(a.Pages) > 44 || (a.Front && a.MoveWithScene) {
 			return false
 		}
 		for _, id := range a.Pages {
@@ -69,7 +70,9 @@ func layerMarkup(layers []Layer) string {
 		if a.Front {
 			z = 2
 		}
-		fmt.Fprintf(&out, `<div class="art" data-layer="%d" style="position:absolute;display:flex;align-items:center;overflow:hidden;pointer-events:none;white-space:pre-wrap;overflow-wrap:anywhere;z-index:%d;left:%g%%;top:%g%%;width:%g%%;height:%g%%;opacity:%g;transform:rotate(%gdeg);`, i, z, a.X, a.Y, a.W, a.H, a.Opacity, a.Rotate)
+		attr := ""
+		if a.MoveWithScene { attr = " data-motion" }
+		fmt.Fprintf(&out, `<div class="art"%s data-layer="%d" style="position:absolute;display:flex;align-items:center;overflow:hidden;pointer-events:none;white-space:pre-wrap;overflow-wrap:anywhere;z-index:%d;left:%g%%;top:%g%%;width:%g%%;height:%g%%;opacity:%g;transform:rotate(%gdeg);`, attr, i, z, a.X, a.Y, a.W, a.H, a.Opacity, a.Rotate)
 		if a.Kind == "ellipse" {
 			out.WriteString("border-radius:50%;")
 		} else {

@@ -29,7 +29,7 @@ func (m SceneMotion) record(p int) []byte {
 // and a premultiplied foreground containing the exact same interactive regions.
 func exportMotion(c *cdp, p Page, m SceneMotion, doc, dir string, w, h int, layout []byte, record map[string]any) error {
 	css := func(rule string) string { return strings.Replace(doc, "</style>", rule+"</style>", 1) }
-	bg, _, _, err := raster(c, css(".stage>*{visibility:hidden!important}.stage::before{display:none!important}"), p, w, h)
+	bg, _, _, err := raster(c, css(".stage>*:not(.art[data-motion]){visibility:hidden!important}.stage::before{display:none!important}"), p, w, h)
 	if err != nil {
 		return err
 	}
@@ -39,7 +39,7 @@ func exportMotion(c *cdp, p Page, m SceneMotion, doc, dir string, w, h int, layo
 	if err = set(map[string]any{"color": map[string]int{"r": 0, "g": 0, "b": 0, "a": 0}}); err != nil {
 		return err
 	}
-	fg, regions, _, err := rasterPass(c, css("html,body,.stage{background:transparent!important}"), p, w, h, true, true)
+	fg, regions, _, err := rasterPass(c, css("html,body,.stage{background:transparent!important}.stage>.art[data-motion]{visibility:hidden!important}"), p, w, h, true, true)
 	reset := set(map[string]any{})
 	if err != nil {
 		return err

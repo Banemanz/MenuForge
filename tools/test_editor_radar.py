@@ -1,0 +1,63 @@
+"""Exercise the real embedded page-05 inspector with Chromium."""
+from pathlib import Path
+import os
+import subprocess
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+chrome = os.getenv("MENUFORGE_BROWSER", "/usr/bin/chromium")
+proc = subprocess.Popen([root / "dist/MenuForgeEditor-linux", "--serve-only", "--browser", chrome],
+                        stdout=subprocess.PIPE, text=True)
+try:
+    url = proc.stdout.readline().strip()
+    assert url.startswith("http://127.0.0.1:")
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=chrome, args=["--no-sandbox"])
+        page = browser.new_page(viewport={"width": 1600, "height": 960})
+        page.set_default_timeout(4000)
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(url)
+        page.evaluate("setPage(5)")
+        page.get_by_text("Map viewport", exact=True).first.click()
+        panel = page.locator("#widget-fields")
+        def change(label, value):
+            field = panel.get_by_label(label, exact=True)
+            field.fill(value)
+            field.press("Tab")
+        change("Radar sprite opacity %", "45")
+        panel.get_by_text("Radar overrides by sprite ID", exact=True).click()
+        panel.get_by_label("Radar sprite ID").select_option("41")
+        panel.get_by_text("Add radar override", exact=True).click()
+        change("Icon scale %", "165")
+        panel.get_by_text("Legend panel", exact=True).click()
+        panel.get_by_text("Customize legend icons", exact=True).click()
+        panel.locator("label").filter(has_text="Icon opacity %").last.locator("input").fill("65")
+        page.keyboard.press("Tab")
+        change("Hide legend IDs (1–63)", "8, 41")
+        style = page.evaluate("q().style")
+        assert style["map_radar_icons"]["41"] == {"scale":165,"opacity":45,"tint":"#ffffff"},style
+        assert style["map_legend_icon"]["opacity"] == 65
+        assert style["map_legend_hidden"] == [8,41]
+        change("Hide legend IDs (1–63)", "8, 8")
+        assert page.evaluate("q().style.map_legend_hidden") == [8,41]
+        page.screenshot(path=os.getenv("MENUFORGE_RADAR_SCREEN", "/tmp/radar.png"))
+        panel.get_by_text("Reset map appearance", exact=True).click()
+        assert not page.evaluate("q().style?.map_radar_icons || q().style?.map_legend_hidden || q().style?.map_legend_icon")
+        page.evaluate("setPage(1)")
+        page.locator("#scene-tools summary").click()
+        page.locator("#scene-settings select").select_option("horizontal")
+        page.locator("#art-panel summary").click()
+        page.locator("#art-tools").get_by_text("+ panel",exact=True).click()
+        page.get_by_label("Move with background",exact=True).check()
+        assert page.locator("#stage > .art[data-motion]").count() == 1
+        page.locator("#art-panel summary").click()
+        page.wait_for_selector("#stage .motion-plane .art[data-motion]")
+        assert page.locator("#stage .motion-plane .entry").count()==0
+        assert page.evaluate("document.querySelector('#stage .motion-plane').getAnimations().length") == 1
+        assert not errors,errors
+        browser.close()
+        print("PASS: embedded editor radar and legend controls, validation, reset and animated layer")
+finally:
+    proc.terminate()
+    proc.wait(timeout=10)

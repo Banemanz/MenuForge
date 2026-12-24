@@ -35,7 +35,8 @@ FocusMotion motion{};
 bool previewUpscale=true;
 View presentedPreview{};
 void resetPreviewKey();
-void hide(){presentedPreview={};if(visible<44)resetPreviewKey();motion.page=44;radioTargets.clear();radioClick.clear();specialShown.clear();presentedDynamic=false;presentedMask=0;visibleRows=false;visible=44;pointer.clear();}
+MapDrag mapDrag{};
+void hide(){mapDrag={};presentedPreview={};if(visible<44)resetPreviewKey();motion.page=44;radioTargets.clear();radioClick.clear();specialShown.clear();presentedDynamic=false;presentedMask=0;visibleRows=false;visible=44;pointer.clear();}
 struct SceneCache {
  SceneSpec spec{};
  TextureCache bgCache{},fgCache{};
@@ -93,7 +94,8 @@ struct CursorGuard{bool owns=false;void* m;explicit CursorGuard(void* self):m(se
 bool loadText(u32 p){if(!textEnabled||p>=44)return false;if(textPage==p)return textPixels!=nullptr;clearText();textPage=p;wchar_t fn[260];u32 n=0;u8* meta=nullptr;if(path(fn,L"text.hat",p))meta=readfile(fn,16384,n);bool ok=meta&&readTextAtlas(meta,n,p,textAtlasData);freebuf(meta);if(!ok)return false;if(path(fn,L"text.txd",p))textPixels=readfile(fn,67109000,n);ok=textPixels&&atlasSurface(textAtlasData,textPixels,n,textSurface);if(!ok){freebuf(textPixels);textPixels=nullptr;detail("MenuForge: invalid text atlas ","page",p);}return ok;}
 bool init(){wchar_t fn[260];u32 n;if(!path(fn,L"menu_table.bin"))return false;u8* data=readfile(fn,sizeof(kNativeTable),n);bool ok=data&&n==sizeof(kNativeTable)&&equalbytes(data,kNativeTable,n);if(!ok)detail("MenuForge: workspace ","menu_table.bin size",n);freebuf(data);return ok;}
 bool workspaceOK(){if(!initialized){initialized=true;if(!init()){disabled=true;invalidate();debug("MenuForge: workspace native table mismatch; use a complete exported menuforge folder; vanilla retained\n");}}return !disabled;}
-void loadStyle(u32 p){if(p>=44||stylesRead[p])return;stylesRead[p]=true;wchar_t fn[260];u32 n=0;if(path(fn,L"style.hst",p)){u8* b=readfile(fn,144,n);if(b&&!readStyle(b,n,p,styles[p]))detail("MenuForge: invalid style record ","page",p);freebuf(b);}if(path(fn,L"labels.hlt",p)){u8* b=readfile(fn,12+13*104,n);if(b&&!readLabels(b,n,p,labels[p]))detail("MenuForge: invalid label record ","page",p);freebuf(b);}if(path(fn,L"widgets.hwr",p)){u8* b=readfile(fn,16+19*32,n);if(b){if(!readWidgetLayout(b,n,p,widgetLayouts[p]))detail("MenuForge: invalid widget layout ","page",p);else if(widgetLayouts[p].box[15].placed()||widgetLayouts[p].effects.active()){detail("MenuForge: map widget loaded ","page",p);detail("MenuForge: map effects ","flags",widgetLayouts[p].effects.flags);}}freebuf(b);}}
+RadarTable radarTable{};
+void loadStyle(u32 p){if(p>=44||stylesRead[p])return;stylesRead[p]=true;wchar_t fn[260];u32 n=0;if(path(fn,L"style.hst",p)){u8* b=readfile(fn,656,n);if(b&&!readStyle(b,n,p,styles[p],&radarTable))detail("MenuForge: invalid style record ","page",p);freebuf(b);}if(path(fn,L"labels.hlt",p)){u8* b=readfile(fn,12+13*104,n);if(b&&!readLabels(b,n,p,labels[p]))detail("MenuForge: invalid label record ","page",p);freebuf(b);}if(path(fn,L"widgets.hwr",p)){u8* b=readfile(fn,16+19*32,n);if(b){if(!readWidgetLayout(b,n,p,widgetLayouts[p]))detail("MenuForge: invalid widget layout ","page",p);else if(widgetLayouts[p].box[15].placed()||widgetLayouts[p].effects.active()){detail("MenuForge: map widget loaded ","page",p);detail("MenuForge: map effects ","flags",widgetLayouts[p].effects.flags);}}freebuf(b);}}
 void loadScene(u32 p,u32 layer,const u8* meta,u32 ms){
  if((layer!=0&&layer!=2)||p==7||p==33)return;
  wchar_t fn[260];u32 n=0;
@@ -185,14 +187,21 @@ using ExtraInput=char(__thiscall*)(void*,u8*,u8*);
 // The presented map remains owned until it is actually replaced or hidden.
 bool mapPresented(u32 p){return p==5&&visible==5&&specialShown.page==5&&specialShown.dst.w>0&&specialShown.dst.h>0&&!disabled&&preview;}
 struct ScopedMapMouse{
- void* m;u8 mode;u8 now[5]{},old[5]{};bool blocked=false;
+ void* m;u8 mode;u8 now[5]{},old[5]{};bool blocked=false,leftOnly=false;
  ScopedMapMouse(void* self,View dst):m(self),mode(field<u8>(self,0xb8)){
-  if(!mode||contains(dst,float(field<int>(m,0xbc)),float(field<int>(m,0xc0))))return;
+  if(!mode){mapDrag={};return;}
+  bool inside=mode&&contains(dst,float(field<int>(m,0xbc)),float(field<int>(m,0xc0)));
+  if(inside&&!mapDrag.suppress(true,*(u8*)0xb73418!=0,*(u8*)0xb7342c!=0))return;
+  if(!inside)mapDrag={};
   if(!readable(0xb73418,5)||!readable(0xb7342c,5))return;
   copybytes(now,(void*)0xb73418,5);copybytes(old,(void*)0xb7342c,5);u8 zero[5]{};
+  if(inside){
+   // Leave independent wheel and right-click input available.
+   *(u8*)0xb73418=*(u8*)0xb7342c=0;leftOnly=true;return;
+  }
   copybytes((void*)0xb73418,zero,5);copybytes((void*)0xb7342c,zero,5);field<u8>(m,0xb8)=0;blocked=true;
  }
- ~ScopedMapMouse(){if(blocked){copybytes((void*)0xb73418,now,5);copybytes((void*)0xb7342c,old,5);field<u8>(m,0xb8)=mode;}}
+ ~ScopedMapMouse(){if(leftOnly){*(u8*)0xb73418=now[0];*(u8*)0xb7342c=old[0];}else if(blocked){copybytes((void*)0xb73418,now,5);copybytes((void*)0xb7342c,old,5);field<u8>(m,0xb8)=mode;}}
 };
 char __fastcall mapInputHook(void* m,void*,u8* a,u8* b){auto native=(ExtraInput)0x5773D0;if((u32)m==manager&&mapPresented(field<u8>(m,0x15d))){ScopedMapMouse mouse(m,specialShown.dst);ScopedPointer ptr(m,specialShown.src,specialShown.dst);return native(m,a,b);}return native(m,a,b);}
 char __fastcall keyInputHook(void* m,void*,u8* a,u8* b){auto native=(ExtraInput)0x57EF50;if((u32)m==manager&&specialShown.valid(38,GetTickCount())&&field<u8>(m,0x15d)==38){ScopedPointer ptr(m,specialShown.src,specialShown.dst,&shownOrder);return native(m,a,b);}return native(m,a,b);}
@@ -230,14 +239,19 @@ struct ScopedMapAppearance{
 };
 void __cdecl mapBlipsHook(){if(!mapAppearance||!(mapAppearance->mapFlags&2))((void(__cdecl*)())0x588050)();}
 void __cdecl mapGangsHook(bool always){if(!mapAppearance||!(mapAppearance->mapFlags&4))((void(__cdecl*)(bool))0x586650)(always);}
-void __fastcall mapRadarIconHook(void* sprite,void*,const LiveRect* r,const u32* c){
+void drawMapIcon(void* sprite,const LiveRect* r,const u32* c,bool legend){
  using DrawSprite=void(__thiscall*)(void*,const LiveRect*,const u32*);
  auto native=(DrawSprite)0x728350;
- if(!mapAppearance||!r||!c||(mapAppearance->mapIconScale==100&&mapAppearance->mapIconTint==0xffffff)){native(sprite,r,c);return;}
- LiveRect rect=scaleMapIcon(*r,mapAppearance->mapIconScale);
- u32 color=tintRGBA(*c,mapAppearance->mapIconTint);
+ if(!mapAppearance||!r||!c){native(sprite,r,c);return;}
+ auto& s=*mapAppearance;
+ RadarStyle icon=legend?s.legendIconDefault():radarTable.lookup((u32)sprite,{s.mapIconScale,s.mapIconOpacity,s.mapIconTint});
+ if(icon.scale==100&&icon.opacity==100&&icon.tint==0xffffff){native(sprite,r,c);return;}
+ LiveRect rect=scaleMapIcon(*r,icon.scale);
+ u32 color=radarOpacity(tintRGBA(*c,icon.tint),icon.opacity);
  native(sprite,&rect,&color);
 }
+void __fastcall mapRadarIconHook(void* sprite,void*,const LiveRect* r,const u32* c){drawMapIcon(sprite,r,c,false);}
+void __fastcall mapLegendIconHook(void* sprite,void*,const LiveRect* r,const u32* c){drawMapIcon(sprite,r,c,true);}
 // These hooks affect only the native menu-map capture, never the gameplay radar.
 void __cdecl mapTerrainVerticesHook(const LiveRect* r,const u32* a,const u32* b,const u32* c,const u32* d){
  auto native=(void(__cdecl*)(const LiveRect*,const u32*,const u32*,const u32*,const u32*))0x727420;
@@ -271,7 +285,7 @@ void __fastcall mapLegendWindowHook(void* m,void*,const LiveRect* r,char* title,
  native(m,&shifted,title,fade,color,mode,drawBox);
 }
 void __cdecl mapLegendRowHook(int x,int y,int id){
- if(mapAppearance&&legendWindowInstalled&&legendRowsInstalled&&legendShift.valid){x+=legendShift.x;y+=legendShift.y;}
+ if(mapAppearance&&legendWindowInstalled&&legendRowsInstalled&&legendShift.valid){if(hiddenLegendRow(*mapAppearance,id))return;x+=legendShift.x;y+=legendShift.y;}
  ((void(__cdecl*)(int,int,int))0x5828A0)(x,y,id);
 }
 void captureSpecial(void* m,u32 p,NativeContent native){if(field<u8>(m,0x15d)!=p||!mapEnabled||mapCaptureFailed[p==38]||disabled||!preview||!active(m)||!workspaceOK()||!(p==5?mapInputInstalled:keyInputInstalled)||!compatible(menuTable(),p)){native(m);return;}loadStyle(p);auto& style=styles[p];auto& box=widgetLayouts[p].box[14];if((p==5&&!style.map)||(p==38&&!box.placed())||!load(p,3)){native(m);return;}Com* d=getDevice();auto pr=probe(d);if(pr.error||pr.viewport.X||pr.viewport.Y||pr.viewport.Width!=*(u32*)0xC17044||pr.viewport.Height!=*(u32*)0xC17048){native(m);return;}View v{0,0,float(pr.viewport.Width),float(pr.viewport.Height)};View dest=p==5?mapView(v,style,widgetLayouts[p].effects.stretch()):fitViewport(v,box.rect(v));if(!(dest.w>0&&dest.h>0)){native(m);return;}((Flush)0x71A210)();DrawStatus textStatus{};FrameTexture tf{};if(loadText(p))tf=textCache.acquire(d,textSurface,&textStatus,cacheEnabled);auto result=captureMap(d,pr.viewport,dest,[&](){capturedOrder.n=0;
@@ -390,17 +404,17 @@ struct PreviewKeyCache {
   u32* decoded=(u32*)alloc(s.w*s.h*4);if(!decoded)return false;
   MapEffects opaque{};bool ok=keyMapRows(l.pixels,l.pitch,format,decoded,s.w*4,s.w,s.h,opaque)&&fromPixels(d,s,decoded,e,false);freebuf(decoded);return ok;
  }
- FrameTexture frame(Com* d){Surface s{};s.w=w;s.h=h;return staging?(managed?FrameTexture{staging,false}:FrameTexture{copyToGPU(d,staging,s,nullptr),true}):FrameTexture{};}
- FrameTexture acquire(Com* d,Com* t,const MapEffects& e){
+ FrameTexture frame(Com* d,View uv){Surface s{};s.w=w;s.h=h;return staging?(managed?FrameTexture{staging,false}:FrameTexture{copyToGPU(d,staging,s,nullptr,uv),true}):FrameTexture{};}
+ FrameTexture acquire(Com* d,Com* t,const MapEffects& e,View uv){
   if(!same(d,t,e)){clear();owner=d;source=t;last=e;}
   Surface s{};s.w=w;s.h=h;
-  if(staging)return frame(d);
+  if(staging)return frame(d,uv);
   if(attempted)return {nullptr,false};attempted=true;
   // D3DSURFACE_DESC is 8 DWORDs. Render the source once to an ARGB8 target
   // to handle compressed, paletted, non-lockable and modded texture formats.
   u32 desc[8]{};HRESULT dh=call(t,17,0u,desc);if(failed(dh)||!desc[6]||!desc[7]||desc[6]>2048||desc[7]>2048){detail("MenuForge: preview texture description unavailable ","HRESULT",u32(dh));return {nullptr,false};}w=desc[6];h=desc[7];s.w=w;s.h=h;
   if(!e.hasWater()&&(w>512||h>512))return {};
-  Lock direct{};if(!failed(call(t,19,0u,&direct,(void*)nullptr,0x10u))){bool ok=fromRows(d,s,direct,desc[0],e);call(t,20,0u);if(ok){report("MenuForge: native map HQ cache ready (direct lock)\n");return frame(d);}}
+  Lock direct{};if(!failed(call(t,19,0u,&direct,(void*)nullptr,0x10u))){bool ok=fromRows(d,s,direct,desc[0],e);call(t,20,0u);if(ok){report("MenuForge: native map HQ cache ready (direct lock)\n");return frame(d,uv);}}
   auto pr=probe(d);if(pr.error)return {nullptr,false};Com* capture=nullptr;bool drawn=false;View dst{0,0,float(w),float(h)};
   auto result=captureMap(d,pr.viewport,dst,[&](){DrawStatus st{};drawn=draw(d,t,dst,s,-1,-1,-1,&st);if(st.restoreFailed)disabled=true;},&capture,0xff000000,w,h);
   if(result.restoreFailed)disabled=true;
@@ -411,16 +425,16 @@ struct PreviewKeyCache {
    call(sys,14);
   }}release(sys);release(rt);release(capture);
   if(!staging){detail("MenuForge: native preview water-key cache unavailable ","HRESULT",u32(hr));return {nullptr,false};}
-  report("MenuForge: native map HQ cache ready (render/readback)\n");return frame(d);
+  report("MenuForge: native map HQ cache ready (render/readback)\n");return frame(d,uv);
  }
 } previewKeyCache,previewArtCache;
 u32 previewArtPage=44;
-FrameTexture customPreviewArt(Com* d,u32 p){
+FrameTexture customPreviewArt(Com* d,u32 p,View uv){
  if(previewArtPage!=p||previewArtCache.owner!=d){previewArtCache.clear();previewArtPage=p;previewArtCache.owner=d;
   wchar_t fn[260];u32 n=0;u8* b=nullptr;if(path(fn,L"map-preview.hmp",p))b=readfile(fn,16+2048*2048*4,n);
   if(b){Surface art{};if(readMapArt(b,n,art)&&previewArtCache.fromPixels(d,art,(const u32*)art.pixels,MapEffects{},true))report("MenuForge: authored map preview ready (PNG alpha)\n");else report("MenuForge: invalid or unavailable authored map preview; native fallback\n");freebuf(b);}
  }
- return previewArtCache.frame(d);
+ return previewArtCache.frame(d,uv);
 }
 void resetPreviewKey(){previewKeyCache.clear();previewArtCache.clear();previewArtPage=44;}
 void drawPausePreview(Com* d,u32 p,View v,u32 alpha,const WidgetBox& box,const MapEffects& effects){
@@ -430,10 +444,10 @@ void drawPausePreview(Com* d,u32 p,View v,u32 alpha,const WidgetBox& box,const M
  if(!effects.stretch()&&!effects.viewport())r={r.x+(r.w-side)*.5f,r.y+(r.h-side)*.5f,side,side};
  // An independent decorative widget cannot cover a native action rectangle.
  for(u32 i=0;i<surface.count;i++){auto q=surface.regions[i];float l=v.x+q.l*v.w/surface.w,t=v.y+q.t*v.h/surface.h,rr=v.x+q.r*v.w/surface.w,b=v.y+q.b*v.h/surface.h;if(r.x<rr&&l<r.x+r.w&&r.y<b&&t<r.y+r.h)return;}
- FrameTexture art=customPreviewArt(d,p);auto* tex=art.texture?art.texture:nativePreviewTexture(d);if(!tex){report("MenuForge: native pause map preview texture unavailable; widget omitted\n");return;}
+ View uv=previewUV(r,v,effects);FrameTexture art=customPreviewArt(d,p,uv);auto* tex=art.texture?art.texture:nativePreviewTexture(d);if(!tex){report("MenuForge: native pause map preview texture unavailable; widget omitted\n");return;}
  LiveStyle style{};style.overviewFlags=box.reserved&7;style.overviewSize=3;
  Surface panel{};panel.page=41;panel.w=panel.h=1;
- DrawStatus status{};View uv=previewUV(r,v,effects);FrameTexture keyed{};if(!art.texture&&(effects.hasWater()||previewUpscale))keyed=previewKeyCache.acquire(d,tex,effects);else previewKeyCache.clear();if(keyed.texture)tex=keyed.texture;
+ DrawStatus status{};FrameTexture keyed{};if(!art.texture&&(effects.hasWater()||previewUpscale))keyed=previewKeyCache.acquire(d,tex,effects,uv);else previewKeyCache.clear();if(keyed.texture)tex=keyed.texture;
  // Native map image is opaque. Fade through black with the page, not vanilla.
  bool ok=draw(d,tex,r,panel,-1,-1,-1,&status,0xffffffff,alpha,nullptr,nullptr,0,0,nullptr,0,0,0,1,nullptr,{},alpha==255?currentOverviewDot(p,style,v,r,uv):MapDot{},alpha==255?currentWaypointDot(p,style,v,r,uv):MapDot{},alpha==255?currentOverviewBlips(p,style,v,r,uv):nullptr,&effects,uv,keyed.texture!=nullptr||art.texture!=nullptr);keyed.finish();art.finish();
  if(ok&&p==41&&!(box.reserved&8))presentedPreview=r;
@@ -549,6 +563,7 @@ bool install(){if((u32)GetModuleHandleW(nullptr)!=0x400000||!readable(table,size
  if(mapEnabled){Patch mapSites[]={
  {0x575B44,{0xe8,0x07,0x25,0x01,0x00},(u32)&mapBlipsHook,0},
  {0x5759E4,{0xe8,0x67,0x0c,0x01,0x00},(u32)&mapGangsHook,0},
+ {0x582E58,{0xe8,0xf3,0x54,0x1a,0x00},(u32)&mapLegendIconHook,0},
  {0x5860F7,{0xe8,0x54,0x22,0x1a,0x00},(u32)&mapRadarIconHook,0},
  {0x5760A1,{0xe8,0x3a,0xde,0xff,0xff},(u32)&mapLegendWindowHook,0},
  {0x5761EB,{0xe8,0xb0,0xc6,0x00,0x00},(u32)&mapLegendRowHook,0},

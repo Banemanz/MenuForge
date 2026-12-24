@@ -36,7 +36,19 @@ type EntryStyle struct {
 	ValueWeight    int     `json:"value_weight,omitempty"`
 	ValueItalic    bool    `json:"value_italic,omitempty"`
 }
+type RadarStyle struct {
+	Scale int `json:"scale"`
+	Opacity int `json:"opacity"`
+	Tint string `json:"tint"`
+}
+
+func (r RadarStyle) valid() bool {
+	return r.Scale >= 50 && r.Scale <= 200 && r.Opacity >= 0 && r.Opacity <= 100 && colorRE.MatchString(r.Tint)
+}
+
 type PageStyle struct {
+	MapLegendIcon *RadarStyle `json:"map_legend_icon,omitempty"`
+	MapRadarIcons map[string]RadarStyle `json:"map_radar_icons,omitempty"`
 	MapOverviewZoom int `json:"map_overview_zoom,omitempty"`
 	MapOverviewPanX *int `json:"map_overview_pan_x,omitempty"`
 	MapOverviewPanY *int `json:"map_overview_pan_y,omitempty"`
@@ -62,6 +74,8 @@ type PageStyle struct {
 	MapHideLegend bool    `json:"map_hide_legend,omitempty"`
 	MapHideBlips  bool    `json:"map_hide_blips,omitempty"`
 	MapHideGangs  bool    `json:"map_hide_gangs,omitempty"`
+	MapIconOpacity *int `json:"map_icon_opacity,omitempty"`
+	MapLegendHidden []int `json:"map_legend_hidden,omitempty"`
 	MapIconScale  int     `json:"map_icon_scale,omitempty"`
 	MapIconTint   string  `json:"map_icon_tint,omitempty"`
 	Hover       string   `json:"hover,omitempty"`
@@ -228,13 +242,33 @@ func (s *PageStyle) hasMapLegend() bool {
 	return s != nil && (s.MapLegendX != nil || s.MapLegendY != nil || s.MapLegendFill != "" || s.MapLegendOpacity != nil)
 }
 
+func (s *PageStyle) legendMask() (uint64, bool) {
+	var mask uint64
+	for _, id := range s.MapLegendHidden {
+		if id < 1 || id > 63 || mask&(1<<id) != 0 { return 0, false }
+		mask |= 1 << id
+	}
+	return mask, true
+}
+
+func (s *PageStyle) extendedMap() bool {
+	return s.MapLegendIcon != nil || len(s.MapRadarIcons) != 0 || s.MapIconOpacity != nil || len(s.MapLegendHidden) != 0
+}
+
 func (s *PageStyle) mapAppearance(p int) bool {
 	if s == nil {
 		return true
 	}
-	if !(s.MapHideLegend || s.MapHideBlips || s.MapHideGangs || s.MapIconScale != 0 || s.MapIconTint != "" || s.MapBackground != "" || s.hasMapLegend() || s.hasMapTerrain()) {
+	if !(s.extendedMap() || s.MapHideLegend || s.MapHideBlips || s.MapHideGangs || s.MapIconScale != 0 || s.MapIconTint != "" || s.MapBackground != "" || s.hasMapLegend() || s.hasMapTerrain()) {
 		return true
 	}
+	if s.MapLegendIcon != nil && !s.MapLegendIcon.valid() { return false }
+	for key, icon := range s.MapRadarIcons {
+		id, err := strconv.Atoi(key)
+		if err != nil || id < 1 || id > 63 || strconv.Itoa(id) != key || !icon.valid() { return false }
+	}
+	if _, ok := s.legendMask(); !ok { return false }
+	if a := s.MapIconOpacity; a != nil && (*a < 0 || *a > 100) { return false }
 	return p == 5 && (s.MapIconScale == 0 || (s.MapIconScale >= 50 && s.MapIconScale <= 200)) && optionalColor(s.MapIconTint) && optionalColor(s.MapBackground) && optNum(s.MapLegendX, 0, 100) && optNum(s.MapLegendY, 0, 100) && optionalColor(s.MapLegendFill) && optionalColor(s.MapTerrainTint) && optionalColor(s.MapWaterColor) && optionalColor(s.MapUnrevealedColor) && (s.MapUnrevealedOpacity == nil || (*s.MapUnrevealedOpacity >= 0 && *s.MapUnrevealedOpacity <= 100)) && (s.MapLegendOpacity == nil || (*s.MapLegendOpacity >= 0 && *s.MapLegendOpacity <= 100))
 }
 
@@ -386,7 +420,7 @@ func styleRecord(p int, v VisualPage) []byte {
 			put(32+i*4, uint32(math.Round(f*100)))
 		}
 	}
-	if p == 5 && v.Map != nil && v.Map.Enabled && s != nil && (s.MapHideLegend || s.MapHideBlips || s.MapHideGangs || s.MapIconScale != 0 || s.MapIconTint != "" || s.MapBackground != "" || s.hasMapLegend() || s.hasMapTerrain()) {
+	if p == 5 && v.Map != nil && v.Map.Enabled && s != nil && (s.extendedMap() || s.MapHideLegend || s.MapHideBlips || s.MapHideGangs || s.MapIconScale != 0 || s.MapIconTint != "" || s.MapBackground != "" || s.hasMapLegend() || s.hasMapTerrain()) {
 		b = append(b, make([]byte, 96-len(b))...)
 		var flags uint32
 		if s.MapHideLegend { flags |= 1 }
@@ -398,7 +432,7 @@ func styleRecord(p int, v VisualPage) []byte {
 		put(84, uint32(scale))
 		put(88, rgb(s.MapIconTint, 0xffffff))
 		if s.MapBackground != "" { put(92, 0xff000000|rgb(s.MapBackground, 0)) }
-		if s.hasMapLegend() || s.hasMapTerrain() {
+		if s.extendedMap() || s.hasMapLegend() || s.hasMapTerrain() {
 			b = append(b, make([]byte, 16)...)
 			put(96, 0xffffffff)
 			put(100, 0xffffffff)
@@ -409,7 +443,7 @@ func styleRecord(p int, v VisualPage) []byte {
 			if s.MapLegendOpacity != nil { flags |= 0x200 | uint32(math.Round(float64(*s.MapLegendOpacity)*255/100)) }
 			put(108, flags)
 		}
-		if s.hasMapTerrain() {
+		if s.extendedMap() || s.hasMapTerrain() {
 			b = append(b, make([]byte, 16)...)
 			put(112, rgb(s.MapTerrainTint, 0xffffff))
 			var flags uint32
@@ -417,6 +451,27 @@ func styleRecord(p int, v VisualPage) []byte {
 			if s.MapUnrevealedColor != "" { flags |= 0x200; put(120, rgb(s.MapUnrevealedColor, 0)) }
 			if s.MapUnrevealedOpacity != nil { flags |= 0x400 | uint32(math.Round(float64(*s.MapUnrevealedOpacity)*255/100)) }
 			put(124, flags)
+		}
+		if s.extendedMap() {
+			b = append(b, make([]byte, 528)...)
+			a := 100
+			if s.MapIconOpacity != nil { a = *s.MapIconOpacity }
+			mask, _ := s.legendMask()
+			put(128, uint32(a))
+			put(132, uint32(mask))
+			put(136, uint32(mask >> 32))
+			legend := RadarStyle{100, 100, "#ffffff"}
+			if s.MapLegendIcon != nil { legend = *s.MapLegendIcon }
+			put(140, uint32(legend.Scale))
+			put(144, uint32(legend.Opacity))
+			put(148, rgb(legend.Tint, 0xffffff))
+			for key, icon := range s.MapRadarIcons {
+				id, err := strconv.Atoi(key)
+				if err != nil || id < 1 || id > 63 { continue }
+				offset := 152 + (id-1)*8
+				put(offset, uint32(icon.Scale | icon.Opacity<<8))
+				put(offset+4, rgb(icon.Tint, 0xffffff))
+			}
 		}
 	}
 	if p == 41 && s != nil && (s.MapOverviewPlayer || s.MapOverviewWaypoint || s.MapOverviewBlips) {

@@ -35,9 +35,22 @@ inline Com* makeTexture(Com* d,const Surface& s,u32 pool,DrawStatus* status){Com
  HRESULT hr=call(d,23,s.w,s.h,1u,0u,21u,pool,&t,(void*)nullptr);
  if(failed(hr)||!t){if(t)release(t);if(status)status->fail(pool==0?"CreateTexture default":pool==1?"CreateTexture managed":"CreateTexture staging",failed(hr)?hr:-1);return nullptr;}return t;
 }
-inline Com* copyToGPU(Com* d,Com* staging,const Surface& s,DrawStatus* status){
+// Preview draws use clamp, bilinear filtering and a single mip. The UV
+// range is shared by the quad and fade mesh. Include a conservative halo.
+struct DirtyRect {int left,top,right,bottom;};
+inline bool previewDirtyRect(u32 w,u32 h,View uv,DirtyRect& rect){
+ if(!w||!h||w>2048||h>2048||!(uv.x>=0&&uv.y>=0&&uv.w>0&&uv.h>0&&uv.x+uv.w<=1&&uv.y+uv.h<=1))return false;
+ int l=int(w*uv.x)-2,t=int(h*uv.y)-2,r=int(w*(uv.x+uv.w))+3,b=int(h*(uv.y+uv.h))+3;
+ rect={l>0?l:0,t>0?t:0,r<int(w)?r:int(w),b<int(h)?b:int(h)};
+ return rect.left||rect.top||rect.right<int(w)||rect.bottom<int(h);
+}
+inline Com* copyToGPU(Com* d,Com* staging,const Surface& s,DrawStatus* status,View uv={}){
  Com* gpu=makeTexture(d,s,0,status);if(!gpu)return nullptr;
- HRESULT hr=call(staging,21,(void*)nullptr);if(failed(hr)){if(status)status->fail("AddDirtyRect",hr);release(gpu);return nullptr;}
+ DirtyRect rect{};
+ bool partial=previewDirtyRect(s.w,s.h,uv,rect);
+ HRESULT hr=call(staging,21,partial?(void*)&rect:nullptr);
+ if(partial&&failed(hr))hr=call(staging,21,(void*)nullptr);
+ if(failed(hr)){if(status)status->fail("AddDirtyRect",hr);release(gpu);return nullptr;}
  hr=call(d,31,staging,gpu);if(failed(hr)){if(status)status->fail("UpdateTexture",hr);release(gpu);return nullptr;}return gpu;
 }
 inline Com* upload(Com* d,const Surface& s,DrawStatus* status=nullptr){

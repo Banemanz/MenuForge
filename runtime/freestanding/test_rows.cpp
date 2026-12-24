@@ -1,8 +1,9 @@
+#include "test_asset.hpp"
 #include "core.hpp"
 #include "rows.hpp"
 #include <cassert>
 #include <fstream>
 #include <vector>
 #include <iostream>
-std::vector<u8> read(const std::string& p){std::ifstream f(p,std::ios::binary);return {std::istreambuf_iterator<char>(f),{}};}
+std::vector<u8> read(const std::string& p){std::ifstream f(p,std::ios::binary);std::vector<u8> data{std::istreambuf_iterator<char>(f),{}};decodeFixture(data);return data;}
 int main(int argc,char** argv){assert(argc>1);u32 count=0;for(u32 p=0;p<44;p++){if(!rowPage(p))continue;char id[]={char('0'+p/10),char('0'+p%10),0};auto base=std::string(argv[1])+"/"+id+"/";auto a=read(base+"live.txd"),b=read(base+"live.sfm");Surface s{};assert(!a.empty()&&!b.empty());assert(decode(a.data(),a.size(),b.data(),b.size(),p,s)&&rowReady(s,p));RowFrame f;f.begin(p);for(u32 j=0;j<12;j++){f.next();if(kNativeHitSlots[p]&(1u<<j))f.labels|=1u<<j;if(sliderAction(rowAction(p,j)))for(int k=0;k<16;k++)f.segment(k<7?0xfff1cbac:0xff6b5a4a);}assert(!f.complete(p));f.collecting=false;if(p==13||p==14||p==18)f.title.valid=true;if(p==8||p==11||p==12||p==17||p==20||p==21||p==31){assert(!f.complete(p));f.info.valid=true;}assert(f.complete(p));f.labels=0;if(kNativeHitSlots[p])assert(!f.complete(p));f.labels=kNativeHitSlots[p];assert(!f.complete((p+1)%44));for(u32 j=0;j<12;j++)if(sliderAction(rowAction(p,j))){assert(f.bars[j]==7);f.segments[j]=15;assert(!f.complete(p));f.segments[j]=16;}View v{0,0,float(s.w),float(s.h)};for(u32 j=0;j<s.count;j++){auto& r=s.regions[j];Pointer ptr{44,-1,-1,false};int x=(r.l+r.r)/2,y=(r.t+r.b)/2;auto down=ptr.apply(p,s,v,x,y,true,true,false,true,0,false,false,false,false,kNativeHitSlots[p]);auto up=ptr.apply(p,s,v,x,y,true,false,true,true,0,false,false,false,false,kNativeHitSlots[p]);assert(down.selected==int(r.slot)&&up.selected==int(r.slot)&&up.enter);assert(sliderClick(s,v,int(r.slot),r.l)==-1&&sliderClick(s,v,int(r.slot),r.r-1)==1);}count++;}assert(count==24);std::cout<<count<<" live TXD/SFM pairs, row freshness, slider counts and pointer actions verified\n";}

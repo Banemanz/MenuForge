@@ -62,6 +62,7 @@ function paintLayers(stage){
   }else if(l.kind==='image'){
    if(l.image){const im=new Image();im.src=l.image;Object.assign(im.style,{height:'100%',width:'100%',objectFit:l.fit||'cover'});el.append(im)}
   }else if(l.color)el.style.background=l.end?grad(l.color,l.end,l.angle||0):l.color;
+  if(l.move_with_scene&&!l.front)el.dataset.motion="";
   stage.append(el);
   if(global!==sharedMode||!artPanel.open||i!==artIndex||l.locked)return;
   const box=document.createElement('div'),grip=document.createElement('i');box.className='art-box';artGeometry(box,l);box.append(grip);stage.append(box);
@@ -121,7 +122,16 @@ function layerTools(){
   remember();a.splice(artIndex,1);a.splice(j,0,l);artIndex=j;render()
  }
  d.append(button('Back',()=>move(-1)),button('Forward',()=>move(1)),button('Duplicate',()=>insert(clone(l))),button('Copy layer',()=>{artClip=clone(l);layerTools()}),button('Delete',()=>{remember();a.splice(artIndex,1);render()}));
- makeStyleFields(d,l,[['name','Layer name','text',''],['hidden','Hide','checkbox',false],['locked','Lock canvas position','checkbox',false],['front','Above baked buttons','checkbox',false]]);
+ makeStyleFields(d,l,[['name','Layer name','text',''],['hidden','Hide','checkbox',false],['locked','Lock canvas position','checkbox',false]]);
+ if(!l.move_with_scene)makeStyleFields(d,l,[['front','Above baked buttons','checkbox',false]]);
+ if(!l.front){
+  makeStyleFields(d,l,[['move_with_scene','Move with background','checkbox',false]]);
+  if(l.move_with_scene){
+   const note=document.createElement('small');
+   note.textContent='Enable Background motion on the page. Close the layer panel to preview. Moving layers sit behind fixed artwork.';
+   d.append(note);
+  }
+ }
  const number=(k,n,min,max,v=0)=>[k,n,'number',v,min,max];
  if(!l.locked)makeStyleFields(d,l,[number('x','X %',-150,150),number('y','Y %',-150,150),number('w','Width %',.05,250),number('h','Height %',.05,250),number('rotate','Rotation',-360,360)]);
  const color=(k,n)=>[k,n,'color','#ffffff'];

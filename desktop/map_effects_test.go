@@ -26,15 +26,28 @@ func TestMapEffectsRecords(t *testing.T) {
 func TestMapEffectsExport(t *testing.T) {
  if os.Getenv("MENUFORGE_EFFECTS_INTEGRATION")!="1" {t.Skip("set MENUFORGE_EFFECTS_INTEGRATION=1")}
  theme:=referenceTheme()
+ scene:=theme.Pages["1"]
+ scene.Motion=&SceneMotion{Mode:"horizontal",Period:10,Amount:5}
+ scene.Layers=[]Layer{{Name:"moving",Kind:"panel",W:5,H:5,Opacity:1,Color:"#ff0000",MoveWithScene:true},{Name:"fixed",Kind:"panel",X:5,W:5,H:5,Opacity:1,Color:"#00ff00"}}
+ theme.Pages["1"]=scene
  for _,id:=range []int{34,41} {
   k:=strconv.Itoa(id);v:=theme.Pages[k];i:=0
   for _,e:=range native.Pages[id].Entries {if e.Action==0 {continue};key:=strconv.Itoa(e.Slot);a:=v.Entries[key];a.X=7;a.Y=19+float64(i)*9;a.W=49;a.Size=2.4;v.Entries[key]=a;i++}
   v.PauseMap=&PauseMapWidget{MapWidget:MapWidget{X:65,Y:18,W:30,H:60,Enabled:true},Player:true};v.MapEffects=&MapEffects{Viewport:true,Zoom:180,KeyWater:true,ReplacementColor:"#123456",Left:15,Right:12};theme.Pages[k]=v
  }
- v:=theme.Pages["5"];v.Map=&MapWidget{X:7,Y:15,W:86,H:69,Enabled:true};v.MapEffects=&MapEffects{Stretch:true,Top:20,Bottom:12,ReplacementColor:"#112233"};theme.Pages["5"]=v
+ v:=theme.Pages["5"];v.Map=&MapWidget{X:7,Y:15,W:86,H:69,Enabled:true};v.MapEffects=&MapEffects{Stretch:true,Top:20,Bottom:12,ReplacementColor:"#112233"};v.Style=radarExample();theme.Pages["5"]=v
  browser,err:=browserPath();if err!=nil{t.Fatal(err)};ctx,cancel:=context.WithTimeout(context.Background(),2*time.Minute);defer cancel()
  path,err:=exportWorkspace(ctx,browser,t.TempDir(),theme,Imported{},640,360);if err!=nil{t.Fatal(err)}
  got,err:=reopenWorkspace(path);if err!=nil{t.Fatal(err)}
+ if !got.Pages["1"].Layers[0].MoveWithScene {t.Fatal("motion flag lost")}
+ for _,name:=range []string{"scene.txd","overlay.txd"}{
+  tex,e:=readCompiledAsset(filepath.Join(path,"01",name),packedLimit)
+  if e!=nil||len(tex)<144+640*360*4{t.Fatal(name,e)}
+  pixel:=func(x int)uint32{return le.Uint32(tex[144+4*(640*8+x):])}
+  if name=="scene.txd"&&(pixel(10)!=0xffff0000||pixel(45)==0xff00ff00){t.Fatalf("scene %x %x",pixel(10),pixel(45))}
+  if name=="overlay.txd"&&(pixel(10)!=0||pixel(45)!=0xff00ff00){t.Fatalf("overlay %x %x",pixel(10),pixel(45))}
+ }
+ if got.Pages["5"].Style.MapRadarIcons["41"].Scale!=150{t.Fatal("lost radar override")}
  for _,id:=range []int{5,34,41}{k:=strconv.Itoa(id);if got.Pages[k].MapEffects.ReplacementColor!=theme.Pages[k].MapEffects.ReplacementColor{t.Fatal("effect lost",id)};b,err:=os.ReadFile(filepath.Join(path,fmt.Sprintf("%02d",id),"widgets.hwr"));want:=624;if id==5{want=592};if err!=nil||len(b)!=want{t.Fatal("HWR record",id,err)}}
 }
 

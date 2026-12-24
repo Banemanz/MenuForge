@@ -60,3 +60,9 @@ The two user-supplied assets are included in the private downloadable developmen
 
 ## v0.29 — MenuForge and lossless storage
 Formerly Hudimizer. Use MenuForge.asi, MenuForgeEditor.exe and menuforge/menuforge.ini [MenuForge]. Do not load the old ASI concurrently. Generated .txd and map-preview.hmp files can have a lossless MFC1 envelope; their decoded bytes are unchanged. Do not hand-edit them or pass the envelope to standard TXD tools. The editor creates/validates the new storage automatically. The canonical theme schema and all native identities are unchanged. Compact-Workspace.cmd or --compact-copy/--compact-destination migrates a previous workspace without Chromium or changing baked artwork. Keep original backup. Use matching binaries; old ASI cannot load packed assets.
+
+## v0.30 map and layer workflow
+
+From page 05 choose Map viewport. Enable it and keep Back outside. Under Native map appearance, set global sprite opacity or choose a radar sprite ID and add an override. An override starts with a copy of the current global values. Remove it to inherit again. Use Legend panel to customize legend sprites separately, or hide selected rows by numeric ID. Check in GTA with the legend preference enabled. The editor cannot predict the game's active legend or discovery state.
+
+On a page supporting Animated background, choose a motion mode. In Visual layers, turn off Above baked buttons and enable Move with background for each participating layer. Close Visual layers to watch the group move. Scene layers share a single animation, behind fixed artwork. Re-export after changing layers.

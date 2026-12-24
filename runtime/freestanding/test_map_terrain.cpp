@@ -5,7 +5,23 @@
 #include "live.hpp"
 static void put(u8* b,u32 off,u32 v){for(unsigned i=0;i<4;++i)b[off+i]=u8(v>>(i*8));}
 int main(){
- u8 b[128]{};put(b,0,0x31545348);put(b,4,5);put(b,8,0xffffffff);put(b,20,100);put(b,24,0xffffff);put(b,28,1);put(b,40,10000);put(b,44,10000);put(b,56,100);put(b,84,100);put(b,88,0xffffff);put(b,96,0xffffffff);put(b,100,0xffffffff);put(b,112,0xffffff);
+ u8 b[656]{};put(b,0,0x31545348);put(b,4,5);put(b,8,0xffffffff);put(b,20,100);put(b,24,0xffffff);put(b,28,1);put(b,40,10000);put(b,44,10000);put(b,56,100);put(b,84,100);put(b,88,0xffffff);put(b,96,0xffffffff);put(b,100,0xffffffff);put(b,112,0xffffff);
+ RadarTable table{};LiveStyle extended{};
+ put(b,128,25);put(b,132,2);put(b,136,0x80000001);put(b,140,85);put(b,144,60);put(b,148,0x1144ee);
+ put(b,472,150|(90<<8));put(b,476,0x112233);
+ assert(readStyle(b,656,5,extended,&table)&&extended.legendScale==85&&extended.mapIconOpacity==25);
+ assert(!readStyle(b,655,5,extended)&&!readStyle(b,656,41,extended));
+ for(int id=-20;id<=80;id++){
+  assert(hiddenLegendRow(extended,id)==(id==1||id==32||id==63));
+  auto icon=table.lookup(0xbaa250+id*4,{100,100,0xffffff});
+  assert(icon.scale==(id==41?150:100)&&icon.opacity==(id==41?90:100)&&icon.tint==(id==41?0x112233:0xffffff));
+ }
+ assert(table.lookup(0xbaa250+41*4+1,{100,100,0}).scale==100);
+ for(u32 off:{128u,132u,140u,144u,148u,472u,476u,648u,652u}){
+  u32 old=rd(b+off);put(b,off,0xffffffff);assert(!readStyle(b,656,5,extended,&table));put(b,off,old);
+ }
+ for(u32 a=0;a<256;a++)for(u32 k=0;k<=100;k++)assert(radarOpacity((a<<24)|0xabcdef,k)==(((a*k+50)/100)<<24|0xabcdef));
+ assert(readStyle(b,128,5,extended,&table)&&table.lookup(0xbaa250+41*4,{100,100,0}).scale==100);
  LiveStyle s;const u32 native=0xc8aa896f;
  for(u32 len:{64u,80u,96u,112u,128u}){assert(readStyle(b,len,5,s));assert(s.terrainTint==0xffffff&&mapWaterRGBA(native,s)==native&&mapUnrevealedRGBA(native,s)==native);}
  unsigned tested=0;

@@ -1,10 +1,11 @@
+#include "test_asset.hpp"
 #include "core.hpp"
 #include "dynamic_rows.hpp"
 #include <cassert>
 #include <fstream>
 #include <vector>
 #include <iostream>
-static std::vector<u8> read(const std::string& p){std::ifstream f(p,std::ios::binary);return {std::istreambuf_iterator<char>(f),{}};}
+static std::vector<u8> read(const std::string& p){std::ifstream f(p,std::ios::binary);std::vector<u8> data{std::istreambuf_iterator<char>(f),{}};decodeFixture(data);return data;}
 static void put(u8* p,u32 v){for(int i=0;i<4;i++)p[i]=u8(v>>(i*8));}
 static void insert(u8* page,u32 i){copybytes(page+10+18*(i+1),page+10+18*i,18);auto* e=page+10+18*i;for(int j=0;j<18;j++)e[j]=0;e[0]=5;copybytes(e+1,"ML_FEO",7);e[11]=43;}
 int main(int argc,char** argv){assert(argc>1);std::string root=argv[1];auto a=read(root+"/33/live.txd"),b=read(root+"/33/live.sfm"),c=read(root+"/33/background.txd"),d=read(root+"/33/background.sfm");Surface s{},bg{},out{};assert(decode(a.data(),a.size(),b.data(),b.size(),33,s));assert(decode(c.data(),c.size(),d.data(),d.size(),33,bg));Region ext{0,int(s.w*.07f),int(s.h*.87f),int(s.w*.93f),int(s.h*.97f)};u8 page[226],snapshot[226];copybytes(page,kNativeTable+33*226,226);RowPlan plan{};assert(optionsShape(page)&&buildOptionsPlan(s,page,ext,plan)&&plan.count==5);insert(page,4);assert(optionsShape(page));assert(buildOptionsPlan(s,page,ext,plan)&&plan.count==6&&plan.mask==63&&plan.stockMask==47);assert(plan.dest[4].slot==4&&plan.dest[5].slot==5&&plan.styleSlot[5]==4);std::vector<u8> pixels(s.w*s.h*4);assert(composePlan(s,bg,plan,pixels.data(),out));View v{0,0,float(s.w),float(s.h)};assert(hit(out,v,(ext.l+ext.r)*.5f,(ext.t+ext.b)*.5f,plan.mask)==4);auto* back=regionFor(s,4);assert(back&&hit(out,v,(back->l+back->r)*.5f,(back->t+back->b)*.5f,plan.mask)==5);copybytes(snapshot,page,226);page[10+4*18+12]^=1;assert(sameSemanticPage(page,snapshot));page[10+4*18+11]^=1;assert(!sameSemanticPage(page,snapshot));copybytes(page,snapshot,226);assert(!buildOptionsPlan(s,page,*back,plan));page[10+4*18]=27;assert(!optionsShape(page));

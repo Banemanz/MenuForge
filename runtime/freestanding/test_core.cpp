@@ -1,3 +1,4 @@
+#include "test_asset.hpp"
 #include "core.hpp"
 #include "../bridge.hpp"
 #include "../../renderer/workspace.hpp"
@@ -16,8 +17,8 @@ static void compare(const std::vector<u8>& txd,const std::vector<u8>& meta,unsig
 int main(int argc,char** argv){
  std::vector<u8> live(kNativeTable,kNativeTable+sizeof(kNativeTable));live[33*226+10+5*18]=5;assert(!compatible(live.data(),33)&&compatible(live.data(),41)&&compatible(live.data(),34));
  Surface bg{};bg.page=33;assert(backgroundReady(bg,33));bg.count=1;assert(!backgroundReady(bg,33));
-assert(argc==2);std::filesystem::path root=argv[1];std::mt19937 rng(7);unsigned variants=0;for(unsigned p=0;p<44;p++){assert(compatible(kNativeTable,p));std::string id{char('0'+p/10),char('0'+p%10)};std::vector<u8> t,m;assert(safs::read_bounded(root/id/"menu.txd",67109000,t));assert(safs::read_bounded(root/id/"layout.sfm",264,m));compare(t,m,p,true);Surface a{};assert(decode(t.data(),t.size(),m.data(),m.size(),p,a));if(supported(p)){assert(ready(a,p));for(u32 j=0;j<a.count;j++){auto& r=a.regions[j];assert(hit(a,{0,0,float(a.w),float(a.h)},(r.l+r.r)*.5f,(r.t+r.b)*.5f,mask(p))==int(r.slot));}}
- if(backgroundPage(p)){std::vector<u8> bt,bm;if(safs::read_bounded(root/id/"background.txd",67109000,bt)){assert(safs::read_bounded(root/id/"background.sfm",264,bm));Surface z{};assert(decode(bt.data(),bt.size(),bm.data(),bm.size(),p,z)&&backgroundReady(z,p));compare(bt,bm,p);}}
+assert(argc==2);std::filesystem::path root=argv[1];std::mt19937 rng(7);unsigned variants=0;for(unsigned p=0;p<44;p++){assert(compatible(kNativeTable,p));std::string id{char('0'+p/10),char('0'+p%10)};std::vector<u8> t,m;assert(safs::read_bounded(root/id/"menu.txd",67109000,t));assert(safs::read_bounded(root/id/"layout.sfm",264,m));decodeFixture(t);compare(t,m,p,true);Surface a{};assert(decode(t.data(),t.size(),m.data(),m.size(),p,a));if(supported(p)){assert(ready(a,p));for(u32 j=0;j<a.count;j++){auto& r=a.regions[j];assert(hit(a,{0,0,float(a.w),float(a.h)},(r.l+r.r)*.5f,(r.t+r.b)*.5f,mask(p))==int(r.slot));}}
+ if(backgroundPage(p)){std::vector<u8> bt,bm;if(safs::read_bounded(root/id/"background.txd",67109000,bt)){decodeFixture(bt);assert(safs::read_bounded(root/id/"background.sfm",264,bm));Surface z{};assert(decode(bt.data(),bt.size(),bm.data(),bm.size(),p,z)&&backgroundReady(z,p));compare(bt,bm,p);}}
  for(unsigned i=0;i<30;i++){auto pos=rng()%std::min<size_t>(t.size(),150);t[pos]^=0x80;compare(t,m,p);t[pos]^=0x80;variants++;}for(unsigned i=0;i<30;i++){auto pos=rng()%m.size();m[pos]^=0x80;compare(t,m,p);m[pos]^=0x80;variants++;}for(unsigned n:{0u,1u,12u,24u,100u}){auto tr=t;tr.resize(n);compare(tr,m,p);variants++;}}
  std::cout<<"44 pages exact pixel/region parity; "<<variants<<" malformed variants; expanded static page input parity; all passed\n";
 }

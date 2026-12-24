@@ -185,8 +185,8 @@ func TestDesktopExport(t *testing.T) {
 	}
 	for i := 0; i < 44; i++ {
 		f := filepath.Join(dest, fmt.Sprintf("%02d", i), "menu.txd")
-		b, e = os.ReadFile(f)
-		if e != nil || hash(b[144:len(b)-24]) != m.Pages[i]["pixel_sha256"] {
+		b, e = readCompiledAsset(f, packedLimit)
+		if e != nil || len(b) < 168 || hash(b[144:len(b)-24]) != m.Pages[i]["pixel_sha256"] {
 			t.Fatal("page", i, e)
 		}
 		a, e := txdAssets(b, "menu.txd")

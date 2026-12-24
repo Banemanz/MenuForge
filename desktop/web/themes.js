@@ -257,7 +257,7 @@ function initThemes(){
  })
 }
 
-// Match scene.hpp's normalized UV rectangle. Only the background moves.
+// Match scene.hpp's normalized UV rectangle. The background and opted-in art share one transform.
 function animateScene(stage,m){
  const plane=stage.querySelector('.motion-plane');
  if(!plane||!m)return;
@@ -275,7 +275,11 @@ function scenePlane(stage){
  if(!q().motion)return;
  const plane=document.createElement('div');plane.className='motion-plane';
  Object.assign(plane.style,{position:'absolute',inset:0,pointerEvents:'none',transformOrigin:'0 0',backgroundImage:stage.style.backgroundImage,backgroundSize:stage.style.backgroundSize,backgroundPosition:stage.style.backgroundPosition,backgroundColor:q().background});
- stage.style.backgroundImage='none';stage.prepend(plane);animateScene(stage,q().motion)
+ stage.style.backgroundImage='none';stage.prepend(plane);
+ const moving=stage.querySelectorAll(':scope > .art[data-motion]');
+ if(artPanel.open&&moving.length)return;
+ for(const layer of moving)plane.append(layer);
+ animateScene(stage,q().motion)
 }
 function sceneEditor(){
  const panel=$('scene-tools'),dest=$('scene-settings');
@@ -294,6 +298,6 @@ function sceneEditor(){
  label.append(sel);dest.append(label);
  if(p.motion){
   makeStyleFields(dest,p.motion,[['period','Loop seconds','number',18,2,120],['amount','Maximum crop %','number',8,1,25]]);
-  const tip=document.createElement('small');tip.textContent='Moves the page background image and gradient. Buttons and visual layers stay fixed. Two extra textures are exported.';dest.append(tip)
+  const tip=document.createElement('small');tip.textContent='Moves the page background image and gradient. Layers marked Move with background join the scene. Buttons stay fixed. Two extra textures are exported.';dest.append(tip)
  }
 }
