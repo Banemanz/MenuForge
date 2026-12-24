@@ -13,12 +13,24 @@ function validLayers(p,asset){
 }
 function paintMarker(stage){
  const s=q().style||{},m=s.marker||'',base=s.selection||'#ffcc66';
- function show(el,c){
+ function show(el,c,pressed=false){
   stage.querySelectorAll('.marker').forEach(x=>x.remove());
+  for(const art of stage.querySelectorAll('.art[data-trigger]')){
+   const t=Number(art.dataset.trigger),active=!!el&&Math.abs(t)===Number(el.dataset.slot)+1&&(t>0||pressed);
+   if(art.hidden===active){
+    art.hidden=!active;art.style.display=active?'flex':'none';
+    if(active)art.playMotion();else art.getAnimations().forEach(a=>a.cancel());
+   }
+  }
   if(!el)return;
   const duration=s.reveal_ms||0;
   function mark(cls){
-   const t=document.createElement('i');t.className='marker '+cls;t.style.color=c;el.append(t);return t
+   const t=document.createElement('i');t.className='marker '+cls;t.style.color=c;el.append(t);
+   if(s.button_pulse){
+    if(pressed)t.style.scale='.9';
+    else t.animate([{scale:'.96'},{scale:'1'}],{duration:600,iterations:Infinity,direction:'alternate',easing:'ease-in-out'});
+   }
+   return t
   }
   function sweep(t,axis){
    if(duration){t.style.transformOrigin='top left';t.animate([{transform:'scale'+axis+'(0)'},{transform:'scale'+axis+'(1)'}],{duration,easing:'cubic-bezier(.33,1,.68,1)'})}
@@ -39,7 +51,8 @@ function paintMarker(stage){
  stage.querySelectorAll('.entry').forEach(el=>{
   el.onpointerenter=()=>show(el,s.hover||base);
   el.onpointerleave=()=>show(selected,base);
-  el.addEventListener('pointerdown',()=>show(el,s.pressed||s.hover||base))
+  el.addEventListener('pointerdown',ev=>{if(!ev.button)show(el,s.pressed||s.hover||base,true)});
+  el.addEventListener('pointerup',()=>show(el,s.hover||base))
  })
 }
 function artGeometry(el,l){
@@ -52,7 +65,7 @@ function paintLayers(stage){
   const global=index<shared.length,i=global?index:index-shared.length;
   if(global&&l.pages?.length&&!l.pages.includes(pid))return;
   if(l.hidden)return;
-  const el=document.createElement('div');el.dataset.layer=i;el.className='art';artGeometry(el,l);
+  const el=document.createElement('div');el.dataset.layer=i;el.dataset.scope=global?'shared':'page';el.className='art';artGeometry(el,l);
   Object.assign(el.style,{position:'absolute',display:'flex',alignItems:'center',whiteSpace:'pre-wrap',overflowWrap:'anywhere',overflow:'hidden',zIndex:l.animation?3:l.front?2:0,opacity:l.opacity,pointerEvents:'none',borderRadius:l.kind==='ellipse'?'50%':(l.radius||0)+'cqw'});
   if(l.stroke)el.style.border=(l.thickness||0)+'cqw solid '+l.stroke;
   if(l.kind==='wedge')el.style.clipPath='polygon(0 0,100% 0,80% 100%,0 100%)';
@@ -66,20 +79,27 @@ function paintLayers(stage){
   stage.append(el);
   if(l.animation&&!artPanel.open){
    const a=l.animation,frames=[];
-   for(let j=0;j<=60;j++){
+   if(a.keys?.length)for(const k of a.keys){
+    frames.push({offset:k.at/100,transform:'translate('+(100*k.dx/l.w)+'%,'+(100*k.dy/l.h)+'%) rotate('+(l.rotate||0)+'deg) scale('+(k.scale/100)+')',opacity:l.opacity*k.opacity/100});
+   }else for(let j=0;j<=60;j++){
     let t=1-Math.abs(1-j/30);t=t*t*(3-2*t);
     frames.push({transform:'translate('+(100*a.dx*t/l.w)+'%,'+(100*a.dy*t/l.h)+'%) rotate('+(l.rotate||0)+'deg) scale('+(1+t*(a.scale/100-1))+')',opacity:l.opacity*(1+t*(a.opacity/100-1))});
    }
-   el.animate(frames,{duration:a.period_ms,iterations:Infinity});
+   el.playMotion=()=>el.animate(frames,{duration:a.period_ms,iterations:Infinity});
+   if(a.trigger){el.dataset.trigger=a.trigger;el.hidden=true;el.style.display='none'}else el.playMotion();
   }
   if(global!==sharedMode||!artPanel.open||i!==artIndex||l.locked)return;
   const box=document.createElement('div'),grip=document.createElement('i');box.className='art-box';artGeometry(box,l);box.append(grip);stage.append(box);
   box.onpointerdown=ev=>{
-   ev.preventDefault();remember();box.setPointerCapture(ev.pointerId);
+   if(ev.button!==0)return;
+   let moved=false;
+   ev.preventDefault();box.setPointerCapture(ev.pointerId);
    const start=clone(l),s=stage.getBoundingClientRect(),angle=(l.rotate||0)*Math.PI/180;
    const cap=(n,min,max)=>Math.max(min,Math.min(max,Math.round(n*100)/100));
    box.onpointermove=e=>{
     const dx=e.clientX-ev.clientX,dy=e.clientY-ev.clientY;
+    if(!moved&&Math.abs(dx)+Math.abs(dy)<2)return;
+    if(!moved){remember();moved=true}
     if(ev.target===grip){
      const c=Math.cos(angle),sn=Math.sin(angle);
      l.w=cap(start.w+(dx*c+dy*sn)*100/s.width,.05,250);
@@ -105,6 +125,7 @@ function layerTools(){
  artIndex=Math.max(0,Math.min(artIndex,a.length-1));
  function insert(l){
   if(l.animation&&(sharedMode||!independentPage()||a.filter(x=>x.animation).length>=16))return alert('Animated artwork needs a supported page with fewer than 16 animated layers.');
+  if(l.animation?.trigger&&!q().entries[Math.abs(l.animation.trigger)-1])return alert('The destination page lacks this native button. Set Play while to Always before copying.');
   if(a.length>=64)return alert('64 layers per page');
   if(l.font?.startsWith('custom')&&(sharedMode||!fontSource(q(),l.font)))return alert('Import the matching font slot first.');
   remember();if(sharedMode)theme.shared_layers=a;else{delete l.pages;q().layers=a}artIndex=a.push(l)-1;render()
@@ -135,7 +156,14 @@ function layerTools(){
  makeStyleFields(d,l,[['name','Layer name','text',''],['hidden','Hide','checkbox',false],['locked','Lock canvas position','checkbox',false]]);
  if(!sharedMode&&independentPage()){
   if(l.animation){
-   makeStyleFields(d,l.animation,[['period_ms','Loop duration (ms)','number',2500,250,120000],['dx','Travel X % of page','number',0,-100,100],['dy','Travel Y % of page','number',0,-100,100],['scale','End scale %','number',100,10,300],['opacity','End opacity % of start','number',100,0,100]]);
+   const triggers=[0],names=['Always'];
+   for(const [id,v] of Object.entries(q().entries)){
+    triggers.push(+id+1,-id-1);names.push('Focus · '+id+' '+v.label,'Mouse held · '+id+' '+v.label);
+   }
+   makeStyleFields(d,l.animation,[['trigger','Play while','select',0,triggers,names]]);
+   makeStyleFields(d,l.animation,[[ 'period_ms','Loop duration (ms)','number',2500,250,120000],['dx','Travel X % of page','number',0,-100,100],['dy','Travel Y % of page','number',0,-100,100],['scale','End scale %','number',100,10,300],['opacity','End opacity % of start','number',100,0,100]].slice(0,l.animation.keys?1:5));
+   d.append(button('Edit keyframes',()=>editMotionKeys(l.animation)));
+   if(l.animation.keys)d.append(button('Return to simple motion',()=>{remember();delete l.animation.keys;render()}));
    d.append(button('Remove animation',()=>{remember();delete l.animation;render()}));
    const note=document.createElement('small');note.textContent='Close Visual layers to play. Animated artwork sits above baked buttons and returns to its starting position.';d.append(note);
   }else d.append(button('Animate independently',()=>{
@@ -276,3 +304,37 @@ document.getElementById('skin-pages').onclick=()=>{
  const id=$('composition').value;if(!id)return alert('Choose a pause layout first.');
  if(confirm('Apply matching colors, frame and selection styles to pages 0–40 except Map? Existing positions and artwork stay in place.'))styleSubmenus(id)
 };
+
+function editMotionKeys(a){
+ const dialog=document.createElement('dialog');
+ dialog.style.cssText='width:min(660px,90vw);background:#15202a;color:#ebf4ff;border:1px solid #547487;border-radius:12px;padding:22px';
+ dialog.innerHTML='<h2>Element timeline</h2><p>Linear interpolation over one loop. Use matching endpoints for a seamless repeat.</p><section></section><p role="alert"></p>';
+ const keys=a.keys?.map(k=>({...k}))||[0,50,100].map(at=>({at,dx:at===50?a.dx:0,dy:at===50?a.dy:0,opacity:at===50?a.opacity:100,scale:at===50?a.scale:100}));
+ const rows=dialog.querySelector('section'),error=dialog.querySelector('[role=alert]');
+ function drawKeys(){
+  rows.replaceChildren();
+  keys.forEach((k,i)=>{
+   const row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:repeat(5,1fr) 50px;gap:8px;align-items:end;margin:10px 0';
+   for(const [field,title,min,max] of [['at','Time %',0,100],['dx','X %',-100,100],['dy','Y %',-100,100],['scale','Scale %',10,300],['opacity','Opacity %',0,100]]){
+    const l=document.createElement('label'),input=document.createElement('input');
+    l.textContent=title;input.type='number';input.min=min;input.max=max;input.required=true;input.value=k[field];input.style.width='100%';
+    input.disabled=field==='at'&&(i===0||i===keys.length-1);
+    input.oninput=()=>k[field]=input.valueAsNumber;l.append(input);row.append(l);
+   }
+   if(i&&i<keys.length-1)row.append(button('×',()=>{keys.splice(i,1);drawKeys()}));
+   rows.append(row);
+  });
+ }
+ drawKeys();
+ dialog.append(button('Insert key',()=>{
+  if(keys.length===32){error.textContent='Maximum 32 keys.';return}
+  let j=1;
+  for(let i=2;i<keys.length;i++)if(keys[i].at-keys[i-1].at>keys[j].at-keys[j-1].at)j=i;
+  keys.splice(j,0,{...keys[j-1],at:Math.floor((keys[j].at+keys[j-1].at)/2)});drawKeys();
+ }),button('Apply timeline',()=>{
+  for(const n of rows.querySelectorAll('input'))if(!n.reportValidity())return;
+  if(keys.some((k,i)=>i&&k.at<=keys[i-1].at)){error.textContent='Times must increase from 0 to 100.';return}
+  remember();a.keys=keys;dialog.close();render();
+ }),button('Cancel',()=>dialog.close()));
+ document.body.append(dialog);dialog.onclose=()=>dialog.remove();dialog.showModal();
+}

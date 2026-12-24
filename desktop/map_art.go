@@ -7,6 +7,11 @@ import (
  "image/png"
 )
 
+func (v VisualPage) compiledArt() string {
+ if v.Map!=nil&&v.Map.Enabled&&v.Style!=nil{return v.Style.MainArt}
+ if v.PauseMap!=nil&&v.PauseMap.Enabled{return v.PauseMap.Art}
+ return ""
+}
 func mapArtData(s string)([]byte,error){
  _,b,err:=assetData(s,map[string]string{"image/png":"png"});if err!=nil{return nil,err}
  cfg,err:=png.DecodeConfig(bytes.NewReader(b));if err!=nil||cfg.Width<1||cfg.Width!=cfg.Height||cfg.Width>2048{return nil,errors.New("map artwork must be a square PNG up to 2048x2048")};return b,nil

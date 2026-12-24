@@ -15,16 +15,64 @@ import (
 
 // One frame per element. The runtime interpolates between the authored
 // geometry and the target, then back. No per-frame texture sequence.
-type ElementMotion struct {
+type MotionKey struct {
+	At      int `json:"at"`
 	DX      int `json:"dx"`
 	DY      int `json:"dy"`
-	Period  int `json:"period_ms"`
 	Scale   int `json:"scale"`
 	Opacity int `json:"opacity"`
 }
+type ElementMotion struct {
+	Trigger int         `json:"trigger,omitempty"`
+	Keys    []MotionKey `json:"keys,omitempty"`
+	DX      int         `json:"dx"`
+	DY      int         `json:"dy"`
+	Period  int         `json:"period_ms"`
+	Scale   int         `json:"scale"`
+	Opacity int         `json:"opacity"`
+}
 
 func (a ElementMotion) valid() bool {
+	if n := len(a.Keys); n != 0 {
+		if n < 2 || n > 32 || a.Keys[0].At != 0 || a.Keys[n-1].At != 100 {
+			return false
+		}
+		last := -1
+		for _, k := range a.Keys {
+			if k.At <= last || k.DX < -100 || k.DX > 100 || k.DY < -100 || k.DY > 100 || k.Scale < 10 || k.Scale > 300 || k.Opacity < 0 || k.Opacity > 100 {
+				return false
+			}
+			last = k.At
+		}
+	}
 	return a.DX >= -100 && a.DX <= 100 && a.DY >= -100 && a.DY <= 100 && a.Period >= 250 && a.Period <= 120000 && a.Scale >= 10 && a.Scale <= 300 && a.Opacity >= 0 && a.Opacity <= 100
+}
+
+// MFQ2 appends a compact timeline per tile before the pixels.
+func timelines(v VisualPage, ids []int) []byte {
+	var b []byte
+	anyKeys := false
+	for _, id := range ids {
+		if id < 256 {
+			return nil
+		}
+		keys := v.Layers[id-256].Animation.Keys
+		trigger := v.Layers[id-256].Animation.Trigger
+		anyKeys = anyKeys || len(keys) > 0 || trigger != 0
+		if trigger < 0 {
+			trigger = 16 - trigger
+		}
+		b = append(b, byte(trigger))
+		b = append(b, byte(len(keys)))
+		for _, k := range keys {
+			b = append(b, byte(k.At), byte(k.DX+100), byte(k.DY+100), byte(k.Opacity))
+			b = le.AppendUint16(b, uint16(k.Scale))
+		}
+	}
+	if !anyKeys {
+		return nil
+	}
+	return b
 }
 
 func iconPNG(s string) ([]byte, error) {
@@ -63,6 +111,17 @@ func (v VisualPage) validSprites(page int) bool {
 			continue
 		}
 		n++
+		if t := l.Animation.Trigger; t != 0 {
+			if t < -13 || t > 13 {
+				return false
+			}
+			if t < 0 {
+				t = -t
+			}
+			if _, ok := v.Entries[strconv.Itoa(t-1)]; !ok {
+				return false
+			}
+		}
 		if n > 16 || !motionPage(page) || !l.Animation.valid() || !l.Front || l.MoveWithScene {
 			return false
 		}
@@ -211,6 +270,10 @@ func exportSprites(c *cdp, p Page, v VisualPage, doc, dir string, w, h int) (str
 			}
 		}
 	}
+	if keys := timelines(v, ids); keys != nil {
+		raw[3] = '2'
+		raw = append(raw, keys...)
+	}
 	if len(raw)+len(pixels) > int(packedLimit) {
 		return "", errors.New("sprite atlas exceeds storage limit")
 	}
@@ -231,12 +294,18 @@ func verifySprites(v VisualPage, page int, dir, sum string) error {
 	}
 	b, e := readCompiledAsset(path, packedLimit)
 	bad := fmt.Errorf("page %d invalid sprite atlas", page)
-	if e != nil || len(b) < 28+48*len(ids) || hash(b) != sum || string(b[:4]) != "MFQ1" {
+	keys := timelines(v, ids)
+	magic := "MFQ1"
+	if keys != nil {
+		magic = "MFQ2"
+	}
+	off := 28 + 48*len(ids)
+	if e != nil || len(b) < off+len(keys) || !bytes.Equal(b[off:off+len(keys)], keys) || hash(b) != sum || string(b[:4]) != magic {
 		return bad
 	}
 	get := func(i int) int { return int(le.Uint32(b[i:])) }
 	w, h := get(8), get(12)
-	if get(4) != page || get(24) != len(ids) || w < 1 || h < 1 || w > 4096 || h > 4096 || len(b) != 28+48*len(ids)+4*w*h {
+	if get(4) != page || get(24) != len(ids) || w < 1 || h < 1 || w > 4096 || h > 4096 || len(b) != off+len(keys)+4*w*h {
 		return bad
 	}
 	cw, ch := get(16), get(20)

@@ -15,12 +15,13 @@ struct LiveStyle {
  RadarStyle legendIconDefault()const{return {legendScale,legendOpacity,legendTint};}
 
  u32 selection=0xffffcc66,fade=0,font=0,scale=100,tint=0xffffff,map=0,x=0,y=0,w=0,h=0,fill=0,empty=0,sliderHeight=100,bakedTitle=0,marker=0,hover=0,pressed=0,focusTint=0,revealMS=0,mapFlags=0,mapIconScale=100,mapIconTint=0xffffff,mapBackground=0,overviewSize=0,overviewColor=0x4deeff,overviewBorder=0,overviewFlags=0,overviewWaypointColor=0xffb44d,legendX=0xffffffffu,legendY=0xffffffffu,legendFill=0,legendFlags=0,terrainTint=0xffffff,waterColor=0,unrevealedColor=0,terrainFlags=0,overviewBlipColor=0xd9e7ef,overviewBlipSize=2,overviewMaskLow=0xfffffffeu,overviewMaskHigh=0xfffffdffu,overviewZoom=100,overviewPanX=50,overviewPanY=50,mapIconOpacity=100,legendHiddenLow=0,legendHiddenHigh=0,legendPanel=100,legendScale=100,legendOpacity=100,legendTint=0xffffff;
+ bool pulse=false;u32 mapMode=0;
 };
 inline bool readStyle(const u8* b,u32 n,u32 p,LiveStyle& out,RadarTable* table=nullptr){
- if(!b||(n!=64&&n!=80&&n!=96&&n!=112&&n!=128&&n!=656&&n!=660&&n!=144)||p>=44||rd(b)!=0x31545348||rd(b+4)!=p||rd(b+60)>1)return false;
+ if(!b||(n!=64&&n!=80&&n!=96&&n!=112&&n!=128&&n!=656&&n!=664&&n!=660&&n!=144)||p>=44||rd(b)!=0x31545348||rd(b+4)!=p||rd(b+60)>1)return false;
  LiveStyle s{rd(b+8),rd(b+12),rd(b+16),rd(b+20),rd(b+24),rd(b+28),rd(b+32),rd(b+36),rd(b+40),rd(b+44),rd(b+48),rd(b+52),rd(b+56),rd(b+60)};
  if(n>=80){
-  s.hover=rd(b+64);s.pressed=rd(b+68);s.focusTint=rd(b+72);s.revealMS=rd(b+76);
+  s.hover=rd(b+64);s.pressed=rd(b+68);s.focusTint=rd(b+72);s.revealMS=rd(b+76)&0x7fffffff;s.pulse=rd(b+76)>>31;
   if((s.hover&&s.hover>>24!=255)||(s.pressed&&s.pressed>>24!=255)||s.focusTint>60||s.revealMS>1000)return false;
  }
  if((n>=656&&p!=5)||(n==128&&p!=5&&p!=41)||(n==144&&p!=41))return false;
@@ -50,7 +51,8 @@ inline bool readStyle(const u8* b,u32 n,u32 p,LiveStyle& out,RadarTable* table=n
   if(s.terrainTint>0xffffff||s.waterColor>0xffffff||s.unrevealedColor>0xffffff||s.terrainFlags>0x7ff||(!(s.terrainFlags&0x100)&&s.waterColor)||(!(s.terrainFlags&0x200)&&s.unrevealedColor)||(!(s.terrainFlags&0x400)&&(s.terrainFlags&255)))return false;
  }
  if(n>=656){
-  if(n==660){s.legendPanel=rd(b+656);if(s.legendPanel<50||s.legendPanel>175)return false;}
+  if(n==664){s.mapMode=rd(b+660);if(!s.mapMode||s.mapMode>7)return false;}
+  if(n>=660){s.legendPanel=rd(b+656);if(s.legendPanel<50||s.legendPanel>175)return false;}
   s.mapIconOpacity=rd(b+128);s.legendHiddenLow=rd(b+132);s.legendHiddenHigh=rd(b+136);
   if(s.mapIconOpacity>100||(s.legendHiddenLow&1))return false;
   s.legendScale=rd(b+140);s.legendOpacity=rd(b+144);s.legendTint=rd(b+148);
@@ -107,7 +109,15 @@ inline LiveRect scaleMapIcon(LiveRect r,u32 percent){
  return {cx+(r.x1-cx)*f,cy+(r.y1-cy)*f,cx+(r.x2-cx)*f,cy+(r.y2-cy)*f};
 }
 inline LiveRect resizeSegment(LiveRect r,u32 percent){float f=float(percent)*.01f;if(r.y1>r.y2)r.y2=r.y1+(r.y2-r.y1)*f;else r.y1=r.y2+(r.y1-r.y2)*f;return r;}
-inline View mapView(View v,const LiveStyle& s,bool stretch=false){View q{v.x+v.w*s.x*.0001f,v.y+v.h*s.y*.0001f,v.w*s.w*.0001f,v.h*s.h*.0001f};if(stretch)return q;if(q.w*v.h>q.h*v.w){float w=q.h*v.w/v.h;q.x+=(q.w-w)*.5f;q.w=w;}else{float h=q.w*v.h/v.w;q.y+=(q.h-h)*.5f;q.h=h;}return q;}
+// Inset inside the stock 60-unit border. Keep world units square.
+inline View mapWindow(View v,bool full){
+ if(!full)return v;
+ float w=516,h=324;
+ if(w*v.h>h*v.w)w=h*v.w/v.h;else h=w*v.h/v.w;
+ w*=v.w/640;h*=v.h/448;
+ return {(v.w-w)/2,(v.h-h)/2,w,h};
+}
+inline View mapView(View v,const LiveStyle& s,bool stretch=false){if(s.mapMode&1)return v;View q{v.x+v.w*s.x*.0001f,v.y+v.h*s.y*.0001f,v.w*s.w*.0001f,v.h*s.h*.0001f};if(stretch)return q;if(q.w*v.h>q.h*v.w){float w=q.h*v.w/v.h;q.x+=(q.w-w)*.5f;q.w=w;}else{float h=q.w*v.h/v.w;q.y+=(q.h-h)*.5f;q.h=h;}return q;}
 inline u32 fadeAlpha(u32 elapsed,u32 duration){u32 curve=duration>>16;duration&=65535;
  if(!duration||elapsed>=duration)return 255;
  u32 t=elapsed*255u/duration;

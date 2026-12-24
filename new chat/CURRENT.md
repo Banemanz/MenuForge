@@ -1,3 +1,9 @@
+# CURRENT v0.32 local candidate
+
+Read [V032_HANDOFF.md](V032_HANDOFF.md) first. v0.31 is on main. The v0.32 source and binaries remain local. Prioritize the live checks in SMOKE_TEST.md, especially fullscreen pointer calibration, Ex transfers and Windows startup. Road routing remains open. Older sections below are historical.
+
+---
+
 # CURRENT v0.31 local candidate
 
 Read [V031_HANDOFF.md](V031_HANDOFF.md), [FINISHING_QUEUE.md](FINISHING_QUEUE.md), ../STORAGE.md and ../HOODLUM_EVIDENCE.md. v0.30 is on GitHub. The following history is retained for compatibility.

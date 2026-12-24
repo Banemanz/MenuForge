@@ -29,14 +29,14 @@ func TestMapEffectsExport(t *testing.T) {
  scene:=theme.Pages["1"]
  scene.Motion=&SceneMotion{Mode:"horizontal",Period:10,Amount:5}
  scene.Layers=[]Layer{{Name:"moving",Kind:"panel",W:5,H:5,Opacity:1,Color:"#ff0000",MoveWithScene:true},{Name:"fixed",Kind:"panel",X:5,W:5,H:5,Opacity:1,Color:"#00ff00"}}
- scene.Layers=append(scene.Layers,Layer{Kind:"panel",X:10,W:5,H:5,Opacity:1,Front:true,Color:"#0000ff",Animation:&ElementMotion{DX:10,Period:1500,Scale:130,Opacity:50}},Layer{Kind:"ellipse",X:20,W:4,H:4,Opacity:0.8,Front:true,Color:"#ffffff",Animation:&ElementMotion{DY:-8,Period:3000,Scale:80,Opacity:0}})
+ scene.Layers=append(scene.Layers,Layer{Kind:"panel",X:10,W:5,H:5,Opacity:1,Front:true,Color:"#0000ff",Animation:&ElementMotion{Trigger:1,Keys:[]MotionKey{{0,0,0,100,100},{35,12,-8,150,50},{100,0,0,100,100}},DX:10,Period:1500,Scale:130,Opacity:50}},Layer{Kind:"ellipse",X:20,W:4,H:4,Opacity:0.8,Front:true,Color:"#ffffff",Animation:&ElementMotion{DY:-8,Period:3000,Scale:80,Opacity:0}})
  theme.Pages["1"]=scene
  for _,id:=range []int{34,41} {
   k:=strconv.Itoa(id);v:=theme.Pages[k];i:=0
   for _,e:=range native.Pages[id].Entries {if e.Action==0 {continue};key:=strconv.Itoa(e.Slot);a:=v.Entries[key];a.X=7;a.Y=19+float64(i)*9;a.W=49;a.Size=2.4;v.Entries[key]=a;i++}
   v.PauseMap=&PauseMapWidget{MapWidget:MapWidget{X:65,Y:18,W:30,H:60,Enabled:true},Player:true};v.MapEffects=&MapEffects{Viewport:true,Zoom:180,KeyWater:true,ReplacementColor:"#123456",Left:15,Right:12};theme.Pages[k]=v
  }
- v:=theme.Pages["5"];v.Map=&MapWidget{X:7,Y:15,W:86,H:69,Enabled:true};v.MapEffects=&MapEffects{Stretch:true,Top:20,Bottom:12,ReplacementColor:"#112233"};v.Style=radarExample();v.Style.MapLegendScale=130;v.Style.RadarArt=map[string]string{"41":testMapPNG(32,32)};theme.Pages["5"]=v
+ v:=theme.Pages["5"];v.Map=&MapWidget{X:7,Y:15,W:86,H:69,Enabled:true};v.MapEffects=&MapEffects{Stretch:true,Top:20,Bottom:12,ReplacementColor:"#112233"};v.Style=radarExample();v.Style.MainArt=testMapPNG(128,128);v.Style.FullMap=true;v.Style.GPS=true;v.Style.MapLegendScale=130;v.Style.RadarArt=map[string]string{"41":testMapPNG(32,32)};theme.Pages["5"]=v
  browser,err:=browserPath();if err!=nil{t.Fatal(err)};ctx,cancel:=context.WithTimeout(context.Background(),2*time.Minute);defer cancel()
  path,err:=exportWorkspace(ctx,browser,t.TempDir(),theme,Imported{},640,360);if err!=nil{t.Fatal(err)}
  got,err:=reopenWorkspace(path);if err!=nil{t.Fatal(err)}

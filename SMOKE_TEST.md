@@ -28,3 +28,11 @@ Use complete v0.10 folder, backup previous theme. First confirm startup/pause/op
 - Compare page 05 at 50%, 100% and 175% legend scale. Check title clearance, all corners, both orientations, special shapes, long localized labels and visibility toggles. Verify native fallback when another mod owns a call.
 - Give ID 41 a transparent PNG. Set different map and legend tints, place and remove a waypoint, check discovery and overlap and confirm gameplay radar is unchanged. Restore the native sprite, save and reopen.
 - Add two foreground decorations with different periods. Check the midpoint, full loop, page change, Back, F9, cursor input and repeated device loss. Compare frame time and transfers with a project without animation. Check classic and Ex.
+
+## v0.32 live checks still required
+
+1. On Windows test a cold editor start, missing browser fallback, cancelled file dialogs and an unsuccessful export. Confirm the launch notice clears. Exercise Ctrl+K, focus mode, right-click, Shift+F10, clipboard, undo, Ctrl+S and backup restore with a disposable workspace.
+2. Compare F9 on native and custom page 05 at 4:3, 16:9, 21:9 and after a resolution change. Test both framed and fullscreen. Check all four corners with RMB, T, drag, wheel, overview, legend and Esc/controller Back. Clicking the old Back region must no longer exit in fullscreen. Check cursor alignment and any widescreen fix.
+3. Compare a known full-world PNG to native landmarks at both zoom levels. Exercise fog, gangs, water, custom icons, tall legends and reveal masks. Verify the GPS line follows a set, moved and cleared target and disappears on invalid player state. Check occlusion and cropping.
+4. Bind focus and mouse-hold timelines to two separate native buttons. Check simultaneous loops, edge crossings, mouse release outside, keyboard/controller, page return, sliders and F9. Verify the same slots activate exactly once.
+5. Measure classic D3D9 and Ex uploads, CPU time, VRAM and frame time on map entry, deep zoom and repeated page changes. Alt-tab and reset during animation. Verify fallback after texture failure and compare with the previous build.

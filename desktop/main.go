@@ -17,6 +17,7 @@ import (
 	"runtime"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -173,6 +174,7 @@ func serve(browser string, listener net.Listener, token string, stop chan struct
 	var mu sync.Mutex
 	var imp Imported
 	var busy bool
+	var completed atomic.Int32
 	var target saveTarget
 	var gameRoots []string
 	root := "/" + token + "/"
@@ -191,6 +193,16 @@ func serve(browser string, listener net.Listener, token string, stop chan struct
 		}
 		mux.ServeHTTP(w, r)
 	}), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 2 * time.Minute, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 16384}
+	mux.HandleFunc(root+"api/progress", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != "GET" {
+			http.Error(w, "GET only", 405)
+			return
+		}
+		mu.Lock()
+		active, count := busy, completed.Load()
+		mu.Unlock()
+		jsonReply(w, map[string]any{"active": active, "completed": count, "total": len(native.Pages)})
+	})
 	mux.HandleFunc(root+"api/location", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "GET" {
 			http.Error(w, "GET only", 405)
@@ -228,6 +240,7 @@ func serve(browser string, listener net.Listener, token string, stop chan struct
 			return
 		}
 		busy = true
+		completed.Store(0)
 		mu.Unlock()
 		// Opening is read-only. Explicit save uses a server-bound target.
 		cleanPath := strings.Trim(strings.TrimSpace(req.Path), `"`)
@@ -369,10 +382,11 @@ func serve(browser string, listener net.Listener, token string, stop chan struct
 			return
 		}
 		busy = true
+		completed.Store(0)
 		dest, v := target, imp
 		mu.Unlock()
 		defer func() { mu.Lock(); busy = false; mu.Unlock() }()
-		ctx, cancel := context.WithTimeout(r.Context(), 10*time.Minute)
+		ctx, cancel := context.WithTimeout(context.WithValue(r.Context(), progressKey{}, &completed), 10*time.Minute)
 		defer cancel()
 		backup, err := saveWorkspace(ctx, browser, dest, req.Theme, v)
 		if err != nil {
@@ -405,6 +419,7 @@ func serve(browser string, listener net.Listener, token string, stop chan struct
 			return
 		}
 		busy = true
+		completed.Store(0)
 		v := imp
 		roots := append([]string{}, gameRoots...)
 		mu.Unlock()
@@ -423,7 +438,7 @@ func serve(browser string, listener net.Listener, token string, stop chan struct
 				return
 			}
 		}
-		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Minute)
+		ctx, cancel := context.WithTimeout(context.WithValue(r.Context(), progressKey{}, &completed), 5*time.Minute)
 		defer cancel()
 		path, e := exportWorkspace(ctx, browser, parent, req.Theme, v, req.Width, req.Height)
 		if e != nil {
@@ -510,13 +525,14 @@ func serve(browser string, listener net.Listener, token string, stop chan struct
 			w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
 		}
 		w.Write(b)
-        if name == "data.js" {
-            // Load default artwork before editor.js clones EXAMPLE; keep assets
-            // out of source-only data.js and preserve native fallback builds.
-            assets, _ := json.Marshal(starterMaps())
-            w.Write([]byte("\nwindow.HUDI_STARTER_MAPS=")); w.Write(assets)
-            w.Write([]byte(";if(window.HUDI_STARTER_MAPS.waterless&&window.EXAMPLE.pages['41'].pause_map_widget)window.EXAMPLE.pages['41'].pause_map_widget.art=window.HUDI_STARTER_MAPS.waterless;\n"))
-        }
+		if name == "data.js" {
+			// Load default artwork before editor.js clones EXAMPLE; keep assets
+			// out of source-only data.js and preserve native fallback builds.
+			assets, _ := json.Marshal(starterMaps())
+			w.Write([]byte("\nwindow.HUDI_STARTER_MAPS="))
+			w.Write(assets)
+			w.Write([]byte(";if(window.HUDI_STARTER_MAPS.waterless&&window.EXAMPLE.pages['41'].pause_map_widget)window.EXAMPLE.pages['41'].pause_map_widget.art=window.HUDI_STARTER_MAPS.waterless;\n"))
+		}
 	})
 	return server
 }
@@ -528,8 +544,22 @@ func run() error {
 	compactParent := flag.String("compact-destination", "", "existing output parent outside GTA")
 	flag.Parse()
 	if *compactSource != "" || *compactParent != "" {
-		if *compactSource == "" || *compactParent == "" { return errors.New("both --compact-copy and --compact-destination are required") }
-		path, err := compactCopy(*compactSource, *compactParent); if err != nil { return err }; fmt.Println(path); return nil
+		if *compactSource == "" || *compactParent == "" {
+			return errors.New("both --compact-copy and --compact-destination are required")
+		}
+		path, err := compactCopy(*compactSource, *compactParent)
+		if err != nil {
+			return err
+		}
+		fmt.Println(path)
+		return nil
+	}
+	ready := make(chan struct{})
+	var once sync.Once
+	stopNotice := func() { once.Do(func() { close(ready) }) }
+	defer stopNotice()
+	if !*headless && !*choose {
+		go launchNotice(ready)
 	}
 	var browser string
 	var e error
@@ -542,7 +572,9 @@ func run() error {
 		browser, e = explicitBrowser(*browserArg)
 	} else if runtime.GOOS == "windows" && os.Getenv("MENUFORGE_BROWSER") == "" {
 		browser, e = browserPath()
-		if e != nil { browser, e = provisionBrowser() }
+		if e != nil {
+			browser, e = provisionBrowser()
+		}
 		if e != nil {
 			return fmt.Errorf("automatic portable Chromium download failed: %w. Relaunch to retry, or use --browser to override", e)
 		}
@@ -572,6 +604,13 @@ func run() error {
 	token := hex.EncodeToString(b[:])
 	stop := make(chan struct{}, 1)
 	srv := serve(browser, listener, token, stop)
+	original := srv.Handler
+	srv.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/"+token+"/api/location" {
+			stopNotice()
+		}
+		original.ServeHTTP(w, r)
+	})
 	go srv.Serve(listener)
 	url := "http://" + listener.Addr().String() + "/" + token + "/"
 	fmt.Println(url)

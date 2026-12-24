@@ -18,6 +18,11 @@ int main(){
     assert(std::fabs(rect.x2-rect.x1-(r.x2-r.x1)*tr.k)<.002f);
     assert(std::fabs(tr.y(r.y1-20)-rect.y1+20*tr.k)<.002f);
    }
+   auto crop=mapWindow(v,true);
+   for(u32 pct:{50u,100u,175u}){
+    LegendTransform tr{};assert(tr.fit(r,v,pct,x,y,true));auto b=tr.rect(r);
+    assert(b.x1>=crop.x-.001f&&b.x2<=crop.x+crop.w+.001f&&b.y2>=crop.y+v.h*.06f*tr.k-.001f&&b.y1<=crop.y+crop.h+.001f);
+   }
    auto d=legendOffset(r,v,x,y);assert(d.valid);auto q=shiftLegend(r,d);
    assert(q.x1>=0&&q.x2<=v.w&&q.y2>=v.h*.06f-.001f&&q.y1<=v.h+.001f);
    assert(std::fabs((q.x2-q.x1)-(r.x2-r.x1))<.001f);

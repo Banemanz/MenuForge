@@ -80,8 +80,8 @@ func reopenWorkspace(root string) (Theme, error) {
 		}
 		v := t.page(p.ID)
   if err:=verifySprites(v,p.ID,dir,manifest.AssetSHA[name+"/sprites.mfq"]);err!=nil{return t,err}
-        if v.PauseMap!=nil&&v.PauseMap.Enabled&&v.PauseMap.Art!="" {
-            want,err:=encodeMapArt(v.PauseMap.Art);if err!=nil{return t,err};got,err:=readCompiledAsset(filepath.Join(dir,"map-preview.hmp"),16+2048*2048*4)
+        if src:=v.compiledArt();src!="" {
+            want,err:=encodeMapArt(src);if err!=nil{return t,err};got,err:=readCompiledAsset(filepath.Join(dir,"map-preview.hmp"),16+2048*2048*4)
             expected:="";for _,a:=range manifest.Pages{if a.Page==p.ID{expected=a.MapPreview;break}}
             if err!=nil||!bytes.Equal(want,got)||hash(got)!=expected{return t,fmt.Errorf("page %s map preview artwork differs",name)}
         } else if _,err:=os.Lstat(filepath.Join(dir,"map-preview.hmp"));!os.IsNotExist(err){return t,fmt.Errorf("page %s unexpected map preview artwork",name)}

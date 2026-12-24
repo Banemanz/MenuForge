@@ -79,3 +79,9 @@ Local decorative foreground layers may use animation on pages supporting scene m
 ```
 
 All five values are integers. Travel is −100 to 100 percent of page size. A complete cycle lasts 250–120000 ms. Target scale is 10–300 percent of the starting image. Target opacity is 0–100 percent of initial alpha. The starting shape must have visible pixels. Animation transforms the visible raster bounds, so keep the starting artwork inside the page. Animated artwork sits above baked controls, in layer order, with unchanged native hit regions. Avoid covering actions. Close Visual layers for playback. Shared layers still support grouped motion.
+
+## v0.32 timeline and map options
+
+An animation may include `keys`, an ordered list of 2–32 objects like `{"at":35,"dx":5,"dy":-2,"scale":125,"opacity":75}`. Use strictly increasing whole percentages from 0 through 100 inclusive. Adjacent poses interpolate linearly. Keep the simple motion fields valid for switching back. Optional integer `trigger` defaults to 0 for continuous playback. For a native slot n on that page, use n+1 for focus or −(n+1) for a mouse hold. Inactive artwork disappears. Page style `button_pulse` animates the selection decoration without moving the hit region.
+
+Page 05 requires an enabled map_widget. Set style.full_map to hide the surrounding frame and controls, style.gps for a direct waypoint line, and style.main_art to a square north-up full-world PNG data URL up to 2048 pixels. Preserve the framed layout for switching back. Transparent areas reveal underlying GTA terrain. Pause widget artwork stays independent. The editor preview uses sample locations. Back up before export.

@@ -1,3 +1,9 @@
+# v0.32 priorities
+
+Read [V032_HANDOFF.md](V032_HANDOFF.md) first. v0.31 is on main. The v0.32 source and binaries remain local. Prioritize the live checks in SMOKE_TEST.md, especially fullscreen pointer calibration, Ex transfers and Windows startup. Road routing remains open. Older sections below are historical.
+
+---
+
 # MenuForge finishing queue — for Work / Codex / Astra
 
 ## v0.31 progress

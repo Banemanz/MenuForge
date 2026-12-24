@@ -80,3 +80,38 @@ func checkSpriteExport(t *testing.T, path string, got Theme) {
 		t.Fatal("tampered sprite accepted")
 	}
 }
+
+func TestTimelineAndMapModes(t *testing.T) {
+	a := &ElementMotion{Period: 1000, Scale: 100, Opacity: 100, Trigger: -1, Keys: []MotionKey{{0, 0, 0, 100, 100}, {70, 5, -5, 300, 0}, {100, 0, 0, 100, 100}}}
+	v := referenceTheme().Pages["1"]
+	v.Layers = []Layer{{Front: true, Animation: a}}
+	if _, ok := v.Entries["0"]; !ok {
+		t.Fatal("missing button fixture")
+	}
+	if !v.validSprites(1) || timelines(v, []int{256})[0] != 17 {
+		t.Fatal("valid held animation")
+	}
+	for _, trigger := range []int{-14, 14, 255} {
+		a.Trigger = trigger
+		if v.validSprites(1) {
+			t.Fatal("invalid trigger")
+		}
+	}
+	a.Trigger = 1
+	for _, at := range []int{-1, 0, 100, 101} {
+		a.Keys[1].At = at
+		if a.valid() {
+			t.Fatal("invalid timeline")
+		}
+	}
+	s := &PageStyle{MainArt: testMapPNG(64, 64), FullMap: true, GPS: true, ButtonPulse: true}
+	v = VisualPage{Map: &MapWidget{W: 70, H: 60, Enabled: true}, Style: s}
+	b := styleRecord(5, v)
+	if len(b) != 664 || le.Uint32(b[660:]) != 7 || le.Uint32(b[76:]) != 1<<31 || s.mapAppearance(41) || !s.mapAppearance(5) {
+		t.Fatal("map or button mode encoding")
+	}
+	s.MainArt = testMapPNG(5, 7)
+	if s.mapAppearance(5) {
+		t.Fatal("non-square world map")
+	}
+}

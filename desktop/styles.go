@@ -47,6 +47,10 @@ func (r RadarStyle) valid() bool {
 }
 
 type PageStyle struct {
+ MainArt string `json:"main_art,omitempty"`
+ FullMap bool `json:"full_map,omitempty"`
+ GPS bool `json:"gps,omitempty"`
+ ButtonPulse bool `json:"button_pulse,omitempty"`
  RadarArt map[string]string `json:"map_radar_art,omitempty"`
  MapLegendScale int `json:"map_legend_scale,omitempty"`
 	MapLegendIcon *RadarStyle `json:"map_legend_icon,omitempty"`
@@ -254,7 +258,7 @@ func (s *PageStyle) legendMask() (uint64, bool) {
 }
 
 func (s *PageStyle) extendedMap() bool {
-	return s.MapLegendScale != 0 || s.MapLegendIcon != nil || len(s.MapRadarIcons) != 0 || s.MapIconOpacity != nil || len(s.MapLegendHidden) != 0
+	return s.FullMap || s.GPS || s.MainArt!="" || s.MapLegendScale != 0 || s.MapLegendIcon != nil || len(s.MapRadarIcons) != 0 || s.MapIconOpacity != nil || len(s.MapLegendHidden) != 0
 }
 
 func (s *PageStyle) mapAppearance(p int) bool {
@@ -264,7 +268,8 @@ func (s *PageStyle) mapAppearance(p int) bool {
 	if !(s.extendedMap() || s.MapHideLegend || s.MapHideBlips || s.MapHideGangs || s.MapIconScale != 0 || s.MapIconTint != "" || s.MapBackground != "" || s.hasMapLegend() || s.hasMapTerrain()) {
 		return true
 	}
-	if s.MapLegendScale!=0 && (s.MapLegendScale<50 || s.MapLegendScale>175) {return false}
+	if !validMapArt(s.MainArt){return false}
+ if s.MapLegendScale!=0 && (s.MapLegendScale<50 || s.MapLegendScale>175) {return false}
  if s.MapLegendIcon != nil && !s.MapLegendIcon.valid() { return false }
 	for key, icon := range s.MapRadarIcons {
 		id, err := strconv.Atoi(key)
@@ -406,7 +411,7 @@ func styleRecord(p int, v VisualPage) []byte {
 			put(56, uint32(s.SliderHeight))
 		}
 	}
-	if s != nil && (s.Hover != "" || s.Pressed != "" || s.FocusTint != 0 || s.RevealMS != 0) {
+	if s != nil && (s.Hover != "" || s.Pressed != "" || s.FocusTint != 0 || s.RevealMS != 0 || s.ButtonPulse) {
 		b = append(b, make([]byte, 16)...)
 		if s.Hover != "" {
 			put(64, 0xff000000|rgb(s.Hover, 0))
@@ -416,6 +421,7 @@ func styleRecord(p int, v VisualPage) []byte {
 		}
 		put(72, uint32(s.FocusTint))
 		put(76, uint32(s.RevealMS))
+  if s.ButtonPulse { b[79]|=128 }
 	}
 	if m := v.Map; m != nil && m.Enabled {
 		put(28, 1)
@@ -468,7 +474,12 @@ func styleRecord(p int, v VisualPage) []byte {
 			put(140, uint32(legend.Scale))
 			put(144, uint32(legend.Opacity))
 			put(148, rgb(legend.Tint, 0xffffff))
-   if s.MapLegendScale!=0 {b=le.AppendUint32(b,uint32(s.MapLegendScale))}
+   flags:=uint32(0)
+   if s.FullMap{flags|=1}
+   if s.GPS{flags|=2}
+   if s.MainArt!=""{flags|=4}
+   if s.MapLegendScale!=0||flags!=0 {scale:=s.MapLegendScale;if scale==0{scale=100};b=le.AppendUint32(b,uint32(scale))}
+   if flags!=0{b=le.AppendUint32(b,flags)}
 			for key, icon := range s.MapRadarIcons {
 				id, err := strconv.Atoi(key)
 				if err != nil || id < 1 || id > 63 { continue }

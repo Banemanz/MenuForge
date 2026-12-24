@@ -2,4 +2,5 @@
 
 package main
 
-func showError(e error) {}
+func showError(e error)                 {}
+func launchNotice(done <-chan struct{}) {}

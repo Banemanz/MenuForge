@@ -84,7 +84,7 @@ inline Com* mapPostShader(Com* d,HRESULT& hr){
  if(d!=owner){release(shader);shader=nullptr;owner=d;result=call(d,106,MapPS::code,&shader);if(failed(result)||!shader){release(shader);shader=nullptr;if(!failed(result))result=-1;}}
  hr=result;return shader;
 }
-inline bool draw(Com* d,Com* gpu,View v,const Surface& s,int selected,int mx,int my,DrawStatus* status=nullptr,u32 selection=0xffffcc66,u32 alpha=255,const u8* bars=nullptr,const u8* segments=nullptr,u32 fill=0,u32 empty=0,const PanelBand* bands=nullptr,u32 count=0,u32 marker=0,u32 focusTint=0,float progress=1.f,Com* scene=nullptr,View crop={},MapDot dot={},MapDot waypoint={},const MapDotList* points=nullptr,const MapEffects* effects=nullptr,View mapUV={0,0,1,1},bool keyedTexture=false){
+inline bool draw(Com* d,Com* gpu,View v,const Surface& s,int selected,int mx,int my,DrawStatus* status=nullptr,u32 selection=0xffffcc66,u32 alpha=255,const u8* bars=nullptr,const u8* segments=nullptr,u32 fill=0,u32 empty=0,const PanelBand* bands=nullptr,u32 count=0,u32 marker=0,u32 focusTint=0,float progress=1.f,Com* scene=nullptr,View crop={},MapDot dot={},MapDot waypoint={},const MapDotList* points=nullptr,const MapEffects* effects=nullptr,View mapUV={0,0,1,1},bool keyedTexture=false,Guide guide={},float buttonScale=1){
  auto failure=[&](const char* name,HRESULT h){if(status)status->fail(name,h);};
  Com* state=nullptr;HRESULT hr=call(d,59,1u,&state);if(failed(hr)||!state){failure("CreateStateBlock",failed(hr)?hr:-1);return false;}
  hr=call(state,4);if(failed(hr)){failure("StateBlock Capture",hr);release(state);return false;}
@@ -155,6 +155,10 @@ inline bool draw(Com* d,Com* gpu,View v,const Surface& s,int selected,int mx,int
  auto line=[&](float x,float y,float x2,float y2,DWORD c){CV a[]={{x-.5f,y-.5f,0,1,c},{x2-.5f,y2-.5f,0,1,c}};set(call(d,83,2u,1u,(void*)a,u32(sizeof(CV))));};
  if(ok){if(scene)set(call(d,57,27u,0u));set(call(d,65,0u,(Com*)nullptr));set(call(d,89,0x44u));set(call(d,67,0u,2u,0u));set(call(d,67,0u,5u,0u));
  if(ok)for(u32 i=0;i<s.count;i++){const auto& q=s.regions[i];if(int(q.slot)==selected){float x=v.x+q.l*v.w/s.w,y=v.y+q.t*v.h/s.h,x2=v.x+q.r*v.w/s.w,y2=v.y+q.b*v.h/s.h;
+ if(buttonScale!=1){
+  float dx=(x2-x)*(1-buttonScale)*.5f,dy=(y2-y)*(1-buttonScale)*.5f;
+  x+=dx;x2-=dx;y+=dy;y2-=dy;
+ }
  if(focusTint&&progress>0){
   DWORD c=(selection&0xffffff)|((focusTint*alpha/100)<<24);
   float right=x+(x2-x)*progress;
@@ -182,6 +186,15 @@ inline bool draw(Com* d,Com* gpu,View v,const Surface& s,int selected,int mx,int
  }
 }}
  if(ok&&bars&&segments)for(u32 i=0;i<s.count;i++){auto& q=s.regions[i];if(segments[q.slot]!=16)continue;float x=v.x+q.l*v.w/s.w,y=v.y+q.t*v.h/s.h,w=(q.r-q.l)*v.w/s.w,h=(q.b-q.t)*v.h/s.h;for(u32 j=0;j<16;j++){float l=x+w*.56f+w*.025f*j,r=l+w*.019f,t=y+h*.32f,b=y+h*.68f;DWORD c=j<bars[q.slot]?(fill?fill:0xffaccbf1):(empty?empty:0xff4a5a6b);CV a[]={{l,t,0,1,c},{r,t,0,1,c},{l,b,0,1,c},{r,b,0,1,c}};set(call(d,83,5u,2u,(void*)a,u32(sizeof(CV))));}}
+ if(ok&&guide.a.valid){
+  auto a=guide.a,b=guide.b;
+  float dx=b.x-a.x,dy=b.y-a.y;
+  bool vertical=dy*dy>dx*dx;
+  for(int i=-2;i<=2;i++){
+   float x=vertical?float(i):0,y=vertical?0:float(i);
+   line(a.x+x,a.y+y,b.x+x,b.y+y,i==-2||i==2?0xff142232:guide.color);
+  }
+ }
  if(ok&&alpha==255&&(dot.valid||waypoint.valid||(points&&points->count))){
   // Static scratch avoids a large Win32 stack frame and an extra GPU buffer.
   // All map markers share the existing compositor state block and one draw.

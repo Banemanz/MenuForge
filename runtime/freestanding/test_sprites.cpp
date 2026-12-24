@@ -30,6 +30,24 @@ int main(){
   assert(!sheet.parse(bytes,sizeof(bytes),1,s));put(bytes,off,old);
  }
  assert(!sheet.parse(bytes,sizeof(bytes),5,s));
+ u8 seq[sizeof(bytes)+20]{};
+ copybytes(seq,bytes,76);seq[3]='2';
+ u8 keys[]={17,3,0,100,100,100,100,0,25,110,90,0,44,1,100,100,100,100,100,0};
+ copybytes(seq+76,keys,sizeof(keys));
+ assert(sheet.parse(seq,sizeof(seq),1,s)&&s.pixels==seq+96);
+ u32 clock=99;
+ assert(!sheet.active(0,0,false,30,clock)&&!sheet.active(0,1,true,40,clock));
+ assert(sheet.active(0,0,true,50,clock)&&clock==0);
+ assert(sheet.active(0,0,true,70,clock)&&clock==20);
+ assert(!sheet.active(0,0,false,90,clock)&&sheet.active(0,0,true,110,clock)&&clock==0);
+ assert(sheet.pose(sheet.records,v,500,alpha).w==42&&alpha==0);
+ assert(sheet.pose(sheet.records,v,250,alpha).w==28&&alpha==128);
+ assert(sheet.pose(sheet.records,v,2000,alpha).w==14&&alpha==255);
+ for(u32 i=0;i<sizeof(seq);i++)assert(!sheet.parse(seq,i,1,s));
+ for(int i:{0,1,2,3,4,5,7,8,14}){
+  seq[76+i]=255;assert(!sheet.parse(seq,sizeof(seq),1,s));seq[76+i]=keys[i];
+ }
+ puts("MFQ2 interpolation, wrap, truncation and malformed keys passed");
  if(auto root=std::getenv("MENUFORGE_SPRITE_FIXTURES")){
   for(u32 page:{1u,5u}){
    std::ifstream file(std::string(root)+(page==1?"/01.mfq":"/05.mfq"),std::ios::binary);

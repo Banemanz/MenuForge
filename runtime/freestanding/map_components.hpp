@@ -48,19 +48,22 @@ struct LegendTransform {
  float x(float v)const{return left+(v-x0)*k;}
  float y(float v)const{return top+(v-y0)*k;}
  LiveRect rect(LiveRect r)const{return {x(r.x1),y(r.y1),x(r.x2),y(r.y2)};}
- bool fit(LiveRect r,View v,u32 percent,u32 px,u32 py){
-  if(!legendOffset(r,v,px,py).valid||percent<50||percent>175||percent==100)return false;
+ bool fit(LiveRect r,View v,u32 percent,u32 px,u32 py,bool full=false){
+  if(!legendOffset(r,v,px,py).valid||percent<50||percent>175||(!full&&percent==100))return false;
+  float heading=v.h*.06f;
+  v=mapWindow(v,full);
   x0=r.x1;y0=r.y1<r.y2?r.y1:r.y2;
   float w=r.x2-r.x1,h=(r.y1>r.y2?r.y1:r.y2)-y0;
   k=percent*.01f;
   if(w*k>v.w)k=v.w/w;
-  if((h+v.h*.06f)*k>v.h)k=v.h/(h+v.h*.06f);
-  left=px==0xffffffffu?x0:v.w*px*.0001f;
-  top=py==0xffffffffu?y0:v.h*py*.0001f;
+  if((h+heading)*k>v.h)k=v.h/(h+heading);
+  left=px==0xffffffffu?x0-v.x:v.w*px*.0001f;
+  top=py==0xffffffffu?y0-v.y:v.h*py*.0001f;
   if(left+w*k>v.w)left=v.w-w*k;
   if(top+h*k>v.h)top=v.h-h*k;
   if(left<0)left=0;
-  if(top<v.h*.06f*k)top=v.h*.06f*k;
+  if(top<heading*k)top=heading*k;
+  left+=v.x;top+=v.y;
   return true;
  }
 };

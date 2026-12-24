@@ -117,10 +117,10 @@ function drawWidget(stage,key){
   }
  }else{
   const frame=document.createElement('div');frame.className='map-frame';
-  const authored=key==='pause_map_widget'&&r.art,reference=authored||window.HUDI_MAP_PREVIEW;
+  const authored=key==='map_widget'?q().style?.main_art:key==='pause_map_widget'&&r.art,reference=authored||window.HUDI_MAP_PREVIEW||(key==='map_widget'&&window.HUDI_STARTER_MAPS?.watered);
   if((key==='map_widget'||key==='pause_map_widget')&&!reference){applyMapEdgeMask(frame,q().map_effects);if(q().map_effects)el.style.background='transparent'}
   if(reference){const im=new Image();im.src=reference;im.alt='Imported map reference';frame.append(im);if(key==='map_widget'||key==='pause_map_widget'){if(authored){im.style.opacity='1';applyMapEdgeMask(im,q().map_effects)}else previewMapEffects(im,q().map_effects);if(authored||q().map_effects){frame.style.background='transparent';el.style.background='transparent'}}}
-  const caption=document.createElement('span');caption.textContent=key==='pause_map_widget'?(authored?'Custom map · PNG alpha':'Native map preview · reference artwork'):r.enabled?'Live map · fitted viewport':'Native full screen · drag to enable';frame.append(caption);el.append(frame)
+  const caption=document.createElement('span');caption.textContent=key==='pause_map_widget'?(authored?'Custom map · PNG alpha':'Native map preview · reference artwork'):r.enabled?(q().style?.full_map?'Fullscreen · framed layout retained':authored?'World PNG · live map':'Live map · reference preview'):'Native full screen · drag to enable';frame.append(caption);el.append(frame)
  }
  const layout=radio?layoutStations:key==='pause_map_widget'?fitPausePreview:fitMap;
  layout(el,r);
@@ -259,7 +259,9 @@ function renderElements(){
    remember();for(const a of entries){a.x=7;a.w=Math.min(a.w,right-7)}render()
   }),button('Remove live map preview',()=>{remember();delete q().pause_map_widget;delete q().map_effects;selectedWidget='';render()}));
  }else if(k==='map_widget'){
-  info.textContent='Fit or stretch the native map. Keep Back outside the box.';
+  info.textContent='Keep Back outside the framed layout. Fullscreen uses native Back or Esc.';
+  d.append(button('Configure map and preview',()=>configureMap()),button('Import world PNG',()=>importNativeMapArt(q().style,true)));
+  if(q().style?.main_art)d.append(button('Restore native terrain',()=>{remember();delete q().style.main_art;render()}));
   mapEffectControls(d);
   d.append(button('Wide map',()=>change({x:7,y:15,w:86,h:69})),button('Compact map',()=>change({x:35,y:15,w:60,h:60})),button('Native full screen',()=>{remember();q()[k]={...r,enabled:false};render()}));
   d.append(button('Fit 16:9',()=>{remember();q().map_effects={...q().map_effects,stretch:false};render()}));
@@ -444,9 +446,9 @@ function previewMapEffects(im,e){
   try{const c=document.createElement('canvas');const f=Math.min(1,1024/Math.max(im.naturalWidth,im.naturalHeight));c.width=Math.max(1,Math.round(im.naturalWidth*f));c.height=Math.max(1,Math.round(im.naturalHeight*f));const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0,c.width,c.height);const d=ctx.getImageData(0,0,c.width,c.height);cleanReferenceWater(d,e,cleanup);ctx.putImageData(d,0,0);const image=c.toDataURL('image/png');mapReferenceCache={source,signature,image};im.src=image}catch(err){state('Map reference postprocessing unavailable: '+err.message)}
  };if(im.complete)queueMicrotask(apply);else im.addEventListener('load',apply,{once:true});
 }
-function importNativeMapArt(widget){
+function importNativeMapArt(widget,main=false){
  const file=document.createElement('input');file.type='file';file.accept='image/png';const page=pid,original=theme;
- file.onchange=async()=>{try{const f=file.files?.[0];if(!f)return;if(f.type!=='image/png'||f.size>12000000)throw Error('Choose a PNG under 12 MB.');const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(f)});const im=new Image();im.src=data;await im.decode();if(!im.naturalWidth||im.naturalWidth!==im.naturalHeight||im.naturalWidth>2048)throw Error('Choose a square north-up full-world PNG up to 2048 × 2048.');if(pid!==page||theme!==original||q().pause_map_widget!==widget)return;remember();widget.art=data;render();state('Custom in-game map selected. Save workspace to compile the artwork. PNG alpha is retained.')}catch(err){state(String(err))}};file.click()
+ file.onchange=async()=>{try{const f=file.files?.[0];if(!f)return;if(f.type!=='image/png'||f.size>12000000)throw Error('Choose a PNG under 12 MB.');const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(f)});const im=new Image();im.src=data;await im.decode();if(!im.naturalWidth||im.naturalWidth!==im.naturalHeight||im.naturalWidth>2048)throw Error('Choose a square north-up full-world PNG up to 2048 × 2048.');if(pid!==page||theme!==original||(main?q().style:q().pause_map_widget)!==widget)return;remember();if(main){widget.main_art=data;q().map_widget={...(q().map_widget||{x:7,y:15,w:86,h:69}),enabled:true}}else widget.art=data;render();state('Custom in-game map selected. Save workspace to compile the artwork. PNG alpha is retained.')}catch(err){state(String(err))}};file.click()
 }
 function importMapReference(){
  const file=document.createElement('input');file.type='file';file.accept='image/png';
@@ -501,4 +503,50 @@ function renderElementPicker(){
  if(staticMapTilePage(pid)&&nativeMapSlot(pid)!==undefined)add('Clickable map tile',()=>addMapOverview(true));
  for(const spec of widgetSpecs())add('Configure '+spec.name,()=>{selectedWidget=spec.key;artPanel.open=false;render()});
  const note=document.createElement('small');note.textContent='Native widgets depend on page compatibility. Existing game action slots are not duplicated.';picker.append(note)
+}
+
+function configureMap(){
+ const style=q().style,dialog=document.createElement('dialog');
+ dialog.style.cssText='background:#101c24;color:#e3f3ee;width:min(760px,90vw);max-width:90vw;padding:24px;border:1px solid #486257;border-radius:14px';
+ dialog.innerHTML='<h2>World map</h2><canvas width="960" height="540" style="width:100%;background:#243947"></canvas><p>Illustrative preview · sample positions and zoom. GTA controls pan, zoom and the waypoint.</p><section style="display:flex;gap:14px;flex-wrap:wrap"></section><p></p>';
+ const canvas=dialog.querySelector('canvas'),ctx=canvas.getContext('2d'),controls=dialog.querySelector('section');
+ const draft={full_map:!!style.full_map,gps:!!style.gps,map_terrain_tint:style.map_terrain_tint||'#ffffff',map_water_color:style.map_water_color||'#728cb0'};
+ const im=new Image();
+ function preview(){
+  const full=draft.full_map;
+  ctx.fillStyle='#0e1a22';ctx.fillRect(0,0,960,540);
+  if(!full){
+   ctx.fillStyle='#000';ctx.fillRect(90,48,780,439);
+   ctx.fillStyle='#d9e7ef';ctx.font='bold 18px sans-serif';ctx.fillText('Map',90,33);ctx.fillText('Back',90,519);
+   ctx.font='14px sans-serif';ctx.fillText('SCROLL   /   ZOOM   /   TARGET   /   LEGEND',513,464);
+  }
+  ctx.save();ctx.beginPath();ctx.rect(...(full?[0,0,960,540]:[166,109,628,317]));ctx.clip();
+  ctx.fillStyle=draft.map_water_color;ctx.fillRect(0,0,960,540);
+  if(im.naturalWidth){
+   const w=full?1020:640,h=full?1020:515;
+   ctx.drawImage(im,480-w/2,270-h/2,w,h);
+   ctx.globalCompositeOperation='multiply';ctx.fillStyle=draft.map_terrain_tint;ctx.fillRect(0,0,960,540);ctx.globalCompositeOperation='source-over';
+  }else{ctx.fillStyle='#fff';ctx.font='18px sans-serif';ctx.fillText('Import a world PNG to preview terrain',320,256)}
+  if(draft.gps){
+   ctx.strokeStyle=style.selection||'#ffcc66';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(342,356);ctx.lineTo(648,183);ctx.stroke();
+   for(const [x,y,c] of [[342,356,'white'],[648,183,'#ff5544']]){
+    ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='#10202a';ctx.lineWidth=3;ctx.stroke();
+   }
+  }
+  ctx.restore();
+ }
+ im.onload=preview;
+ const src=style.main_art||window.HUDI_STARTER_MAPS?.watered||window.HUDI_MAP_PREVIEW;
+ if(src)im.src=src;
+ for(const [key,name] of [['full_map','Fullscreen · hide frame and controls'],['gps','GPS · direct waypoint line'],['map_terrain_tint','Terrain tint'],['map_water_color','Outer water']]){
+  const label=document.createElement('label'),input=document.createElement('input');
+  input.type=typeof draft[key]==='boolean'?'checkbox':'color';
+  const prop=input.type==='checkbox'?'checked':'value';input[prop]=draft[key];
+  input.oninput=()=>{draft[key]=input[prop];preview()};
+  label.append(input,' '+name);controls.append(label);
+ }
+ dialog.append(button('Apply map settings',()=>{
+  remember();Object.assign(style,draft);q().map_widget={...(q().map_widget||{x:7,y:15,w:86,h:69}),enabled:true};dialog.close();render()
+ }),button('Cancel',()=>dialog.close()));
+ document.body.append(dialog);dialog.onclose=()=>dialog.remove();dialog.showModal();preview();
 }

@@ -86,15 +86,18 @@ struct Artwork {
   batch.reset();
  }
  void end(){flush();frame.finish();device=nullptr;}
- void animate(Com* d,View v,u32 elapsed,u32 brightness){
+ void animate(Com* d,View v,u32 elapsed,u32 brightness,int selected,bool pressed){
   if(!sheet.count||surface.page==5)return;
-  begin(d);
-  if(frame.texture)for(u32 i=0;i<sheet.count;i++){
-   auto q=sheet.records+48*i;u32 a;
-   View dst=sheet.pose(q,v,elapsed,a);
+  bool acquired=false;
+  for(u32 i=0;i<sheet.count;i++){
+   auto q=sheet.records+48*i;u32 a,clock;
+   if(!sheet.active(i,selected,pressed,elapsed,clock))continue;
+   View dst=sheet.pose(q,v,clock,a);
+   if(!a)continue;
+   if(!acquired){begin(d);acquired=true;if(!frame.texture)break;}
    if(a)batch.clippedQuad(atlas,dst,SpriteSheet::src(q),v,(a<<24)|brightness*0x010101u);
   }
-  end();
+  if(acquired)end();
  }
 } artwork;
 void invalidate(){hide();artwork.clear();loaded=44;scene.clear();textureCache.clear();clearText();lastPresented=44;}
@@ -144,7 +147,7 @@ bool loadText(u32 p){if(!textEnabled||p>=44)return false;if(textPage==p)return t
 bool init(){wchar_t fn[260];u32 n;if(!path(fn,L"menu_table.bin"))return false;u8* data=readfile(fn,sizeof(kNativeTable),n);bool ok=data&&n==sizeof(kNativeTable)&&equalbytes(data,kNativeTable,n);if(!ok)detail("MenuForge: workspace ","menu_table.bin size",n);freebuf(data);return ok;}
 bool workspaceOK(){if(!initialized){initialized=true;if(!init()){disabled=true;invalidate();debug("MenuForge: workspace native table mismatch; use a complete exported menuforge folder; vanilla retained\n");}}return !disabled;}
 RadarTable radarTable{};
-void loadStyle(u32 p){if(p>=44||stylesRead[p])return;stylesRead[p]=true;wchar_t fn[260];u32 n=0;if(path(fn,L"style.hst",p)){u8* b=readfile(fn,660,n);if(b&&!readStyle(b,n,p,styles[p],&radarTable))detail("MenuForge: invalid style record ","page",p);freebuf(b);}if(path(fn,L"labels.hlt",p)){u8* b=readfile(fn,12+13*104,n);if(b&&!readLabels(b,n,p,labels[p]))detail("MenuForge: invalid label record ","page",p);freebuf(b);}if(path(fn,L"widgets.hwr",p)){u8* b=readfile(fn,16+19*32,n);if(b){if(!readWidgetLayout(b,n,p,widgetLayouts[p]))detail("MenuForge: invalid widget layout ","page",p);else if(widgetLayouts[p].box[15].placed()||widgetLayouts[p].effects.active()){detail("MenuForge: map widget loaded ","page",p);detail("MenuForge: map effects ","flags",widgetLayouts[p].effects.flags);}}freebuf(b);}}
+void loadStyle(u32 p){if(p>=44||stylesRead[p])return;stylesRead[p]=true;wchar_t fn[260];u32 n=0;if(path(fn,L"style.hst",p)){u8* b=readfile(fn,664,n);if(b&&!readStyle(b,n,p,styles[p],&radarTable))detail("MenuForge: invalid style record ","page",p);freebuf(b);}if(path(fn,L"labels.hlt",p)){u8* b=readfile(fn,12+13*104,n);if(b&&!readLabels(b,n,p,labels[p]))detail("MenuForge: invalid label record ","page",p);freebuf(b);}if(path(fn,L"widgets.hwr",p)){u8* b=readfile(fn,16+19*32,n);if(b){if(!readWidgetLayout(b,n,p,widgetLayouts[p]))detail("MenuForge: invalid widget layout ","page",p);else if(widgetLayouts[p].box[15].placed()||widgetLayouts[p].effects.active()){detail("MenuForge: map widget loaded ","page",p);detail("MenuForge: map effects ","flags",widgetLayouts[p].effects.flags);}}freebuf(b);}}
 void loadScene(u32 p,u32 layer,const u8* meta,u32 ms){
  if((layer!=0&&layer!=2)||p==7||p==33)return;
  wchar_t fn[260];u32 n=0;
@@ -328,7 +331,12 @@ void __cdecl mapBlipsHook(){
  if(!mapAppearance||!(mapAppearance->mapFlags&2))((void(__cdecl*)())0x588050)();
  if(mapAppearance)artwork.flush();
 }
-void __cdecl mapGangsHook(bool always){if(!mapAppearance||!(mapAppearance->mapFlags&4))((void(__cdecl*)(bool))0x586650)(always);}
+View worldMap{};
+void mainTerrain();
+Guide waypointGuide(View src,View dst);
+void __cdecl mapGangsHook(bool always){
+ if(mapAppearance&&(mapAppearance->mapMode&6))mainTerrain();
+ if(!mapAppearance||!(mapAppearance->mapFlags&4))((void(__cdecl*)(bool))0x586650)(always);}
 void drawMapIcon(void* sprite,const LiveRect* r,const u32* c,bool legend){
  using DrawSprite=void(__thiscall*)(void*,const LiveRect*,const u32*);
  auto native=(DrawSprite)0x728350;
@@ -377,7 +385,7 @@ void __fastcall mapLegendWindowHook(void* m,void*,const LiveRect* r,char* title,
  if(!mapAppearance||!legendWindowInstalled||!legendRowsInstalled||!r){native(m,r,title,fade,color,mode,drawBox);return;}
  artwork.flush();
  legendShift=legendOffset(*r,specialText.bounds,mapAppearance->legendX,mapAppearance->legendY);
- scaleRows=legendSites==9&&legendTransform.fit(*r,specialText.bounds,mapAppearance->legendPanel,mapAppearance->legendX,mapAppearance->legendY);
+ scaleRows=legendSites==9&&legendTransform.fit(*r,specialText.bounds,mapAppearance->legendPanel,mapAppearance->legendX,mapAppearance->legendY,(mapAppearance->mapMode&1)!=0);
  LiveRect shifted=scaleRows?legendTransform.rect(*r):shiftLegend(*r,legendShift);
  if(mapAppearance->legendFlags&0x100)color=rgbToRGBA(mapAppearance->legendFill,color);
  if(mapAppearance->legendFlags&0x200)color=(color&0xffffff)|((mapAppearance->legendFlags&255)<<24);
@@ -391,11 +399,18 @@ void __cdecl mapLegendRowHook(int x,int y,int id){
 }
 void captureSpecial(void* m,u32 p,NativeContent native){if(field<u8>(m,0x15d)!=p||!mapEnabled||mapCaptureFailed[p==38]||disabled||!preview||!active(m)||!workspaceOK()||!(p==5?mapInputInstalled:keyInputInstalled)||!compatible(menuTable(),p)){native(m);return;}loadStyle(p);auto& style=styles[p];auto& box=widgetLayouts[p].box[14];if((p==5&&!style.map)||(p==38&&!box.placed())||!load(p,3)){native(m);return;}Com* d=getDevice();auto pr=probe(d);if(pr.error||pr.viewport.X||pr.viewport.Y||pr.viewport.Width!=*(u32*)0xC17044||pr.viewport.Height!=*(u32*)0xC17048){native(m);return;}View v{0,0,float(pr.viewport.Width),float(pr.viewport.Height)};View dest=p==5?mapView(v,style,widgetLayouts[p].effects.stretch()):fitViewport(v,box.rect(v));if(!(dest.w>0&&dest.h>0)){native(m);return;}((Flush)0x71A210)();DrawStatus textStatus{};FrameTexture tf{};if(loadText(p))tf=textCache.acquire(d,textSurface,&textStatus,cacheEnabled);auto result=captureMap(d,pr.viewport,dest,[&](){capturedOrder.n=0;
  if(p==38&&tf.texture)capturedOrder.build(textAtlasData,field<u8>(m,0xb7),field<u8>(m,0xd0)!=0);
- ScopedPointer ptr(m,v,dest,&capturedOrder);specialText.active=tf.texture!=nullptr;specialText.bounds=v;specialText.count=0;textQueue=specialText.active;textBatch.reset();{ScopedMapAppearance appearance(m,p==5?&style:nullptr);if(p==5)artwork.begin(d);native(m);if(p==5)artwork.end();}specialText.active=false;textQueue=false;((Flush)0x71A210)();if(tf.texture&&!drawTextBatch(d,tf.texture,textBatch,&textStatus)&&!textStatus.restoreFailed)fallbackSpecialText();},&specialTexture,p==5&&style.mapBackground?style.mapBackground:(box.color?box.color:0xff16191du));tf.finish();if(textStatus.restoreFailed){disabled=true;reportHR("special text state restoration",textStatus.hr);}if(result.restoreFailed){disabled=true;reportHR("special target restoration",result.hr);return;}if(!result.invoked){native(m);return;}if(result.drawn&&specialTexture){specialCaptured=p;specialSource=v;specialDest=dest;}else{mapCaptureFailed[p==38]=true;reportHR("special capture",result.hr);}}
+ worldMap={};
+ ScopedPointer ptr(m,mapWindow(v,p==5&&(style.mapMode&1)),dest,p==38?&capturedOrder:nullptr);specialText.active=tf.texture!=nullptr;specialText.bounds=v;specialText.count=0;textQueue=specialText.active;textBatch.reset();{ScopedMapAppearance appearance(m,p==5?&style:nullptr);if(p==5)artwork.begin(d);native(m);if(p==5)artwork.end();}specialText.active=false;textQueue=false;((Flush)0x71A210)();if(tf.texture&&!drawTextBatch(d,tf.texture,textBatch,&textStatus)&&!textStatus.restoreFailed)fallbackSpecialText();},&specialTexture,p==5&&style.mapBackground?style.mapBackground:(box.color?box.color:0xff16191du));tf.finish();if(textStatus.restoreFailed){disabled=true;reportHR("special text state restoration",textStatus.hr);}if(result.restoreFailed){disabled=true;reportHR("special target restoration",result.hr);return;}if(!result.invoked){native(m);return;}if(result.drawn&&specialTexture){specialCaptured=p;specialSource=v;specialDest=dest;}else{mapCaptureFailed[p==38]=true;reportHR("special capture",result.hr);}}
 void __fastcall mapHook(void* m,void*){captureSpecial(m,5,(NativeContent)0x575130);}
 void __fastcall controlHook(void* m,void*){captureSpecial(m,38,(NativeContent)0x57F300);}
-bool finishSpecial(void* m,u32 p){if(specialCaptured!=p||!specialTexture)return false;Com* d=getDevice();if(!d)return false;((Flush)0x71A210)();DrawStatus st{};auto f=textureCache.acquire(d,surface,&st,cacheEnabled);bool mouse=field<u8>(m,0xb8)!=0;int mx=mouse?field<int>(m,0xbc):-1,my=mouse?field<int>(m,0xc0):-1;int selected=p==5&&hit(surface,specialSource,float(mx),float(my),1)==0?0:-1;bool ok=f.texture&&draw(d,f.texture,specialSource,surface,selected,mx,my,&st,styles[p].selection);f.finish();Surface panel{};panel.w=u32(specialSource.w);panel.h=u32(specialSource.h);PanelBand bands[30];u32 count=p==38?capturedOrder.slices(bands):0;
- if(ok)ok=draw(d,specialTexture,specialDest,panel,-1,mx,my,&st,0xffffcc66,255,nullptr,nullptr,0,0,bands,count,0,0,1,nullptr,{}, {},{},nullptr,p==5?&widgetLayouts[p].effects:nullptr);if(st.effectsUnavailable)reportMapShader(st.effectsHR);if(!ok){reportHR(st.stage?st.stage:"special composition",st.hr);if(!st.restoreFailed){DrawStatus fallback{};draw(d,specialTexture,specialSource,panel,-1,-1,-1,&fallback);if(fallback.restoreFailed)disabled=true;}else disabled=true;mapCaptureFailed[p==38]=true;hide();return false;}if(p==38)shownOrder=capturedOrder;specialShown={p,GetTickCount(),specialSource,specialDest};visible=p;visibleRows=false;presentedMask=p==5?1:0;presentedDynamic=false;view=specialSource;stamp=GetTickCount();if(lastPresented!=p)detail("MenuForge: special viewport rendered ","page",p);lastPresented=p;return true;}
+bool finishSpecial(void* m,u32 p){if(specialCaptured!=p||!specialTexture)return false;Com* d=getDevice();if(!d)return false;((Flush)0x71A210)();DrawStatus st{};bool full=p==5&&(styles[p].mapMode&1);
+ View src=mapWindow(specialSource,full);
+ View crop{src.x/specialSource.w,src.y/specialSource.h,src.w/specialSource.w,src.h/specialSource.h};
+ Guide guide{};
+ if(p==5&&(styles[p].mapMode&2)&&!legendShift.valid&&worldMap.w>0)guide=waypointGuide(src,specialDest);
+ bool skipBase=full&&!widgetLayouts[5].effects.active();
+ auto f=skipBase?FrameTexture{}:textureCache.acquire(d,surface,&st,cacheEnabled);bool mouse=field<u8>(m,0xb8)!=0;int mx=mouse?field<int>(m,0xbc):-1,my=mouse?field<int>(m,0xc0):-1;int selected=p==5&&hit(surface,specialSource,float(mx),float(my),1)==0?0:-1;bool ok=skipBase||(f.texture&&draw(d,f.texture,specialSource,surface,selected,mx,my,&st,styles[p].selection));f.finish();Surface panel{};panel.w=u32(specialSource.w);panel.h=u32(specialSource.h);PanelBand bands[30];u32 count=p==38?capturedOrder.slices(bands):0;
+ if(ok)ok=draw(d,specialTexture,specialDest,panel,-1,mx,my,&st,0xffffcc66,255,nullptr,nullptr,0,0,bands,count,0,0,1,nullptr,{}, {},{},nullptr,p==5?&widgetLayouts[p].effects:nullptr,crop,false,guide);if(st.effectsUnavailable)reportMapShader(st.effectsHR);if(!ok){reportHR(st.stage?st.stage:"special composition",st.hr);if(!st.restoreFailed){DrawStatus fallback{};draw(d,specialTexture,specialSource,panel,-1,-1,-1,&fallback);if(fallback.restoreFailed)disabled=true;}else disabled=true;mapCaptureFailed[p==38]=true;hide();return false;}if(p==38)shownOrder=capturedOrder;specialShown={p,GetTickCount(),src,specialDest};visible=p;visibleRows=false;presentedMask=p==5?1:0;presentedDynamic=false;view=specialSource;stamp=GetTickCount();if(lastPresented!=p)detail("MenuForge: special viewport rendered ","page",p);lastPresented=p;return true;}
 MapDot currentOverviewDot(u32 p,const LiveStyle& style,View v,View area={},View uv={0,0,1,1}){
  if((p!=41&&area.w<=0)||!(style.overviewFlags&1)||!style.overviewSize||!mapEnabled)return {};
  // The supplied Hoodlum dump proves the hidden output pointer ABI and entry bytes.
@@ -537,6 +552,38 @@ FrameTexture customPreviewArt(Com* d,u32 p,View uv){
  }
  return previewArtCache.frame(d,uv);
 }
+// Both terrain paths converge at the verified gang-overlay call.
+void mainTerrain(){
+ void* m=(void*)manager;
+ float z=field<float>(m,0x64),x=field<float>(m,0x68),y=field<float>(m,0x6c);
+ if(!(z>=1&&z<=65536&&x>-131072&&x<131072&&y>-131072&&y<131072))return;
+ View v{0,0,float(*(u32*)0xc17044),float(*(u32*)0xc17048)};
+ worldMap={(x-z)*v.w/640,(y-z)*v.h/448,2*z*v.w/640,2*z*v.h/448};
+ if(!(mapAppearance->mapMode&4))return;
+ Com* d=getDevice();if(!d)return;
+ View visibleArea=mapWindow(v,(mapAppearance->mapMode&1)!=0);
+ float l=(visibleArea.x-worldMap.x)/worldMap.w,t=(visibleArea.y-worldMap.y)/worldMap.h;
+ float right=l+visibleArea.w/worldMap.w,bottom=t+visibleArea.h/worldMap.h;
+ if(l>=1||t>=1||right<=0||bottom<=0)return;
+ if(l<0)l=0;if(t<0)t=0;if(right>1)right=1;if(bottom>1)bottom=1;
+ View uv{l,t,right-l,bottom-t};
+ FrameTexture art=customPreviewArt(d,5,uv);
+ if(!art.texture)return;
+ QuadBatch<1> batch{};DrawStatus status{};
+ struct {u32 width,height;} unit{1,1};
+ batch.clippedQuad(unit,worldMap,{0,0,1,1},visibleArea,0xff000000|mapAppearance->terrainTint);
+ if(batch.count&&!drawTextBatch(d,art.texture,batch,&status)&&status.restoreFailed)disabled=true;
+ art.finish();
+}
+Guide waypointGuide(View src,View dst){
+ LiveStyle s{};s.overviewFlags=3;s.overviewSize=1;
+ auto project=[&](View r){return View{dst.x+(r.x-src.x)*dst.w/src.w,dst.y+(r.y-src.y)*dst.h/src.h,r.w*dst.w/src.w,r.h*dst.h/src.h};};
+ View area=project(worldMap);
+ View clip{};
+ if(styles[5].mapMode&1)clip=dst;
+ else clip=project({specialSource.w*62/640,specialSource.h*62/448,specialSource.w*516/640,specialSource.h*324/448});
+ return clipGuide(currentOverviewDot(5,s,{},area),currentWaypointDot(5,s,{},area),clip,styles[5].selection);
+}
 void resetPreviewKey(){previewKeyCache.clear();previewArtCache.clear();previewArtPage=44;}
 void drawPausePreview(Com* d,u32 p,View v,u32 alpha,const WidgetBox& box,const MapEffects& effects){
  if(!mapEnabled||!box.placed())return;
@@ -565,7 +612,14 @@ char __fastcall drawHook(void* m,void*){OSCursorFrame os(m);cursorFrame.custom=f
  const auto& appearance=styles[p];
  bool over=hover>=0&&hover==selected;
  u32 accent=focusColor(appearance,over,over&&appearance.pressed&&*(u8*)0xB73418!=0);
- float progress=motion.update(p,selected,GetTickCount(),appearance.revealMS);
+ u32 now=GetTickCount();
+ float progress=motion.update(p,selected,now,appearance.revealMS);
+ float buttonScale=1;
+ if(appearance.pulse){
+  float phase=float((now-motion.start)%1200)/600;
+  if(phase>1)phase=2-phase;
+  buttonScale=over&&*(u8*)0xB73418?.90f:.96f+.04f*phase*phase*(3-2*phase);
+ }
  DrawStatus status{};
  u32 elapsed=GetTickCount()-fadeStart;
  u32 alpha=useRows?255:fadeAlpha(elapsed,appearance.fade);
@@ -578,10 +632,10 @@ char __fastcall drawHook(void* m,void*){OSCursorFrame os(m);cursorFrame.custom=f
  }
  if(!frame.texture)frame=textureCache.acquire(d,surface,&status,cacheEnabled);
  View uv=back.texture?scene.spec.crop(elapsed-(useRows?0:(appearance.fade&65535))):View{};
- bool ok=frame.texture&&draw(d,frame.texture,v,surface,selected,mouse?field<int>(m,0xbc):-1,mouse?field<int>(m,0xc0):-1,&status,accent,alpha,useRows?rows.bars:nullptr,useRows?rows.segments:nullptr,styles[p].fill,styles[p].empty,nullptr,0,appearance.marker,appearance.focusTint,progress,back.texture,uv,alpha==255&&!useRows?currentOverviewDot(p,appearance,v):MapDot{},alpha==255&&!useRows?currentWaypointDot(p,appearance,v):MapDot{},alpha==255&&!useRows?currentOverviewBlips(p,appearance,v):nullptr);frame.finish();back.finish();
+ bool ok=frame.texture&&draw(d,frame.texture,v,surface,selected,mouse?field<int>(m,0xbc):-1,mouse?field<int>(m,0xc0):-1,&status,accent,alpha,useRows?rows.bars:nullptr,useRows?rows.segments:nullptr,styles[p].fill,styles[p].empty,nullptr,0,appearance.marker,appearance.focusTint,progress,back.texture,uv,alpha==255&&!useRows?currentOverviewDot(p,appearance,v):MapDot{},alpha==255&&!useRows?currentWaypointDot(p,appearance,v):MapDot{},alpha==255&&!useRows?currentOverviewBlips(p,appearance,v):nullptr,nullptr,{0,0,1,1},false,{},buttonScale);frame.finish();back.finish();
  if(!ok){reportHR(status.stage?status.stage:"D3D9 upload/draw failed",status.hr);if(status.restoreFailed){disabled=true;debug("MenuForge: state restoration failed; custom rendering disabled until restart\n");}invalidate();return result;}
  presentedPreview={};
- artwork.animate(d,v,elapsed,alpha);
+ artwork.animate(d,v,elapsed,alpha,selected,over&&*(u8*)0xB73418!=0);
  if(previewPage(p)&&!useRows)drawPausePreview(d,p,v,alpha,widgetLayouts[p].box[15],widgetLayouts[p].effects);
  if(useRows){replayRows(d,v);lastRowFallback=44;}else if(textPage!=p)clearText();if(p!=3){radioTargets.clear();radioClick.clear();}if(visible!=p||visibleRows!=useRows){if(useRows)detail("MenuForge: live rows rendered ","page",p);debug(!cacheEnabled?"MenuForge: transient upload mode\n":textureCache.managed?"MenuForge: managed page cache\n":"MenuForge: system-memory page cache\n");char msg[]="MenuForge: page 00: custom page rendered\n";msg[16]=char('0'+p/10);msg[17]=char('0'+p%10);debug(msg);lastMsg=nullptr;}visible=p;visibleRows=useRows;presentedMask=useRows?required:mask(p);presentedDynamic=useRows&&dynamic;if(presentedDynamic){auto* t=livePage(p);if(t)copybytes(presentedPage,t,226);else hide();}stamp=GetTickCount();view=v;pointer.selected=selected;cursorFrame.custom=true;return result;}
 // UserInput first performs its stock Y-band hover scan, then direct mouse
@@ -622,6 +676,11 @@ void __fastcall userInputHook(void* m,void*){
  if(field<u8>(m,0x15d)!=p||!field<u8>(m,0x5c))hide();
 }
 void __fastcall inputHook(void* m,void*,int down,int up,int enter,int exit,int wheel){auto native=(Process)inputAddr;if((u32)m!=manager){native(m,down,up,enter,exit,wheel);return;}u32 p=field<u8>(m,0x15d);if(mapPresented(p)){
+ if(styles[5].mapMode&1){
+  native(m,down,up,field<u8>(m,0xb8)?0:enter,exit,0);
+  if(field<u8>(m,0x15d)!=p||!field<u8>(m,0x5c))hide();
+  return;
+ }
  bool mouse=field<u8>(m,0xb8)!=0;auto i=pointer.apply(p,surface,view,field<int>(m,0xbc),field<int>(m,0xc0),mouse,*(u8*)0xB73418!=0,*(u8*)0xB7342C!=0,focused(getDevice()),0,u8(down)!=0,u8(up)!=0,u8(enter)!=0,u8(exit)!=0,1);
  // A mouse Back click is dispatched as native exit. Map gestures remain in AdditionalOptionInput.
  native(m,i.down,i.up,mouse?0:i.enter,i.exit||(mouse&&i.enter),0);if(field<u8>(m,0x15d)!=p||!field<u8>(m,0x5c))hide();return;

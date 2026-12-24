@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+ "sync/atomic"
 	"embed"
 	"encoding/base64"
 	"encoding/json"
@@ -593,6 +594,7 @@ const defaultINI = "[MenuForge]\nEnabled=1\nToggleVK=120\nTextureCache=1\nFullSt
 func exportWorkspace(ctx context.Context, browser, parent string, t Theme, imported Imported, w, h int) (string, error) {
 	return compileWorkspace(ctx, browser, parent, t, imported, w, h, false)
 }
+type progressKey struct{}
 func compileWorkspace(ctx context.Context, browser, parent string, t Theme, imported Imported, w, h int, staging bool) (string, error) {
 	if e := t.validate(); e != nil {
 		return "", e
@@ -778,11 +780,12 @@ func compileWorkspace(ctx context.Context, browser, parent string, t Theme, impo
 				return "", err
 			}
 		}
-		if m:=t.Pages[strconv.Itoa(p.ID)].PauseMap;m!=nil&&m.Enabled&&m.Art!="" {
-            art,err:=encodeMapArt(m.Art);if err!=nil{return "",fmt.Errorf("page %s map artwork: %w",name,err)}
+		if m:=t.Pages[strconv.Itoa(p.ID)].compiledArt();m!="" {
+            art,err:=encodeMapArt(m);if err!=nil{return "",fmt.Errorf("page %s map artwork: %w",name,err)}
             if err=write(filepath.Join(dir,"map-preview.hmp"),art);err!=nil{return "",err};record["map_preview_sha256"]=hash(art)
         }
 		manifest = append(manifest, record)
+  if done,ok:=ctx.Value(progressKey{}).(*atomic.Int32);ok{done.Store(int32(len(manifest)))}
 		fmt.Fprintf(&index, `<li><a href="%s/index.html">%s %s</a></li>`, name, name, html.EscapeString(p.Symbol))
 	}
 	index.WriteString("</ul><p><a href=\"For%20AI%20HTML/README.md\">AI-assisted theme editing guide</a></p>")

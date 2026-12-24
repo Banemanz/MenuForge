@@ -19,7 +19,8 @@ const workspaceInstall = `MENUFORGE — INSTALLING AN EXPORTED WORKSPACE
 
 MFC1 packed private textures require MenuForge v0.29 or newer.
 Page 05 radar overrides, legend icons and moving decorative layers require v0.30 or later.
-Use the v0.31 pair for independent motion, legend resizing and PNG radar icons.
+Use v0.32 for timelines, interactive artwork, fullscreen maps and GPS.
+Use at least v0.31 for independent motion, legend resizing and PNG radar icons.
 To migrate an old workspace without rasterizing, use Compact-Workspace.cmd
 next to the matching editor, or --compact-copy and --compact-destination.
 Do not merge an old workspace with a new one. This is an export, not a patch to
