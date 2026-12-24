@@ -1,6 +1,7 @@
 #include "core.hpp"
 #include "win.hpp"
 #include "d3d.hpp"
+#include "map_quality.hpp"
 #include "live.hpp"
 #include "map_components.hpp"
 #include "scene.hpp"
@@ -30,6 +31,7 @@ TextAtlas textAtlasData{};Surface textSurface{};TextBatch textBatch{};TextureCac
 void clearText(){textCache.clear();freebuf(textPixels);textPixels=nullptr;textPage=44;textQueue=false;textBatch.reset();}
 SpecialPresentation specialShown{};Com* specialTexture=nullptr;View specialSource{},specialDest{};u32 specialCaptured=44;bool mapInputInstalled=false,keyInputInstalled=false;
 FocusMotion motion{};
+bool previewUpscale=true;
 void resetPreviewKey();
 void hide(){if(visible<44)resetPreviewKey();motion.page=44;radioTargets.clear();radioClick.clear();specialShown.clear();presentedDynamic=false;presentedMask=0;visibleRows=false;visible=44;pointer.clear();}
 struct SceneCache {
@@ -356,20 +358,35 @@ struct PreviewKeyCache {
  Com* owner=nullptr;Com* source=nullptr;Com* staging=nullptr;bool managed=false;u32 w=0,h=0;MapEffects last{};bool attempted=false;
  void clear(){release(staging);staging=nullptr;source=nullptr;owner=nullptr;attempted=false;}
  bool same(Com* d,Com* t,const MapEffects& e){return owner==d&&source==t&&((last.flags^e.flags)&6)==0&&last.key==e.key&&last.tolerance==e.tolerance&&last.waterAlpha==e.waterAlpha&&last.replacement==e.replacement;}
- bool fromRows(Com* d,const Surface& s,const Lock& l,u32 format,const MapEffects& e){
-  staging=makeTexture(d,s,1,nullptr);managed=staging!=nullptr;if(!staging)staging=makeTexture(d,s,2,nullptr);if(!staging)return false;
-  Lock out{};HRESULT hr=call(staging,19,0u,&out,(void*)nullptr,0u);bool ok=false;if(!failed(hr)){ok=keyMapRows(l.pixels,l.pitch,format,out.pixels,out.pitch,s.w,s.h,e);if(failed(call(staging,20,0u)))ok=false;}
-  if(!ok){release(staging);staging=nullptr;}return ok;
+ bool fromPixels(Com* d,const Surface& s,const u32* pixels,const MapEffects& e,bool authored){
+  u32 n=s.w*s.h;u32* work=(u32*)alloc(n*4);if(!work)return false;
+  bool ok=true;
+  if(authored||!e.hasWater())copybytes(work,pixels,n*4);
+  else if(!e.tolerance){for(u32 i=0;i<n;i++)work[i]=keyMapPixel(pixels[i],e);}
+  else {auto* mask=(u8*)alloc(n);auto* queue=(u32*)alloc(n*4);ok=mask&&queue&&mapQualityMask(pixels,work,mask,queue,s.w,s.h,e);freebuf(mask);freebuf(queue);}
+  if(!ok){freebuf(work);return false;}
+  Surface out=s;u32* scaled=nullptr;
+  if(previewUpscale&&s.w<=512&&s.h<=512){scaled=(u32*)alloc(n*16);if(scaled){mapScale2(work,scaled,s.w,s.h);out.w*=2;out.h*=2;}}
+  u32* result=scaled?scaled:work;mapBleed(result,out.w,out.h);out.pixels=(const u8*)result;
+  staging=makeTexture(d,out,1,nullptr);managed=staging!=nullptr;if(!staging)staging=makeTexture(d,out,2,nullptr);
+  ok=staging&&fillTexture(staging,out,nullptr);freebuf(scaled);freebuf(work);
+  if(!ok){release(staging);staging=nullptr;return false;}w=out.w;h=out.h;return true;
  }
+ bool fromRows(Com* d,const Surface& s,const Lock& l,u32 format,const MapEffects& e){
+  u32* decoded=(u32*)alloc(s.w*s.h*4);if(!decoded)return false;
+  MapEffects opaque{};bool ok=keyMapRows(l.pixels,l.pitch,format,decoded,s.w*4,s.w,s.h,opaque)&&fromPixels(d,s,decoded,e,false);freebuf(decoded);return ok;
+ }
+ FrameTexture frame(Com* d){Surface s{};s.w=w;s.h=h;return staging?(managed?FrameTexture{staging,false}:FrameTexture{copyToGPU(d,staging,s,nullptr),true}):FrameTexture{};}
  FrameTexture acquire(Com* d,Com* t,const MapEffects& e){
   if(!same(d,t,e)){clear();owner=d;source=t;last=e;}
   Surface s{};s.w=w;s.h=h;
-  if(staging)return managed?FrameTexture{staging,false}:FrameTexture{copyToGPU(d,staging,s,nullptr),true};
+  if(staging)return frame(d);
   if(attempted)return {nullptr,false};attempted=true;
   // D3DSURFACE_DESC is 8 DWORDs. Render the source once to an ARGB8 target
   // to handle compressed, paletted, non-lockable and modded texture formats.
   u32 desc[8]{};HRESULT dh=call(t,17,0u,desc);if(failed(dh)||!desc[6]||!desc[7]||desc[6]>2048||desc[7]>2048){detail("Hudimizer: preview texture description unavailable ","HRESULT",u32(dh));return {nullptr,false};}w=desc[6];h=desc[7];s.w=w;s.h=h;
-  Lock direct{};if(!failed(call(t,19,0u,&direct,(void*)nullptr,0x10u))){bool ok=fromRows(d,s,direct,desc[0],e);call(t,20,0u);if(ok){report("Hudimizer: native preview water-key cache ready (direct lock)\n");return managed?FrameTexture{staging,false}:FrameTexture{copyToGPU(d,staging,s,nullptr),true};}}
+  if(!e.hasWater()&&(w>512||h>512))return {};
+  Lock direct{};if(!failed(call(t,19,0u,&direct,(void*)nullptr,0x10u))){bool ok=fromRows(d,s,direct,desc[0],e);call(t,20,0u);if(ok){report("Hudimizer: native map quality cache ready (direct lock)\n");return frame(d);}}
   auto pr=probe(d);if(pr.error)return {nullptr,false};Com* capture=nullptr;bool drawn=false;View dst{0,0,float(w),float(h)};
   auto result=captureMap(d,pr.viewport,dst,[&](){DrawStatus st{};drawn=draw(d,t,dst,s,-1,-1,-1,&st);if(st.restoreFailed)disabled=true;},&capture,0xff000000,w,h);
   if(result.restoreFailed)disabled=true;
@@ -380,10 +397,18 @@ struct PreviewKeyCache {
    call(sys,14);
   }}release(sys);release(rt);release(capture);
   if(!staging){detail("Hudimizer: native preview water-key cache unavailable ","HRESULT",u32(hr));return {nullptr,false};}
-  report("Hudimizer: native preview water-key cache ready\n");return managed?FrameTexture{staging,false}:FrameTexture{copyToGPU(d,staging,s,nullptr),true};
+  report("Hudimizer: native map quality cache ready (render/readback)\n");return frame(d);
  }
-} previewKeyCache;
-void resetPreviewKey(){previewKeyCache.clear();}
+} previewKeyCache,previewArtCache;
+u32 previewArtPage=44;
+FrameTexture customPreviewArt(Com* d,u32 p){
+ if(previewArtPage!=p||previewArtCache.owner!=d){previewArtCache.clear();previewArtPage=p;previewArtCache.owner=d;
+  wchar_t fn[260];u32 n=0;u8* b=nullptr;if(path(fn,L"map-preview.hmp",p))b=readfile(fn,16+2048*2048*4,n);
+  if(b){Surface art{};if(readMapArt(b,n,art)&&previewArtCache.fromPixels(d,art,(const u32*)art.pixels,MapEffects{},true))report("Hudimizer: authored map preview ready (PNG alpha)\n");else report("Hudimizer: invalid or unavailable authored map preview; native fallback\n");freebuf(b);}
+ }
+ return previewArtCache.frame(d);
+}
+void resetPreviewKey(){previewKeyCache.clear();previewArtCache.clear();previewArtPage=44;}
 void drawPausePreview(Com* d,u32 p,View v,u32 alpha,const WidgetBox& box,const MapEffects& effects){
  if(!mapEnabled||!box.placed())return;
  View r=box.rect(v);float side=r.w<r.h?r.w:r.h;
@@ -391,12 +416,12 @@ void drawPausePreview(Com* d,u32 p,View v,u32 alpha,const WidgetBox& box,const M
  if(!effects.stretch()&&!effects.viewport())r={r.x+(r.w-side)*.5f,r.y+(r.h-side)*.5f,side,side};
  // An independent decorative widget cannot cover a native action rectangle.
  for(u32 i=0;i<surface.count;i++){auto q=surface.regions[i];float l=v.x+q.l*v.w/surface.w,t=v.y+q.t*v.h/surface.h,rr=v.x+q.r*v.w/surface.w,b=v.y+q.b*v.h/surface.h;if(r.x<rr&&l<r.x+r.w&&r.y<b&&t<r.y+r.h)return;}
- auto* tex=nativePreviewTexture(d);if(!tex){report("Hudimizer: native pause map preview texture unavailable; widget omitted\n");return;}
+ FrameTexture art=customPreviewArt(d,p);auto* tex=art.texture?art.texture:nativePreviewTexture(d);if(!tex){report("Hudimizer: native pause map preview texture unavailable; widget omitted\n");return;}
  LiveStyle style{};style.overviewFlags=box.reserved;style.overviewSize=3;
  Surface panel{};panel.page=41;panel.w=panel.h=1;
- DrawStatus status{};View uv=previewUV(r,v,effects);FrameTexture keyed{};if(effects.hasWater())keyed=previewKeyCache.acquire(d,tex,effects);else previewKeyCache.clear();if(keyed.texture)tex=keyed.texture;
+ DrawStatus status{};View uv=previewUV(r,v,effects);FrameTexture keyed{};if(!art.texture&&(effects.hasWater()||previewUpscale))keyed=previewKeyCache.acquire(d,tex,effects);else previewKeyCache.clear();if(keyed.texture)tex=keyed.texture;
  // Native map image is opaque. Fade through black with the page, not vanilla.
- bool ok=draw(d,tex,r,panel,-1,-1,-1,&status,0xffffffff,alpha,nullptr,nullptr,0,0,nullptr,0,0,0,1,nullptr,{},alpha==255?currentOverviewDot(p,style,v,r,uv):MapDot{},alpha==255?currentWaypointDot(p,style,v,r,uv):MapDot{},alpha==255?currentOverviewBlips(p,style,v,r,uv):nullptr,&effects,uv,keyed.texture!=nullptr);keyed.finish();
+ bool ok=draw(d,tex,r,panel,-1,-1,-1,&status,0xffffffff,alpha,nullptr,nullptr,0,0,nullptr,0,0,0,1,nullptr,{},alpha==255?currentOverviewDot(p,style,v,r,uv):MapDot{},alpha==255?currentWaypointDot(p,style,v,r,uv):MapDot{},alpha==255?currentOverviewBlips(p,style,v,r,uv):nullptr,&effects,uv,keyed.texture!=nullptr||art.texture!=nullptr);keyed.finish();art.finish();
  if(status.effectsUnavailable)reportMapShader(status.effectsHR);
  if(!ok){reportHR(status.stage?status.stage:"pause map preview",status.hr);if(status.restoreFailed)disabled=true;}
 }
@@ -528,4 +553,4 @@ bool install(){if((u32)GetModuleHandleW(nullptr)!=0x400000||!readable(table,size
  {0x57FD5F,{0xe8,0x9c,0xa9,0x19,0x00},(u32)&specialKeyHelpHook,0}};u32 count=0;for(auto& q:textSites)if(readable(q.site,5)&&equalbytes((void*)q.site,q.before,5)&&VirtualProtect((void*)q.site,5,0x40,&q.prot)){u8 code[5]={0xe8};u32 rel=q.dest-q.site-5;copybytes(code+1,&rel,4);copybytes((void*)q.site,code,5);FlushInstructionCache(GetCurrentProcess(),(void*)q.site,5);DWORD tmp;VirtualProtect((void*)q.site,5,q.prot,&tmp);count++;}detail("Hudimizer: special text callsites ","installed",count);}
  return true;}
 }
-extern "C" BOOL WIN DllMain(HINSTANCE h,DWORD reason,void*){if(reason==1){wchar_t module[260];DWORD n=GetModuleFileNameW(h,module,260);if(!n||n>=260)return 1;while(n&&module[n-1]!=L'\\')n--;if(!n)return 1;const wchar_t sub[]=L"hudimizer\\";if(n+sizeof(sub)/2>=260)return 1;copybytes(root,module,n*2);copybytes(root+n,sub,sizeof(sub));rootLen=n+sizeof(sub)/2-1;wchar_t ini[260];if(!path(ini,L"hudimizer.ini")||!path(logPath,L"Hudimizer.log"))return 1;toggleVK=GetPrivateProfileIntW(L"Hudimizer",L"ToggleVK",0,ini);if(toggleVK>255)toggleVK=0;cacheEnabled=GetPrivateProfileIntW(L"Hudimizer",L"TextureCache",1,ini)!=0;extendedMenus=GetPrivateProfileIntW(L"Hudimizer",L"FullStaticMenus",1,ini)!=0;backgroundEnabled=GetPrivateProfileIntW(L"Hudimizer",L"NativeContentBackgrounds",0,ini)!=0;liveEnabled=GetPrivateProfileIntW(L"Hudimizer",L"LiveNativeStyles",1,ini)!=0;rowEnabled=GetPrivateProfileIntW(L"Hudimizer",L"LiveRows",1,ini)!=0;textEnabled=GetPrivateProfileIntW(L"Hudimizer",L"LiveTextAtlas",1,ini)!=0;radioDirect=GetPrivateProfileIntW(L"Hudimizer",L"DirectRadioSelection",1,ini)!=0;hideOSCursor=GetPrivateProfileIntW(L"Hudimizer",L"HideWindowsCursor",1,ini)!=0;keepCursorShadow=GetPrivateProfileIntW(L"Hudimizer",L"NativeCursorShadow",0,ini)!=0;mapEnabled=GetPrivateProfileIntW(L"Hudimizer",L"ExperimentalMapWidget",1,ini)!=0;if(GetPrivateProfileIntW(L"Hudimizer",L"Enabled",0,ini))debug(install()?"Hudimizer: Hoodlum exclusive input + pause preview hooks installed\n":"Hudimizer: hook signature or executable mapping mismatch; vanilla retained\n");}return 1;}
+extern "C" BOOL WIN DllMain(HINSTANCE h,DWORD reason,void*){if(reason==1){wchar_t module[260];DWORD n=GetModuleFileNameW(h,module,260);if(!n||n>=260)return 1;while(n&&module[n-1]!=L'\\')n--;if(!n)return 1;const wchar_t sub[]=L"hudimizer\\";if(n+sizeof(sub)/2>=260)return 1;copybytes(root,module,n*2);copybytes(root+n,sub,sizeof(sub));rootLen=n+sizeof(sub)/2-1;wchar_t ini[260];if(!path(ini,L"hudimizer.ini")||!path(logPath,L"Hudimizer.log"))return 1;toggleVK=GetPrivateProfileIntW(L"Hudimizer",L"ToggleVK",0,ini);if(toggleVK>255)toggleVK=0;cacheEnabled=GetPrivateProfileIntW(L"Hudimizer",L"TextureCache",1,ini)!=0;extendedMenus=GetPrivateProfileIntW(L"Hudimizer",L"FullStaticMenus",1,ini)!=0;backgroundEnabled=GetPrivateProfileIntW(L"Hudimizer",L"NativeContentBackgrounds",0,ini)!=0;liveEnabled=GetPrivateProfileIntW(L"Hudimizer",L"LiveNativeStyles",1,ini)!=0;rowEnabled=GetPrivateProfileIntW(L"Hudimizer",L"LiveRows",1,ini)!=0;textEnabled=GetPrivateProfileIntW(L"Hudimizer",L"LiveTextAtlas",1,ini)!=0;radioDirect=GetPrivateProfileIntW(L"Hudimizer",L"DirectRadioSelection",1,ini)!=0;hideOSCursor=GetPrivateProfileIntW(L"Hudimizer",L"HideWindowsCursor",1,ini)!=0;keepCursorShadow=GetPrivateProfileIntW(L"Hudimizer",L"NativeCursorShadow",0,ini)!=0;previewUpscale=GetPrivateProfileIntW(L"Hudimizer",L"PreviewUpscale",1,ini)!=0;mapEnabled=GetPrivateProfileIntW(L"Hudimizer",L"ExperimentalMapWidget",1,ini)!=0;if(GetPrivateProfileIntW(L"Hudimizer",L"Enabled",0,ini))debug(install()?"Hudimizer: Hoodlum exclusive input + pause preview hooks installed\n":"Hudimizer: hook signature or executable mapping mismatch; vanilla retained\n");}return 1;}
