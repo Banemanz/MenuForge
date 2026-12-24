@@ -7,7 +7,7 @@ int main(int argc,char**argv){
  for(unsigned p=0;p<44;++p)assert(hud::compatible(table.data(),p));
  table[34*226+10+12]^=1;assert(hud::compatible(table.data(),34));
  table[34*226+10]^=1;assert(!hud::compatible(table.data(),34));
- safs::Workspace w;assert(w.attach(std::filesystem::absolute(argv[1])/"Hudimizer.asi"));
+ safs::Workspace w;assert(w.attach(std::filesystem::absolute(argv[1])/"MenuForge.asi"));
  for(unsigned p:{1u,33u,34u,37u,41u}){
   assert(w.load(p)&&hud::ready(*w.current(),p));auto s=*w.current();auto v=safs::View{0,0,float(s.width),float(s.height)};auto q=s.regions[1];int x=(q.l+q.r)/2,y=(q.t+q.b)/2;hud::Pointer ptr;
   auto a=ptr.apply(p,s,v,x,y,true,true,false,true,0,false,false,false,false);assert(!a.enter&&a.selected==int(q.slot));

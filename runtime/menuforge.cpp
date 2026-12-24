@@ -25,7 +25,7 @@ struct Runtime {
 };
 Runtime& runtime(){static Runtime r;return r;}
 void debug(const char* s){OutputDebugStringA(s);if(!logPath[0])return;HANDLE f=CreateFileW(logPath,FILE_APPEND_DATA,FILE_SHARE_READ|FILE_SHARE_WRITE,nullptr,OPEN_ALWAYS,FILE_ATTRIBUTE_NORMAL,nullptr);if(f!=INVALID_HANDLE_VALUE){DWORD n;WriteFile(f,s,DWORD(std::strlen(s)),&n,nullptr);CloseHandle(f);}}
-void report(Runtime& r,unsigned p,const char* why){if(r.failurePage==p&&r.failure==why)return;r.failurePage=p;r.failure=why;char msg[200];std::snprintf(msg,sizeof(msg),"Hudimizer: page %u: %s\n",p,why);debug(msg);}
+void report(Runtime& r,unsigned p,const char* why){if(r.failurePage==p&&r.failure==why)return;r.failurePage=p;r.failure=why;char msg[200];std::snprintf(msg,sizeof(msg),"MenuForge: page %u: %s\n",p,why);debug(msg);}
 template<class T>T& field(void* m,unsigned off){return *reinterpret_cast<T*>(static_cast<byte*>(m)+off);}
 bool readable(uintptr_t a,size_t n){MEMORY_BASIC_INFORMATION q{};if(!VirtualQuery(reinterpret_cast<void*>(a),&q,sizeof(q))||q.State!=MEM_COMMIT||(q.Protect&(PAGE_NOACCESS|PAGE_GUARD)))return false;return a>=reinterpret_cast<uintptr_t>(q.BaseAddress)&&n<=q.RegionSize-(a-reinterpret_cast<uintptr_t>(q.BaseAddress));}
 bool eligible(void* m,unsigned p){return reinterpret_cast<uintptr_t>(m)==manager&&hud::supported(p)&&field<byte>(m,0x5c)&&field<byte>(m,0x15c)&&!field<byte>(m,0x32)&&!field<byte>(m,0x1aea)&&!field<byte>(m,0x1aeb)&&hud::compatible(reinterpret_cast<const byte*>(table),p);}
@@ -38,13 +38,13 @@ char __fastcall drawHook(void* m,void*){
   unsigned p=field<byte>(m,0x15d);
   if(!eligible(m,p)){r.hide();return result;}
   if(!r.initialized){r.initialized=true;if(!r.workspace.attach(modulePath)){r.disabled=true;r.hide();return result;}
-   std::vector<byte> raw;if(!safs::read_bounded(r.workspace.root()/"menu_table.bin",sizeof(hud::kNativeTable),raw)||raw.size()!=sizeof(hud::kNativeTable)||std::memcmp(raw.data(),hud::kNativeTable,raw.size())){r.disabled=true;r.hide();debug("Hudimizer: workspace native table mismatch; vanilla retained\n");return result;}}
+   std::vector<byte> raw;if(!safs::read_bounded(r.workspace.root()/"menu_table.bin",sizeof(hud::kNativeTable),raw)||raw.size()!=sizeof(hud::kNativeTable)||std::memcmp(raw.data(),hud::kNativeTable,raw.size())){r.disabled=true;r.hide();debug("MenuForge: workspace native table mismatch; vanilla retained\n");return result;}}
   if(r.visible!=p)r.pointer.clear();
   if(!r.workspace.load(p)||!hud::ready(*r.workspace.current(),p)){report(r,p,"page validation failed; vanilla retained");r.hide();return result;}
   auto* d=*reinterpret_cast<IDirect3DDevice9**>(device);D3DVIEWPORT9 vp{};
   D3DDEVICE_CREATION_PARAMETERS creation{};
   if(!d||FAILED(d->GetCreationParameters(&creation))||(creation.BehaviorFlags&D3DCREATE_PUREDEVICE)||FAILED(d->GetViewport(&vp))||!vp.Width||!vp.Height){report(r,p,"device/viewport unavailable or pure device; vanilla retained");r.hide();return result;}
-  if(toggleVK&&focused(d)){bool held=(GetAsyncKeyState(int(toggleVK))&0x8000)!=0;if(held&&!r.toggleHeld){r.preview=!r.preview;debug(r.preview?"Hudimizer: custom display enabled\n":"Hudimizer: vanilla comparison enabled\n");}r.toggleHeld=held;}else r.toggleHeld=false;
+  if(toggleVK&&focused(d)){bool held=(GetAsyncKeyState(int(toggleVK))&0x8000)!=0;if(held&&!r.toggleHeld){r.preview=!r.preview;debug(r.preview?"MenuForge: custom display enabled\n":"MenuForge: vanilla comparison enabled\n");}r.toggleHeld=held;}else r.toggleHeld=false;
   if(!r.preview){r.hide();return result;}
   // Native drawing has completed; flush any remaining glyphs before compositing.
   reinterpret_cast<Flush>(0x71A210)();
@@ -55,7 +55,7 @@ char __fastcall drawHook(void* m,void*){
   if(!gpu.upload(d,*s)||!gpu.draw(d,v,s,selected,mouse?field<int>(m,0xbc):-1,mouse?field<int>(m,0xc0):-1)){report(r,p,"D3D9 upload/draw failed; vanilla fallback");r.hide();return result;}
   if(r.visible!=p)report(r,p,"custom page rendered");
   r.visible=p;r.stamp=GetTickCount64();r.view=v;r.pointer.selected=selected;
- } catch(...) {r.disabled=true;r.hide();debug("Hudimizer: renderer exception; vanilla fallback\n");}
+ } catch(...) {r.disabled=true;r.hide();debug("MenuForge: renderer exception; vanilla fallback\n");}
  return result;
 }
 void __fastcall inputHook(void* m,void*,int down,int up,int enter,int exit,int wheel){
@@ -89,10 +89,10 @@ bool install(){
 BOOL WINAPI DllMain(HINSTANCE h,DWORD reason,LPVOID){
  if(reason==DLL_PROCESS_ATTACH){DWORD n=GetModuleFileNameW(h,modulePath,MAX_PATH);if(!n||n>=MAX_PATH)return TRUE;
   wchar_t ini[MAX_PATH]{};std::memcpy(ini,modulePath,(n+1)*sizeof(wchar_t));wchar_t* slash=wcsrchr(ini,L'\\');if(!slash)return TRUE;
-  const wchar_t suffix[]=L"\\hudimizer\\hudimizer.ini";if(size_t(slash-ini)+_countof(suffix)>MAX_PATH)return TRUE;std::memcpy(slash,suffix,sizeof(suffix));
-  const wchar_t logSuffix[]=L"\\hudimizer\\Hudimizer.log";if(size_t(slash-ini)+_countof(logSuffix)<=MAX_PATH){std::memcpy(logPath,ini,(slash-ini)*sizeof(wchar_t));std::memcpy(logPath+(slash-ini),logSuffix,sizeof(logSuffix));}
-  toggleVK=GetPrivateProfileIntW(L"Hudimizer",L"ToggleVK",0,ini);if(toggleVK>255)toggleVK=0;
-  if(GetPrivateProfileIntW(L"Hudimizer",L"Enabled",0,ini))debug(install()?"Hudimizer: Hoodlum smoke hooks installed\n":"Hudimizer: signature/table mismatch; vanilla retained\n");
+  const wchar_t suffix[]=L"\\menuforge\\menuforge.ini";if(size_t(slash-ini)+_countof(suffix)>MAX_PATH)return TRUE;std::memcpy(slash,suffix,sizeof(suffix));
+  const wchar_t logSuffix[]=L"\\menuforge\\MenuForge.log";if(size_t(slash-ini)+_countof(logSuffix)<=MAX_PATH){std::memcpy(logPath,ini,(slash-ini)*sizeof(wchar_t));std::memcpy(logPath+(slash-ini),logSuffix,sizeof(logSuffix));}
+  toggleVK=GetPrivateProfileIntW(L"MenuForge",L"ToggleVK",0,ini);if(toggleVK>255)toggleVK=0;
+  if(GetPrivateProfileIntW(L"MenuForge",L"Enabled",0,ini))debug(install()?"MenuForge: Hoodlum smoke hooks installed\n":"MenuForge: signature/table mismatch; vanilla retained\n");
  }
  return TRUE;
 }

@@ -12,11 +12,11 @@ d.polygon([(30,20),(220,50),(230,180),(150,240),(40,210)],fill='#56745d');d.poly
 for a,b,c,e in [(40,130,450,400),(10,400,490,130),(260,0,260,512),(0,260,512,260)]:d.line((a,b,c,e),fill='#c6c8b9',width=5)
 for x,y,name in [(70,70,'NW'),(385,70,'NE'),(100,420,'SW'),(395,425,'SE')]:d.text((x,y),name,fill='white')
 buf=io.BytesIO(); im.save(buf,format='PNG'); data='data:image/png;base64,'+base64.b64encode(buf.getvalue()).decode()
-proc=subprocess.Popen([str(root/'dist/HudimizerEditor-linux'),'--serve-only','--browser',os.environ.get('HUDIMIZER_BROWSER','/usr/bin/chromium')],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+proc=subprocess.Popen([str(root/'dist/MenuForgeEditor-linux'),'--serve-only','--browser',os.environ.get('MENUFORGE_BROWSER','/usr/bin/chromium')],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
 try:
  url=proc.stdout.readline().strip();assert url.startswith('http://127.0.0.1:'),url
  with sync_playwright() as p:
-  browser=p.chromium.launch(executable_path=os.environ.get('HUDIMIZER_BROWSER','/usr/bin/chromium'),args=['--no-sandbox'])
+  browser=p.chromium.launch(executable_path=os.environ.get('MENUFORGE_BROWSER','/usr/bin/chromium'),args=['--no-sandbox'])
   page=browser.new_page(viewport={'width':1650,'height':1050});page.set_default_timeout(5000)
   errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('dialog',lambda d:d.accept())
   w=root/"desktop/web"

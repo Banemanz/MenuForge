@@ -5,7 +5,7 @@ import io,re
 r=Path(__file__).resolve().parents[1]; w=r/'desktop/web'; html=re.sub(r'<script src="([\w.]+)"></script>',lambda m:'<script>'+ (w/m[1]).read_text().replace('</script>','<\\/script>')+'</script>',(w/'index.html').read_text())
 import os
 with sync_playwright() as p:
- br=p.chromium.launch(executable_path=os.environ.get('HUDIMIZER_BROWSER','/usr/bin/chromium'),args=['--no-sandbox'])
+ br=p.chromium.launch(executable_path=os.environ.get('MENUFORGE_BROWSER','/usr/bin/chromium'),args=['--no-sandbox'])
  page=br.new_page(viewport={'width':1650,'height':1050})
  page.set_default_timeout(3000)
  errors=[]
@@ -22,8 +22,8 @@ with sync_playwright() as p:
   page.click("#skin-pages")
   assert page.evaluate("pid===33&&valid(theme)")
   page.locator("#stage").screenshot(path=str(r/f"previews/v21-{mode}-options.png"))
-  if os.getenv('HUDIMIZER_TEST_DIR'):
-   (Path(os.environ['HUDIMIZER_TEST_DIR'])/(mode+'.json')).write_text(page.evaluate('JSON.stringify(theme)'))
+  if os.getenv('MENUFORGE_TEST_DIR'):
+   (Path(os.environ['MENUFORGE_TEST_DIR'])/(mode+'.json')).write_text(page.evaluate('JSON.stringify(theme)'))
  page.evaluate("setPage(41);theme.shared_layers=[]")
  page.click('#edit-art')
  page.get_by_role('button',name='+ text',exact=True).click()

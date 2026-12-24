@@ -19,7 +19,7 @@ func TestWorkspaceSaveLock(t *testing.T) {
 	}
 	release()
 	release = nil
-	if _, err := os.Stat(filepath.Join(root, ".hudimizer-save.lock")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(root, ".menuforge-save.lock")); !os.IsNotExist(err) {
 		t.Fatal("lock was not removed", err)
 	}
 	next, err := acquireWorkspaceSave(root)

@@ -5,7 +5,7 @@ import io,re
 r=Path(__file__).resolve().parents[1]; w=r/'desktop/web'; html=re.sub(r'<script src="([\w.]+)"></script>',lambda m:'<script>'+ (w/m[1]).read_text().replace('</script>','<\\/script>')+'</script>',(w/'index.html').read_text())
 import os
 with sync_playwright() as p:
- br=p.chromium.launch(executable_path=os.environ.get('HUDIMIZER_BROWSER','/usr/bin/chromium'),args=['--no-sandbox'])
+ br=p.chromium.launch(executable_path=os.environ.get('MENUFORGE_BROWSER','/usr/bin/chromium'),args=['--no-sandbox'])
  page=br.new_page(viewport={'width':1650,'height':1050})
  page.set_default_timeout(3000)
  errors=[]

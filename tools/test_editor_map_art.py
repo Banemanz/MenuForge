@@ -12,7 +12,7 @@ with tempfile.TemporaryDirectory() as tmp:
  for a,b,c,e in [(30,90,460,430),(40,420,470,105),(105,15,108,495),(16,355,490,365)]:d.line((a,b,c,e),fill='#d5d7ce',width=4)
  im.save(art)
  with sync_playwright() as pw:
-  browser=pw.chromium.launch(executable_path=os.environ.get('HUDIMIZER_BROWSER','/usr/bin/chromium'),args=['--no-sandbox'])
+  browser=pw.chromium.launch(executable_path=os.environ.get('MENUFORGE_BROWSER','/usr/bin/chromium'),args=['--no-sandbox'])
   page=browser.new_page(viewport={'width':1600,'height':1000});page.set_default_timeout(6000);errors=[]
   page.on('pageerror',lambda e:errors.append(str(e)));page.on('dialog',lambda d:d.accept())
   page.set_content(html);page.evaluate('setPage(41)')

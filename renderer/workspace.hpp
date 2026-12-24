@@ -1,6 +1,6 @@
 #pragma once
 // Portable workspace contract. The eventual ASI host supplies its own absolute
-// module path (GetModuleFileNameW(hHudimizer)), never the game's current directory.
+// module path (GetModuleFileNameW(hMenuForge)), never the game's current directory.
 #include "txd_surface.hpp"
 #include <filesystem>
 #include <optional>
@@ -13,7 +13,7 @@ public:
     bool attach(const std::filesystem::path& asi) {
         clear();root_.clear();
         if(!asi.is_absolute()||!asi.has_filename())return false;
-        root_=asi.parent_path()/"hudimizer";return true;
+        root_=asi.parent_path()/"menuforge";return true;
     }
     const std::filesystem::path& root()const{return root_;}
     void clear(){current_.reset();page_=44;}

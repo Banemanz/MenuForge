@@ -18,7 +18,7 @@ def inline(m):
  return '<script>'+s+'</script>'
 html=re.sub(r'<script src="([\w.]+)"></script>',inline,(w/'index.html').read_text())
 with sync_playwright() as pw:
- browser=pw.chromium.launch(executable_path=os.environ.get('HUDIMIZER_BROWSER','/usr/bin/chromium'),args=['--no-sandbox'])
+ browser=pw.chromium.launch(executable_path=os.environ.get('MENUFORGE_BROWSER','/usr/bin/chromium'),args=['--no-sandbox'])
  page=browser.new_page(viewport={'width':1600,'height':1000});page.set_default_timeout(10000);errors=[]
  page.on('pageerror',lambda e:errors.append(str(e)));page.on('dialog',lambda d:d.accept());page.set_content(html,timeout=60000)
  page.evaluate('setPage(41)');page.get_by_role('button',name='Live map preview',exact=True).click()
@@ -36,8 +36,8 @@ with sync_playwright() as pw:
   assert page.evaluate('''()=>{const a=document.querySelector('[data-widget="pause_map_widget"]').getBoundingClientRect();return [...document.querySelectorAll('#stage .entry')].every(e=>{const b=e.getBoundingClientRect();return !(a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom)})}'''),preset
   page.locator('[data-widget="pause_map_widget"] img').evaluate('(el)=>el.decode()')
   page.screenshot(path=str(root/f'validation/current/editor-HD-{preset}.png'))
-  if os.environ.get("HUDIMIZER_PRESET_MAP_TEST_DIR"):
-   target=Path(os.environ["HUDIMIZER_PRESET_MAP_TEST_DIR"]);target.mkdir(parents=True,exist_ok=True);(target/f"{preset}.json").write_text(page.evaluate("JSON.stringify(q())"))
+  if os.environ.get("MENUFORGE_PRESET_MAP_TEST_DIR"):
+   target=Path(os.environ["MENUFORGE_PRESET_MAP_TEST_DIR"]);target.mkdir(parents=True,exist_ok=True);(target/f"{preset}.json").write_text(page.evaluate("JSON.stringify(q())"))
  assert not errors,errors
  print('PASS: starter HD art selection, native restore, click toggle and 3 nonoverlapping named preset layouts')
  browser.close()
