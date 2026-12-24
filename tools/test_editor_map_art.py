@@ -27,6 +27,12 @@ with tempfile.TemporaryDirectory() as tmp:
   page.get_by_text('Replace map widget from clipboard',exact=True).click();assert page.evaluate('!!q().pause_map_widget.art')
   # The browser classifier removes a one-pixel channel of shifted blue and preserves isolated blue.
   assert page.evaluate('''()=>{const d=new ImageData(16,8);for(let n=0;n<128;n++)d.data.set([65,120,49,255],n*4);d.data.set([114,140,176,255],4*(3*16+1));for(let x=2;x<12;x++)d.data.set([149,175,211,255],4*(3*16+x));d.data.set([149,175,211,255],4*(6*16+14));cleanReferenceWater(d,{key_water:true,tolerance:8});return d.data[4*(3*16+11)+3]===0&&d.data[4*(6*16+14)+3]===255}''')
+  # Sample a uniform reference water color via the actual dialog/canvas.
+  import base64,io
+  ref=Image.new('RGB',(16,16),'#467e79');buf=io.BytesIO();ref.save(buf,format='PNG');data='data:image/png;base64,'+base64.b64encode(buf.getvalue()).decode()
+  page.evaluate('art=>{window.HUDI_MAP_PREVIEW=art;render()}',data)
+  page.get_by_text('Sample water from reference',exact=True).click();page.wait_for_function('document.querySelector("dialog canvas")?.width===16')
+  page.locator('dialog canvas').click();assert page.evaluate('q().map_effects.water_color==="#467e79" && q().map_effects.key_water')
   assert not errors,errors
   print('PASS: actual PNG file chooser, authored alpha preview, copy/replace, restore and connected water classifier')
   browser.close()

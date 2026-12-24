@@ -306,7 +306,12 @@ function cleanReferenceWater(d,e,cleanup=true){
  const delta=i=>Math.max(Math.abs(src[i]-rgb[0]),Math.abs(src[i+1]-rgb[1]),Math.abs(src[i+2]-rgb[2]));
  const candidate=i=>{const r=src[i]-rgb[0],g=src[i+1]-rgb[1],b=src[i+2]-rgb[2];return delta(i)<=Math.min(64,t+24)&&Math.max(Math.abs(r-g),Math.abs(g-b),Math.abs(r-b))<=Math.min(16,t+4)};
  const mask=new Uint8Array(w*h),queue=new Uint32Array(w*h);let tail=0,head=0;
- const weak=i=>{const r=src[i]-rgb[0],g=src[i+1]-rgb[1],b=src[i+2]-rgb[2];return delta(i)<=Math.min(72,t+32)&&Math.max(Math.abs(r-g),Math.abs(g-b),Math.abs(r-b))<=Math.min(24,t+8)};
+ const weak=i=>{
+  const r=src[i]-rgb[0],g=src[i+1]-rgb[1],b=src[i+2]-rgb[2],limit=Math.min(72,t+32);
+  if(delta(i)<=limit&&Math.max(Math.abs(r-g),Math.abs(g-b),Math.abs(r-b))<=Math.min(24,t+8))return true;
+  const u=rgb[0]-rgb[1],v=rgb[2]-rgb[1],x=u+r-g,y=v+b-g,den=u*u+v*v,dot=x*u+y*v;
+  return den>=400&&dot*100>=den*32&&dot*100<=den*175&&Math.abs(x*v-y*u)<=(Math.abs(u)+Math.abs(v))*Math.max(9,t)&&Math.abs(r+g+b)<=3*limit&&delta(i)<=limit+16;
+ };
  if(cleanup&&t){
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
    const n=y*w+x,i=4*n;let seed=delta(i)<=t;
@@ -321,22 +326,44 @@ function cleanReferenceWater(d,e,cleanup=true){
    mask[n]=seed?2:weak(i)?1:0;if(seed)queue[tail++]=n;
   }
   const visit=n=>{if(mask[n]===1){mask[n]=2;queue[tail++]=n}};
-  while(head<tail){const n=queue[head++],x=n%w,y=Math.floor(n/w);if(x)visit(n-1);if(x+1<w)visit(n+1);if(y)visit(n-w);if(y+1<h)visit(n+w)}
+  const flood=()=>{while(head<tail){const n=queue[head++],x=n%w,y=Math.floor(n/w);if(x)visit(n-1);if(x+1<w)visit(n+1);if(y)visit(n-w);if(y+1<h)visit(n+w);
+   if(x&&y&&(mask[n-1]===2||mask[n-w]===2))visit(n-w-1);
+   if(x+1<w&&y&&(mask[n+1]===2||mask[n-w]===2))visit(n-w+1);
+   if(x&&y+1<h&&(mask[n-1]===2||mask[n+w]===2))visit(n+w-1);
+   if(x+1<w&&y+1<h&&(mask[n+1]===2||mask[n+w]===2))visit(n+w+1);
+  }};flood();
+  for(let n=0;n<w*h;n++)if(mask[n]===1){const x=n%w,y=Math.floor(n/w);let support=0,coherent=0;
+   for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+    const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=w||yy>=h)continue;const j=yy*w+xx;
+    if(mask[j]===2)support++;if((dx||dy)&&mask[j]&&distance(j*4,n*4)<=16)coherent++;
+   }
+   if(support>=2||((coherent>=5||(support>=1&&coherent>=2))&&delta(n*4)<=t+28))mask[n]=3;
+  }
+  for(let n=0;n<w*h;n++)if(mask[n]===3){mask[n]=2;queue[tail++]=n}flood();
  }
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
   const n=y*w+x,i=4*n,mix=mask[n]===2?0:delta(i)-t,k=Math.max(0,Math.min(1,mix/2));
   if(repl!==null)for(let j=0;j<3;j++)out[i+j]=Math.round(src[i+j]*k+((repl>>(16-j*8))&255)*(1-k));
   out[i+3]=Math.round(src[i+3]*(alpha+(1-alpha)*k));
-  if(!cleanup||!t||mask[n]===2||!e.key_water||alpha!==0||repl!==null)continue;
-  let near=false;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<w&&yy<h&&mask[yy*w+xx]===2)near=true}
-  if(!near)continue;
-  const pr=src[i]-rgb[0],pg=src[i+1]-rgb[1],pb=src[i+2]-rgb[2];let best=7,a=255,fg=i;
-  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
-   const xx=x+dx,yy=y+dy;if((!dx&&!dy)||xx<0||yy<0||xx>=w||yy>=h)continue;const n2=yy*w+xx,j=n2*4;if(mask[n2])continue;
-   const r=src[j]-rgb[0],g=src[j+1]-rgb[1],b=src[j+2]-rgb[2],den=r*r+g*g+b*b,dot=pr*r+pg*g+pb*b;if(den<2304||dot<=0||dot>=den)continue;
-   const v=Math.round(dot*255/den);if(v<24||v>224)continue;const error=Math.max(Math.abs(pr-Math.trunc(r*v/255)),Math.abs(pg-Math.trunc(g*v/255)),Math.abs(pb-Math.trunc(b*v/255)));if(error<best){best=error;a=v;fg=j}
+  if(!cleanup||!t||mask[n]===2||(alpha===1&&repl===null)||Math.max(src[i],src[i+1],src[i+2])<50)continue;
+  let near=0,sr=0,sg=0,sb=0;
+  for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+   const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=w||yy>=h)continue;const j=yy*w+xx;
+   if(mask[j]===2&&delta(j*4)<=t+8){sr+=src[j*4];sg+=src[j*4+1];sb+=src[j*4+2];near++}
   }
-  if(a!==255){out.set(src.subarray(fg,fg+3),i);out[i+3]=Math.round(a*src[i+3]/255)}
+  if(!near)continue;
+  const wr=Math.trunc((rgb[0]*2+sr)/(near+2)),wg=Math.trunc((rgb[1]*2+sg)/(near+2)),wb=Math.trunc((rgb[2]*2+sb)/(near+2));
+  const pr=src[i]-wr,pg=src[i+1]-wg,pb=src[i+2]-wb;let best=100000,a=255,fg=i;
+  for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){
+   const xx=x+dx,yy=y+dy,dist=Math.abs(dx)+Math.abs(dy);if(!dist||dist>4||xx<0||yy<0||xx>=w||yy>=h)continue;const n2=yy*w+xx,j=n2*4;if(mask[n2]||delta(j)<t+12)continue;
+   const r=src[j]-wr,g=src[j+1]-wg,b=src[j+2]-wb,den=r*r+g*g+b*b,dot=pr*r+pg*g+pb*b;if(den<1600||dot<=0||dot>=den)continue;
+   const v=Math.round(dot*255/den);if(v<8||v>232)continue;const error=Math.max(Math.abs(pr-Math.trunc(r*v/255)),Math.abs(pg-Math.trunc(g*v/255)),Math.abs(pb-Math.trunc(b*v/255)));if(error>10)continue;
+   const score=error*12+dist*7+Math.trunc((255-v)/16);if(score<best){best=score;a=v;fg=j}
+  }
+  if(a!==255){const water=repl===null?[wr,wg,wb]:[repl>>16&255,repl>>8&255,repl&255],wa=255*a,aa=Math.round(alpha*255)*(255-a),sum=wa+aa;
+   for(let j=0;j<3;j++)out[i+j]=Math.round((src[fg+j]*wa+water[j]*aa)/sum);
+   out[i+3]=Math.round(Math.round(sum/255)*src[i+3]/255);
+  }
  }
  d.data.set(out);
 }
@@ -359,6 +386,22 @@ function importMapReference(){
  const file=document.createElement('input');file.type='file';file.accept='image/png';
  file.onchange=async()=>{try{const f=file.files?.[0];if(!f)return;if(f.type!=='image/png'||f.size>12000000)throw Error('Choose a square PNG under 12 MB.');const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(f)});const im=new Image();im.src=data;await im.decode();if(!im.naturalWidth||im.naturalWidth!==im.naturalHeight)throw Error('Map reference must be a square full-world PNG.');window.HUDI_MAP_PREVIEW=data;mapReferenceCache=null;render();state('Reference loaded for this editor session only; GTA still uses its native map texture.')}catch(err){state(String(err))}};file.click()
 }
+// Sample the unprocessed reference, not its faded/alpha-keyed preview.
+function sampleMapWater(){
+ if(!window.HUDI_MAP_PREVIEW){state('Load a map reference PNG or import GTA assets first.');return}
+ const page=pid,original=theme,dialog=document.createElement('dialog'),im=new Image();
+ dialog.style.cssText='background:#17212b;color:#edf3ef;border:1px solid #668b83;border-radius:8px;padding:14px;max-width:90vw';
+ const heading=document.createElement('p');heading.textContent='Click a solid water region to sample its color (3 × 3 median).';dialog.append(heading);
+ const canvas=document.createElement('canvas');canvas.style.cssText='display:block;width:min(70vh,75vw);height:auto;cursor:crosshair';dialog.append(canvas,button('Cancel',()=>dialog.close()));
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();
+ im.onload=()=>{if(!dialog.isConnected)return;canvas.width=im.naturalWidth;canvas.height=im.naturalHeight;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0);
+  canvas.onclick=ev=>{if(pid!==page||theme!==original){dialog.close();return}const rect=canvas.getBoundingClientRect(),x=Math.max(0,Math.min(canvas.width-1,Math.floor((ev.clientX-rect.left)*canvas.width/rect.width))),y=Math.max(0,Math.min(canvas.height-1,Math.floor((ev.clientY-rect.top)*canvas.height/rect.height)));
+   const left=Math.max(0,x-1),top=Math.max(0,y-1),data=ctx.getImageData(left,top,Math.min(canvas.width-left,3),Math.min(canvas.height-top,3)).data,colors=[[],[],[]];
+   for(let i=0;i<data.length;i+=4)for(let c=0;c<3;c++)colors[c].push(data[i+c]);
+   const hex='#'+colors.map(a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)].toString(16).padStart(2,'0')).join('');remember();q().map_effects={...q().map_effects,key_water:true,water_color:hex};dialog.close();render();state('Sampled water key '+hex+'. Save workspace to apply.');
+  };
+ };im.onerror=()=>{dialog.close();state('Reference image could not be decoded.')};im.src=window.HUDI_MAP_PREVIEW;
+}
 function mapEffectControls(d){
  const details=document.createElement('details');details.open=true;const summary=document.createElement('summary');summary.textContent='Map transparency, color & aspect ratio';details.append(summary);
  const e=q().map_effects||{};
@@ -369,10 +412,10 @@ function mapEffectControls(d){
  if(q().pause_map_widget&&e.viewport)fields.unshift(['zoom','World scale (% canvas height)','number',180,50,400],['pan_x','Horizontal pan %','number',50,0,100],['pan_y','Vertical pan %','number',50,0,100]);
  makeStyleFields(details,model,fields);
  if(pid!==5)details.append(button('Clean water speckles',()=>{remember();q().map_effects={...e,key_water:true,tolerance:Math.max(12,e.tolerance??8)};render()}),button('Strict water key',()=>{remember();q().map_effects={...e,tolerance:0};render()}));
- details.append(button('Load map reference PNG',importMapReference));
+ details.append(button('Load map reference PNG',importMapReference),button('Sample water from reference',sampleMapWater));
  const preset=(l,r,t,b)=>{remember();q().map_effects={...e,left:l,right:r,top:t,bottom:b};render()};
  details.append(button('Left / right fade',()=>preset(15,15,0,0)),button('Top / bottom fade',()=>preset(0,0,15,15)),button('All sides fade',()=>preset(15,15,15,15)),button('Clear fades',()=>preset(0,0,0,0)),button('Reset map effects',()=>{remember();q().map_effects=e.viewport?{viewport:true,zoom:e.zoom,pan_x:e.pan_x,pan_y:e.pan_y}:e.stretch?{stretch:true}:undefined;render()}));
- const note=document.createElement('small');note.textContent='Water cleanup connects chroma-compatible channels and estimates mixed shoreline pixels on the read-only native preview. Tolerance 0 disables cleanup; Clean water speckles increases tolerance to at least 12. Recoloring is independent of opacity. Edge fades are independent of map opacity. Preview markers remain visible. Runtime uses the actual native map.';details.append(note);d.append(details)
+ const note=document.createElement('small');note.textContent='Water cleanup tracks water hue even when compression reduces saturation, reconnects narrow channels and estimates mixed shoreline alpha on the read-only native preview. Tolerance 0 disables cleanup; Clean water speckles increases tolerance to at least 12. Recoloring is independent of opacity. Edge fades are independent of map opacity. Preview markers remain visible. Runtime uses the actual native map.';details.append(note);d.append(details)
 }
 
 function pasteLivePreview(replace=false){
