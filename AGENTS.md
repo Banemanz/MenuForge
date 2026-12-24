@@ -1,3 +1,6 @@
+# CURRENT v0.27
+Read `new chat/CURRENT.md` first. Use actual supplied map fixtures privately; do not bundle stock game assets. Preserve presets and native actions.
+
 # CURRENT v0.26
 Read `new chat/CURRENT.md` first; map quality and authored PNG alpha. Build matching ASI/editor, preserve presets and native actions.
 

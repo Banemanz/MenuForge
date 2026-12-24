@@ -35,3 +35,8 @@ To use your own transparent map PNG, select Live map preview in the editor,
 Use custom map PNG in game, then Save workspace. Use a square full-world
 north-up map <=2048x2048; authored alpha overrides color key. No map art bundled.
 Set PreviewUpscale=0 in [Hudimizer] to turn off cached 2x scaling.
+
+v0.27: Cleaner native map matte and improved 2x reconstruction automatically
+apply to existing workspaces. Use Sample water from reference for a modified
+map palette. No HD map or TXD replacement required. Actual in-game quality
+may vary with source compression and color palette.
