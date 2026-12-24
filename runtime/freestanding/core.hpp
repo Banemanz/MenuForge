@@ -34,23 +34,29 @@ inline bool decode(const u8* data,u32 size,const u8* meta,u32 ms,u32 page,Surfac
 inline bool backgroundReady(const Surface& s,u32 p){return s.page==p&&s.count==0&&backgroundPage(p);}
 inline bool ready(const Surface& s,u32 p){if(!supported(p)||s.page!=p)return false;u32 seen=0;for(u32 i=0;i<s.count;i++){auto& a=s.regions[i];if(a.slot>=12)return false;seen|=1u<<a.slot;for(u32 j=0;j<i;j++){auto& b=s.regions[j];if(a.l<b.r&&b.l<a.r&&a.t<b.b&&b.t<a.b)return false;}}return seen==mask(p);}
 inline int hit(const Surface& s,View v,float x,float y,u32 enabled){if(!(v.w>0&&v.h>0&&x>=v.x&&y>=v.y&&x<v.x+v.w&&y<v.y+v.h))return -1;float sx=(x-v.x)*s.w/v.w,sy=(y-v.y)*s.h/v.h;for(u32 i=s.count;i;i--){const Region& q=s.regions[i-1];if((enabled&(1u<<q.slot))&&sx>=q.l&&sx<q.r&&sy>=q.t&&sy<q.b)return int(q.slot);}return -1;}
+inline bool contains(View r,float x,float y){return r.w>0&&r.h>0&&x>=r.x&&y>=r.y&&x<r.x+r.w&&y<r.y+r.h;}
+inline int previewHit(const Surface& s,View v,float x,float y,u32 enabled,View preview={}){
+ int h=hit(s,v,x,y,enabled);if(h>=0)return h;
+ return s.page==41&&(enabled&4)&&contains(preview,x,y)?12:-1;
+}
+inline int pointerSlot(int target){return target==12?2:target;}
 inline int firstSlot(u32 bits){for(int i=0;i<12;i++)if(bits&(1u<<i))return i;return -1;}
 struct Input{int selected;bool down,up,enter,exit;};
 struct Pointer{u32 page;int pressed,selected;bool wasDown;
  void clear(){page=44;pressed=selected=-1;wasDown=false;}
  // The original UserInput hover loop is bypassed when this page owns input.
  // Mouse activation is generated only by a fresh press/release on the same authored slot.
- Input apply(u32 p,const Surface& s,View v,int x,int y,bool mouseMode,bool now,bool old,bool focused,int nativeSelection,bool down,bool up,bool enter,bool exit,u32 enabled=0){
+ Input apply(u32 p,const Surface& s,View v,int x,int y,bool mouseMode,bool now,bool old,bool focused,int nativeSelection,bool down,bool up,bool enter,bool exit,u32 enabled=0,View preview={}){
   if(!enabled)enabled=mask(p);if(page!=p){clear();page=p;selected=nativeSelection;}
   auto valid=[&](int i){return i>=0&&i<12&&(enabled&(1u<<i));};
   if(!valid(selected))selected=valid(nativeSelection)?nativeSelection:firstSlot(enabled);
   if(!focused){pressed=-1;wasDown=now;return {selected,false,false,false,false};}
   if(!mouseMode){pressed=-1;wasDown=now;if(valid(nativeSelection))selected=nativeSelection;return {selected,down,up,enter&&!exit,exit};}
-  int h=hit(s,v,float(x),float(y),enabled);
-  if(h>=0&&!down&&!up)selected=h;
+  int h=previewHit(s,v,float(x),float(y),enabled,preview);
+  if(h>=0&&!down&&!up)selected=pointerSlot(h);
   enter=false; // native mouse enter is never authoritative
   if(now&&!old&&!wasDown)pressed=h;
-  if(!now&&old){enter=pressed>=0&&h==pressed;if(enter)selected=h;pressed=-1;down=up=false;}
+  if(!now&&old){enter=pressed>=0&&h==pressed;if(enter)selected=pointerSlot(h);pressed=-1;down=up=false;}
   if(!now&&!old)pressed=-1;
   wasDown=now;if(exit){enter=false;pressed=-1;}return {selected,down,up,enter,exit};
  }

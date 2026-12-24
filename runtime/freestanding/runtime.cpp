@@ -32,8 +32,9 @@ void clearText(){textCache.clear();freebuf(textPixels);textPixels=nullptr;textPa
 SpecialPresentation specialShown{};Com* specialTexture=nullptr;View specialSource{},specialDest{};u32 specialCaptured=44;bool mapInputInstalled=false,keyInputInstalled=false;
 FocusMotion motion{};
 bool previewUpscale=true;
+View presentedPreview{};
 void resetPreviewKey();
-void hide(){if(visible<44)resetPreviewKey();motion.page=44;radioTargets.clear();radioClick.clear();specialShown.clear();presentedDynamic=false;presentedMask=0;visibleRows=false;visible=44;pointer.clear();}
+void hide(){presentedPreview={};if(visible<44)resetPreviewKey();motion.page=44;radioTargets.clear();radioClick.clear();specialShown.clear();presentedDynamic=false;presentedMask=0;visibleRows=false;visible=44;pointer.clear();}
 struct SceneCache {
  SceneSpec spec{};
  TextureCache bgCache{},fgCache{};
@@ -180,7 +181,19 @@ KeyOrder capturedOrder{},shownOrder{};
 struct ScopedPointer{void* m;int x,y;u8 mode;bool changed=false;ScopedPointer(void* self,View src,View dst,const KeyOrder* order=nullptr):m(self),x(field<int>(self,0xbc)),y(field<int>(self,0xc0)),mode(field<u8>(self,0xb8)){if(!mode)return;int a,b;changed=true;if(inversePointer(src,dst,x,y,a,b)){field<int>(m,0xbc)=a;field<int>(m,0xc0)=order?order->nativeY(b,src):b;}else{field<int>(m,0xbc)=-10000;field<int>(m,0xc0)=-10000;}}
  ~ScopedPointer(){if(changed){field<int>(m,0xbc)=x;field<int>(m,0xc0)=y;}}};
 using ExtraInput=char(__thiscall*)(void*,u8*,u8*);
-char __fastcall mapInputHook(void* m,void*,u8* a,u8* b){auto native=(ExtraInput)0x5773D0;if((u32)m==manager&&specialShown.valid(5,GetTickCount())&&field<u8>(m,0x15d)==5){ScopedPointer ptr(m,specialShown.src,specialShown.dst);return native(m,a,b);}return native(m,a,b);}
+// The presented map remains owned until it is actually replaced or hidden.
+bool mapPresented(u32 p){return p==5&&visible==5&&specialShown.page==5&&specialShown.dst.w>0&&specialShown.dst.h>0&&!disabled&&preview;}
+struct ScopedMapMouse{
+ void* m;u8 mode;u8 now[5]{},old[5]{};bool blocked=false;
+ ScopedMapMouse(void* self,View dst):m(self),mode(field<u8>(self,0xb8)){
+  if(!mode||contains(dst,float(field<int>(m,0xbc)),float(field<int>(m,0xc0))))return;
+  if(!readable(0xb73418,5)||!readable(0xb7342c,5))return;
+  copybytes(now,(void*)0xb73418,5);copybytes(old,(void*)0xb7342c,5);u8 zero[5]{};
+  copybytes((void*)0xb73418,zero,5);copybytes((void*)0xb7342c,zero,5);field<u8>(m,0xb8)=0;blocked=true;
+ }
+ ~ScopedMapMouse(){if(blocked){copybytes((void*)0xb73418,now,5);copybytes((void*)0xb7342c,old,5);field<u8>(m,0xb8)=mode;}}
+};
+char __fastcall mapInputHook(void* m,void*,u8* a,u8* b){auto native=(ExtraInput)0x5773D0;if((u32)m==manager&&mapPresented(field<u8>(m,0x15d))){ScopedMapMouse mouse(m,specialShown.dst);ScopedPointer ptr(m,specialShown.src,specialShown.dst);return native(m,a,b);}return native(m,a,b);}
 char __fastcall keyInputHook(void* m,void*,u8* a,u8* b){auto native=(ExtraInput)0x57EF50;if((u32)m==manager&&specialShown.valid(38,GetTickCount())&&field<u8>(m,0x15d)==38){ScopedPointer ptr(m,specialShown.src,specialShown.dst,&shownOrder);return native(m,a,b);}return native(m,a,b);}
 // Special-screen text is scoped strictly to the existing offscreen native capture.
 // Preserve per-call native colour/alpha by default (important for binding focus).
@@ -417,11 +430,12 @@ void drawPausePreview(Com* d,u32 p,View v,u32 alpha,const WidgetBox& box,const M
  // An independent decorative widget cannot cover a native action rectangle.
  for(u32 i=0;i<surface.count;i++){auto q=surface.regions[i];float l=v.x+q.l*v.w/surface.w,t=v.y+q.t*v.h/surface.h,rr=v.x+q.r*v.w/surface.w,b=v.y+q.b*v.h/surface.h;if(r.x<rr&&l<r.x+r.w&&r.y<b&&t<r.y+r.h)return;}
  FrameTexture art=customPreviewArt(d,p);auto* tex=art.texture?art.texture:nativePreviewTexture(d);if(!tex){report("Hudimizer: native pause map preview texture unavailable; widget omitted\n");return;}
- LiveStyle style{};style.overviewFlags=box.reserved;style.overviewSize=3;
+ LiveStyle style{};style.overviewFlags=box.reserved&7;style.overviewSize=3;
  Surface panel{};panel.page=41;panel.w=panel.h=1;
  DrawStatus status{};View uv=previewUV(r,v,effects);FrameTexture keyed{};if(!art.texture&&(effects.hasWater()||previewUpscale))keyed=previewKeyCache.acquire(d,tex,effects);else previewKeyCache.clear();if(keyed.texture)tex=keyed.texture;
  // Native map image is opaque. Fade through black with the page, not vanilla.
  bool ok=draw(d,tex,r,panel,-1,-1,-1,&status,0xffffffff,alpha,nullptr,nullptr,0,0,nullptr,0,0,0,1,nullptr,{},alpha==255?currentOverviewDot(p,style,v,r,uv):MapDot{},alpha==255?currentWaypointDot(p,style,v,r,uv):MapDot{},alpha==255?currentOverviewBlips(p,style,v,r,uv):nullptr,&effects,uv,keyed.texture!=nullptr||art.texture!=nullptr);keyed.finish();art.finish();
+ if(ok&&p==41&&!(box.reserved&8))presentedPreview=r;
  if(status.effectsUnavailable)reportMapShader(status.effectsHR);
  if(!ok){reportHR(status.stage?status.stage:"pause map preview",status.hr);if(status.restoreFailed)disabled=true;}
 }
@@ -450,13 +464,14 @@ char __fastcall drawHook(void* m,void*){OSCursorFrame os(m);cursorFrame.custom=f
  View uv=back.texture?scene.spec.crop(elapsed-(useRows?0:(appearance.fade&65535))):View{};
  bool ok=frame.texture&&draw(d,frame.texture,v,surface,selected,mouse?field<int>(m,0xbc):-1,mouse?field<int>(m,0xc0):-1,&status,accent,alpha,useRows?rows.bars:nullptr,useRows?rows.segments:nullptr,styles[p].fill,styles[p].empty,nullptr,0,appearance.marker,appearance.focusTint,progress,back.texture,uv,alpha==255&&!useRows?currentOverviewDot(p,appearance,v):MapDot{},alpha==255&&!useRows?currentWaypointDot(p,appearance,v):MapDot{},alpha==255&&!useRows?currentOverviewBlips(p,appearance,v):nullptr);frame.finish();back.finish();
  if(!ok){reportHR(status.stage?status.stage:"D3D9 upload/draw failed",status.hr);if(status.restoreFailed){disabled=true;debug("Hudimizer: state restoration failed; custom rendering disabled until restart\n");}invalidate();return result;}
+ presentedPreview={};
  if(previewPage(p)&&!useRows)drawPausePreview(d,p,v,alpha,widgetLayouts[p].box[15],widgetLayouts[p].effects);
  if(useRows){replayRows(d,v);lastRowFallback=44;}else if(textPage!=p)clearText();if(p!=3){radioTargets.clear();radioClick.clear();}if(visible!=p||visibleRows!=useRows){if(useRows)detail("Hudimizer: live rows rendered ","page",p);debug(!cacheEnabled?"Hudimizer: transient upload mode\n":textureCache.managed?"Hudimizer: managed page cache\n":"Hudimizer: system-memory page cache\n");char msg[]="Hudimizer: page 00: custom page rendered\n";msg[16]=char('0'+p/10);msg[17]=char('0'+p%10);debug(msg);lastMsg=nullptr;}visible=p;visibleRows=useRows;presentedMask=useRows?required:mask(p);presentedDynamic=useRows&&dynamic;if(presentedDynamic){auto* t=livePage(p);if(t)copybytes(presentedPage,t,226);else hide();}stamp=GetTickCount();view=v;pointer.selected=selected;cursorFrame.custom=true;return result;}
 // UserInput first performs its stock Y-band hover scan, then direct mouse
 // slider dispatch, and only afterwards calls ProcessUserInput. Scope ownership
 // at the *outer* call; do not allow these early native paths under a custom page.
 bool customInputScope=false,customInputValid=false;
-bool ownsInput(void* m,u32 p){return (u32)m==manager&&!disabled&&preview&&active(m)&&p<44&&visible==p&&!specialPage(p);}
+bool ownsInput(void* m,u32 p){return (u32)m==manager&&!disabled&&preview&&active(m)&&p<44&&visible==p&&(!specialPage(p)||mapPresented(p));}
 bool validOwnedInput(void* m,u32 p){return ownsInput(m,p)&&(eligible(m,p)||(visibleRows&&rowEligible(m,p)))&&(!presentedDynamic||sameSemanticPage(livePage(p),presentedPage))&&loaded==p&&pageData;}
 // Replays the overwritten A2 store in either branch. EBX and EDI have already
 // been pushed by native UserInput. Both continuation sites expect that stack.
@@ -478,7 +493,7 @@ void __fastcall userInputHook(void* m,void*){
  if((u32)m!=manager){native(m);return;}
  u32 p=field<u8>(m,0x15d);
  bool prevScope=customInputScope,prevValid=customInputValid;
- customInputScope=ownsInput(m,p);customInputValid=customInputScope&&validOwnedInput(m,p);
+ customInputScope=ownsInput(m,p);customInputValid=customInputScope&&(mapPresented(p)||validOwnedInput(m,p));
  if(customInputScope){
   // Native DrawStandardMenus can write 6..15 for invisible slider arrows.
   // Clear that latch before any original direct click/slider handling.
@@ -489,7 +504,11 @@ void __fastcall userInputHook(void* m,void*){
  customInputScope=prevScope;customInputValid=prevValid;
  if(field<u8>(m,0x15d)!=p||!field<u8>(m,0x5c))hide();
 }
-void __fastcall inputHook(void* m,void*,int down,int up,int enter,int exit,int wheel){auto native=(Process)inputAddr;if((u32)m!=manager){native(m,down,up,enter,exit,wheel);return;}u32 p=field<u8>(m,0x15d);if(specialShown.valid(p,GetTickCount())&&specialPage(p)){if(p==5&&field<u8>(m,0xb8)&&focused(getDevice())){int h=hit(surface,view,float(field<int>(m,0xbc)),float(field<int>(m,0xc0)),1);bool now=*(u8*)0xB73418!=0,old=*(u8*)0xB7342C!=0;if(now&&!old)pointer.pressed=h;if(!now&&old){if(h==0&&pointer.pressed==0){exit=1;enter=0;}pointer.pressed=-1;}}native(m,down,up,enter,exit,wheel);if(field<u8>(m,0x15d)!=p)hide();return;}if(customInputScope&&!customInputValid){return;}if(customInputScope&&customInputValid&&!presentedMask){native(m,0,0,0,exit,0);return;}if(customInputScope&&customInputValid&&presentedMask){Com* d=getDevice();
+void __fastcall inputHook(void* m,void*,int down,int up,int enter,int exit,int wheel){auto native=(Process)inputAddr;if((u32)m!=manager){native(m,down,up,enter,exit,wheel);return;}u32 p=field<u8>(m,0x15d);if(mapPresented(p)){
+ bool mouse=field<u8>(m,0xb8)!=0;auto i=pointer.apply(p,surface,view,field<int>(m,0xbc),field<int>(m,0xc0),mouse,*(u8*)0xB73418!=0,*(u8*)0xB7342C!=0,focused(getDevice()),0,u8(down)!=0,u8(up)!=0,u8(enter)!=0,u8(exit)!=0,1);
+ // A mouse Back click is dispatched as native exit. Map gestures remain in AdditionalOptionInput.
+ native(m,i.down,i.up,mouse?0:i.enter,i.exit||(mouse&&i.enter),0);if(field<u8>(m,0x15d)!=p||!field<u8>(m,0x5c))hide();return;
+ }if(specialShown.valid(p,GetTickCount())&&specialPage(p)){native(m,down,up,enter,exit,wheel);if(field<u8>(m,0x15d)!=p)hide();return;}if(customInputScope&&!customInputValid){return;}if(customInputScope&&customInputValid&&!presentedMask){native(m,0,0,0,exit,0);return;}if(customInputScope&&customInputValid&&presentedMask){Com* d=getDevice();
  // Logo hit testing is tied to the last successfully drawn Audio page.
  const u8 radioSig[]={0x56,0x8b,0xf1,0x8a,0x46,0x52,0x84,0xc0,0x74,0x45};
  if(p==3&&radioDirect&&visibleRows&&radioTargets.ready()&&readable(0x573A00,sizeof(radioSig))&&equalbytes((void*)0x573A00,radioSig,sizeof(radioSig))){
@@ -500,7 +519,7 @@ void __fastcall inputHook(void* m,void*,int down,int up,int enter,int exit,int w
    native(m,0,0,0,0,0);if(field<u8>(m,0x15d)!=p||!field<u8>(m,0x5c))hide();return;
   }
  }else radioClick.clear();
- auto i=pointer.apply(p,surface,view,field<int>(m,0xbc),field<int>(m,0xc0),field<u8>(m,0xb8)!=0,*(u8*)0xB73418!=0,*(u8*)0xB7342C!=0,focused(d),field<int>(m,0x54),u8(down)!=0,u8(up)!=0,u8(enter)!=0,u8(exit)!=0,presentedMask);field<int>(m,0x54)=i.selected;int step=visibleRows&&focused(d)?wheel:0;if(field<u8>(m,0xb8)&&hit(surface,view,float(field<int>(m,0xbc)),float(field<int>(m,0xc0)),presentedMask)<0)step=0;if(visibleRows&&field<u8>(m,0xb8)&&(*(u8*)0xB73418||*(u8*)0xB7342C)){step=0;if(i.enter&&i.selected>=0&&sliderAction(rowAction(p,u32(i.selected)))){step=sliderClick(surface,view,i.selected,field<int>(m,0xbc));i.enter=false;}}native(m,i.down,i.up,i.enter,i.exit,i.exit?0:step);if(field<u8>(m,0x15d)!=p||!field<u8>(m,0x5c))hide();else pointer.selected=field<int>(m,0x54);}else{hide();native(m,down,up,enter,exit,wheel);}}
+ auto i=pointer.apply(p,surface,view,field<int>(m,0xbc),field<int>(m,0xc0),field<u8>(m,0xb8)!=0,*(u8*)0xB73418!=0,*(u8*)0xB7342C!=0,focused(d),field<int>(m,0x54),u8(down)!=0,u8(up)!=0,u8(enter)!=0,u8(exit)!=0,presentedMask,p==41?presentedPreview:View{});field<int>(m,0x54)=i.selected;int step=visibleRows&&focused(d)?wheel:0;if(field<u8>(m,0xb8)&&hit(surface,view,float(field<int>(m,0xbc)),float(field<int>(m,0xc0)),presentedMask)<0)step=0;if(visibleRows&&field<u8>(m,0xb8)&&(*(u8*)0xB73418||*(u8*)0xB7342C)){step=0;if(i.enter&&i.selected>=0&&sliderAction(rowAction(p,u32(i.selected)))){step=sliderClick(surface,view,i.selected,field<int>(m,0xbc));i.enter=false;}}native(m,i.down,i.up,i.enter,i.exit,i.exit?0:step);if(field<u8>(m,0x15d)!=p||!field<u8>(m,0x5c))hide();else pointer.selected=field<int>(m,0x54);}else{hide();native(m,down,up,enter,exit,wheel);}}
 struct Patch{u32 site;u8 before[5];u32 dest;DWORD prot;};
 bool install(){if((u32)GetModuleHandleW(nullptr)!=0x400000||!readable(table,sizeof(kNativeTable))||!readable(manager,0x1b10)||!readable(device,4))return false;// Live menu data may be extended by other ASIs; validate per page, not globally.
  const u8 ds[]={0x83,0xec,0x30,0x56,0x8b,0xf1},is[]={0x56,0x8b,0xf1,0x80,0xbe,0x5d,0x01,0,0,0x2b};if(!readable(drawAddr,sizeof(ds))||!readable(inputAddr,sizeof(is))||!equalbytes((void*)drawAddr,ds,sizeof(ds))||!equalbytes((void*)inputAddr,is,sizeof(is)))return false;

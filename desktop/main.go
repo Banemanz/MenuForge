@@ -510,6 +510,13 @@ func serve(browser string, listener net.Listener, token string, stop chan struct
 			w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
 		}
 		w.Write(b)
+        if name == "data.js" {
+            // Load default artwork before editor.js clones EXAMPLE; keep assets
+            // out of source-only data.js and preserve native fallback builds.
+            assets, _ := json.Marshal(starterMaps())
+            w.Write([]byte("\nwindow.HUDI_STARTER_MAPS=")); w.Write(assets)
+            w.Write([]byte(";if(window.HUDI_STARTER_MAPS.waterless&&window.EXAMPLE.pages['41'].pause_map_widget)window.EXAMPLE.pages['41'].pause_map_widget.art=window.HUDI_STARTER_MAPS.waterless;\n"))
+        }
 	})
 	return server
 }

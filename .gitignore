@@ -16,3 +16,7 @@ __pycache__/
 /example-theme/
 /validation/
 /previews/
+
+# Optional local user-supplied default artwork
+/desktop/web/starter-waterless.png
+/desktop/web/starter-watered.png

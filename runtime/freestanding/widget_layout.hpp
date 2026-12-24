@@ -13,7 +13,7 @@ inline bool readWidgetLayout(const u8* b,u32 n,u32 p,WidgetLayout& out){
  if(q.x>10000||q.y>10000||q.w>10000||q.h>10000||q.x+q.w>10000||q.y+q.h>10000||((q.w==0)!=(q.h==0))||(i!=15&&q.reserved)||q.font>4||(q.scale&&(q.scale<50||q.scale>150))||(q.color&&(q.color>>24)!=255))return false;
  if(i==13&&(p!=3&&(q.placed()||q.color||q.font||q.scale)))return false;
  if(i==14&&p!=0&&p!=2&&p!=33&&p!=5&&p!=38&&(q.placed()||q.color||q.font||q.scale))return false;
- if(i==15){if(p==5){if(q.x||q.y||q.w||q.h||q.color||q.font||q.scale||q.reserved)return false;}else if(!q.placed()||q.w<500||q.h<500||q.font||q.scale||q.reserved>7||!q.color)return false;}
+ if(i==15){if(p==5){if(q.x||q.y||q.w||q.h||q.color||q.font||q.scale||q.reserved)return false;}else if(!q.placed()||q.w<500||q.h<500||q.font||q.scale||q.reserved>15||(p!=41&&(q.reserved&8))||!q.color)return false;}
  if(i<12&&!kNativeTable[p*226+10+i*18]&&(q.placed()||q.color||q.font||q.scale))return false;
  }if(count>=17){const u8* a=b+528;s.effects={rd(a),rd(a+4),rd(a+8),rd(a+12),rd(a+16),rd(a+20),rd(a+24),rd(a+28)};if(count>=18){s.effects.replacement=rd(b+560);for(u32 j=564;j<592;j+=4)if(rd(b+j))return false;if(!(s.effects.flags&4)&&s.effects.replacement)return false;if(count==18&&!(s.effects.flags&4))return false;}else if(s.effects.flags&4)return false;if(count==19){s.effects.zoom=rd(b+592);s.effects.panX=rd(b+596);s.effects.panY=rd(b+600);for(u32 j=604;j<624;j+=4)if(rd(b+j))return false;if(!s.effects.viewport())return false;}else if(s.effects.viewport())return false;if(!s.effects.valid())return false;}out=s;return true;
 }

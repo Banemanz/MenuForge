@@ -16,6 +16,8 @@ func TestStarterInstall(t *testing.T) {
  if err:=th.validate();err!=nil{t.Fatal(err)}
  js,err:=web.ReadFile("web/data.js");if err!=nil||!bytes.HasPrefix(js,append(append([]byte("window.EXAMPLE="),bytes.TrimSpace(raw)...),';')){t.Fatal("editor and install default differ")}
  if th.Pages["41"].PauseMap==nil||!th.Pages["41"].MapEffects.Viewport{t.Fatal("missing map preview")}
+ applyStarterMap(&th)
+ if err:=th.validate();err!=nil{t.Fatal(err)}
  parent:=os.Getenv("HUDIMIZER_STARTER_EXPORT");if parent==""{return}
  browser,err:=browserPath();if err!=nil{t.Fatal(err)}
  ctx,cancel:=context.WithTimeout(context.Background(),4*time.Minute);defer cancel()

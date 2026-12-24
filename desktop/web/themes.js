@@ -191,6 +191,12 @@ function styleScene(v,id,n,single=false){
   e.size=Math.max(.65,e.size);
   e.style={no_fill:!coast,weight:700,align:tabs?'center':'left',native_color:ink,tracking:tabs?0:.04}
  });
+ if(pause){
+  const existing=v.pause_map_widget||{enabled:true,player:true,waypoint:true,blips:true,...(window.HUDI_STARTER_MAPS?.waterless?{art:window.HUDI_STARTER_MAPS.waterless}:{})};
+  if(!existing.art&&window.HUDI_STARTER_MAPS?.waterless)existing.art=window.HUDI_STARTER_MAPS.waterless;
+  v.pause_map_widget={...existing,...(coast?{x:9,y:30,w:82,h:53}:{x:43,y:25,w:50,h:55})};
+  v.map_effects=v.map_effects||{viewport:true,zoom:100,pan_x:50,pan_y:50,left:5,right:5,top:5,bottom:5,key_water:true,water_alpha:0,tolerance:12};
+ }
  v.layers=art
 }
 function applyPreset(name,scope){
