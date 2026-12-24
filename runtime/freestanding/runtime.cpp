@@ -366,7 +366,7 @@ struct PreviewKeyCache {
   else {auto* mask=(u8*)alloc(n);auto* queue=(u32*)alloc(n*4);ok=mask&&queue&&mapQualityMask(pixels,work,mask,queue,s.w,s.h,e);freebuf(mask);freebuf(queue);}
   if(!ok){freebuf(work);return false;}
   Surface out=s;u32* scaled=nullptr;
-  if(previewUpscale&&s.w<=512&&s.h<=512){scaled=(u32*)alloc(n*16);if(scaled){mapScale2(work,scaled,s.w,s.h);out.w*=2;out.h*=2;}}
+  if(previewUpscale&&s.w<=512&&s.h<=512){scaled=(u32*)alloc(n*16);if(scaled){u32* filtered=authored?nullptr:(u32*)alloc(n*4);if(filtered)mapDeblock(work,filtered,s.w,s.h);mapScale2HQ(filtered?filtered:work,scaled,s.w,s.h);freebuf(filtered);out.w*=2;out.h*=2;}}
   u32* result=scaled?scaled:work;mapBleed(result,out.w,out.h);out.pixels=(const u8*)result;
   staging=makeTexture(d,out,1,nullptr);managed=staging!=nullptr;if(!staging)staging=makeTexture(d,out,2,nullptr);
   ok=staging&&fillTexture(staging,out,nullptr);freebuf(scaled);freebuf(work);
@@ -386,7 +386,7 @@ struct PreviewKeyCache {
   // to handle compressed, paletted, non-lockable and modded texture formats.
   u32 desc[8]{};HRESULT dh=call(t,17,0u,desc);if(failed(dh)||!desc[6]||!desc[7]||desc[6]>2048||desc[7]>2048){detail("Hudimizer: preview texture description unavailable ","HRESULT",u32(dh));return {nullptr,false};}w=desc[6];h=desc[7];s.w=w;s.h=h;
   if(!e.hasWater()&&(w>512||h>512))return {};
-  Lock direct{};if(!failed(call(t,19,0u,&direct,(void*)nullptr,0x10u))){bool ok=fromRows(d,s,direct,desc[0],e);call(t,20,0u);if(ok){report("Hudimizer: native map quality cache ready (direct lock)\n");return frame(d);}}
+  Lock direct{};if(!failed(call(t,19,0u,&direct,(void*)nullptr,0x10u))){bool ok=fromRows(d,s,direct,desc[0],e);call(t,20,0u);if(ok){report("Hudimizer: native map HQ cache ready (direct lock)\n");return frame(d);}}
   auto pr=probe(d);if(pr.error)return {nullptr,false};Com* capture=nullptr;bool drawn=false;View dst{0,0,float(w),float(h)};
   auto result=captureMap(d,pr.viewport,dst,[&](){DrawStatus st{};drawn=draw(d,t,dst,s,-1,-1,-1,&st);if(st.restoreFailed)disabled=true;},&capture,0xff000000,w,h);
   if(result.restoreFailed)disabled=true;
@@ -397,7 +397,7 @@ struct PreviewKeyCache {
    call(sys,14);
   }}release(sys);release(rt);release(capture);
   if(!staging){detail("Hudimizer: native preview water-key cache unavailable ","HRESULT",u32(hr));return {nullptr,false};}
-  report("Hudimizer: native map quality cache ready (render/readback)\n");return frame(d);
+  report("Hudimizer: native map HQ cache ready (render/readback)\n");return frame(d);
  }
 } previewKeyCache,previewArtCache;
 u32 previewArtPage=44;

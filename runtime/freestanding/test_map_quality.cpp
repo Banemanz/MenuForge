@@ -26,8 +26,25 @@ int main(){
  assert(mapMixAlpha(0x00728cb0,land,1,1)==0x80417831);
  // Flat fills, alpha values and bounds survive arbitrary small source sizes.
  unsigned cases=0;for(u32 a=0;a<=255;a+=17)for(u32 ww=1;ww<=16;ww++)for(u32 hh=1;hh<=16;hh++){
-  std::vector<u32> in(ww*hh,(a<<24)|0x123456),out(ww*hh*4);mapScale2(in.data(),out.data(),ww,hh);for(u32 p:out)assert(p==in[0]);++cases;
+  std::vector<u32> in(ww*hh,(a<<24)|0x123456),out(ww*hh*4);mapScale2(in.data(),out.data(),ww,hh);for(u32 p:out)assert(p==in[0]);mapScale2HQ(in.data(),out.data(),ww,hh);for(u32 p:out)assert(p==in[0]);++cases;
  }
+ // A desaturated water run with an interrupted strong-key channel.
+ std::fill(src.begin(),src.end(),land);for(u32 x=4;x<50;x++)src[20*w+x]=0xff7b899d;
+ src[20*w+4]=water;src[20*w+5]=water;src[20*w+8]=land;src[35*w+40]=0xff7b899d;
+ assert(mapQualityMask(src.data(),dst.data(),mask.data(),queue.data(),w,h,e));
+ for(u32 x=4;x<50;x++)if(x!=8)assert((dst[20*w+x]>>24)==0);
+ assert(dst[20*w+8]==land&&dst[35*w+40]==0xff7b899d);
+ // Modded map: a teal source key; do not impose stock blue geometry.
+ e.key=0x467e79;std::fill(src.begin(),src.end(),land);
+ for(u32 y=5;y<20;y++)for(u32 x=3;x<25;x++)src[y*w+x]=0xff467e79;
+ src[10*w+10]=0xff578f8a;assert(mapQualityMask(src.data(),dst.data(),mask.data(),queue.data(),w,h,e));assert((dst[10*w+10]>>24)==0&&dst[30*w+30]==land);
+ e.waterAlpha=100;assert(mapQualityMask(src.data(),dst.data(),mask.data(),queue.data(),w,h,e));assert(dst==src);
+ // RGB remains foreground-colored when interpolating transparent blue with
+ // opaque green; alpha is bounded and no ringing creates new RGB extrema.
+ u32 pair[]={0x00728cb0,land},hq[8];mapScale2HQ(pair,hq,2,1);
+ for(u32 p:hq)if(p>>24)assert(keyDistance(p,land)<=2);
+ assert(hq[0]>>24==0&&hq[3]>>24==255&&hq[1]>>24>0&&hq[1]>>24<255);
+ u32 deblock[]={0xff506c48,0xff536e4b,0xff506c48,road,0xff506c48},smooth[5];mapDeblock(deblock,smooth,5,1);assert(smooth[1]!=deblock[1]&&smooth[3]==road);
  u8 blob[32]{};copybytes(blob,"HMP1",4);blob[4]=blob[8]=2;Surface art{};assert(readMapArt(blob,32,art)&&art.w==2&&art.pixels==blob+16);assert(!readMapArt(blob,31,art));blob[12]=1;assert(!readMapArt(blob,32,art));blob[12]=0;blob[8]=3;assert(!readMapArt(blob,32,art));
- std::printf("PASS: %u scale/alpha fixtures; connected 102 water pixels, isolated blue/roads, mixed shoreline, RGB bleed and HMP1 validation\n",cases);
+ std::printf("PASS: %u legacy/HQ scale/alpha fixtures; connected and desaturated channels, modded key, isolated blue/roads, alpha bounds, deblock and HMP1 validation\n",cases);
 }
