@@ -191,22 +191,10 @@ func provisionBrowser() (string, error) {
 	if portableReady(root) {
 		return portableExe(root), nil
 	}
-	// A read-only editor directory falls back to the per-user configuration directory.
-	if e = os.MkdirAll(root, 0700); e == nil {
-		var f *os.File
-		f, e = os.CreateTemp(root, ".write-test-")
-		if e == nil {
-			f.Close()
-			os.Remove(f.Name())
-		}
-	}
-	if e != nil {
-		dir, err := os.UserConfigDir()
-		if err != nil {
-			return "", err
-		}
-		root = filepath.Join(dir, "MenuForge", "browser")
-	}
+	// One shared browser per user, not a duplicate in every exported workspace.
+	dir, err := os.UserCacheDir()
+	if err != nil { return "", err }
+	root = filepath.Join(dir, "MenuForge", "browser")
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Minute)
 	defer cancel()
 	client := &http.Client{Timeout: 14 * time.Minute, CheckRedirect: func(r *http.Request, via []*http.Request) error {

@@ -60,7 +60,7 @@ func exportMotion(c *cdp, p Page, m SceneMotion, doc, dir string, w, h int, layo
 }
 func verifyMotion(dir string, id int, m SceneMotion, scene, overlay, meta string) error {
 	for name, sum := range map[string]string{"scene.txd": scene, "overlay.txd": overlay, "motion.hmo": meta} {
-		b, e := boundedFile(filepath.Join(dir, name), (64<<20)+256)
+		b, e := readCompiledAsset(filepath.Join(dir, name), (64<<20)+256)
 		if e != nil || hash(b) != sum || (name == "motion.hmo" && !bytes.Equal(b, m.record(id))) {
 			return fmt.Errorf("page %d invalid %s", id, name)
 		}

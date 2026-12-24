@@ -587,6 +587,8 @@ func under(path, root string) bool {
 	r, e := filepath.Rel(root, path)
 	return e == nil && r != ".." && !strings.HasPrefix(r, ".."+string(os.PathSeparator))
 }
+const defaultINI = "[MenuForge]\nEnabled=1\nToggleVK=120\nTextureCache=1\nFullStaticMenus=1\nNativeContentBackgrounds=0\nLiveNativeStyles=1\nLiveRows=1\nLiveTextAtlas=1\nExperimentalMapWidget=1\nNativeCursorShadow=0\nHideWindowsCursor=1\nDirectRadioSelection=1\n; F9: toggle custom/vanilla. TextureCache=0 uses transient textures.\n"
+
 func exportWorkspace(ctx context.Context, browser, parent string, t Theme, imported Imported, w, h int) (string, error) {
 	return compileWorkspace(ctx, browser, parent, t, imported, w, h, false)
 }
@@ -821,10 +823,14 @@ func compileWorkspace(ctx context.Context, browser, parent string, t Theme, impo
 			manifestRoot[f+"_sha256"] = hash(b)
 		}
 	}
+	sums, err := compactGenerated(dest)
+	if err != nil { return "", err }
+	manifestRoot["asset_storage"] = "MFC1-or-raw"
+	manifestRoot["asset_sha256"] = sums
 	if e = writeJSON(filepath.Join(dest, "manifest.json"), manifestRoot); e != nil {
 		return "", e
 	}
-	if e = write(filepath.Join(dest, "menuforge.ini"), []byte("[MenuForge]\nEnabled=1\nToggleVK=120\nTextureCache=1\nFullStaticMenus=1\nNativeContentBackgrounds=0\nLiveNativeStyles=1\nLiveRows=1\nLiveTextAtlas=1\nExperimentalMapWidget=1\nNativeCursorShadow=0\nHideWindowsCursor=1\nDirectRadioSelection=1\n; F9: toggle custom/vanilla. TextureCache=0 uses transient textures.\n")); e != nil {
+	if e = write(filepath.Join(dest, "menuforge.ini"), []byte(defaultINI)); e != nil {
 		return "", e
 	}
 	if e = write(filepath.Join(dest, "INSTALL.txt"), []byte(workspaceInstall)); e != nil {

@@ -11,8 +11,8 @@ import (
 )
 
 func TestImportedVanillaWorkspace(t *testing.T) {
-	root := os.Getenv("HUDIMIZER_SAMPLE_DIR")
-	if root == "" || os.Getenv("HUDIMIZER_INTEGRATION") != "1" {
+	root := os.Getenv("MENUFORGE_SAMPLE_DIR")
+	if root == "" || os.Getenv("MENUFORGE_INTEGRATION") != "1" {
 		t.Skip("sample integration disabled")
 	}
 	game := t.TempDir()
@@ -49,7 +49,7 @@ func TestImportedVanillaWorkspace(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
-	parent := os.Getenv("HUDIMIZER_V09_IMPORT_EXPORT")
+	parent := os.Getenv("MENUFORGE_V09_IMPORT_EXPORT")
 	if parent == "" {
 		parent = t.TempDir()
 	}
@@ -78,7 +78,7 @@ func TestImportedVanillaWorkspace(t *testing.T) {
 		if e != nil || len(b) != 24 || le.Uint32(b[16:]) != 0 {
 			t.Fatal(p.ID, "background layout", e)
 		}
-		b, e = os.ReadFile(filepath.Join(d, "background.txd"))
+		b, e = readCompiledAsset(filepath.Join(d, "background.txd"), packedLimit)
 		if e != nil {
 			t.Fatal(e)
 		}

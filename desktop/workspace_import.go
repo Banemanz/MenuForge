@@ -33,6 +33,7 @@ func reopenWorkspace(root string) (Theme, error) {
 	}
 	var manifest struct {
 		Schema          int    `json:"schema"`
+        AssetSHA map[string]string `json:"asset_sha256"`
 		CursorSHA       string `json:"cursor.txd_sha256"`
 		CursorLayoutSHA string `json:"cursor.hcr_sha256"`
 		Pages           []struct {
@@ -50,6 +51,7 @@ func reopenWorkspace(root string) (Theme, error) {
 			return t, err
 		}
 	}
+	if err := verifyPackedAssets(root, manifest.AssetSHA); err != nil { return t, err }
 	if t.Cursor != nil {
 		b, err := boundedFile(filepath.Join(root, "cursor.hcr"), 24)
 		if err != nil || len(b) != 24 || string(b[:4]) != "HCR1" || hash(b) != manifest.CursorLayoutSHA {
@@ -59,12 +61,12 @@ func reopenWorkspace(root string) (Theme, error) {
 		if w == 0 || w > 128 || h == 0 || h > 128 || le.Uint32(b[12:]) != uint32(math.Round(t.Cursor.Size*100)) || le.Uint32(b[16:]) != uint32(math.Round(t.Cursor.HotX*100)) || le.Uint32(b[20:]) != uint32(math.Round(t.Cursor.HotY*100)) {
 			return t, errors.New("invalid cursor geometry")
 		}
-		tex, err := boundedFile(filepath.Join(root, "cursor.txd"), 128*128*4+256)
+		tex, err := readCompiledAsset(filepath.Join(root, "cursor.txd"), 128*128*4+256)
 		if err != nil || len(tex) != int(w*h*4)+168 || hash(tex) != manifest.CursorSHA {
 			return t, errors.New("cursor texture differs")
 		}
 	}
-	scratch, e := os.MkdirTemp("", "hudimizer-verify-")
+	scratch, e := os.MkdirTemp("", "menuforge-verify-")
 	if e != nil {
 		return t, e
 	}
@@ -78,7 +80,7 @@ func reopenWorkspace(root string) (Theme, error) {
 		}
 		v := t.page(p.ID)
         if v.PauseMap!=nil&&v.PauseMap.Enabled&&v.PauseMap.Art!="" {
-            want,err:=encodeMapArt(v.PauseMap.Art);if err!=nil{return t,err};got,err:=boundedFile(filepath.Join(dir,"map-preview.hmp"),16+2048*2048*4)
+            want,err:=encodeMapArt(v.PauseMap.Art);if err!=nil{return t,err};got,err:=readCompiledAsset(filepath.Join(dir,"map-preview.hmp"),16+2048*2048*4)
             expected:="";for _,a:=range manifest.Pages{if a.Page==p.ID{expected=a.MapPreview;break}}
             if err!=nil||!bytes.Equal(want,got)||hash(got)!=expected{return t,fmt.Errorf("page %s map preview artwork differs",name)}
         } else if _,err:=os.Lstat(filepath.Join(dir,"map-preview.hmp"));!os.IsNotExist(err){return t,fmt.Errorf("page %s unexpected map preview artwork",name)}
@@ -140,7 +142,7 @@ func reopenWorkspace(root string) (Theme, error) {
 					return t, fmt.Errorf("page %s invalid glyph advance", name)
 				}
 			}
-			tex, err := boundedFile(filepath.Join(dir, "text.txd"), 34<<20)
+			tex, err := readCompiledAsset(filepath.Join(dir, "text.txd"), 34<<20)
 			if err != nil || hash(tex) != textSHA {
 				return t, fmt.Errorf("page %s text atlas differs", name)
 			}

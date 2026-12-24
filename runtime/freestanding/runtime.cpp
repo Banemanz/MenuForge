@@ -1,4 +1,5 @@
 #include "core.hpp"
+#include "packed_assets.hpp"
 #include "win.hpp"
 #include "d3d.hpp"
 #include "map_quality.hpp"
@@ -54,7 +55,7 @@ void reportHR(const char* s,HRESULT hr){if(s!=lastMsg||hr!=lastHR){lastMsg=s;las
 void reportMapShader(HRESULT hr){static bool logged=false;static HRESULT last=0;if(!logged||hr!=last){logged=true;last=hr;detail("MenuForge: map water shader unavailable; edge fades retained: ","HRESULT",u32(hr));}}
 Com* getDevice(){if(!readable(device,4))return nullptr;Com* d=*(Com**)device;if(!d||!readable((u32)d,4)||!d->v||!readable((u32)d->v,110*4))return nullptr;return d;}
 bool path(wchar_t* out,const wchar_t* suffix,u32 page=44){u32 n=rootLen;if(n>=260)return false;copybytes(out,root,n*2);if(page<44){if(n+3>=260)return false;out[n++]=wchar_t('0'+page/10);out[n++]=wchar_t('0'+page%10);out[n++]=L'\\';}while(*suffix){if(n>=259)return false;out[n++]=*suffix++;}out[n]=0;return true;}
-u8* readfile(const wchar_t* name,u32 limit,u32& n){n=0;HANDLE f=CreateFileW(name,0x80000000,1,nullptr,3,0x80,nullptr);if(f==(HANDLE)-1)return nullptr;long long len=0;u8* b=nullptr;if(GetFileSizeEx(f,&len)&&len>0&&len<=limit){b=(u8*)alloc(u32(len));if(b){DWORD got=0;if(!ReadFile(f,b,u32(len),&got,nullptr)||got!=u32(len)){freebuf(b);b=nullptr;}else n=got;}}CloseHandle(f);return b;}
+u8* readfile(const wchar_t* name,u32 limit,u32& n){n=0;HANDLE f=CreateFileW(name,0x80000000,1,nullptr,3,0x80,nullptr);if(f==(HANDLE)-1)return nullptr;long long len=0;u8* b=nullptr;if(GetFileSizeEx(f,&len)&&len>0&&len<=limit){b=(u8*)alloc(u32(len));if(b){DWORD got=0;if(!ReadFile(f,b,u32(len),&got,nullptr)||got!=u32(len)){freebuf(b);b=nullptr;}else n=got;}}CloseHandle(f);if(b&&n>=4&&rd(b)==0x3143464du){u32 size=packedSize(b,n,limit);u8* raw=size?(u8*)alloc(size):nullptr;bool ok=raw&&unpackAsset(b,n,raw,size);freebuf(b);if(!ok){freebuf(raw);n=0;return nullptr;}b=raw;n=size;}return b;}
 // Hide only the Win32 client-area pointer, never change ShowCursor's counter.
 // A verified menu-close hook restores it even if DrawBackground stops running.
 bool hideOSCursor=true,closeHookInstalled=false,osCursorCustom=false,osCursorHidden=false;

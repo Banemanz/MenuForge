@@ -524,7 +524,13 @@ func run() error {
 	headless := flag.Bool("serve-only", false, "serve local editor without opening browser (development)")
 	browserArg := flag.String("browser", "", "explicit path to Chromium-based executable")
 	choose := flag.Bool("choose-browser", false, "select and remember a browser executable")
+	compactSource := flag.String("compact-copy", "", "copy and compact an existing workspace without rasterization")
+	compactParent := flag.String("compact-destination", "", "existing output parent outside GTA")
 	flag.Parse()
+	if *compactSource != "" || *compactParent != "" {
+		if *compactSource == "" || *compactParent == "" { return errors.New("both --compact-copy and --compact-destination are required") }
+		path, err := compactCopy(*compactSource, *compactParent); if err != nil { return err }; fmt.Println(path); return nil
+	}
 	var browser string
 	var e error
 	if *choose {
@@ -535,7 +541,8 @@ func run() error {
 	} else if *browserArg != "" {
 		browser, e = explicitBrowser(*browserArg)
 	} else if runtime.GOOS == "windows" && os.Getenv("MENUFORGE_BROWSER") == "" {
-		browser, e = provisionBrowser()
+		browser, e = browserPath()
+		if e != nil { browser, e = provisionBrowser() }
 		if e != nil {
 			return fmt.Errorf("automatic portable Chromium download failed: %w. Relaunch to retry, or use --browser to override", e)
 		}
