@@ -28,13 +28,13 @@ inline bool readTextAtlas(const u8* b,u32 n,u32 p,TextAtlas& out){
 }
 inline bool atlasSurface(const TextAtlas& a,const u8* bytes,u32 n,Surface& out){if(a.page>=44||!a.width||!a.height)return false;u32 meta[6]={0x314d4653,1|(a.page<<16),a.width,a.height,0,a.width*a.height*4};return decode(bytes,n,(const u8*)meta,sizeof(meta),a.page,out);}
 struct TextVertex{float x,y,z,rhw;u32 color;float u,v;};
-struct TextBatch{
- static constexpr u32 MaxQuads=8192;
+template<u32 MaxQuads> struct QuadBatch{
+ static constexpr u32 Capacity=MaxQuads;
  TextVertex vertices[MaxQuads*6];u32 count=0;
  void reset(){count=0;}
- bool quad(const TextAtlas& a,View dst,View src,u32 color){if(count>=MaxQuads||!(dst.w>0&&dst.h>0&&src.w>0&&src.h>0))return false;float l=dst.x-.5f,t=dst.y-.5f,r=l+dst.w,b=t+dst.h;float u=src.x/a.width,v=src.y/a.height,ur=(src.x+src.w)/a.width,vb=(src.y+src.h)/a.height;TextVertex q[]={{l,t,0,1,color,u,v},{r,t,0,1,color,ur,v},{l,b,0,1,color,u,vb},{l,b,0,1,color,u,vb},{r,t,0,1,color,ur,v},{r,b,0,1,color,ur,vb}};copybytes(vertices+count*6,q,sizeof(q));count++;return true;}
+ template<class Atlas> bool quad(const Atlas& a,View dst,View src,u32 color){if(count>=MaxQuads||!(dst.w>0&&dst.h>0&&src.w>0&&src.h>0))return false;float l=dst.x-.5f,t=dst.y-.5f,r=l+dst.w,b=t+dst.h;float u=src.x/a.width,v=src.y/a.height,ur=(src.x+src.w)/a.width,vb=(src.y+src.h)/a.height;TextVertex q[]={{l,t,0,1,color,u,v},{r,t,0,1,color,ur,v},{l,b,0,1,color,u,vb},{l,b,0,1,color,u,vb},{r,t,0,1,color,ur,v},{r,b,0,1,color,ur,vb}};copybytes(vertices+count*6,q,sizeof(q));count++;return true;}
  // Bound each glyph to its widget, preserving source UVs instead of squeezing it.
- bool clippedQuad(const TextAtlas& a,View dst,View src,View clip,u32 color){
+ template<class Atlas> bool clippedQuad(const Atlas& a,View dst,View src,View clip,u32 color){
   if(!(dst.w>0&&dst.h>0&&clip.w>0&&clip.h>0))return false;
   float l=dst.x>clip.x?dst.x:clip.x,t=dst.y>clip.y?dst.y:clip.y,r=dst.x+dst.w<clip.x+clip.w?dst.x+dst.w:clip.x+clip.w,b=dst.y+dst.h<clip.y+clip.h?dst.y+dst.h:clip.y+clip.h;
   if(!(r>l&&b>t))return true;View uv{src.x+(l-dst.x)*src.w/dst.w,src.y+(t-dst.y)*src.h/dst.h,(r-l)*src.w/dst.w,(b-t)*src.h/dst.h};return quad(a,{l,t,r-l,b-t},uv,color);
@@ -54,3 +54,5 @@ struct TextBatch{
   for(u32 i=0;i<lc;i++){auto l=lines[i];float w=l.w*scale;float pen=box.x+(s.align==2?box.w-w:s.align==1?(box.w-w)*.5f:0)+8*scale;for(u32 j=l.lo;j<l.hi;j++){u32 ch=u8(chars[j])-32;if(chars[j]!=' '){View d{pen-8*scale,y,64*scale,64*scale};View src{float((ch%32)*64),float((s.font-1)*a.stride+(ch/32)*64),64,64};clippedQuad(a,d,src,box,s.color);}float step=a.advance[s.font-1][ch]/64.f+tracking/(em/40.f);if(step<1)step=1;pen+=step*scale;}y+=lineStep*scale;}return true;
  }
 };
+
+using TextBatch=QuadBatch<8192>;

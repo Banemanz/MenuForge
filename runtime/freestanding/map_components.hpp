@@ -40,3 +40,27 @@ inline bool decodeOverviewBlip(const u8* trace,u32 n,u32 low,u32 high,OverviewBl
  if(!(x>=-2990.f&&x<=2990.f&&y>=-2990.f&&y<=2990.f))return false;
  out={x,y,id,(trace[37]&4)!=0};return true;
 }
+
+// Use one transform for the native window and all row primitives. DrawWindow
+// computes its own title position from the already transformed rectangle.
+struct LegendTransform {
+ float x0=0,y0=0,left=0,top=0,k=1;
+ float x(float v)const{return left+(v-x0)*k;}
+ float y(float v)const{return top+(v-y0)*k;}
+ LiveRect rect(LiveRect r)const{return {x(r.x1),y(r.y1),x(r.x2),y(r.y2)};}
+ bool fit(LiveRect r,View v,u32 percent,u32 px,u32 py){
+  if(!legendOffset(r,v,px,py).valid||percent<50||percent>175||percent==100)return false;
+  x0=r.x1;y0=r.y1<r.y2?r.y1:r.y2;
+  float w=r.x2-r.x1,h=(r.y1>r.y2?r.y1:r.y2)-y0;
+  k=percent*.01f;
+  if(w*k>v.w)k=v.w/w;
+  if((h+v.h*.06f)*k>v.h)k=v.h/(h+v.h*.06f);
+  left=px==0xffffffffu?x0:v.w*px*.0001f;
+  top=py==0xffffffffu?y0:v.h*py*.0001f;
+  if(left+w*k>v.w)left=v.w-w*k;
+  if(top+h*k>v.h)top=v.h-h*k;
+  if(left<0)left=0;
+  if(top<v.h*.06f*k)top=v.h*.06f*k;
+  return true;
+ }
+};

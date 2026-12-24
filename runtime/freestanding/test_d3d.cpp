@@ -37,7 +37,7 @@ HRESULT creation(Com*,Creation* c){if(failParams)return -14;c->flags=flags;retur
 HRESULT viewport(Com*,VP* v){if(failVP)return -15;v->Width=100;v->Height=100;return 0;}
 HRESULT shader(Com*,void*){return 0;}HRESULT fvf(Com*,u32){return 0;}HRESULT rs(Com*,u32,u32){return 0;}HRESULT tss(Com*,u32,u32,u32){return 0;}
 HRESULT texture(Com*,u32,Com*){return 0;}
-HRESULT prim(Com*,u32 type,u32 count,void* p,u32 stride){assert(p);assert((type==5&&count==2&&(stride==24||stride==20))||(type==2&&count==1&&stride==20)||(type==4&&count==2&&stride==28));draws++;return failDraw?-1:0;}
+HRESULT prim(Com*,u32 type,u32 count,void* p,u32 stride){assert(p);assert((type==5&&count==2&&(stride==24||stride==20))||(type==2&&count==1&&stride==20)||(type==4&&(count==2||count==32||count==512)&&stride==28));draws++;return failDraw?-1:0;}
 Com oldTarget{tv},oldDepth{tv},mapTarget{tv};Com* currentTarget=&oldTarget,*currentDepth=&oldDepth;VP currentVP{0,0,100,100,0,1};int mapFailCreate=0,mapFailRestore=0,nativeCalls=0;
 HRESULT mapCreate(Com*,u32 w,u32 h,u32 levels,u32 usage,u32 fmt,u32 pool,Com** out,void*){assert(w==100&&h==100&&levels==1&&usage==1&&fmt==21&&pool==0);if(mapFailCreate){*out=nullptr;return -21;}*out=&gpu;return 0;}
 HRESULT getRT(Com*,u32 i,Com** p){*p=i?nullptr:currentTarget;return i?-1:0;}
@@ -90,6 +90,19 @@ int main(){
  bind(dv,23,mapCreate);bind(dv,38,getRT);bind(dv,40,getDS);bind(tv,18,getSurface);bind(dv,37,setRT);bind(dv,39,setDS);bind(dv,47,setVP);bind(dv,43,clearRT);
  auto native=[&](){assert(currentTarget==&mapTarget&&currentDepth==nullptr);nativeCalls++;};auto m=captureMap(&dev,currentVP,{10,10,80,80},native);assert(m.invoked&&m.drawn&&!m.restoreFailed&&nativeCalls==1&&currentTarget==&oldTarget&&currentDepth==&oldDepth);mapFailCreate=1;m=captureMap(&dev,currentVP,{10,10,80,80},native);assert(!m.invoked&&!m.drawn&&!m.restoreFailed&&nativeCalls==1);mapFailCreate=0;failDraw=1;m=captureMap(&dev,currentVP,{10,10,80,80},native);assert(m.invoked&&!m.drawn&&!m.restoreFailed&&nativeCalls==2&&currentTarget==&oldTarget);failDraw=0;mapFailRestore=1;m=captureMap(&dev,currentVP,{10,10,80,80},native);assert(m.invoked&&!m.drawn&&m.restoreFailed&&nativeCalls==3);mapFailRestore=0;currentTarget=&oldTarget;currentDepth=&oldDepth;Com* deferred=nullptr;m=captureMap(&dev,currentVP,{10,10,80,80},native,&deferred);assert(m.invoked&&m.drawn&&deferred==&gpu&&currentTarget==&oldTarget);release(deferred);View srcView{0,0,1920,1080},box{100,100,1600,800};auto fitted=fitViewport(srcView,box);int xx=-1,yy=-1;assert(inversePointer(srcView,fitted,int(fitted.x+fitted.w*.5f),int(fitted.y+fitted.h*.5f),xx,yy)&&xx>=959&&xx<=960&&yy==540);assert(!inversePointer(srcView,fitted,0,0,xx,yy));SpecialPresentation sp{5,100,srcView,fitted};assert(sp.valid(5,599)&&!sp.valid(5,600)&&!sp.valid(38,101));std::cout<<"Deferred special capture and inverse pointer passed\n";std::cout<<"Map capture invocation and restoration/failure tests passed\n";
  static TextBatch text;TextAtlas atlas{};atlas.width=2048;atlas.height=192;assert(text.quad(atlas,{0,0,20,20},{0,0,64,64},0xffeeeeee));DrawStatus txt{};int before=draws,restore=applied;assert(drawTextBatch(&dev,&gpu,text,&txt)&&draws==before+1&&applied==restore+1);failDraw=1;assert(!drawTextBatch(&dev,&gpu,text,&txt)&&applied==restore+2);failDraw=0;failCapture=1;assert(!drawTextBatch(&dev,&gpu,text,&txt)&&applied==restore+2);failCapture=0;failApply=1;assert(!drawTextBatch(&dev,&gpu,text,&txt)&&txt.restoreFailed);failApply=0;std::cout<<"Batched font drawing and state restoration passed\n";
+ static QuadBatch<256> sprites;
+ for(u32 limit:{16u,256u}){
+  sprites.reset();
+  for(u32 i=0;i<limit;i++)assert(sprites.clippedQuad(atlas,{-10,0,20,20},{0,0,64,64},{0,0,100,100},0x80ffffff));
+  assert(sprites.count==limit&&sprites.vertices[0].x==-.5f&&sprites.vertices[0].u==32.f/2048);
+  int previous=draws,saved=applied;
+  assert(drawTextBatch(&dev,&gpu,sprites,nullptr)&&draws==previous+1&&applied==saved+1);
+  failDraw=1;
+  assert(!drawTextBatch(&dev,&gpu,sprites,nullptr)&&applied==saved+2);
+  failDraw=0;
+ }
+ assert(!sprites.quad(atlas,{0,0,20,20},{0,0,64,64},0xffffffff));
+ std::cout<<"PASS: clipped 16/256 sprite batches, one call, capacity, restoration on failure\n";
  SceneSpec motion;u32 hdr[]={0x314f4d48,41,1,8000,12};
  for(u32 i=1;i<=4;i++){
   hdr[2]=i;assert(motion.parse((u8*)hdr,20,41));

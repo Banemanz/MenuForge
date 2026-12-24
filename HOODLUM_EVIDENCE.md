@@ -84,3 +84,21 @@ Part07 005761E0 sign-extends the current MapLegendList word, then pushes ID, Y a
 Part07 005860EA–F7 repeats this argument order and base/stride in DrawRadarSprite. 005860F7 E8 54 22 1A 00 precedes AddBlipToLegendList. No sprite pointer is dereferenced for ID selection. Misaligned/out-of-range pointers retain global styling. Both bridges forward unchanged outside the map appearance scope. Function-list offsets 001818A0, 00184FF0 and 00327350 agree after adding 00401000.
 
 Rechecked 0058008D E8 3E 73 FF FF to AdditionalOptionInput, LMB reads at 005774C7 and 00577D2C, wheel reads at 0057761A/83 and 0057794D/B2, mode at 00577C50. A cancelled drag inside masks only current and previous LMB for this invocation. This audit does not verify actual game input timing.
+
+## v0.31 complete legend transform
+
+Rechecked 12 original rel32 calls in the supplied Hoodlum part07. Each address, five instruction bytes and resolved target is checked against this build's site table. Part14 confirms the callees. The preexisting 5760A1 window and 5761EB row hooks are prerequisites. Scaling activates only when the following nine drawing calls are also installed.
+
+| Site | Bytes | Original cdecl target unless indicated |
+| --- | --- | --- |
+| 574001 | E8 FA 66 1A 00 | 71A700 PrintString, window title |
+| 582DEE | E8 0D 79 19 00 | 71A700 PrintString, row |
+| 582E58 | E8 F3 54 1A 00 | 728350 thiscall sprite, see v0.30 |
+| 582F72 | E8 E9 4B 1A 00 | 727B60 DrawRect |
+| 582FCB | E8 90 4B 1A 00 | 727B60 DrawRect |
+| 583067 | E8 44 55 1A 00 | 7285B0 Draw2DPolygon |
+| 5830CC | E8 DF 54 1A 00 | 7285B0 Draw2DPolygon |
+| 583168 | E8 43 54 1A 00 | 7285B0 Draw2DPolygon |
+| 5831CB | E8 E0 53 1A 00 | 7285B0 Draw2DPolygon |
+
+PrintString takes two floats and a text pointer, with 12-byte caller cleanup. DrawRect takes CRect and RGBA references. Polygon uses eight floats and a color reference with 36-byte caller cleanup. DrawWindow uses the supplied rectangle directly at 573EF4 and derives its title position from the transformed bounds. Only the remaining title offset is scaled. Part14 SetScale at 719380 writes X and Y at C71A64 and C71A68 and returns with C3 at 719393. The hooks restore both values around the print. Signed special rows use the original branch and scaled shape coordinates. The existing radar hook at 5860F7 still comes after native filtering. Custom pixels never alter the native sprite array. Confirm nested calls, font batching and ordering on actual hardware.

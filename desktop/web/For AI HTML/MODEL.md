@@ -67,3 +67,15 @@ On page 5 with the map widget enabled, these optional style fields affect presen
 Radar overrides use decimal sprite keys 1 through 63 without leading zeros. Each override replaces global scale, opacity and tint. Scale is 50–200%, opacity 0–100% multiplies native alpha, tint multiplies RGB. Legend sprite styling uses a separate object and does not resize text, special shapes or the panel. Hidden positive legend IDs must be unique. A skipped row leaves its space. Neither setting reveals undiscovered markers. Use the matching ASI and editor.
 
 Optional layer boolean `move_with_scene` joins the page background pan or zoom. Applies to local and shared artwork, behind fixed layers, preserving order within the moving group. Omit `front` or set it false. Without scene motion the layer stays still. Close the layer panel for playback. Native controls and hit regions stay fixed.
+
+## v0.31 independent artwork and map icons
+
+On page 5 add optional style.map_legend_scale as an integer 50–175. This scales the window, heading, row spacing, labels, sprites and special shapes together. Growth is limited by screen space. Existing map_legend_icon styling remains relative to this scale. A style.map_radar_art entry such as "41" must match an existing map_radar_icons key. Supply a square PNG data URL of at most 256 × 256 pixels. Its alpha and colors are retained before native modulation. The same image is used on the map and legend, with separate styling. Removing the override removes its PNG. Native icon discovery and legend filtering still apply.
+
+Local decorative foreground layers may use animation on pages supporting scene motion, even when background motion is off. Set front true, leave move_with_scene false and choose up to 16 animated layers per page. The loop travels to a target and back with smooth easing. Example fields for a layer follow.
+
+```json
+{"front":true,"animation":{"dx":4,"dy":-2,"period_ms":2400,"scale":115,"opacity":65}}
+```
+
+All five values are integers. Travel is −100 to 100 percent of page size. A complete cycle lasts 250–120000 ms. Target scale is 10–300 percent of the starting image. Target opacity is 0–100 percent of initial alpha. The starting shape must have visible pixels. Animation transforms the visible raster bounds, so keep the starting artwork inside the page. Animated artwork sits above baked controls, in layer order, with unchanged native hit regions. Avoid covering actions. Close Visual layers for playback. Shared layers still support grouped motion.

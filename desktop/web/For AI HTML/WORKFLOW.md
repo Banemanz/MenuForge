@@ -66,3 +66,7 @@ Formerly Hudimizer. Use MenuForge.asi, MenuForgeEditor.exe and menuforge/menufor
 From page 05 choose Map viewport. Enable it and keep Back outside. Under Native map appearance, set global sprite opacity or choose a radar sprite ID and add an override. An override starts with a copy of the current global values. Remove it to inherit again. Use Legend panel to customize legend sprites separately, or hide selected rows by numeric ID. Check in GTA with the legend preference enabled. The editor cannot predict the game's active legend or discovery state.
 
 On a page supporting Animated background, choose a motion mode. In Visual layers, turn off Above baked buttons and enable Move with background for each participating layer. Close Visual layers to watch the group move. Scene layers share a single animation, behind fixed artwork. Re-export after changing layers.
+
+## v0.31
+
+Choose a page layer and Animate independently. Set travel, loop duration, end scale and opacity. Close Visual layers for playback. Use Remove animation to return to fixed foreground artwork. In page 05 Map viewport, use Whole legend scale or add a radar override and select a square PNG. Save with the matching editor and ASI. The optional sprites.mfq atlas is generated and checked on reopen. Never edit compiled records directly.

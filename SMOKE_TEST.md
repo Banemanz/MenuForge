@@ -22,3 +22,9 @@ Use complete v0.10 folder, backup previous theme. First confirm startup/pause/op
 3. Set a waypoint, pan and zoom. Hold the left mouse button outside the viewport and cross in. Start inside, leave and return while held. Neither should restart map dragging until a fresh press. Check the wheel, right-click and controller, then click Back and use the pause preview to return.
 4. Place moving text and a fixed shape behind a button on a static page. Verify animation without hit-area drift, then turn off motion and check both layers remain. Repeat with a shared layer on a live page.
 5. Test user PNG and native preview with 100%, zoomed and corner crops. Check seams after device reset, Alt-Tab and F9. Compare pure classic and Ex CPU time, GPU upload bytes and page-change latency. Record device, wrapper, resolution and logs. A dirty rectangle is a hint, so measure before making performance claims.
+
+## v0.31 game checks still required
+
+- Compare page 05 at 50%, 100% and 175% legend scale. Check title clearance, all corners, both orientations, special shapes, long localized labels and visibility toggles. Verify native fallback when another mod owns a call.
+- Give ID 41 a transparent PNG. Set different map and legend tints, place and remove a waypoint, check discovery and overlap and confirm gameplay radar is unchanged. Restore the native sprite, save and reopen.
+- Add two foreground decorations with different periods. Check the midpoint, full loop, page change, Back, F9, cursor input and repeated device loss. Compare frame time and transfers with a project without animation. Check classic and Ex.

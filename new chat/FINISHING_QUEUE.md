@@ -1,5 +1,10 @@
 # MenuForge finishing queue — for Work / Codex / Astra
 
+## v0.31 progress
+
+The local candidate implements independent two-endpoint foreground loops, scaled legend geometry and PNG radar art. See V031_HANDOFF.md. Confirm in game, profile transfers and check overlapping blips. Future work includes arbitrary keyframes, live entity markers and direct manipulation of timelines. Prior sections describe historical priorities.
+
+
 Read CURRENT.md first. Do not redo working components or treat old historical notes as latest. Source repository Banemanz/MenuForge; preserve all 44 page keys/169 native slots, native table hash, original GXT/action identities and user themes. Target Hoodlum 1.0 US x86, pure D3D9 and D3D9Ex; no new device, Present, or game-file changes. No GitHub Actions; build both binaries locally. User wants total visual frontend control with low overhead, practical editor, actual game-compatible outputs, not perpetual speculative work.
 
 ## v0.30 status

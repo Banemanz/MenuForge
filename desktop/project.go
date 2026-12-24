@@ -253,7 +253,8 @@ func validOverviewMarker(p int, v VisualPage) bool {
 }
 
 func (t Theme) validate() error {
-	if !(VisualPage{Layers: t.Shared}).validLayers() {
+	for _,l:=range t.Shared {if l.Animation!=nil{return errors.New("independent animations require page layers")}}
+ if !(VisualPage{Layers: t.Shared}).validLayers() {
 		return errors.New("invalid shared layer or page-specific font")
 	}
 
@@ -277,7 +278,7 @@ func (t Theme) validate() error {
 	for _, p := range native.Pages {
 		v, ok := t.Pages[strconv.Itoa(p.ID)]
 		v.stock = t.StockFonts
-		if !ok || !v.Motion.valid(p.ID) || !v.validLayers() || !colorRE.MatchString(v.Background) || !colorRE.MatchString(v.TitleColor) || len([]rune(v.Title)) > 512 || !v.validFontFiles() || !v.Style.valid(v.fontSources()) || !v.Style.mapAppearance(p.ID) || !v.Map.valid(p.ID) || !v.PauseMap.valid(p.ID) || !v.MapEffects.valid(p.ID) || !radioValid(v.Radio, p.ID) || !radioIconsValid(v.RadioIcons, p.ID) || !contentValid(v.Content, p.ID) || !helperValid(v.Helper, p.ID) || !briefValid(v.BriefBlocks, p.ID, v.fontSources()) || !rolesValid(v.ContentRoles, p.ID, v.fontSources()) || !keyRowsValid(v.KeyRows, p.ID, v.fontSources()) {
+		if !ok || !v.validSprites(p.ID) || !v.Motion.valid(p.ID) || !v.validLayers() || !colorRE.MatchString(v.Background) || !colorRE.MatchString(v.TitleColor) || len([]rune(v.Title)) > 512 || !v.validFontFiles() || !v.Style.valid(v.fontSources()) || !v.Style.mapAppearance(p.ID) || !v.Map.valid(p.ID) || !v.PauseMap.valid(p.ID) || !v.MapEffects.valid(p.ID) || !radioValid(v.Radio, p.ID) || !radioIconsValid(v.RadioIcons, p.ID) || !contentValid(v.Content, p.ID) || !helperValid(v.Helper, p.ID) || !briefValid(v.BriefBlocks, p.ID, v.fontSources()) || !rolesValid(v.ContentRoles, p.ID, v.fontSources()) || !keyRowsValid(v.KeyRows, p.ID, v.fontSources()) {
 			return fmt.Errorf("invalid page %d", p.ID)
 		}
 		if _, _, e := assetData(v.Image, imageTypes); e != nil {
@@ -673,7 +674,9 @@ func compileWorkspace(ctx context.Context, browser, parent string, t Theme, impo
 		if e != nil {
 			return "", e
 		}
-		txd, layout, _, e := raster(c, doc, p, w, h)
+		doc,e=exportSprites(c,p,t.page(p.ID),doc,dir,w,h)
+  if e!=nil{return "",fmt.Errorf("page %s artwork: %w",name,e)}
+  txd, layout, _, e := raster(c, doc, p, w, h)
 		if e != nil {
 			return "", fmt.Errorf("page %s: %w", name, e)
 		}

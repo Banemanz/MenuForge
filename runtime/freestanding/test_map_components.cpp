@@ -11,6 +11,13 @@ int main(){
  for(auto v:{View{0,0,640,448},View{0,0,1920,1080},View{0,0,2560,1080},View{0,0,3840,2160}}){
   for(u32 x=0;x<=10000;x+=200)for(u32 y=0;y<=10000;y+=200){
    LiveRect r{v.w*.1f,v.h*.9f,v.w*.8f,v.h*.5f};
+   for(u32 size:{50u,80u,120u,175u}){
+    LegendTransform tr{};
+    assert(tr.fit(r,v,size,x,y));auto rect=tr.rect(r);
+    assert(rect.x1>=-.001f&&rect.x2<=v.w+.001f&&rect.y2>=v.h*.06f*tr.k-.001f&&rect.y1<=v.h+.001f);
+    assert(std::fabs(rect.x2-rect.x1-(r.x2-r.x1)*tr.k)<.002f);
+    assert(std::fabs(tr.y(r.y1-20)-rect.y1+20*tr.k)<.002f);
+   }
    auto d=legendOffset(r,v,x,y);assert(d.valid);auto q=shiftLegend(r,d);
    assert(q.x1>=0&&q.x2<=v.w&&q.y2>=v.h*.06f-.001f&&q.y1<=v.h+.001f);
    assert(std::fabs((q.x2-q.x1)-(r.x2-r.x1))<.001f);

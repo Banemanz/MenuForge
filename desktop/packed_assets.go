@@ -51,7 +51,7 @@ func unpackAsset(b []byte,limit int64)([]byte,error){
  return nil,bad
 }
 func readCompiledAsset(path string,limit int64)([]byte,error){b,e:=boundedFile(path,limit);if e!=nil{return nil,e};return unpackAsset(b,limit)}
-var packedNames=[]string{"menu.txd","live.txd","background.txd","text.txd","scene.txd","overlay.txd","map-preview.hmp"}
+var packedNames=[]string{"menu.txd","live.txd","background.txd","text.txd","scene.txd","overlay.txd","map-preview.hmp","sprites.mfq"}
 // Only invoked on unpublished staging directories. Canonical hashes continue
 // to describe decoded bytes. References, HTML, INI and editable JSON stay raw.
 func compactGenerated(root string)(map[string]string,error){

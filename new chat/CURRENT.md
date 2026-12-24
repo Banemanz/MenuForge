@@ -1,3 +1,9 @@
+# CURRENT v0.31 local candidate
+
+Read [V031_HANDOFF.md](V031_HANDOFF.md), [FINISHING_QUEUE.md](FINISHING_QUEUE.md), ../STORAGE.md and ../HOODLUM_EVIDENCE.md. v0.30 is on GitHub. The following history is retained for compatibility.
+
+---
+
 # CURRENT v0.30 — MenuForge
 
 Read [V030_HANDOFF.md](V030_HANDOFF.md), [FINISHING_QUEUE.md](FINISHING_QUEUE.md), [V029_HANDOFF.md](V029_HANDOFF.md) and ../STORAGE.md. The new handoff covers page 05, scene layers, D3D9Ex and packed test fixtures. Actual game and Windows driver tests remain outstanding.

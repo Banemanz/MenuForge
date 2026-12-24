@@ -1,0 +1,287 @@
+package main
+
+import (
+	"bytes"
+	"errors"
+	"fmt"
+	"image"
+	"image/color"
+	"image/png"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+)
+
+// One frame per element. The runtime interpolates between the authored
+// geometry and the target, then back. No per-frame texture sequence.
+type ElementMotion struct {
+	DX      int `json:"dx"`
+	DY      int `json:"dy"`
+	Period  int `json:"period_ms"`
+	Scale   int `json:"scale"`
+	Opacity int `json:"opacity"`
+}
+
+func (a ElementMotion) valid() bool {
+	return a.DX >= -100 && a.DX <= 100 && a.DY >= -100 && a.DY <= 100 && a.Period >= 250 && a.Period <= 120000 && a.Scale >= 10 && a.Scale <= 300 && a.Opacity >= 0 && a.Opacity <= 100
+}
+
+func iconPNG(s string) ([]byte, error) {
+	_, b, e := assetData(s, map[string]string{"image/png": "png"})
+	if e != nil {
+		return nil, e
+	}
+	cfg, e := png.DecodeConfig(bytes.NewReader(b))
+	if e != nil || cfg.Width != cfg.Height || cfg.Width < 1 || cfg.Width > 256 {
+		return nil, errors.New("choose a square radar PNG up to 256 pixels")
+	}
+	return b, nil
+}
+
+func (v VisualPage) validSprites(page int) bool {
+	if v.Style != nil {
+		if page != 5 && len(v.Style.RadarArt) > 0 {
+			return false
+		}
+		for k, data := range v.Style.RadarArt {
+			id, e := strconv.Atoi(k)
+			if e != nil || id < 1 || id > 63 || strconv.Itoa(id) != k {
+				return false
+			}
+			if _, ok := v.Style.MapRadarIcons[k]; !ok {
+				return false
+			}
+			if _, e := iconPNG(data); e != nil {
+				return false
+			}
+		}
+	}
+	n := 0
+	for _, l := range v.Layers {
+		if l.Animation == nil {
+			continue
+		}
+		n++
+		if n > 16 || !motionPage(page) || !l.Animation.valid() || !l.Front || l.MoveWithScene {
+			return false
+		}
+	}
+	return true
+}
+
+type spriteTile struct {
+	id, x, y, ox, oy int
+	motion           ElementMotion
+	pixels           *image.NRGBA
+}
+
+func spriteIDs(v VisualPage) []int {
+	var ids []int
+	if v.Style != nil {
+		for i := 1; i <= 63; i++ {
+			if v.Style.RadarArt[strconv.Itoa(i)] != "" {
+				ids = append(ids, i)
+			}
+		}
+	}
+	for i, l := range v.Layers {
+		if l.Animation != nil && !l.Hidden {
+			ids = append(ids, 256+i)
+		}
+	}
+	return ids
+}
+
+func captureElement(c *cdp, p Page, doc string, w, h, index int) ([]byte, error) {
+	css := fmt.Sprintf("html,body,.stage{background:transparent!important}.stage::before,.stage::after{display:none!important}.stage>*{visibility:hidden!important}.stage>.art[data-layer='%d']{visibility:visible!important}", index)
+	if err := c.call("Emulation.setDefaultBackgroundColorOverride", map[string]any{"color": map[string]int{"r": 0, "g": 0, "b": 0, "a": 0}}, nil); err != nil {
+		return nil, err
+	}
+	_, _, shot, err := rasterPass(c, strings.Replace(doc, "</style>", css+"</style>", 1), p, w, h, true, false)
+	reset := c.call("Emulation.setDefaultBackgroundColorOverride", map[string]any{}, nil)
+	if err != nil {
+		return nil, err
+	}
+	return shot, reset
+}
+
+func exportSprites(c *cdp, p Page, v VisualPage, doc, dir string, w, h int) (string, error) {
+	ids := spriteIDs(v)
+	if len(ids) == 0 {
+		return doc, nil
+	}
+	var tiles []spriteTile
+	cw, ch := 0, 0
+	width := 1
+	area := 0
+	for _, id := range ids {
+		tile := spriteTile{id: id}
+		var data []byte
+		var err error
+		if id < 256 {
+			data, err = iconPNG(v.Style.RadarArt[strconv.Itoa(id)])
+		} else {
+			tile.motion = *v.Layers[id-256].Animation
+			data, err = captureElement(c, p, doc, w, h, id-256)
+		}
+		if err != nil {
+			return "", err
+		}
+		im, err := png.Decode(bytes.NewReader(data))
+		if err != nil {
+			return "", err
+		}
+		box := im.Bounds()
+		if id >= 256 {
+			cw, ch = box.Dx(), box.Dy()
+			box = image.Rectangle{}
+			for y := 0; y < ch; y++ {
+				for x := 0; x < cw; x++ {
+					if _, _, _, a := im.At(x, y).RGBA(); a != 0 {
+						box = box.Union(image.Rect(x, y, x+1, y+1))
+					}
+				}
+			}
+			if box.Empty() {
+				return "", fmt.Errorf("page %d animated layer %d is invisible", p.ID, id-256)
+			}
+			tile.ox, tile.oy = box.Min.X, box.Min.Y
+		}
+		area += (box.Dx() + 2) * (box.Dy() + 2)
+		if area > 4096*4096 {
+			return "", errors.New("animated artwork exceeds 4096 square atlas")
+		}
+		for width < box.Dx()+2 || width*width < area {
+			width *= 2
+		}
+		if width > 4096 {
+			return "", errors.New("sprite too wide for atlas")
+		}
+		tile.pixels = image.NewNRGBA(image.Rect(0, 0, box.Dx(), box.Dy()))
+		for y := 0; y < box.Dy(); y++ {
+			for x := 0; x < box.Dx(); x++ {
+				tile.pixels.SetNRGBA(x, y, color.NRGBAModel.Convert(im.At(x+box.Min.X, y+box.Min.Y)).(color.NRGBA))
+			}
+		}
+		tiles = append(tiles, tile)
+	}
+	var height int
+	for {
+		x, y := 0, 0
+		height = 0
+		for i := range tiles {
+			t := &tiles[i]
+			sw, sh := t.pixels.Rect.Dx()+2, t.pixels.Rect.Dy()+2
+			if x+sw > width {
+				x = 0
+				y = height
+			}
+			t.x, t.y = x+1, y+1
+			x += sw
+			if y+sh > height {
+				height = y + sh
+			}
+		}
+		if height <= 4096 {
+			break
+		}
+		if width >= 4096 {
+			return "", errors.New("reduce animated artwork dimensions")
+		}
+		width *= 2
+	}
+	raw := []byte("MFQ1")
+	put := func(vals ...int) {
+		for _, v := range vals {
+			raw = le.AppendUint32(raw, uint32(v))
+		}
+	}
+	put(p.ID, width, height, cw, ch, len(tiles))
+	pixels := make([]byte, width*height*4)
+	for _, t := range tiles {
+		sw, sh := t.pixels.Rect.Dx(), t.pixels.Rect.Dy()
+		a := t.motion
+		put(t.id, t.x, t.y, sw, sh, t.ox, t.oy, a.DX+100, a.DY+100, a.Period, a.Scale, a.Opacity)
+		for y := -1; y <= sh; y++ {
+			for x := -1; x <= sw; x++ {
+				c := t.pixels.NRGBAAt(max(0, min(sw-1, x)), max(0, min(sh-1, y)))
+				i := 4 * ((t.y+y)*width + t.x + x)
+				pixels[i], pixels[i+1], pixels[i+2], pixels[i+3] = c.B, c.G, c.R, c.A
+			}
+		}
+	}
+	if len(raw)+len(pixels) > int(packedLimit) {
+		return "", errors.New("sprite atlas exceeds storage limit")
+	}
+	if err := write(filepath.Join(dir, "sprites.mfq"), append(raw, pixels...)); err != nil {
+		return "", err
+	}
+	return strings.Replace(doc, "</style>", ".stage>.art[data-animated]{display:none!important}</style>", 1), nil
+}
+
+func verifySprites(v VisualPage, page int, dir, sum string) error {
+	ids := spriteIDs(v)
+	path := filepath.Join(dir, "sprites.mfq")
+	if len(ids) == 0 {
+		if _, e := os.Lstat(path); os.IsNotExist(e) && sum == "" {
+			return nil
+		}
+		return errors.New("unexpected sprite atlas")
+	}
+	b, e := readCompiledAsset(path, packedLimit)
+	bad := fmt.Errorf("page %d invalid sprite atlas", page)
+	if e != nil || len(b) < 28+48*len(ids) || hash(b) != sum || string(b[:4]) != "MFQ1" {
+		return bad
+	}
+	get := func(i int) int { return int(le.Uint32(b[i:])) }
+	w, h := get(8), get(12)
+	if get(4) != page || get(24) != len(ids) || w < 1 || h < 1 || w > 4096 || h > 4096 || len(b) != 28+48*len(ids)+4*w*h {
+		return bad
+	}
+	cw, ch := get(16), get(20)
+	if page == 5 {
+		if cw != 0 || ch != 0 {
+			return bad
+		}
+	} else if cw < 1 || ch < 1 || cw > 4096 || ch > 4096 {
+		return bad
+	}
+	for i, id := range ids {
+		off := 28 + i*48
+		if get(off) != id || get(off+4) < 1 || get(off+8) < 1 || get(off+12) < 1 || get(off+16) < 1 || get(off+4)+get(off+12) >= w || get(off+8)+get(off+16) >= h {
+			return bad
+		}
+		if id >= 256 {
+			if get(off+20)+get(off+12) > cw || get(off+24)+get(off+16) > ch {
+				return bad
+			}
+			a := v.Layers[id-256].Animation
+			if get(off+28) != a.DX+100 || get(off+32) != a.DY+100 || get(off+36) != a.Period || get(off+40) != a.Scale || get(off+44) != a.Opacity {
+				return bad
+			}
+		} else {
+			if get(off+20) != 0 || get(off+24) != 0 || get(off+28) != 100 || get(off+32) != 100 || get(off+36) != 0 || get(off+40) != 0 || get(off+44) != 0 {
+				return bad
+			}
+			data, err := iconPNG(v.Style.RadarArt[strconv.Itoa(id)])
+			if err != nil {
+				return bad
+			}
+			im, err := png.Decode(bytes.NewReader(data))
+			if err != nil || im.Bounds().Dx() != get(off+12) || im.Bounds().Dy() != get(off+16) {
+				return bad
+			}
+			for y := 0; y < im.Bounds().Dy(); y++ {
+				for x := 0; x < im.Bounds().Dx(); x++ {
+					j := 28 + 48*len(ids) + 4*((get(off+8)+y)*w+get(off+4)+x)
+					c := color.NRGBAModel.Convert(im.At(x, y)).(color.NRGBA)
+					if b[j] != c.B || b[j+1] != c.G || b[j+2] != c.R || b[j+3] != c.A {
+						return bad
+					}
+				}
+			}
+		}
+	}
+	return nil
+}

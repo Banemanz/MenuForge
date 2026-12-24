@@ -36,3 +36,9 @@ Native fixture runner compares every Go-encoded asset to original bytes, with AS
 ## v0.30 compatibility
 
 The MFC1 wire format and decoded hash rules are unchanged. The optional page 05 extended style is a separate 656-byte HST1 record. Use the matching pair when adopting the new controls. The supplied source-only starter export used native preview fallback and packed 120 generated textures from 540,528,320 to 54,805,508 bytes. This set excludes the optional HD artwork. The Go export test and native differential fixture readers now decode the envelope before TXD parsing. The legacy standalone TXD tools still expect decoded input.
+
+## v0.31 optional sprite atlas
+
+Page 05 HST1 can extend the 656-byte record by one 32-bit legend percentage at offset 656 (50–175). Omitting panel scale keeps legacy lengths. The model and manifest remain schema 1 and 7.
+
+A page containing radar PNGs or independent animation gets sprites.mfq in the same lossless MFC1 and decoded hash path as other compiled assets. The raw little-endian MFQ1 header has magic at 0, page at 4, atlas width/height at 8/12, source canvas width/height at 16/20 and record count at 24. Page 05 uses zero canvas dimensions. The record size is 48 bytes. Its twelve DWORDs are ID, atlas X/Y, width/height, source X/Y, travel X/Y biased by 100, loop milliseconds, target scale and opacity. Radar IDs 1–63 use zero source origin, neutral encoded travel and three final zeros. Animated IDs are 256 plus merged layer index. Records are sorted by ID. Straight BGRA pixels follow, top-down with a duplicated edge gutter around each tile. Maximum atlas dimensions are 4096 square subject to the existing byte cap. Reopen checks decoded hashes, required files, IDs, timing and original icon pixels. Old releases do not understand the new fields.

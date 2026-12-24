@@ -47,6 +47,8 @@ func (r RadarStyle) valid() bool {
 }
 
 type PageStyle struct {
+ RadarArt map[string]string `json:"map_radar_art,omitempty"`
+ MapLegendScale int `json:"map_legend_scale,omitempty"`
 	MapLegendIcon *RadarStyle `json:"map_legend_icon,omitempty"`
 	MapRadarIcons map[string]RadarStyle `json:"map_radar_icons,omitempty"`
 	MapOverviewZoom int `json:"map_overview_zoom,omitempty"`
@@ -252,7 +254,7 @@ func (s *PageStyle) legendMask() (uint64, bool) {
 }
 
 func (s *PageStyle) extendedMap() bool {
-	return s.MapLegendIcon != nil || len(s.MapRadarIcons) != 0 || s.MapIconOpacity != nil || len(s.MapLegendHidden) != 0
+	return s.MapLegendScale != 0 || s.MapLegendIcon != nil || len(s.MapRadarIcons) != 0 || s.MapIconOpacity != nil || len(s.MapLegendHidden) != 0
 }
 
 func (s *PageStyle) mapAppearance(p int) bool {
@@ -262,7 +264,8 @@ func (s *PageStyle) mapAppearance(p int) bool {
 	if !(s.extendedMap() || s.MapHideLegend || s.MapHideBlips || s.MapHideGangs || s.MapIconScale != 0 || s.MapIconTint != "" || s.MapBackground != "" || s.hasMapLegend() || s.hasMapTerrain()) {
 		return true
 	}
-	if s.MapLegendIcon != nil && !s.MapLegendIcon.valid() { return false }
+	if s.MapLegendScale!=0 && (s.MapLegendScale<50 || s.MapLegendScale>175) {return false}
+ if s.MapLegendIcon != nil && !s.MapLegendIcon.valid() { return false }
 	for key, icon := range s.MapRadarIcons {
 		id, err := strconv.Atoi(key)
 		if err != nil || id < 1 || id > 63 || strconv.Itoa(id) != key || !icon.valid() { return false }
@@ -465,6 +468,7 @@ func styleRecord(p int, v VisualPage) []byte {
 			put(140, uint32(legend.Scale))
 			put(144, uint32(legend.Opacity))
 			put(148, rgb(legend.Tint, 0xffffff))
+   if s.MapLegendScale!=0 {b=le.AppendUint32(b,uint32(s.MapLegendScale))}
 			for key, icon := range s.MapRadarIcons {
 				id, err := strconv.Atoi(key)
 				if err != nil || id < 1 || id > 63 { continue }

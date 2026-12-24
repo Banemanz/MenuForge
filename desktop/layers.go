@@ -9,6 +9,7 @@ import (
 // Decorative layers are flattened by the existing page rasterizer. Only native
 // buttons contribute layout regions, even when a layer covers the whole page.
 type Layer struct {
+ Animation *ElementMotion `json:"animation,omitempty"`
 	Pages     []int   `json:"pages,omitempty"`
 	Name      string  `json:"name"`
 	Kind      string  `json:"kind"`
@@ -71,6 +72,7 @@ func layerMarkup(layers []Layer) string {
 			z = 2
 		}
 		attr := ""
+  if a.Animation!=nil {attr=" data-animated"}
 		if a.MoveWithScene { attr = " data-motion" }
 		fmt.Fprintf(&out, `<div class="art"%s data-layer="%d" style="position:absolute;display:flex;align-items:center;overflow:hidden;pointer-events:none;white-space:pre-wrap;overflow-wrap:anywhere;z-index:%d;left:%g%%;top:%g%%;width:%g%%;height:%g%%;opacity:%g;transform:rotate(%gdeg);`, attr, i, z, a.X, a.Y, a.W, a.H, a.Opacity, a.Rotate)
 		if a.Kind == "ellipse" {

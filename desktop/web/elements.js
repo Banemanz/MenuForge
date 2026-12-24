@@ -275,10 +275,10 @@ function renderElements(){
    ['map_icon_tint','Radar sprite tint','color','#ffffff'],
    ['map_background','Viewport background','color',q().background]
   ]);
-  const legend=document.createElement('details');legend.open=!!style.map_legend_icon||!!style.map_legend_hidden?.length||style.map_legend_x!=null||style.map_legend_y!=null;
+  const legend=document.createElement('details');legend.open=!!style.map_legend_scale||!!style.map_legend_icon||!!style.map_legend_hidden?.length||style.map_legend_x!=null||style.map_legend_y!=null;
   const title=document.createElement('summary');title.textContent='Legend panel';legend.append(title);
   makeStyleFields(legend,style,[['map_legend_x','Left % of map viewport','number',5,0,100],['map_legend_y','Top % of map viewport','number',60,0,100],['map_legend_fill','Legend background','color','#000000'],['map_legend_opacity','Legend opacity %','number',75,0,100]]);
-  legend.append(button('Top',()=>{remember();style.map_legend_x=5;style.map_legend_y=8;render()}),button('Bottom',()=>{remember();style.map_legend_x=5;style.map_legend_y=90;render()}),button('Native position / background',()=>{remember();for(const k of ['map_legend_x','map_legend_y','map_legend_fill','map_legend_opacity'])delete style[k];render()}));
+  legend.append(button('Top',()=>{remember();style.map_legend_x=5;style.map_legend_y=8;render()}),button('Bottom',()=>{remember();style.map_legend_x=5;style.map_legend_y=90;render()}),button('Native position / background',()=>{remember();for(const k of ['map_legend_scale','map_legend_x','map_legend_y','map_legend_fill','map_legend_opacity'])delete style[k];render()}));
   function iconFields(parent,icon){
    makeStyleFields(parent,icon,[['scale','Icon scale %','number',100,50,200],['opacity','Icon opacity %','number',100,0,100]]);
    const label=document.createElement('label');label.textContent='Icon tint';
@@ -286,6 +286,7 @@ function renderElements(){
    tint.onchange=()=>{remember();icon.tint=tint.value;render()};label.append(tint);parent.append(label);
   }
   const defaults=()=>({scale:100,opacity:100,tint:'#ffffff'});
+  makeStyleFields(legend,style,[['map_legend_scale','Whole legend scale %','number',100,50,175]]);
   if(style.map_legend_icon)iconFields(legend,style.map_legend_icon);
   legend.append(button(style.map_legend_icon?'Restore legend icons':'Customize legend icons',()=>{
    remember();if(style.map_legend_icon)delete style.map_legend_icon;else style.map_legend_icon=defaults();render();
@@ -299,8 +300,32 @@ function renderElements(){
   }));
   for(const [id,icon] of Object.entries(style.map_radar_icons||{})){
    const group=document.createElement('fieldset'),cap=document.createElement('legend');cap.textContent='Sprite '+id;group.append(cap);
-   iconFields(group,icon);group.append(button('Remove override',()=>{
-    remember();delete style.map_radar_icons[id];if(!Object.keys(style.map_radar_icons).length)delete style.map_radar_icons;render();
+   iconFields(group,icon);
+   const removeArt=()=>{
+    if(!style.map_radar_art)return;
+    delete style.map_radar_art[id];
+    if(!Object.keys(style.map_radar_art).length)delete style.map_radar_art;
+   };
+   const label=document.createElement('label'),file=document.createElement('input');
+   label.textContent='Map and legend PNG · square, up to 256 px';file.type='file';file.accept='image/png';
+   file.onchange=async()=>{
+    const source=file.files[0];if(!source)return;
+    try{
+     if(source.type!=='image/png'||source.size>12000000)throw Error('Choose a square PNG up to 256 px.');
+     const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(source)});
+     const img=new Image();img.src=data;await img.decode();
+     if(img.naturalWidth!==img.naturalHeight||img.naturalWidth>256)throw Error('Choose a square PNG up to 256 px.');
+     if(pid!==5||q().style!==style||style.map_radar_icons?.[id]!==icon)return;
+     remember();(style.map_radar_art??={})[id]=data;render();
+    }catch(err){file.value='';alert(String(err))}
+   };
+   label.append(file);group.append(label);
+   if(style.map_radar_art?.[id]){
+    const img=new Image();img.width=48;img.height=48;img.src=style.map_radar_art[id];img.alt='Sprite '+id;
+    group.append(img,button('Restore native sprite',()=>{remember();removeArt();render()}));
+   }
+   group.append(button('Remove override',()=>{
+    remember();removeArt();delete style.map_radar_icons[id];if(!Object.keys(style.map_radar_icons).length)delete style.map_radar_icons;render();
    }));radar.append(group);
   }
   appearance.append(radar);
@@ -316,13 +341,13 @@ function renderElements(){
   };
   hiddenLabel.append(hidden);legend.append(hiddenLabel);
   legend.append(button('Show all legend entries',()=>{remember();delete style.map_legend_hidden;render()}));
-  const legendNote=document.createElement('small');legendNote.textContent='Hidden rows leave a gap. Radar icons stay visible. Native panel dimensions are retained. Position clamps to available space; top margin reserves room for the heading. Omitted coordinates stay native.';legend.append(legendNote);appearance.append(legend);
+  const legendNote=document.createElement('small');legendNote.textContent='Hidden rows leave a gap. Radar icons stay visible. The full legend scales to fit. Icon scale is relative to the panel. Position clamps to available space; top margin reserves room for the heading. Omitted coordinates stay native.';legend.append(legendNote);appearance.append(legend);
   const terrain=document.createElement('details');terrain.open=!!(style.map_terrain_tint||style.map_water_color||style.map_unrevealed_color||style.map_unrevealed_opacity!=null);
   const terrainTitle=document.createElement('summary');terrainTitle.textContent='Map terrain & water';terrain.append(terrainTitle);
   makeStyleFields(terrain,style,[['map_terrain_tint','Terrain tint','color','#ffffff'],['map_water_color','Surround water color','color','#6f89aa'],['map_unrevealed_color','Unrevealed overlay','color','#6f89aa'],['map_unrevealed_opacity','Unrevealed opacity %','number',78,0,100]]);
   terrain.append(button('Native terrain colors',()=>{remember();for(const k of ['map_terrain_tint','map_water_color','map_unrevealed_color','map_unrevealed_opacity'])delete style[k];render()}));
   const terrainNote=document.createElement('small');terrainNote.textContent='Native capture only. Tint multiplies the tiled and overview artwork; water color changes the surround, not baked water pixels. Overlay opacity is cosmetic.';terrain.append(terrainNote);appearance.append(terrain);
-  appearance.append(button('Reset map appearance',()=>{remember();for(const key of ['map_hide_legend','map_hide_blips','map_hide_gangs','map_legend_icon','map_radar_icons','map_icon_scale','map_icon_opacity','map_legend_hidden','map_icon_tint','map_background','map_legend_x','map_legend_y','map_legend_fill','map_legend_opacity','map_terrain_tint','map_water_color','map_unrevealed_color','map_unrevealed_opacity'])delete style[key];render()}));
+  appearance.append(button('Reset map appearance',()=>{remember();for(const key of ['map_hide_legend','map_hide_blips','map_hide_gangs','map_legend_scale','map_legend_icon','map_radar_art','map_radar_icons','map_icon_scale','map_icon_opacity','map_legend_hidden','map_icon_tint','map_background','map_legend_x','map_legend_y','map_legend_fill','map_legend_opacity','map_terrain_tint','map_water_color','map_unrevealed_color','map_unrevealed_opacity'])delete style[key];render()}));
   const note=document.createElement('small');note.textContent='Applies only to the live Map viewport. Icon scaling/tint affects native radar sprites, not triangle markers or the player arrow. Preview artwork is static.';appearance.append(note);
   d.append(appearance)
  }

@@ -53,7 +53,7 @@ function paintLayers(stage){
   if(global&&l.pages?.length&&!l.pages.includes(pid))return;
   if(l.hidden)return;
   const el=document.createElement('div');el.dataset.layer=i;el.className='art';artGeometry(el,l);
-  Object.assign(el.style,{position:'absolute',display:'flex',alignItems:'center',whiteSpace:'pre-wrap',overflowWrap:'anywhere',overflow:'hidden',zIndex:l.front?2:0,opacity:l.opacity,pointerEvents:'none',borderRadius:l.kind==='ellipse'?'50%':(l.radius||0)+'cqw'});
+  Object.assign(el.style,{position:'absolute',display:'flex',alignItems:'center',whiteSpace:'pre-wrap',overflowWrap:'anywhere',overflow:'hidden',zIndex:l.animation?3:l.front?2:0,opacity:l.opacity,pointerEvents:'none',borderRadius:l.kind==='ellipse'?'50%':(l.radius||0)+'cqw'});
   if(l.stroke)el.style.border=(l.thickness||0)+'cqw solid '+l.stroke;
   if(l.kind==='wedge')el.style.clipPath='polygon(0 0,100% 0,80% 100%,0 100%)';
   if(l.kind==='text'){
@@ -64,6 +64,14 @@ function paintLayers(stage){
   }else if(l.color)el.style.background=l.end?grad(l.color,l.end,l.angle||0):l.color;
   if(l.move_with_scene&&!l.front)el.dataset.motion="";
   stage.append(el);
+  if(l.animation&&!artPanel.open){
+   const a=l.animation,frames=[];
+   for(let j=0;j<=60;j++){
+    let t=1-Math.abs(1-j/30);t=t*t*(3-2*t);
+    frames.push({transform:'translate('+(100*a.dx*t/l.w)+'%,'+(100*a.dy*t/l.h)+'%) rotate('+(l.rotate||0)+'deg) scale('+(1+t*(a.scale/100-1))+')',opacity:l.opacity*(1+t*(a.opacity/100-1))});
+   }
+   el.animate(frames,{duration:a.period_ms,iterations:Infinity});
+  }
   if(global!==sharedMode||!artPanel.open||i!==artIndex||l.locked)return;
   const box=document.createElement('div'),grip=document.createElement('i');box.className='art-box';artGeometry(box,l);box.append(grip);stage.append(box);
   box.onpointerdown=ev=>{
@@ -88,6 +96,7 @@ function paintLayers(stage){
   }
  })
 }
+function independentPage(){return ![5,7,33,38,42,43].includes(pid)}
 function layerTools(){
  const d=$('art-tools'),a=(sharedMode?theme.shared_layers:q().layers)||[];d.replaceChildren();
  function scope(shared){sharedMode=shared;artIndex=0;render()}
@@ -95,6 +104,7 @@ function layerTools(){
  $('edit-art').textContent=artPanel.open?'Finish layers':'Edit layers';
  artIndex=Math.max(0,Math.min(artIndex,a.length-1));
  function insert(l){
+  if(l.animation&&(sharedMode||!independentPage()||a.filter(x=>x.animation).length>=16))return alert('Animated artwork needs a supported page with fewer than 16 animated layers.');
   if(a.length>=64)return alert('64 layers per page');
   if(l.font?.startsWith('custom')&&(sharedMode||!fontSource(q(),l.font)))return alert('Import the matching font slot first.');
   remember();if(sharedMode)theme.shared_layers=a;else{delete l.pages;q().layers=a}artIndex=a.push(l)-1;render()
@@ -123,7 +133,17 @@ function layerTools(){
  }
  d.append(button('Back',()=>move(-1)),button('Forward',()=>move(1)),button('Duplicate',()=>insert(clone(l))),button('Copy layer',()=>{artClip=clone(l);layerTools()}),button('Delete',()=>{remember();a.splice(artIndex,1);render()}));
  makeStyleFields(d,l,[['name','Layer name','text',''],['hidden','Hide','checkbox',false],['locked','Lock canvas position','checkbox',false]]);
- if(!l.move_with_scene)makeStyleFields(d,l,[['front','Above baked buttons','checkbox',false]]);
+ if(!sharedMode&&independentPage()){
+  if(l.animation){
+   makeStyleFields(d,l.animation,[['period_ms','Loop duration (ms)','number',2500,250,120000],['dx','Travel X % of page','number',0,-100,100],['dy','Travel Y % of page','number',0,-100,100],['scale','End scale %','number',100,10,300],['opacity','End opacity % of start','number',100,0,100]]);
+   d.append(button('Remove animation',()=>{remember();delete l.animation;render()}));
+   const note=document.createElement('small');note.textContent='Close Visual layers to play. Animated artwork sits above baked buttons and returns to its starting position.';d.append(note);
+  }else d.append(button('Animate independently',()=>{
+   if(a.filter(x=>x.animation).length>=16)return alert('Maximum 16 animated layers per page.');
+   remember();delete l.move_with_scene;l.front=true;l.animation={period_ms:2500,dx:0,dy:-2,scale:100,opacity:100};render();
+  }));
+ }
+ if(!l.move_with_scene&&!l.animation)makeStyleFields(d,l,[['front','Above baked buttons','checkbox',false]]);
  if(!l.front){
   makeStyleFields(d,l,[['move_with_scene','Move with background','checkbox',false]]);
   if(l.move_with_scene){

@@ -1,4 +1,4 @@
-# MenuForge v0.30
+# MenuForge v0.31
 
 Formerly Hudimizer. MenuForge is a native GTA San Andreas classic frontend replacement and visual authoring tool, not an in-game browser. It targets the Hoodlum 1.0 US x86 executable and keeps GTA's native action and state machine while replacing presentation. The editor compiles HTML/CSS offline with Chromium; the ASI draws private textures and native live content on the existing D3D9 device.
 
@@ -17,8 +17,12 @@ Formerly Hudimizer. MenuForge is a native GTA San Andreas classic frontend repla
 ## Development handoff
 Read [AGENTS.md](AGENTS.md), [new chat/CURRENT.md](new%20chat/CURRENT.md), [new chat/FINISHING_QUEUE.md](new%20chat/FINISHING_QUEUE.md), [STORAGE.md](STORAGE.md), [HOODLUM_EVIDENCE.md](HOODLUM_EVIDENCE.md), and `desktop/web/For AI HTML/`. Historical sections of other docs may refer to missing older update files; current handoff supersedes them. Runtime `runtime/freestanding/runtime.cpp` is shipping source, not legacy `runtime/menuforge.cpp`. Original native data, addresses and record identifiers are unchanged by rebrand. No new native hooks in v0.29.
 
-Runtime supports authored static menu geometry, live native rows/text, special map/key views, radio, stats/brief, cursor, independent preview maps with native/custom art and click-to-Map. Some pages still fall back to native and full visual parity is not complete. Actual GTA test of v0.30 is outstanding; offline validation is not gameplay validation. Do not ship game assets or binaries other than user-supplied release art; source only on GitHub.
+Runtime supports authored static menu geometry, live native rows/text, special map/key views, radio, stats/brief, cursor, independent preview maps with native/custom art and click-to-Map. Some pages still fall back to native and full visual parity is not complete. Actual GTA test of v0.31 is outstanding; offline validation is not gameplay validation. Do not ship game assets or binaries other than user-supplied release art; source only on GitHub.
 
 ## v0.30
 
 Use the matching ASI and editor for page 05 sprite overrides, independent legend icons and moving artwork. Existing projects retain their defaults. The [handoff](new%20chat/V030_HANDOFF.md) covers the format, source-only build and test limits.
+
+## v0.31 local candidate
+
+Independent foreground animation, proportional legend resizing and PNG radar art are available with the matching pair. See [the handoff](new%20chat/V031_HANDOFF.md) for limits and test instructions.

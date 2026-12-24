@@ -79,6 +79,7 @@ func reopenWorkspace(root string) (Theme, error) {
 			return t, fmt.Errorf("page %s native identity differs", name)
 		}
 		v := t.page(p.ID)
+  if err:=verifySprites(v,p.ID,dir,manifest.AssetSHA[name+"/sprites.mfq"]);err!=nil{return t,err}
         if v.PauseMap!=nil&&v.PauseMap.Enabled&&v.PauseMap.Art!="" {
             want,err:=encodeMapArt(v.PauseMap.Art);if err!=nil{return t,err};got,err:=readCompiledAsset(filepath.Join(dir,"map-preview.hmp"),16+2048*2048*4)
             expected:="";for _,a:=range manifest.Pages{if a.Page==p.ID{expected=a.MapPreview;break}}

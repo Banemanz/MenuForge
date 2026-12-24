@@ -1,6 +1,8 @@
 """Exercise the real embedded page-05 inspector with Chromium."""
 from pathlib import Path
 import os
+from io import BytesIO
+from PIL import Image
 import subprocess
 from playwright.sync_api import sync_playwright
 
@@ -30,10 +32,17 @@ try:
         panel.get_by_label("Radar sprite ID").select_option("41")
         panel.get_by_text("Add radar override", exact=True).click()
         change("Icon scale %", "165")
+        png=BytesIO()
+        Image.new("RGBA",(16,16),(99,170,250,127)).save(png,"PNG")
+        panel.locator("fieldset input[type=file]").set_input_files({"name":"icon.png","mimeType":"image/png","buffer":png.getvalue()})
+        panel.get_by_text("Restore native sprite",exact=True).wait_for()
+        assert page.evaluate("q().style.map_radar_art['41'].startsWith('data:image/png;base64,')")
         panel.get_by_text("Legend panel", exact=True).click()
         panel.get_by_text("Customize legend icons", exact=True).click()
         panel.locator("label").filter(has_text="Icon opacity %").last.locator("input").fill("65")
         page.keyboard.press("Tab")
+        change("Whole legend scale %", "140")
+        assert page.evaluate("q().style.map_legend_scale") == 140
         change("Hide legend IDs (1–63)", "8, 41")
         style = page.evaluate("q().style")
         assert style["map_radar_icons"]["41"] == {"scale":165,"opacity":45,"tint":"#ffffff"},style
@@ -43,7 +52,7 @@ try:
         assert page.evaluate("q().style.map_legend_hidden") == [8,41]
         page.screenshot(path=os.getenv("MENUFORGE_RADAR_SCREEN", "/tmp/radar.png"))
         panel.get_by_text("Reset map appearance", exact=True).click()
-        assert not page.evaluate("q().style?.map_radar_icons || q().style?.map_legend_hidden || q().style?.map_legend_icon")
+        assert not page.evaluate("q().style?.map_radar_art || q().style?.map_legend_scale || q().style?.map_radar_icons || q().style?.map_legend_hidden || q().style?.map_legend_icon")
         page.evaluate("setPage(1)")
         page.locator("#scene-tools summary").click()
         page.locator("#scene-settings select").select_option("horizontal")
@@ -55,6 +64,17 @@ try:
         page.wait_for_selector("#stage .motion-plane .art[data-motion]")
         assert page.locator("#stage .motion-plane .entry").count()==0
         assert page.evaluate("document.querySelector('#stage .motion-plane').getAnimations().length") == 1
+        page.locator("#art-panel summary").click()
+        page.get_by_text("Animate independently",exact=True).click()
+        duration=page.get_by_label("Loop duration (ms)",exact=True)
+        duration.fill("1600")
+        duration.press("Tab")
+        page.locator("#art-tools").get_by_text("Duplicate",exact=True).click()
+        duration.fill("2700")
+        duration.press("Tab")
+        page.locator("#art-panel summary").click()
+        page.wait_for_function("document.querySelectorAll('#stage > .art').length>=2 && [...document.querySelectorAll('#stage > .art')].filter(el=>el.getAnimations().length).length===2")
+        assert page.evaluate("[...document.querySelectorAll('#stage > .art')].flatMap(el=>el.getAnimations().map(a=>a.effect.getTiming().duration))") == [1600,2700]
         assert not errors,errors
         browser.close()
         print("PASS: embedded editor radar and legend controls, validation, reset and animated layer")
