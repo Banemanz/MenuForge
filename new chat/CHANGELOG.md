@@ -4,6 +4,8 @@ Detailed original release notes and old handoffs remain in [the v0.23 source sna
 
 | Version | Main change |
 |---|---|
+| 0.37 | Independent marker visibility, route outline and opacity, four widget fill directions |
+| 0.36 | Nested visual layers, live bindings, one-shot triggers, stock language fallback and route trimming |
 | 0.7–0.9 | Freestanding device compatibility, portable browser, texture caching, import/export |
 | 0.10–0.12 | Native presentation hooks, live row capture, widget geometry and validation |
 | 0.13 | Dynamic menu identities, Options extensions and mission pack handling |

@@ -1,3 +1,7 @@
+# CURRENT v0.37
+
+Start with [V037_HANDOFF.md](V037_HANDOFF.md) and FINISHING_QUEUE.md. The v0.37 patch applies to v0.36 at 83bc88e04fe22fb46f054da65835b8bc4bf00b6c. Entries below are historical.
+
 # CURRENT v0.36 local candidate
 
 Read [V036_HANDOFF.md](V036_HANDOFF.md) first. v0.35 is published at 469f7cb28417201250d113ea74c5936e5af2e97f. Apply the v0.36 patch over that revision. Older notes are historical.

@@ -37,10 +37,11 @@ try:
         assert new[0]<old[0] and all(abs(new[i]-old[i]-new[0]+old[0])<.02 for i in range(3)),(old,new)
         page.locator("#layer-list").select_option(index=len(page.locator("#layer-list option").all())-2)
         assert tools.get_by_label("Bind to").input_value()=="11"
+        tools.get_by_label("Response").select_option("5")
         tools.locator("input[type=range]").last.evaluate("(s)=>{s.value=42;s.dispatchEvent(new Event('input'))}")
         tools.get_by_text("Preview widgets",exact=True).click()
         page.wait_for_function("document.querySelectorAll('#stage .motion-group').length===2")
-        assert page.evaluate("Array.from(document.querySelectorAll('#stage .motion-group .art')).some(el=>el.style.clipPath.includes('58%'))")
+        assert page.evaluate("Array.from(document.querySelectorAll('#stage .motion-group .art')).some(el=>el.style.clipPath.startsWith('inset(58%'))")
         if os.getenv("WIDGET_SCREEN"):
             page.locator("#stage").screenshot(path=os.getenv("WIDGET_SCREEN"))
         page.locator("#edit-art").click()

@@ -190,7 +190,11 @@ inline bool draw(Com* d,Com* gpu,View v,const Surface& s,int selected,int mx,int
  if(ok&&(guide.road||guide.a.valid||guide.info)){
   static GuideMesh route{};
   route.build(guide);
-  if(route.count)set(call(d,83,4u,route.count/3,(void*)route.vertices,u32(sizeof(MapMarkerVertex))));
+  if(guide.opacity<100){
+   set(call(d,57,19u,5u));set(call(d,57,20u,6u));set(call(d,57,27u,1u));
+  }
+  if(ok&&route.count)set(call(d,83,4u,route.count/3,(void*)route.vertices,u32(sizeof(MapMarkerVertex))));
+  if(guide.opacity<100)set(call(d,57,27u,0u));
  }
  if(ok&&alpha==255&&(dot.valid||waypoint.valid||(points&&points->count))){
   // Static scratch avoids a large Win32 stack frame and an extra GPU buffer.
@@ -203,7 +207,7 @@ inline bool draw(Com* d,Com* gpu,View v,const Surface& s,int selected,int mx,int
 }
 
 // The driving overlay has no menu texture or render target.
-inline bool drawRadarRoad(Com* d,GuideMesh& mesh,bool& restoreFailed){
+inline bool drawRadarRoad(Com* d,GuideMesh& mesh,bool& restoreFailed,bool blend=false){
  restoreFailed=false;if(!mesh.count)return true;
  Com* state=nullptr;
  if(failed(call(d,59,1u,&state))||!state)return false;
@@ -216,6 +220,9 @@ inline bool drawRadarRoad(Com* d,GuideMesh& mesh,bool& restoreFailed){
  for(auto& a:rs)set(call(d,57,a[0],a[1]));
  const u32 ts[][3]={{0,1,2},{0,2,0},{0,4,2},{0,5,0},{1,1,1},{1,4,1}};
  for(auto& a:ts)set(call(d,67,a[0],a[1],a[2]));
+ if(blend){
+  set(call(d,57,19u,5u));set(call(d,57,20u,6u));set(call(d,57,171u,1u));set(call(d,57,27u,1u));
+ }
  if(ok)set(call(d,83,4u,mesh.count/3,(void*)mesh.vertices,u32(sizeof(MapMarkerVertex))));
  restoreFailed=failed(call(state,5));
  release(state);

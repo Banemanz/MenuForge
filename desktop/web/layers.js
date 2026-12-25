@@ -92,8 +92,11 @@ function paintLayers(stage){
   if(l.animation&&!artPanel.open){
    const a=l.animation,frames=[];
    const value=previewValue(a);
-   if((a.effect===1&&value<(a.level||0))||(a.effect===2&&value>=(a.level||0))||(a.effect===4&&!value)){el.remove();return}
-   if(a.effect===4)el.style.clipPath='inset(0 '+(100-value)+'% 0 0)';
+   if((a.effect===1&&value<(a.level||0))||(a.effect===2&&value>=(a.level||0))||(a.effect>=4&&!value)){el.remove();return}
+   if(a.effect>=4){
+    const inset=[0,0,0,0];inset[[1,0,3,2][a.effect-4]]=100-value;
+    el.style.clipPath='inset('+inset.map(n=>n+'%').join(' ')+')';
+   }
    if(a.effect===3)el.style.filter='opacity('+value+'%)';
    let outer=el,parent=a.parent;
    for(let depth=0;parent&&depth<16;depth++){
@@ -101,7 +104,7 @@ function paintLayers(stage){
     const motion=owner?.animation;
     if(!motion||owner.hidden){outer.remove();return}
     const n=previewValue(motion);
-    if((motion.effect===1&&n<(motion.level||0))||(motion.effect===2&&n>=(motion.level||0))||((motion.effect===3||motion.effect===4)&&!n)){outer.remove();return}
+    if((motion.effect===1&&n<(motion.level||0))||(motion.effect===2&&n>=(motion.level||0))||((motion.effect===3||motion.effect>=4)&&!n)){outer.remove();return}
     const group=document.createElement('div');
     group.className='art motion-group';
     Object.assign(group.style,{position:'absolute',inset:'0',pointerEvents:'none',zIndex:3,transformOrigin:(owner.x+owner.w/2)+'% '+(owner.y+owner.h/2)+'%'});
@@ -238,7 +241,7 @@ function layerTools(){
     render();
    };
    hierarchy.append(parent);
-   makeStyleFields(hierarchy,l.animation,[['source','Bind to','select',0,bindingNames.map((_,i)=>i),bindingNames],['effect','Response','select',0,[0,1,2,3,4],['None','Play at or above','Play below','Opacity','Fill from left']],['level','Threshold %','number',0,0,100],['once','Play once per activation','checkbox',false]]);
+   makeStyleFields(hierarchy,l.animation,[['source','Bind to','select',0,bindingNames.map((_,i)=>i),bindingNames],['effect','Response','select',0,[0,1,2,3,4,5,6,7],['None','Play at or above','Play below','Opacity','Fill from left','Fill from bottom','Fill from right','Fill from top']],['level','Threshold %','number',0,0,100],['once','Play once per activation','checkbox',false]]);
    if(l.animation.source){
     const lab=document.createElement('label'),slider=document.createElement('input');
     slider.type='range';slider.min=0;slider.max=100;slider.value=previewValue(l.animation);

@@ -79,6 +79,11 @@ int main(){
      assert(poses[1].fraction==.5f&&poses[1].alpha<=poses[0].alpha);
     }
     assert(poses[1].dst.x>200);
+    for(u32 mode=4;mode<=7;mode++){
+     auto pose=poses[1];pose.fill=mode;View box{10,20,80,40};pose.crop(box);
+     assert(box.x==(mode==6?50:10)&&box.y==(mode==5?40:20));
+     assert(box.w==(mode%2?80:40)&&box.h==(mode%2?20:40));
+    }
     auto offset=sheet.links-data.data();
     for(int f=0;f<4;f++){
      auto old=data[offset+f];data[offset+f]=127;

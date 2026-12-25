@@ -15,10 +15,16 @@ struct LiveStyle {
  RadarStyle legendIconDefault()const{return {legendScale,legendOpacity,legendTint};}
 
  u32 selection=0xffffcc66,fade=0,font=0,scale=100,tint=0xffffff,map=0,x=0,y=0,w=0,h=0,fill=0,empty=0,sliderHeight=100,bakedTitle=0,marker=0,hover=0,pressed=0,focusTint=0,revealMS=0,mapFlags=0,mapIconScale=100,mapIconTint=0xffffff,mapBackground=0,overviewSize=0,overviewColor=0x4deeff,overviewBorder=0,overviewFlags=0,overviewWaypointColor=0xffb44d,legendX=0xffffffffu,legendY=0xffffffffu,legendFill=0,legendFlags=0,terrainTint=0xffffff,waterColor=0,unrevealedColor=0,terrainFlags=0,overviewBlipColor=0xd9e7ef,overviewBlipSize=2,overviewMaskLow=0xfffffffeu,overviewMaskHigh=0xfffffdffu,overviewZoom=100,overviewPanX=50,overviewPanY=50,mapIconOpacity=100,legendHiddenLow=0,legendHiddenHigh=0,legendPanel=100,legendScale=100,legendOpacity=100,legendTint=0xffffff;
+ bool routeExtended=false;u32 hiddenRadar[2]{},routeOutline=0x0a141e,routeEdge=1,routeOpacity=100;
+ bool hidesRadar(u32 sprite)const{
+  u32 offset=sprite-0xbaa250u;
+  if(offset>=256||offset%4)return false;
+  return (hiddenRadar[offset/128]&(1u<<((offset/4)&31)))!=0;
+ }
  bool pulse=false;u32 mapMode=0,routeColor=0,routeWidth=0;
 };
 inline bool readStyle(const u8* b,u32 n,u32 p,LiveStyle& out,RadarTable* table=nullptr){
- if(!b||(n!=64&&n!=80&&n!=96&&n!=112&&n!=128&&n!=656&&n!=672&&n!=664&&n!=660&&n!=144)||p>=44||rd(b)!=0x31545348||rd(b+4)!=p||rd(b+60)>1)return false;
+ if(!b||(n!=64&&n!=80&&n!=96&&n!=112&&n!=128&&n!=656&&n!=672&&n!=688&&n!=664&&n!=660&&n!=144)||p>=44||rd(b)!=0x31545348||rd(b+4)!=p||rd(b+60)>1)return false;
  LiveStyle s{rd(b+8),rd(b+12),rd(b+16),rd(b+20),rd(b+24),rd(b+28),rd(b+32),rd(b+36),rd(b+40),rd(b+44),rd(b+48),rd(b+52),rd(b+56),rd(b+60)};
  if(n>=80){
   s.hover=rd(b+64);s.pressed=rd(b+68);s.focusTint=rd(b+72);s.revealMS=rd(b+76)&0x7fffffff;s.pulse=rd(b+76)>>31;
@@ -51,7 +57,12 @@ inline bool readStyle(const u8* b,u32 n,u32 p,LiveStyle& out,RadarTable* table=n
   if(s.terrainTint>0xffffff||s.waterColor>0xffffff||s.unrevealedColor>0xffffff||s.terrainFlags>0x7ff||(!(s.terrainFlags&0x100)&&s.waterColor)||(!(s.terrainFlags&0x200)&&s.unrevealedColor)||(!(s.terrainFlags&0x400)&&(s.terrainFlags&255)))return false;
  }
  if(n>=656){
-  if(n==672){
+  if(n==688){
+   s.routeExtended=true;s.hiddenRadar[0]=rd(b+672);s.hiddenRadar[1]=rd(b+676);s.routeOutline=rd(b+680);
+   s.routeEdge=rd(b+684)&255;s.routeOpacity=rd(b+684)>>8;
+   if(p!=5||(s.hiddenRadar[0]&1)||s.routeOutline>0xffffff||s.routeEdge>5||s.routeOpacity>100)return false;
+  }
+  if(n>=672){
    s.mapMode=rd(b+660);s.routeColor=rd(b+664);s.routeWidth=rd(b+668);
    if(!(s.mapMode&32)||(s.mapMode&128)||(s.mapMode>>8)>10||s.routeWidth>10||(s.routeColor&&s.routeColor>>24!=255))return false;
   }

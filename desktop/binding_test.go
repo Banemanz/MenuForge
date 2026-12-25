@@ -28,7 +28,7 @@ func TestWidgetHierarchy(t *testing.T) {
 	if len(spriteIDs(v)) != 0 {
 		t.Fatal("orphan")
 	}
-	for _, bad := range []ElementMotion{{Node: 9, Parent: 7}, {Node: 7, Parent: 9}, {Node: 7, Effect: 5}, {Node: 7, Source: 13}, {Node: 7, Level: 101}} {
+	for _, bad := range []ElementMotion{{Node: 9, Parent: 7}, {Node: 7, Parent: 9}, {Node: 7, Effect: 8}, {Node: 7, Source: 13}, {Node: 7, Level: 101}} {
 		bad.Period = 1000
 		bad.Scale = 100
 		v.Layers[0].Animation = &bad

@@ -296,12 +296,12 @@ function renderElements(){
   const radar=document.createElement('details'),summaryRadar=document.createElement('summary');
   summaryRadar.textContent='Radar overrides by sprite ID';radar.open=!!style.map_radar_icons;radar.append(summaryRadar);
   const picker=document.createElement('select');picker.setAttribute('aria-label','Radar sprite ID');
-  for(let id=1;id<=63;id++)if(!style.map_radar_icons?.[id])picker.add(new Option(id===41?'41 · Waypoint':String(id),String(id)));
+  for(let id=1;id<=63;id++)if(!style.map_radar_icons?.[id])picker.add(new Option(id+' · '+radarNames[id],String(id)));
   if(picker.options.length)radar.append(picker,button('Add radar override',()=>{
    remember();(style.map_radar_icons??={})[picker.value]={scale:style.map_icon_scale??100,opacity:style.map_icon_opacity??100,tint:style.map_icon_tint||'#ffffff'};render();
   }));
   for(const [id,icon] of Object.entries(style.map_radar_icons||{})){
-   const group=document.createElement('fieldset'),cap=document.createElement('legend');cap.textContent='Sprite '+id;group.append(cap);
+   const group=document.createElement('fieldset'),cap=document.createElement('legend');cap.textContent='Sprite '+id+' · '+radarNames[id];group.append(cap);
    iconFields(group,icon);
    const removeArt=()=>{
     if(!style.map_radar_art)return;
@@ -330,7 +330,7 @@ function renderElements(){
     remember();removeArt();delete style.map_radar_icons[id];if(!Object.keys(style.map_radar_icons).length)delete style.map_radar_icons;render();
    }));radar.append(group);
   }
-  appearance.append(radar);
+  appearance.append(button('Filter map and legend',()=>markerFilters(style)),radar);
   const hiddenLabel=document.createElement('label');hiddenLabel.textContent='Hide legend IDs (1–63)';
   const hidden=document.createElement('input');hidden.type='text';hidden.placeholder='e.g. 8, 12, 41';hidden.value=(style.map_legend_hidden||[]).join(', ');
   hidden.oninput=()=>hidden.setCustomValidity('');
@@ -349,7 +349,7 @@ function renderElements(){
   makeStyleFields(terrain,style,[['map_terrain_tint','Terrain tint','color','#ffffff'],['map_water_color','Surround water color','color','#6f89aa'],['map_unrevealed_color','Unrevealed overlay','color','#6f89aa'],['map_unrevealed_opacity','Unrevealed opacity %','number',78,0,100]]);
   terrain.append(button('Native terrain colors',()=>{remember();for(const k of ['map_terrain_tint','map_water_color','map_unrevealed_color','map_unrevealed_opacity'])delete style[k];render()}));
   const terrainNote=document.createElement('small');terrainNote.textContent='Native capture only. Tint multiplies the tiled and overview artwork; water color changes the surround, not baked water pixels. Overlay opacity is cosmetic.';terrain.append(terrainNote);appearance.append(terrain);
-  appearance.append(button('Reset map appearance',()=>{remember();for(const key of ['map_hide_legend','map_hide_blips','map_hide_gangs','map_legend_scale','map_legend_icon','map_radar_art','map_radar_icons','map_icon_scale','map_icon_opacity','map_legend_hidden','map_icon_tint','map_background','map_legend_x','map_legend_y','map_legend_fill','map_legend_opacity','map_terrain_tint','map_water_color','map_unrevealed_color','map_unrevealed_opacity'])delete style[key];render()}));
+  appearance.append(button('Reset map appearance',()=>{remember();for(const key of ['map_radar_hidden','map_hide_legend','map_hide_blips','map_hide_gangs','map_legend_scale','map_legend_icon','map_radar_art','map_radar_icons','map_icon_scale','map_icon_opacity','map_legend_hidden','map_icon_tint','map_background','map_legend_x','map_legend_y','map_legend_fill','map_legend_opacity','map_terrain_tint','map_water_color','map_unrevealed_color','map_unrevealed_opacity'])delete style[key];render()}));
   const note=document.createElement('small');note.textContent='Applies only to the live Map viewport. Icon scaling/tint affects native radar sprites, not triangle markers or the player arrow. Preview artwork is static.';appearance.append(note);
   d.append(appearance)
  }
@@ -511,7 +511,7 @@ function configureMap(){
  dialog.id='map-studio';
  dialog.innerHTML='<header><strong>World map</strong><small>PAGE 05  /  PREVIEW</small></header><canvas width="960" height="540" aria-label="Sample world map"></canvas><nav></nav><section></section><footer></footer>';
  const canvas=dialog.querySelector('canvas'),ctx=canvas.getContext('2d'),controls=dialog.querySelector('section');
- const draft={full_map:!!style.full_map,gps:!!style.gps,hide_driving:!!style.hide_driving,driving_width:style.driving_width||0,map_info:!!style.map_info,route_dash:!!style.route_dash,route_width:style.route_width||3,route_color:style.route_color||style.selection||'#ffcc66',map_terrain_tint:style.map_terrain_tint||'#ffffff',map_water_color:style.map_water_color||'#728cb0'};
+ const draft={full_map:!!style.full_map,gps:!!style.gps,hide_driving:!!style.hide_driving,driving_width:style.driving_width||0,map_info:!!style.map_info,route_dash:!!style.route_dash,route_width:style.route_width||3,route_edge:style.route_edge??1,route_opacity:style.route_opacity??100,route_outline:style.route_outline||"#0a141e",route_color:style.route_color||style.selection||'#ffcc66',map_terrain_tint:style.map_terrain_tint||'#ffffff',map_water_color:style.map_water_color||'#728cb0'};
  const im=new Image();
  // A fixed street example, never guess a drivable road from image colours.
  const example=[[110,938],[110,863],[163,863],[163,748],[255,748],[255,710],[342,710]].map(p=>p.map(v=>v/2048));
@@ -549,8 +549,9 @@ function configureMap(){
    if(draft.route_dash)ctx.setLineDash([width*2+5,width+4]);
    ctx.beginPath();ctx.moveTo(px,py);ctx.lineJoin="round";ctx.lineCap="round";
    for(const p of sample().slice(1))ctx.lineTo(...project(p));
-   for(const [c,n] of [['#101a24',width+2],[draft.route_color,width]]){ctx.strokeStyle=c;ctx.lineWidth=n;ctx.stroke()}
-   ctx.setLineDash([]);
+   ctx.save();ctx.globalAlpha=draft.route_opacity/100;
+   for(const [c,n] of [[draft.route_outline,width+2*draft.route_edge],[draft.route_color,width]].slice(draft.route_edge?0:1)){ctx.strokeStyle=c;ctx.lineWidth=n;ctx.stroke()}
+   ctx.restore();ctx.setLineDash([]);
   }
   for(const [x,y,color] of [[px,py,'#fcfffe'],[tx,ty,'#ff7354']]){
    ctx.save();ctx.translate(x,y);
@@ -580,10 +581,11 @@ function configureMap(){
    ctx.beginPath();ctx.moveTo(0,0);
    for(const [u,v] of sample().slice(1))ctx.lineTo((u-player[0])*span,(v-player[1])*span);
    if(draft.route_dash)ctx.setLineDash([10,5]);
-   for(const [colour,weight] of [['#09141c',stroke+2],[draft.route_color,stroke]]){
+   ctx.save();ctx.globalAlpha=draft.route_opacity/100;
+   for(const [colour,weight] of [[draft.route_outline,stroke+2*draft.route_edge],[draft.route_color,stroke]].slice(draft.route_edge?0:1)){
     ctx.strokeStyle=colour;ctx.lineWidth=weight;ctx.stroke();
    }
-   ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(8,9);ctx.lineTo(0,5);ctx.lineTo(-8,9);ctx.closePath();
+   ctx.restore();ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(8,9);ctx.lineTo(0,5);ctx.lineTo(-8,9);ctx.closePath();
    ctx.fillStyle='white';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#081521';ctx.stroke();
    ctx.restore();
   }
@@ -636,10 +638,10 @@ function configureMap(){
  const src=style.main_art||window.HUDI_MAP_PREVIEW||window.HUDI_STARTER_MAPS?.watered;
  if(src)im.src=src;
  const changed=new Set();
- for(const [key,name] of [['full_map','Fullscreen · hide frame'],['gps','GPS · road route'],['hide_driving','Hide driving route'],['driving_width','Radar px · 0 inherits'],['map_info','Zoom and distance'],['route_dash','Dashed line'],['map_terrain_tint','Terrain tint'],['map_water_color','Outer water'],['route_color','Route color'],['route_width','Width (px)']]){
+ for(const [key,name] of [['full_map','Fullscreen · hide frame'],['gps','GPS · road route'],['hide_driving','Hide driving route'],['driving_width','Radar px · 0 inherits'],['map_info','Zoom and distance'],['route_dash','Dashed line'],['map_terrain_tint','Terrain tint'],['map_water_color','Outer water'],['route_color','Route color'],['route_width','Width (px)'],['route_outline','Outline color'],['route_edge','Outline px'],['route_opacity','Route opacity %']]){
   const label=document.createElement('label'),input=document.createElement('input');
-  input.type=typeof draft[key]==='boolean'?'checkbox':key.endsWith('_width')?'number':'color';
-  if(input.type==='number'){input.min=key==='driving_width'?0:1;input.max=10;input.required=true}
+  input.type=typeof draft[key]==='boolean'?'checkbox':typeof draft[key]==='number'?'number':'color';
+  if(input.type==='number'){input.min=key==='route_width'?1:0;input.max=key==='route_edge'?5:key==='route_opacity'?100:10;input.required=true}
   const prop=input.type==='checkbox'?'checked':'value';input[prop]=draft[key];
   input.oninput=()=>{
    if(!input.validity.valid)return;
@@ -664,4 +666,55 @@ function configureMap(){
   q().map_widget={...(q().map_widget||{x:7,y:15,w:86,h:69}),enabled:true};dialog.close();render();
  }));
  document.body.append(dialog);dialog.onclose=()=>{im.onload=null;cancelAnimationFrame(frame);dialog.remove()};dialog.showModal();street();
+}
+
+// Names follow the native CRadar IDs. These are authoring groups, never
+// instructions to reveal an entity or change its native discovery state.
+const radarNames='None|White marker|Centre|You are here|North|Airyard|Ammu-Nation|Barber|Big Smoke|Boatyard|Burger Shot|Bulldozer|Catalina|Cesar|Cluckin’ Bell|CJ|C.R.A.S.H.|Diner|Emmet|Enemy attack|Fire|Girlfriend|Hospital|Syndicate|Madd Dogg|Mafia casino|MC Strap|Mod garage|OG Loc|Pizza|Police|Property for sale|Property unavailable|Race|Ryder|Save|School|Unknown|Sweet|Tattoo|The Truth|Waypoint|Toreno ranch|Triads|Triads casino|Clothing|Woozie|Zero|Disco|Bar|Restaurant|Truck|Cash|Flag|Gym|Impound|Light|Runway|Blue gang|Purple gang|Yellow gang|Neutral gang|Green gang|Pay ’n’ Spray'.split('|');
+function markerFilters(style){
+ const groups={'Navigation':[1,2,3,4,35,37,41,53,56,57],'Food & leisure':[10,14,17,29,48,49,50,54],'Shops & services':[6,7,18,20,22,27,30,39,45,55,63],'Travel & activities':[5,9,11,33,36,51],'Property & cash':[31,32,52],'Gangs':[19,58,59,60,61,62]};
+ const all=radarNames.map((_,i)=>i).slice(1);
+ groups['Contacts & missions']=all.filter(i=>!Object.values(groups).some(g=>g.includes(i)));
+ const keys=['map_radar_hidden','map_legend_hidden'];
+ const draft=keys.map(k=>new Set(style[k]||[]));
+ const dialog=document.createElement('dialog');dialog.id='marker-filters';
+ dialog.innerHTML='<header><strong>Map and legend filters</strong><small>Applies to page 05 only. GTA still controls discovery.</small></header><nav><input type="search" placeholder="Search names or IDs" aria-label="Find marker"><select aria-label="Category"></select><select aria-label="Sort markers"><option>By ID</option><option>By name</option></select></nav><div class="filter-head"><span>Visible in</span></div><section></section><footer><small></small></footer>';
+ const [category,order]=dialog.querySelectorAll('select'),search=dialog.querySelector('input'),body=dialog.querySelector('section'),foot=dialog.querySelector('footer');
+ category.add(new Option('All categories',''));for(const k of Object.keys(groups))category.add(new Option(k,k));
+ const bulk=['Map','Legend'].map((name,i)=>{
+  const box=document.createElement('input'),label=document.createElement('label');box.type='checkbox';box.setAttribute('aria-label',name+' results');
+  label.append(box,name);dialog.querySelector('.filter-head').append(label);
+  box.onchange=()=>{for(const id of matches)box.checked?draft[i].delete(id):draft[i].add(id);paint()};return box;
+ });
+ let matches=[];
+ function update(){
+  bulk.forEach((box,i)=>{
+   const n=matches.filter(id=>!draft[i].has(id)).length;
+   box.disabled=!matches.length;box.checked=n>0&&n===matches.length;box.indeterminate=n>0&&n<matches.length;
+  });
+  foot.querySelector('small').textContent=matches.length+' results · Hidden on map '+draft[0].size+' · Hidden in legend '+draft[1].size;
+ }
+ function paint(){
+  const q=search.value.toLowerCase().trim();
+  matches=(groups[category.value]||all).filter(i=>(i+' '+radarNames[i]).toLowerCase().includes(q));
+  if(order.selectedIndex)matches.sort((a,b)=>radarNames[a].localeCompare(radarNames[b]));
+  body.replaceChildren();
+  for(const id of matches){
+   const row=document.createElement('div'),name=document.createElement('span');
+   name.textContent=String(id).padStart(2,'0')+'   '+radarNames[id];row.append(name);
+   draft.forEach((set,i)=>{
+    const check=document.createElement('input');check.type='checkbox';check.checked=!set.has(id);
+    check.setAttribute('aria-label',(i?'Legend':'Map')+' '+radarNames[id]);
+    check.onchange=()=>{check.checked?set.delete(id):set.add(id);update()};row.append(check);
+   });body.append(row);
+  }
+  if(!matches.length)body.textContent='No markers match this search.';
+  update();
+ }
+ search.oninput=category.onchange=order.onchange=paint;
+ foot.append(button('Restore all',()=>{draft.forEach(s=>s.clear());paint()}),button('Cancel',()=>dialog.close()),button('Apply filters',()=>{
+  remember();keys.forEach((k,i)=>{if(draft[i].size)style[k]=[...draft[i]].sort((a,b)=>a-b);else delete style[k]});
+  dialog.close();render();
+ }));
+ dialog.onclose=()=>dialog.remove();document.body.append(dialog);paint();dialog.showModal();search.focus();
 }

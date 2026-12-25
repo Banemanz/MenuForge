@@ -25,6 +25,18 @@ try:
         page.evaluate("setPage(5)")
         page.get_by_text("Map viewport", exact=True).first.click()
         panel = page.locator("#widget-fields")
+        panel.get_by_text("Filter map and legend",exact=True).click()
+        filters=page.locator("#marker-filters")
+        filters.get_by_label("Category",exact=True).select_option("Gangs")
+        filters.get_by_label("Map results").uncheck()
+        filters.get_by_label("Legend results").uncheck()
+        filters.get_by_label("Map Blue gang",exact=True).check()
+        if os.getenv("FILTER_SCREEN"): filters.screenshot(path=os.getenv("FILTER_SCREEN"))
+        filters.get_by_text("Apply filters").click()
+        assert page.evaluate("q().style.map_radar_hidden.length===5 && q().style.map_legend_hidden.length===6 && !q().style.map_radar_hidden.includes(58)")
+        panel.get_by_text("Filter map and legend",exact=True).click()
+        filters.get_by_text("Restore all").click()
+        filters.get_by_text("Apply filters").click()
         def change(label, value):
             field = panel.get_by_label(label, exact=True)
             field.fill(value)
@@ -45,6 +57,8 @@ try:
         dialog.get_by_label("Dashed line").check()
         dialog.get_by_label("Zoom and distance").check()
         dialog.get_by_label("Width (px)").fill("6")
+        dialog.get_by_label("Outline px",exact=True).fill("3")
+        dialog.get_by_label("Route opacity %",exact=True).fill("85")
         for action in ["Player","Waypoint","Recenter","Rose"]:
             dialog.get_by_role("button",name=action,exact=True).click()
         assert dialog.locator("[data-route]").input_value()=="#ff87b6"
@@ -62,7 +76,7 @@ try:
             dialog.screenshot(path=os.getenv("MAP_SCREEN"))
         dialog.get_by_label("Hide driving route").check()
         dialog.get_by_text("Apply map settings").click()
-        assert page.evaluate("q().style.driving_width===4 && q().style.hide_driving && q().style.map_info && q().style.route_dash && q().style.route_width===6 && q().style.full_map && q().style.gps && q().map_widget.enabled")
+        assert page.evaluate("q().style.route_edge===3 && q().style.route_opacity===85 && q().style.driving_width===4 && q().style.hide_driving && q().style.map_info && q().style.route_dash && q().style.route_width===6 && q().style.full_map && q().style.gps && q().map_widget.enabled")
         with page.expect_file_chooser() as pick:
             panel.get_by_text("Import world PNG",exact=True).click()
         pick.value.set_files({"name":"world.png","mimeType":"image/png","buffer":png.getvalue()})

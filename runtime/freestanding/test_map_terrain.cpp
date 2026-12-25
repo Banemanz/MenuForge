@@ -21,6 +21,18 @@ int main(){
  put(b,660,32|128);assert(!readStyle(b,672,5,extended));
  put(b,660,63);put(b,664,0xff88ee44);put(b,668,8);
  assert(readStyle(b,672,5,extended)&&extended.routeWidth==8&&extended.routeColor==0xff88ee44);
+ u8 ext[688]{};for(int i=0;i<672;i++)ext[i]=b[i];
+ put(ext,672,2);put(ext,676,0x80000001);put(ext,680,0x123456);put(ext,684,85<<8);
+ assert(readStyle(ext,688,5,extended)&&extended.routeEdge==0&&extended.routeOpacity==85&&extended.routeOutline==0x123456);
+ for(u32 i=0;i<=64;i++){
+  assert(extended.hidesRadar(0xbaa250+i*4)==(i==1||i==32||i==63));
+  assert(!extended.hidesRadar(0xbaa251+i*4));
+ }
+ assert(!readStyle(ext,687,5,extended));
+ put(ext,684,6);assert(!readStyle(ext,688,5,extended));
+ put(ext,684,101<<8);assert(!readStyle(ext,688,5,extended));put(ext,684,0);
+ put(ext,680,0x1000000);assert(!readStyle(ext,688,5,extended));put(ext,680,0);
+ put(ext,672,1);assert(!readStyle(ext,688,5,extended));
  put(b,668,11);assert(!readStyle(b,672,5,extended));put(b,668,3);
  put(b,664,1);assert(!readStyle(b,672,5,extended));put(b,664,0);
  static GuideMesh mesh{};

@@ -61,6 +61,7 @@ struct Guide {
  const RoadPath* road=nullptr;
  View world{};
  float metresPerPixel=0;
+ u32 edge=1,outline=0x0a141e,opacity=100;
 };
 // Clip in projected space, including routes with both ends outside.
 inline Guide clipGuide(MapDot a,MapDot b,View v,u32 color){

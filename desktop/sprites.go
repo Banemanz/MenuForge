@@ -39,7 +39,7 @@ type ElementMotion struct {
 }
 
 func (a ElementMotion) valid() bool {
-	if a.Node < 0 || a.Node > 65535 || a.Parent < 0 || a.Parent > 65535 || a.Source < 0 || a.Source > 12 || a.Effect < 0 || a.Effect > 4 || a.Level < 0 || a.Level > 100 {
+	if a.Node < 0 || a.Node > 65535 || a.Parent < 0 || a.Parent > 65535 || a.Source < 0 || a.Source > 12 || a.Effect < 0 || a.Effect > 7 || a.Level < 0 || a.Level > 100 {
 		return false
 	}
 	if n := len(a.Keys); n != 0 {

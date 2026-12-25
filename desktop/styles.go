@@ -47,6 +47,10 @@ func (r RadarStyle) valid() bool {
 }
 
 type PageStyle struct {
+ MapRadarHidden []int `json:"map_radar_hidden,omitempty"`
+ RouteOutline string `json:"route_outline,omitempty"`
+ RouteEdge *int `json:"route_edge,omitempty"`
+ RouteOpacity *int `json:"route_opacity,omitempty"`
  MapInfo bool `json:"map_info,omitempty"`
  RouteDash bool `json:"route_dash,omitempty"`
  RouteColor string `json:"route_color,omitempty"`
@@ -254,9 +258,13 @@ func (s *PageStyle) hasMapLegend() bool {
 	return s != nil && (s.MapLegendX != nil || s.MapLegendY != nil || s.MapLegendFill != "" || s.MapLegendOpacity != nil)
 }
 
-func (s *PageStyle) legendMask() (uint64, bool) {
+func (s *PageStyle) routeExtras() bool {
+ return len(s.MapRadarHidden)>0||s.RouteOutline!=""||s.RouteEdge!=nil||s.RouteOpacity!=nil
+}
+func (s *PageStyle) legendMask() (uint64, bool) {return iconMask(s.MapLegendHidden)}
+func iconMask(ids []int)(uint64,bool){
 	var mask uint64
-	for _, id := range s.MapLegendHidden {
+	for _, id := range ids {
 		if id < 1 || id > 63 || mask&(1<<id) != 0 { return 0, false }
 		mask |= 1 << id
 	}
@@ -264,7 +272,7 @@ func (s *PageStyle) legendMask() (uint64, bool) {
 }
 
 func (s *PageStyle) extendedMap() bool {
-	return s.HideDriving || s.DrivingWidth!=0 || s.MapInfo || s.RouteDash || s.RouteColor!="" || s.RouteWidth!=0 || s.FullMap || s.GPS || s.MainArt!="" || s.MapLegendScale != 0 || s.MapLegendIcon != nil || len(s.MapRadarIcons) != 0 || s.MapIconOpacity != nil || len(s.MapLegendHidden) != 0
+	return s.routeExtras() || s.HideDriving || s.DrivingWidth!=0 || s.MapInfo || s.RouteDash || s.RouteColor!="" || s.RouteWidth!=0 || s.FullMap || s.GPS || s.MainArt!="" || s.MapLegendScale != 0 || s.MapLegendIcon != nil || len(s.MapRadarIcons) != 0 || s.MapIconOpacity != nil || len(s.MapLegendHidden) != 0
 }
 
 func (s *PageStyle) mapAppearance(p int) bool {
@@ -274,7 +282,9 @@ func (s *PageStyle) mapAppearance(p int) bool {
 	if !(s.extendedMap() || s.MapHideLegend || s.MapHideBlips || s.MapHideGangs || s.MapIconScale != 0 || s.MapIconTint != "" || s.MapBackground != "" || s.hasMapLegend() || s.hasMapTerrain()) {
 		return true
 	}
-	if s.DrivingWidth<0||s.DrivingWidth>10||!optionalColor(s.RouteColor)||s.RouteWidth<0||s.RouteWidth>10||!validMapArt(s.MainArt){return false}
+	if _,ok:=iconMask(s.MapRadarHidden);!ok{return false}
+ if !optionalColor(s.RouteOutline)||s.RouteEdge!=nil&&(*s.RouteEdge<0||*s.RouteEdge>5)||s.RouteOpacity!=nil&&(*s.RouteOpacity<0||*s.RouteOpacity>100){return false}
+ if s.DrivingWidth<0||s.DrivingWidth>10||!optionalColor(s.RouteColor)||s.RouteWidth<0||s.RouteWidth>10||!validMapArt(s.MainArt){return false}
  if s.MapLegendScale!=0 && (s.MapLegendScale<50 || s.MapLegendScale>175) {return false}
  if s.MapLegendIcon != nil && !s.MapLegendIcon.valid() { return false }
 	for key, icon := range s.MapRadarIcons {
@@ -483,6 +493,7 @@ func styleRecord(p int, v VisualPage) []byte {
    flags:=uint32(0)
    if s.FullMap{flags|=1}
    if s.GPS{flags|=2}
+   if s.routeExtras(){flags|=32}
    if s.HideDriving{flags|=64|32}
    if s.DrivingWidth!=0{flags|=uint32(s.DrivingWidth)<<8|32}
    if s.MainArt!=""{flags|=4}
@@ -496,6 +507,15 @@ func styleRecord(p int, v VisualPage) []byte {
     if s.RouteColor!=""{color=0xff000000|rgb(s.RouteColor,0)}
     b=le.AppendUint32(b,color)
     b=le.AppendUint32(b,uint32(s.RouteWidth))
+    if s.routeExtras(){
+     mask,_:=iconMask(s.MapRadarHidden)
+     b=le.AppendUint64(b,mask)
+     b=le.AppendUint32(b,rgb(s.RouteOutline,0x0a141e))
+     edge,opacity:=1,100
+     if s.RouteEdge!=nil{edge=*s.RouteEdge}
+     if s.RouteOpacity!=nil{opacity=*s.RouteOpacity}
+     b=le.AppendUint32(b,uint32(edge|opacity<<8))
+    }
    }
 			for key, icon := range s.MapRadarIcons {
 				id, err := strconv.Atoi(key)

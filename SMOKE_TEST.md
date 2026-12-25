@@ -48,3 +48,9 @@ Start with a stock Hoodlum game. Set a waypoint around a bend, then drive past t
 
 ## v0.36 runtime checks still open
 Use page 41 and add Vital signs. Verify health and armour after damage and pickups, no player, zero armour, and a nonstandard maximum. Test night activation around 06:00 and 20:00, a missing waypoint, threshold crossings, changing native selection and mouse press/release. Check controller Back, F9, menu re-entry, device reset, old MFQ1/2 content, and a parent with two nested levels. Test a mixed-language installation with missing translations and compare background placement at 4:3, 16:9 and ultrawide. Check short road segments and overlapping roads after passing a junction. Synthetic results are separate from these checks.
+
+## v0.37 outstanding live checks
+
+1. Hide a discovered shop only on Map. Confirm the legend and driving radar retain it. Reverse the two columns, test a replacement icon, then restore all. Check native legend toggle, zoom, mouse placement, gamepad and Back.
+2. Drive away from a route and cross a streaming boundary. Check rerouting, target removal, 0/50/100 percent opacity, zero and five pixel edges, and overlapping strokes. Repeat on D3D9 and Ex after a reset. Inspect the following HUD draws for leaked blending.
+3. Compare a bound meter at empty, half and full health against all four editor fill directions. Move the parent and verify child alignment. Reopen a v0.36 workspace without edits and compare its original appearance.

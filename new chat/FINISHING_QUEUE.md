@@ -1,3 +1,12 @@
+# v0.37 status
+
+- Connected locally — page 05 map and legend masks, category editing, route opacity and outline, directional binding fills.
+- Runtime only — existing driving compatibility switches and native source sampling.
+- Partial — intercepted sprites only, native legend spacing, single-layer fill clipping, visual hierarchy and stock reconstruction.
+- Requires GTA — waypoint continuity, native input, sprite visibility, real driving reroutes and D3D state restoration.
+- Open — interactive in-game category filtering, compacted legend layout, text interpolation and custom action dispatch.
+- Missing native evidence — safe changes to legend layout iteration and additional stat readers.
+
 # v0.36 status
 
 - Connected and locally tested — page-local visual parents, normalized bindings, fill and opacity, threshold activation, one-shot timelines, editor simulation, group drag, language fallback and cached road trimming.

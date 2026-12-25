@@ -60,28 +60,28 @@ struct RadarRoad {
  RadarLine lines[RoadPath::Max];
  u32 count;
  template<class Transform>
- void build(const RoadPath& path,Transform radar,const RadarAxes& axes,float width,bool dashed,u32 color,GuideMesh& mesh,const RoadPoint* player=nullptr){
+ void build(const RoadPath& path,Transform radar,const RadarAxes& axes,float width,bool dashed,u32 color,GuideMesh& mesh,const RoadPoint* player=nullptr,u32 edge=1,u32 outline=0x09141c,u32 opacity=100){
   count=mesh.count=0;
-  if(path.count<2||path.count>RoadPath::Max||!(width>=1&&width<=10))return;
+  if(!opacity||path.count<2||path.count>RoadPath::Max||!(width>=1&&width<=10))return;
   float rx=guideLength(axes.right.x-axes.center.x,axes.right.y-axes.center.y);
   float ry=guideLength(axes.up.x-axes.center.x,axes.up.y-axes.center.y);
   float r=rx<ry?rx:ry;
   if(!(r>=12&&r<4096))return;
-  float radius=1-(width*.5f+2)/r;
+  float radius=1-(width*.5f+edge+1)/r;
   auto start=player?roadStart(path,*player):RoadStart{path.points[0],1};
   auto prev=radar(start.point);
   for(u32 i=start.next;i<path.count;i++){
    auto a=prev,b=radar(path.points[i]);prev=b;
    if(radarSegment(a,b,radius))lines[count++]={axes.screen(a),axes.screen(b)};
   }
-  for(int pass=0;pass<2;pass++){
-   float h=.5f*width+(pass?0:1);
+  for(int pass=edge?0:1;pass<2;pass++){
+   float h=.5f*width+(pass?0:edge);
    for(u32 i=0;i<count;i++){
     auto a=lines[i].a,b=lines[i].b;
     float dx=b.x-a.x,dy=b.y-a.y,len=guideLength(dx,dy);
     if(!(len>.05f&&len<8192))continue;
     float t=dashed&&len>4?.72f:1;
-    mesh.strip(a.x,a.y,a.x+dx*t,a.y+dy*t,-dy*h/len,dx*h/len,pass?color:0xff09141c);
+    mesh.strip(a.x,a.y,a.x+dx*t,a.y+dy*t,-dy*h/len,dx*h/len,routeInk(pass?color:outline,opacity));
    }
   }
  }

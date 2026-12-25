@@ -17,6 +17,11 @@ int main(){
  assert(start.next==2&&start.point.x==0&&start.point.y==1);
  start=roadStart(path,{50,10});assert(start.next==1&&start.point.x==-2);
  RadarAxes axes={{100,100},{180,100},{100,40}};
+ auto identity=[](RoadPoint p){return p;};
+ radar.build(path,identity,axes,3,false,0xffff0000,mesh,nullptr,0,0,50);
+ assert(mesh.count==12&&routeInk(0xffff0000,50)==0x80ff0000);
+ radar.build(path,identity,axes,3,false,0xffff0000,mesh,nullptr,2,0,0);
+ assert(!mesh.count);
  for(int i=0;i<10000;i++){
   float offset=(i%200-100)/60.f;
   radar.build(path,[&](RoadPoint p){return RoadPoint{-p.y,p.x+offset};},axes,1+i%10,i%2,0xffff0000,mesh);

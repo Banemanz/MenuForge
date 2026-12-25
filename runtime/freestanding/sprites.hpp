@@ -9,7 +9,17 @@ struct BindingFrame {
   return amount>=maximum?100:u32(amount*100/maximum+.5f);
  }
 };
-struct SpritePose {View dst{};u32 alpha=0;float fraction=1;};
+struct SpritePose {View dst{};u32 alpha=0;float fraction=1;u32 fill=0;
+ void crop(View& box)const{
+  if(fraction==1)return;
+  if(fill==5||fill==7){
+   if(fill==5)box.y+=box.h*(1-fraction);
+   box.h*=fraction;
+  }else{
+   if(fill==6)box.x+=box.w*(1-fraction);
+   box.w*=fraction;
+  }
+ }};
 struct SpriteSheet {
  const u8* links=nullptr;
  u32 gates=0;bool vitals=false;
@@ -52,7 +62,7 @@ struct SpriteSheet {
    links=b+pos;
    for(u32 i=0;i<num;i++,pos+=4){
     if(b[pos+1]>=11)vitals=true;
-    if(b[pos]>i||b[pos+1]>12||(b[pos+2]&127)>4||b[pos+3]>100)return false;
+    if(b[pos]>i||b[pos+1]>12||(b[pos+2]&127)>7||b[pos+3]>100)return false;
    }
   }
   if(b[3]=='2'||links){
@@ -110,7 +120,7 @@ struct SpriteSheet {
    out.alpha=(out.alpha*p.alpha+127)/255;
   }
   if(mode==3)out.alpha=(out.alpha*value+50)/100;
-  if(mode==4){out.fraction=value*.01f;if(!value)out.alpha=0;}
+  if(mode>=4){out.fill=mode;out.fraction=value*.01f;if(!value)out.alpha=0;}
   return out.alpha!=0;
  }
  View pose(const u8* q,View v,u32 elapsed,u32& alpha,bool finalFrame=false)const{

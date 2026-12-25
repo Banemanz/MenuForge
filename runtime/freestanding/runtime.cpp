@@ -117,7 +117,7 @@ struct Artwork {
    if(!sheet.resolve(i,v,selected,pressed,elapsed,data,poses))continue;
    auto q=sheet.records+48*i;auto dst=poses[i].dst,src=SpriteSheet::src(q);
    auto a=poses[i].alpha;
-   dst.w*=poses[i].fraction;src.w*=poses[i].fraction;
+   poses[i].crop(dst);poses[i].crop(src);
    if(!acquired){begin(d);acquired=true;if(!frame.texture)break;}
    if(a)batch.clippedQuad(atlas,dst,src,v,(a<<24)|brightness*0x010101u);
   }
@@ -171,7 +171,7 @@ bool loadText(u32 p){if(!textEnabled||p>=44)return false;if(textPage==p)return t
 bool init(){wchar_t fn[260];u32 n;if(!path(fn,L"menu_table.bin"))return false;u8* data=readfile(fn,sizeof(kNativeTable),n);bool ok=data&&n==sizeof(kNativeTable)&&equalbytes(data,kNativeTable,n);if(!ok)detail("MenuForge: workspace ","menu_table.bin size",n);freebuf(data);return ok;}
 bool workspaceOK(){if(!initialized){initialized=true;if(!init()){disabled=true;invalidate();debug("MenuForge: workspace native table mismatch; use a complete exported menuforge folder; vanilla retained\n");}}return !disabled;}
 RadarTable radarTable{};
-void loadStyle(u32 p){if(p>=44||stylesRead[p])return;stylesRead[p]=true;wchar_t fn[260];u32 n=0;if(path(fn,L"style.hst",p)){u8* b=readfile(fn,672,n);if(b&&!readStyle(b,n,p,styles[p],&radarTable))detail("MenuForge: invalid style record ","page",p);freebuf(b);}if(path(fn,L"labels.hlt",p)){u8* b=readfile(fn,12+13*104,n);if(b&&!readLabels(b,n,p,labels[p]))detail("MenuForge: invalid label record ","page",p);freebuf(b);}if(path(fn,L"widgets.hwr",p)){u8* b=readfile(fn,16+19*32,n);if(b){if(!readWidgetLayout(b,n,p,widgetLayouts[p]))detail("MenuForge: invalid widget layout ","page",p);else if(widgetLayouts[p].box[15].placed()||widgetLayouts[p].effects.active()){detail("MenuForge: map widget loaded ","page",p);detail("MenuForge: map effects ","flags",widgetLayouts[p].effects.flags);}}freebuf(b);}}
+void loadStyle(u32 p){if(p>=44||stylesRead[p])return;stylesRead[p]=true;wchar_t fn[260];u32 n=0;if(path(fn,L"style.hst",p)){u8* b=readfile(fn,688,n);if(b&&!readStyle(b,n,p,styles[p],&radarTable))detail("MenuForge: invalid style record ","page",p);freebuf(b);}if(path(fn,L"labels.hlt",p)){u8* b=readfile(fn,12+13*104,n);if(b&&!readLabels(b,n,p,labels[p]))detail("MenuForge: invalid label record ","page",p);freebuf(b);}if(path(fn,L"widgets.hwr",p)){u8* b=readfile(fn,16+19*32,n);if(b){if(!readWidgetLayout(b,n,p,widgetLayouts[p]))detail("MenuForge: invalid widget layout ","page",p);else if(widgetLayouts[p].box[15].placed()||widgetLayouts[p].effects.active()){detail("MenuForge: map widget loaded ","page",p);detail("MenuForge: map effects ","flags",widgetLayouts[p].effects.flags);}}freebuf(b);}}
 void loadScene(u32 p,u32 layer,const u8* meta,u32 ms){
  if((layer!=0&&layer!=2)||p==7||p==33)return;
  wchar_t fn[260];u32 n=0;
@@ -391,6 +391,7 @@ void drawMapIcon(void* sprite,const LiveRect* r,const u32* c,bool legend){
  auto native=(DrawSprite)0x728350;
  if(!mapAppearance||!r||!c){native(sprite,r,c);return;}
  auto& s=*mapAppearance;
+ if(!legend&&s.hidesRadar((u32)sprite))return;
  RadarStyle icon=legend?s.legendIconDefault():radarTable.lookup((u32)sprite,{s.mapIconScale,s.mapIconOpacity,s.mapIconTint});
  const u8* tile=artwork.frame.texture?artwork.sheet.icon((u32)sprite):nullptr;
  if(!inLegendRow&&!tile&&icon.scale==100&&icon.opacity==100&&icon.tint==0xffffff){native(sprite,r,c);return;}
@@ -690,6 +691,7 @@ Guide waypointGuide(View src,View dst){
   else g=clipGuide(a,b,clip,color);
  }
  g.metresPerPixel=5980/area.w;
+ g.edge=style.routeEdge;g.outline=style.routeExtended||roadRouting?style.routeOutline:0x101a24;g.opacity=style.routeOpacity;
  g.color=color;g.clip=clip;g.width=style.routeWidth?float(style.routeWidth):3;
  g.dashed=(style.mapMode&16)!=0;g.info=(style.mapMode&8)!=0;
  if(g.info){
@@ -833,7 +835,7 @@ void __cdecl drivingOverlay(bool always){
  }
  if(!((void*(__cdecl*)(int,bool))0x56e0d0)(-1,false)||!workspaceOK())return;
  loadStyle(5);auto& style=styles[5];
- if(!(style.mapMode&2)||(style.mapMode&64))return;
+ if(!style.routeOpacity||!(style.mapMode&2)||(style.mapMode&64))return;
  LiveStyle s{};s.overviewFlags=3;s.overviewSize=1;
  View area={0,0,1,1};
  if(!currentWaypointDot(5,s,{},area).valid||!currentOverviewDot(5,s,{},area).valid){
@@ -854,11 +856,11 @@ void __cdecl drivingOverlay(bool always){
                    zero.y+((east.y-zero.y)*p.x+(north.y-zero.y)*p.y)/1024};
  };
  RoadPoint player={origin.x,origin.y};
- lines.build(*path,radar,axes,float(width?width:3),(style.mapMode&16)!=0,style.routeColor?style.routeColor:style.selection,mesh,&player);
+ lines.build(*path,radar,axes,float(width?width:3),(style.mapMode&16)!=0,style.routeColor?style.routeColor:style.selection,mesh,&player,style.routeEdge,style.routeExtended?style.routeOutline:0x09141c,style.routeOpacity);
  if(!mesh.count)return;
  Com* d=getDevice();if(!d)return;
  bool restoreFailed=false;
- drawRadarRoad(d,mesh,restoreFailed);
+ drawRadarRoad(d,mesh,restoreFailed,style.routeOpacity<100);
  if(restoreFailed){drivingGPS=false;debug("MenuForge: driving GPS disabled after state restore failure\n");}
 }
 

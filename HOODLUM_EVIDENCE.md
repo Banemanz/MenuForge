@@ -123,3 +123,7 @@ Stock TXD names and order were checked against the part 21 tables 008CDF28 and 0
 
 ## v0.36 read-only binding inputs
 In the supplied Hoodlum listing, 005892F1 and 005892F7 load the player ped from B7CD98 plus player offset and current health at ped+540h. 0058930D and 0058931C use the byte at B7CEE7 as denominator. Armour follows 00589109, 00589110 and 00589128 with ped+548h and B7CEE8. The implementation supports player zero only. It checks the ped field range and rejects zero maximum and nonfinite or implausible readings. No new hooks were installed. The clock reads use 0058EB95 and 0058EB9C (B70152 minute and B70153 hour). Waypoint set means a plausible manager handle, not proof that pathfinding succeeded.
+
+## v0.37 marker identity
+
+No additional hook or patch site. The existing sprite draw bridge compares the object address to the aligned 64-entry array at 00BAA250 documented above. Masking excludes index zero, misaligned pointers and objects outside the array. The separate legend call retains its row mask. Names follow the [Plugin-SDK radar enumeration](https://github.com/DK22Pac/plugin-sdk/blob/master/plugin_sa/game_sa/CRadar.h). Grouping is an editor convention. Native input and discovery are untouched.

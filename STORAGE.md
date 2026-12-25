@@ -62,3 +62,7 @@ The offline MFC1 encoder optionally tries a second match table pass for assets o
 
 ## v0.36 live visuals
 MFQ1 and MFQ2 are still emitted for old content. MFQ3 inserts four bytes per animated tile after all 48-byte tile records, followed by MFQ2 timelines and BGRA data. Bytes specify an earlier one-based tile index (0 for root), source 0–12, response 0–4 with bit 7 for play once, and a threshold 0–100. Sprite counts remain bounded at 16 animated tiles per motion-capable page. Radar sheets reject MFQ3. Invalid links, cycles and out-of-range controls are rejected. Parent IDs are page-local and independent of names. Hidden descendants are excluded at compile time. No theme contains native pointers. Older ASIs require the matching update to read MFQ3.
+
+## v0.37
+
+The optional page 05 HST1 extension is 688 bytes. It includes the 672-byte prefix with mode bit 32 set. Bytes 672–679 hold a little-endian 64-bit hidden marker mask, bit zero reserved. Offset 680 is RGB24 in a 32-bit word. At 684 the low byte holds outline width 0–5, and the remaining bits hold opacity 0–100. Omission retains earlier lengths and styling. The legend mask remains separate. MFQ3 response codes 4–7 fill from left, bottom, right or top. Old readers may reject new records. Restore a backup before downgrading. Stored PNGs and lossless pack codecs are unchanged.

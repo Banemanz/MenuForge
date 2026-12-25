@@ -29,6 +29,7 @@ bool decodeRoad(RoadPath& path,const u32* ids,int n,Lookup lookup){
  if(path.metres<1)return false;
  path.count=u32(n);return true;
 }
+inline u32 routeInk(u32 rgb,u32 opacity){return (rgb&0xffffff)|(((opacity*255+50)/100)<<24);}
 struct GuideMesh {
  static constexpr u32 Capacity=6*(RoadPath::Max*4+320);
  MapMarkerVertex vertices[Capacity];u32 count=0;
@@ -43,12 +44,12 @@ struct GuideMesh {
  }
  void build(const Guide& g){
   count=0;
-  if(g.road&&g.road->count>=2&&g.road->count<=RoadPath::Max){
+  if(g.opacity&&g.road&&g.road->count>=2&&g.road->count<=RoadPath::Max){
    auto project=[&](RoadPoint p){return MapDot{g.world.x+(.5f+p.x/5980)*g.world.w,g.world.y+(.5f-p.y/5980)*g.world.h,1,0,true};};
    // Draw the full casing first, so bends do not acquire black seams.
-   for(int pass=0;pass<2;pass++){
-    float h=g.width*.5f+(pass?0:1);
-    u32 color=pass?g.color:0xff0a141e;
+   for(int pass=g.edge?0:1;pass<2;pass++){
+    float h=g.width*.5f+(pass?0:g.edge);
+    u32 color=routeInk(pass?g.color:g.outline,g.opacity);
     View bounds={g.clip.x+h,g.clip.y+h,g.clip.w-2*h,g.clip.h-2*h};
     if(bounds.w<=0||bounds.h<=0)break;
     MapDot a=project(g.road->points[0]);
@@ -63,7 +64,7 @@ struct GuideMesh {
      if(!g.dashed)box(x-h,y-h,2*h,2*h,color);
     }
    }
-  }else if(g.a.valid&&g.b.valid){
+  }else if(g.opacity&&g.a.valid&&g.b.valid){
    float dx=g.b.x-g.a.x,dy=g.b.y-g.a.y,len=guideLength(dx,dy);
    if(len>=1){
     float half=g.width*.5f;
@@ -71,9 +72,9 @@ struct GuideMesh {
     if(n>128)n=128;
     for(u32 i=0;i<n;i++){
      float t=float(i)/n,end=(i+((i+1==n)?1.f:.62f))/n;
-     for(int pass=0;pass<2;pass++){
-      float k=(half+(pass?0:1))/len;
-      strip(g.a.x+dx*t,g.a.y+dy*t,g.a.x+dx*end,g.a.y+dy*end,-dy*k,dx*k,pass?g.color:0xff101a24);
+     for(int pass=g.edge?0:1;pass<2;pass++){
+      float k=(half+(pass?0:g.edge))/len;
+      strip(g.a.x+dx*t,g.a.y+dy*t,g.a.x+dx*end,g.a.y+dy*end,-dy*k,dx*k,routeInk(pass?g.color:g.outline,g.opacity));
      }
     }
    }
