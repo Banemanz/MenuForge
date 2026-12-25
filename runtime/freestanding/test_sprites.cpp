@@ -78,13 +78,26 @@ int main(){
    auto styleOffset=sheet.captionStyle-bytes.data();
    bytes[styleOffset+3]=3;assert(!sheet.parse(bytes.data(),bytes.size(),34,s));bytes[styleOffset+3]=2;
    auto offset=caption-bytes.data();
-   auto old=bytes;old[3]='5';old.erase(old.begin()+styleOffset,old.begin()+styleOffset+4);
+   assert(result.emphasis[result.size-1]==3&&result.emphasis[result.size-3]==3&&result.emphasis[0]==0);
+   assert(rd(bytes.data()+offset-4)==0x03ffbb66);
+   bytes[offset-1]=13;assert(!sheet.parse(bytes.data(),bytes.size(),34,s));bytes[offset-1]=3;
+   auto buttonOnly=bytes;
+   buttonOnly.erase(buttonOnly.begin()+offset,buttonOnly.begin()+styleOffset+4);
+   assert(sheet.parse(buttonOnly.data(),buttonOnly.size(),34,s)&&sheet.extras&&sheet.extras[3]==3&&!sheet.captions[0]);
+   buttonOnly[offset-1]=13;assert(!sheet.parse(buttonOnly.data(),buttonOnly.size(),34,s));
+   auto old=bytes;old[3]='6';old.erase(old.begin()+offset-4,old.begin()+offset);
    assert(!sheet.parse(old.data(),old.size(),34,s));
-   for(u32 j=1;j<=old[offset];j++)if(old[offset+j]==10)old[offset+j]=32;
+   for(u32 j=1;j<=old[offset-4];j++){
+    auto& c=old[offset-4+j];if(c==9||c==11||c==12)c=32;
+   }
+   assert(sheet.parse(old.data(),old.size(),34,s)&&!sheet.extras&&sheet.captionStyle);
+   old[3]='5';old.erase(old.begin()+styleOffset-4,old.begin()+styleOffset);
+   assert(!sheet.parse(old.data(),old.size(),34,s));
+   for(u32 j=1;j<=old[offset-4];j++)if(old[offset-4+j]==10)old[offset-4+j]=32;
    assert(sheet.parse(old.data(),old.size(),34,s)&&!sheet.captionStyle);
    bytes[offset]=65;assert(!sheet.parse(bytes.data(),bytes.size(),34,s));
    bytes[offset]=1;bytes[offset+1]=9;assert(!sheet.parse(bytes.data(),bytes.size(),34,s));
-   puts("MFQ6 Go caption, live clock, Unicode glyph and invalid records passed");
+   puts("MFQ7 Go caption, rich runs and MFQ5/6 compatibility, live clock, Unicode glyph and invalid records passed");
   }
   for(u32 page:{1u,5u}){
    std::ifstream file(std::string(root)+(page==1?"/01.mfq":"/05.mfq"),std::ios::binary);

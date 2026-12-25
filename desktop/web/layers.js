@@ -65,13 +65,31 @@ const captionKeys=['value','health','armour','clock','page','slot','seconds','wa
 function captionPreview(s,a){
  const val=n=>bindingPreview.get(n)??75,m=Math.round(val(6)*1439/100),pad=n=>String(n).padStart(2,'0');
  const fields={value:previewValue(a),health:val(11),armour:val(12),clock:pad(Math.floor(m/60))+':'+pad(m%60),page:pad(pid),slot,seconds:Math.round(val(5)/10),waypoint:+(val(3)>0)};
+ const runs=[];let flags=0;
+ function emit(t){
+  if(!runs.length||runs.at(-1).flags!==flags)runs.push({flags,text:''});
+  runs.at(-1).text+=t;return t;
+ }
  let count=0,invalid=false;
  const out=s.replace(/\{\{|\{[a-z]+\}|./gsu,t=>{
-  count++;if(t==='{{')return '{';
-  if(t.startsWith('{')){const key=t.slice(1,-1);if(!captionKeys.includes(key)){invalid=true;return t}return fields[key]}
-  return t;
+  count++;if(t==='{{')return emit('{');
+  if(t==='{accent}'){flags|=1;return ''}
+  if(t==='{bold}'){flags|=2;return ''}
+  if(t==='{reset}'){flags=0;return ''}
+  if(t.startsWith('{')){const key=t.slice(1,-1);if(!captionKeys.includes(key)){invalid=true;return t}return emit(String(fields[key]))}
+  return emit(t);
  });
- return {out,error:invalid?'Unknown token. Use {{ for a literal brace.':s.split('\n').length>4?'Use up to four lines.':count>64?'Limit is 64 characters including tokens.':''};
+ return {out,runs,error:invalid?'Unknown token. Use {{ for a literal brace.':s.split('\n').length>4?'Use up to four lines.':count>64?'Limit is 64 characters including tokens.':''};
+}
+function showCaption(target,runs,a){
+ const block=document.createElement('span');
+ for(const run of runs){
+  const part=document.createElement('span');part.textContent=run.text;
+  if(run.flags&1)part.style.color=a.caption_accent||'#83e5bc';
+  if(run.flags&2)part.style.textShadow='.045em 0 currentColor';
+  block.append(part);
+ }
+ target.replaceChildren(block);
 }
 function templateField(parent,a){
  const group=document.createElement('div'),label=document.createElement('label'),input=document.createElement('textarea'),add=document.createElement('select'),example=document.createElement('output');
@@ -81,8 +99,9 @@ function templateField(parent,a){
  for(const key of captionKeys)add.add(new Option('{'+key+'}',key));
  let changed=false;
  function update(commit){
-  const {out,error}=captionPreview(input.value,a);
-  input.setCustomValidity(error);example.classList.toggle('error',!!error);example.textContent=error||out||'Templates replace numeric readouts.';
+  const {out,error,runs}=captionPreview(input.value,a);
+  input.setCustomValidity(error);example.classList.toggle('error',!!error);if(error||!out)example.textContent=error||'Templates replace numeric readouts.';
+  else showCaption(example,runs,a);
   if(commit&&!error){
    if(!changed)remember();changed=true;
    if(input.value)a.template=input.value;else delete a.template;
@@ -90,9 +109,19 @@ function templateField(parent,a){
  }
  input.oninput=()=>update(true);input.onblur=()=>{changed=false;if(!input.validity.valid){input.value=a.template||'';update(false)}};
  add.onchange=()=>{if(add.value){input.setRangeText('{'+add.value+'}',input.selectionStart,input.selectionEnd,'end');add.value='';update(true);input.focus()}};
- group.append(label,add);
+ const toolbar=document.createElement('div');toolbar.className='caption-toolbar';
+ for(const key of ['accent','bold','reset']){
+  const control=button(key[0].toUpperCase()+key.slice(1),()=>{
+   const start=input.selectionStart,end=input.selectionEnd;
+   const selected=input.value.slice(start,end),prefix='{'+key+'}';
+   input.setRangeText(prefix+selected+(selected&&key!=='reset'?'{reset}':''),start,end,'end');
+   update(true);input.focus();
+  });
+  control.onmousedown=e=>e.preventDefault();toolbar.append(control);
+ }
+ group.append(label,toolbar,add);
  const appearance=document.createElement('div');appearance.className='caption-style';
- makeStyleFields(appearance,a,[['caption_color','Text tint','color','#ffffff'],['caption_align','Text alignment','select','center',['left','center','right'],['Left','Center','Right']]]);
+ makeStyleFields(appearance,a,[['caption_color','Text tint','color','#ffffff'],['caption_accent','Accent tint','color','#83e5bc'],['caption_align','Text alignment','select','center',['left','center','right'],['Left','Center','Right']]]);
  example.style.textAlign=a.caption_align||'center';
  if(a.caption_color)example.style.color=a.caption_color;
  group.append(appearance,example);parent.append(group);update(false);return ()=>update(false);
@@ -130,12 +159,14 @@ function paintLayers(stage){
    const a=l.animation,frames=[];
    const value=previewValue(a);
    if((a.effect===1&&value<(a.level||0))||(a.effect===2&&value>=(a.level||0))||(a.effect>=4&&a.effect<=7&&!value)){el.remove();return}
+   if(a.focus_order&&a.click_slot===Number(slot)+1)el.style.boxShadow='inset 0 -3px '+(a.caption_accent||'#83e5bc');
    if(a.template||a.effect===8||a.effect===9){
     const mins=Math.round(value*1439/100),digits=n=>String(n).padStart(2,'0');
     const text=document.createElement('span');text.className='bound-number';
     text.style.whiteSpace='pre';text.textContent=a.template?captionPreview(a.template,a).out:a.effect===8?value+'%':digits(Math.floor(mins/60))+':'+digits(mins%60);
     const lines=text.textContent.split('\n'),cols=Math.max(1,...lines.map(x=>Array.from(x).length));
     Object.assign(text.style,{position:'absolute',inset:'0 3%',display:'flex',alignItems:'center',justifyContent:a.caption_align||'center',textAlign:a.caption_align||'center',color:a.caption_color||'white',font:'bold '+Math.min(l.h*.43/lines.length,l.w/cols)+'cqw/1.2 monospace'});
+    if(a.template)showCaption(text,captionPreview(a.template,a).runs,a);
     el.append(text);
    }
    if(a.effect>=4&&a.effect<=7){
@@ -308,6 +339,10 @@ function layerTools(){
     }
    }
    if(targets.length>1)makeStyleFields(d,l.animation,[['click_slot','Click action','select',0,targets,labels]]);
+   if(l.animation.click_slot){
+    makeStyleFields(d,l.animation,[['focus_order','Focus order · keyboard / controller','select',0,Array.from({length:13},(_,i)=>i),['Native',...Array.from({length:12},(_,i)=>String(i+1))]]]);
+    const hint=document.createElement('small');hint.textContent='Up / Down visits numbered buttons first. The accent underlines the selected slot.';d.append(hint);
+   }
    if(l.animation.effect===9)hierarchy.append('Clock uses game time. The preview slider simulates a day.');
    const triggers=[0],names=['Always'];
    for(const [id,v] of Object.entries(q().entries)){

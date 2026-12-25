@@ -128,22 +128,39 @@ struct Artwork {
    if(failedFrame)break;
    if(a&&batch.clippedQuad(atlas,dst,src,v,(a<<24)|brightness*0x010101u)&&sheet.links){
     auto link=sheet.links+i*4;u32 mode=link[2]&127,source=link[1]&15;
-    widgetActions.add(i,link[1]>>4,dst);
+    u32 extra=sheet.extras?rd(sheet.extras+4*i):0;
+    u32 rank=extra>>24,one=link[1]>>4;
+    bool shown=dst.x<v.x+v.w&&dst.y<v.y+v.h&&dst.x+dst.w>v.x&&dst.y+dst.h>v.y;
+    if(shown)widgetActions.add(i,one,dst,rank);
+    if(rank&&shown&&selected==int(one)-1&&(widgetActions.used&(1u<<i))){
+     float l=dst.x<v.x?v.x:dst.x,r=dst.x+dst.w>v.x+v.w?v.x+v.w:dst.x+dst.w;
+     float bottom=dst.y+dst.h>v.y+v.h?v.y+v.h:dst.y+dst.h;
+     float h=v.h/280.f;
+     if(bottom-h>=v.y&&h<=dst.h)text.box(l,bottom-h,r-l,h,(a<<24)|(extra&0xffffff));
+    }
     if(sheet.captions[i]){
      LiveCaption caption;
      caption.format(sheet.captions[i],data,source,minutes,surface.page,selected,elapsed);
      CaptionLayout layout{};layout.fit(caption,dst);
      u32 style=sheet.captionStyle?rd(sheet.captionStyle+4*i):0xffffff;
-     u32 ink=a<<24;
-     for(u32 shift=0;shift<24;shift+=8)ink|=((((style>>shift)&255)*brightness+127)/255)<<shift;
+     auto tint=[&](u32 color){
+      u32 ink=a<<24;
+      for(u32 shift=0;shift<24;shift+=8)ink|=((((color>>shift)&255)*brightness+127)/255)<<shift;
+      return ink;
+     };
+     u32 normal=tint(style),accent=tint(extra);
      u32 line=0,start=0;
      float left=layout.left(dst,0,style>>24);
      for(u32 j=0;j<caption.size;j++){
       u32 c=caption.chars[j];if(c==32)continue;
       if(c==10){start=j+1;left=layout.left(dst,++line,style>>24);continue;}
-      if(batch.count==batch.Capacity)flush();
+      u32 flags=caption.emphasis[j],ink=(flags&1)?accent:normal;
+      for(u32 pass=0;pass<((flags&2)?2u:1u);pass++){
+       if(batch.count==batch.Capacity)flush();
+       if(failedFrame)break;
+       batch.clippedQuad(atlas,{left+(j-start+pass*.045f)*layout.w,layout.top+line*layout.h,layout.w,layout.h},{float((c%16)*24),float((c/16)*36),24,36},v,ink);
+      }
       if(failedFrame)break;
-      batch.clippedQuad(atlas,{left+(j-start)*layout.w,layout.top+line*layout.h,layout.w,layout.h},{float((c%16)*24),float((c/16)*36),24,36},v,ink);
      }
     }else if(mode==8||mode==9)text.readout(dst,v,mode==9?minutes:source?data.value[source]:100,mode==9,(a<<24)|brightness*0x010101u);
    }
@@ -718,7 +735,11 @@ Guide waypointGuide(View src,View dst){
  Guide g{};
  if(!a.valid||!b.valid)lastRouteHandle=0;
  else if((style.mapMode&2)&&!externalGPS){
-  if(roadRouting){if(style.routeOpacity||(style.mapMode&8))g.road=findRoad();g.world=area;}
+  if(roadRouting){
+   if(style.routeOpacity||(style.mapMode&8))g.road=findRoad();
+   if(g.road){auto head=roadStart(*g.road,{origin.x,origin.y});g.routeHead=head.point;g.routeNext=head.next;}
+   g.world=area;
+  }
   else g=clipGuide(a,b,clip,color);
  }
  g.metresPerPixel=5980/area.w;

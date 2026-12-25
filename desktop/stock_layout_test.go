@@ -26,7 +26,7 @@ func TestStockLayoutExport39(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, k := range []string{"3", "4", "26", "27", "39", "40"} {
+	for _, k := range []string{"0", "3", "4", "26", "27", "39", "40"} {
 		for slot, entry := range th.Pages[k].Entries {
 			b := got.Pages[k].Entries[slot]
 			if entry.X != b.X || entry.Y != b.Y || entry.W != b.W {

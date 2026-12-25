@@ -76,3 +76,10 @@ Use page 41 and add Vital signs. Verify health and armour after damage and picku
 2. Try EQ, retune and controller aliases with native Enter, mouse, keyboard and gamepad. Cancel a drag over the original slot. Confirm the settings screens remain usable with a modified menu table.
 3. Compare imported user track, mouse and joypad screens at 4:3 and widescreen. Check prompts, right-hand values and Back hit zones.
 4. Cross 1 km on a road route, compare the readout with the driving radar and change position by over 60 m. Verify no double drawing or continuous searches when stopped.
+
+## v0.41 pending live checks
+
+1. Place numbered buttons targeting different slots and press Up, Down and Confirm with keyboard and gamepad. Check wrap, repeat, focus loss, Back, mouse switch, duplicate targets and disabled entries. Hide the numbered layers and verify native direction handling.
+2. Compare a mixed-tint, bold percentage and normal clock across four lines. Check reset, clipping, scale, device reset, page fades and legacy MFQ5/6 labels.
+3. Compare populated Stats against stock at 4:3 and widescreen. Check the first and last list rows, Back and right-side detail text.
+4. Pause after passing a junction. Check that the road starts near the car and follows the same upcoming turn as the radar. Repeat at a crossing, on a bridge and after rerouting.

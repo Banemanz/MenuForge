@@ -1,3 +1,12 @@
+# v0.41 status
+
+- Connected locally — inline accent and emphasis, native-slot focus ordering and underline, Stats anchors, pause route clipping from player progress.
+- Runtime only — selection follows native keyboard/controller events. The editor simulates a selected slot.
+- Partial — shared focus for aliases of the same slot, single accent per label, approximate stock spacing and limited projection near the beginning of the route.
+- Requires GTA — controller repeat and transitions, Stats comparison, GPS continuity at junctions and D3D9Ex state.
+- Open — independent non-native actions, spatial navigation, font runs and exact stock parity.
+- Missing native evidence — new stat sources and direct arbitrary callbacks.
+
 # v0.40 status
 
 - Connected locally — multiline captions, tint and alignment, six more eligible native actions, imported settings rows and GPS thresholds.

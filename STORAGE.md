@@ -78,3 +78,7 @@ Only pages containing a visible nonempty animation.template emit MFQ5. The MFQ4 
 ## v0.40
 
 The editor still emits MFQ5 for plain single-line templates. Any visible template with line breaks, an explicit tint or explicit alignment selects MFQ6 for the page. The existing length-prefixed caption stream permits byte 10 for line feeds (maximum three per row). A final little-endian 32-bit word per tile follows all captions before the atlas. Low 24 bits are RGB, default white. The high byte encodes 0 center, 1 left or 2 right. The reader rejects unknown alignment, truncated style tables and excess lines. Old records retain their former validation. Color and layout use the same glyphs and texture batching as MFQ5.
+
+## v0.41
+
+MFQ7 retains the MFQ4 link and timeline layout. After the timelines, one little-endian word per tile holds accent RGB in bits 0–23 and focus order 0–12 in the high byte. A nonzero order requires a click target. If pixels follow immediately, no glyph sheet is required. Otherwise the existing MFQ6 caption rows, style words and atlas follow. Only MFQ7 accepts caption codes 9 for accent, 11 for bold and 12 for reset. They consume no glyph positions. Style flags propagate across expanded values. Existing unstyled pages retain their earlier formats. Restore backups before downgrading.

@@ -73,8 +73,9 @@ struct GuideMesh {
     u32 color=routeInk(pass?g.color:g.outline,g.opacity);
     View bounds={g.clip.x+h,g.clip.y+h,g.clip.w-2*h,g.clip.h-2*h};
     if(bounds.w<=0||bounds.h<=0)break;
-    MapDot a=project(g.road->points[0]);
-    for(u32 i=1;i<g.road->count;i++){
+    bool trimmed=g.routeNext&&g.routeNext<g.road->count;
+    MapDot a=project(trimmed?g.routeHead:g.road->points[0]);
+    for(u32 i=trimmed?g.routeNext:1;i<g.road->count;i++){
      MapDot b=project(g.road->points[i]);
      auto seg=clipGuide(a,b,bounds,color);a=b;
      if(!seg.a.valid)continue;

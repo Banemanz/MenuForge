@@ -434,6 +434,35 @@ func applyStockAppearance(t Theme, imp Imported) (Theme, error) {
 func applyStockAnchors(p Page, v *VisualPage) {
 	// Dialog prompts are separate from the centered choice anchors.
 	switch p.ID {
+	case 0:
+		// Stats keeps its native right-hand detail panel. Reserve the left column.
+		for _, e := range p.Entries {
+			if e.Action != 21 && e.Action != 2 {
+				continue
+			}
+			k := strconv.Itoa(e.Slot)
+			a, ok := v.Entries[k]
+			if !ok {
+				continue
+			}
+			if a.Style == nil {
+				a.Style = &EntryStyle{}
+			}
+			a.X = 57.0 * 100 / 640
+			a.Y = float64(120+30*e.Slot) * 100 / 448
+			a.W = 36
+			a.Size = 1.45
+			a.Style.Align = "left"
+			a.Style.NoFill = true
+			if e.Action == 2 {
+				a.X = 20
+				a.W = 60
+				a.Y = float64(e.Y) * 100 / 448
+				a.Style.Align = "center"
+			}
+			v.Entries[k] = a
+		}
+		return
 	case 3, 4, 26, 27, 39, 40:
 		// Settings pages alternate left-aligned option rows and centered links.
 		// Native zero anchors continue the previous row.

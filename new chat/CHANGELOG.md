@@ -4,6 +4,7 @@ Detailed original release notes and old handoffs remain in [the v0.23 source sna
 
 | Version | Main change |
 |---|---|
+| 0.41 | Inline caption styling, keyboard/controller focus order, imported Stats layout and trimmed pause routes |
 | 0.40 | Multiline tinted labels, additional control and audio aliases, three settings layouts, route distance units and jump recovery |
 | 0.39 | Live template labels, native settings aliases, stock option anchors and remaining route distance |
 | 0.38 | Percentage and clock readouts, navigation actions, legend reflow, file and Brief anchors, earlier GPS retries |

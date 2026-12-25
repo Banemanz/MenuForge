@@ -111,3 +111,7 @@ Use a visible animated front panel. Example animation object on Display page 04 
 
 ### v0.40 live labels
 Use up to four lines and 64 symbols total, counting a newline or a token once. Example animation object `{"period_ms":1000,"scale":100,"opacity":100,"template":"HP {health}%\\n{clock}","caption_color":"#8ee3c8","caption_align":"right"}`. The tint uses six hex digits. Alignment accepts left, center (default) or right. All lines use one fitted size. Omit style fields for the older single-line format.
+
+### v0.41 rich labels and keyboard/controller focus
+
+Example main menu animation object `{"period_ms":1000,"scale":100,"opacity":100,"click_slot":2,"focus_order":1,"caption_accent":"#83e5bc","template":"{accent}{bold}OPTIONS{reset}  {clock}"}`. Accent and bold apply until reset, including across lines. Each directive costs one symbol. Use a six-digit hex accent. Order 0 preserves default navigation. Orders 1–12 place visible clickable aliases first, sorted by order then native slot. Repeated slots share one stop. Focus follows native selection. Choose eligible slots in the editor before exporting.

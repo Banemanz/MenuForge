@@ -141,3 +141,7 @@ No additional native patch sites or memory addresses. Template inputs reuse exis
 ## v0.40
 
 No added native calls, hooks, memory offsets or patch sites. The existing page check and slot dispatch now accept table actions 7, 8, 9, 30, 31 and 58. They use the same native Enter path. Actual game responses remain to be verified. The GPS changes use the existing copied path, player displacement and elapsed ticks.
+
+## v0.41
+
+No new native hooks, offsets or direct calls. Numbered navigation reuses the existing ProcessUserInput direction arguments and selection field. It consumes a single direction only on an eligible non-mouse frame with valid selection, focus and another enabled target. Confirm, Back and simultaneous directions pass through. The controller's actual event cadence remains a live check. The GPS change reads the same copied path and projected start used for the existing driving overlay.

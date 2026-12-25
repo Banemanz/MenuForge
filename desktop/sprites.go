@@ -29,6 +29,8 @@ type ElementMotion struct {
 	Effect   int         `json:"effect,omitempty"`
 	Level    int         `json:"level,omitempty"`
 	Once     bool        `json:"once,omitempty"`
+	Order    int         `json:"focus_order,omitempty"`
+	Accent   string      `json:"caption_accent,omitempty"`
 	Ink      string      `json:"caption_color,omitempty"`
 	Align    string      `json:"caption_align,omitempty"`
 	Template string      `json:"template,omitempty"`
@@ -372,12 +374,16 @@ func exportSprites(c *cdp, p Page, v VisualPage, doc, dir string, w, h int) (str
 			raw[3] = linkVersion(b)
 		}
 		raw = append(raw, keys...)
+		raw = append(raw, plan.extras...)
 		if len(plan.rows) > 0 {
 			raw[3] = '5'
 			if plan.styled {
 				raw[3] = '6'
 			}
 			raw = append(raw, plan.rows...)
+		}
+		if plan.rich {
+			raw[3] = '7'
 		}
 	}
 	if len(raw)+len(pixels) > int(packedLimit) {
@@ -417,7 +423,14 @@ func verifySprites(v VisualPage, page int, dir, sum string) error {
 		if plan.styled {
 			magic = "MFQ6"
 		}
+		keys = append(keys, plan.extras...)
 		keys = append(keys, plan.rows...)
+	}
+	if plan.rich {
+		magic = "MFQ7"
+		if len(plan.rows) == 0 {
+			keys = append(keys, plan.extras...)
+		}
 	}
 	off := 28 + 48*len(ids)
 	if e != nil || len(b) < off+len(keys) || !bytes.Equal(b[off:off+len(keys)], keys) || hash(b) != sum || string(b[:4]) != magic {

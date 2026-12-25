@@ -20,6 +20,16 @@ int main(){
  click(210,20,true);assert(!click(300,200,false).enter);
  click(210,20,true);assert(!click(210,90,false).enter);
  click(210,20,true);assert(!click(210,20,false,false).enter);
+ links.reset(41);links.add(0,5,v,1);links.add(1,3,v,2);links.add(2,3,v,4);
+ assert(links.step(41,mask,4,false)==2&&links.step(41,mask,2,false)==0&&links.step(41,mask,0,false)==4);
+ assert(links.step(41,mask,4,true)==0&&links.step(41,mask,2,true)==4);
+ assert(links.step(41,17,4,false)==0&&links.step(34,mask,4,false)<0);
+ auto move=[&](bool focus,bool enter,bool cancel){
+  return button.apply(41,s,v,0,0,false,false,false,focus,4,true,false,enter,cancel,mask,{},&links);
+ };
+ auto nav=move(true,false,false);assert(nav.selected==2&&!nav.down&&!nav.up&&!nav.enter);
+ assert(move(true,true,false).enter&&move(true,false,true).exit&&!move(false,false,false).down);
+ links.reset(41);assert(move(true,false,false).down);
  links.reset(4);links.add(1,5,v);assert(links.hitAt(4,v,100,100,16)==36);
  links.reset(4);links.add(1,1,v);assert(!links.used);
  links.reset(3);links.add(0,3,v);assert(links.hitAt(3,v,25,25,4)==18);

@@ -63,3 +63,28 @@ func TestCaptionCompatibility40(t *testing.T) {
 		t.Fatal("color")
 	}
 }
+
+func TestRichLabels41(t *testing.T) {
+	a := &ElementMotion{Template: "{accent}{bold}{value}%{reset}", Period: 1000, Scale: 100, Click: 1, Order: 1, Accent: "#aabbcc"}
+	v := referenceTheme().Pages["34"]
+	v.Layers = []Layer{{Animation: a, Front: true}}
+	p, err := planFor(v, []int{256})
+	if err != nil || !p.rich || !p.styled || le.Uint32(p.extras) != 0x01aabbcc || p.rows[1] != 9 || p.rows[2] != 11 || p.rows[5] != 12 {
+		t.Fatal("bad rich label", err)
+	}
+	a.Template = ""
+	p, err = planFor(v, []int{256})
+	if err != nil || !p.rich || len(p.rows) != 0 || len(p.extras) != 4 {
+		t.Fatal("focus-only alias")
+	}
+	a.Order = 13
+	if v.validSprites(34) {
+		t.Fatal("order overflow")
+	}
+	a.Order = 0
+	a.Accent = ""
+	p, err = planFor(v, []int{256})
+	if err != nil || p.rich || len(p.extras) != 0 {
+		t.Fatal("legacy alias")
+	}
+}

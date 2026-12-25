@@ -11,14 +11,15 @@ struct BindingFrame {
 };
 // Each of at most 64 input symbols expands to at most seven digits.
 struct LiveCaption {
- u8 chars[448];u32 size=0;
+ u8 chars[448],emphasis[448];u32 size=0;
  void number(u32 n,u32 digits=1){
   u32 d=1;while(d<=n/10||digits>1){d*=10;if(digits>1)digits--;}
   for(;d;d/=10)chars[size++]=u8('0'+(n/d)%10);
  }
  void format(const u8* row,const BindingFrame& data,u32 source,u32 minutes,u32 page,int slot,u32 elapsed){
-  size=0;
+  size=0;u8 flags=0;
   for(u32 i=1;i<=*row;i++){
+   u32 first=size;
    switch(row[i]){
    case 1:number(source?data.value[source]>100?100:data.value[source]:100);break;
    case 2:case 3:number(data.value[row[i]+9]);break;
@@ -30,8 +31,12 @@ struct LiveCaption {
    case 6:if(slot>=0&&slot<12)number(u32(slot));else chars[size++]='-';break;
    case 7:number(elapsed/1000);break;
    case 8:chars[size++]=data.value[3]?'1':'0';break;
+   case 9:flags|=1;break;
+   case 11:flags|=2;break;
+   case 12:flags=0;break;
    default:chars[size++]=row[i];
    }
+   while(first<size)emphasis[first++]=flags;
   }
  }
 };
@@ -68,7 +73,7 @@ struct SpriteSheet {
  u32 gates=0;bool vitals=false;
  const u8* records=nullptr;
  u32 count=0,cw=0,ch=0;
- const u8* keys[16]{};const u8* captions[16]{};const u8* captionStyle=nullptr;
+ const u8* keys[16]{};const u8* captions[16]{};const u8* captionStyle=nullptr;const u8* extras=nullptr;
  u8 trigger[16]{};
  u32 started[16]{},playing=0;
  bool active(u32 i,int slot,bool pressed,u32 now,u32& clock){
@@ -81,7 +86,7 @@ struct SpriteSheet {
  u8 index[64]{};
  bool parse(const u8* b,u32 n,u32 p,Surface& s){
   *this={};
-  if(!b||n<28||(rd(b)!=0x3151464d&&rd(b)!=0x3251464d&&rd(b)!=0x3351464d&&rd(b)!=0x3451464d&&rd(b)!=0x3551464d&&rd(b)!=0x3651464d)||p>=44||rd(b+4)!=p)return false;
+  if(!b||n<28||(rd(b)!=0x3151464d&&rd(b)!=0x3251464d&&rd(b)!=0x3351464d&&rd(b)!=0x3451464d&&rd(b)!=0x3551464d&&rd(b)!=0x3651464d&&rd(b)!=0x3751464d)||p>=44||rd(b+4)!=p)return false;
   u32 w=rd(b+8),h=rd(b+12),num=rd(b+24);
   cw=rd(b+16);ch=rd(b+20);
   if(!w||!h||w>4096||h>4096||!num||num>(p==5?63u:16u)||n<28+48*num+4*w*h)return false;
@@ -126,7 +131,13 @@ struct SpriteSheet {
     if(b[pos-6]!=100)return false;
    }
   }
-  if(b[3]>='5'){
+  if(b[3]=='7'){
+   if(pos+num*4>end)return false;
+   extras=b+pos;
+   for(u32 i=0;i<num;i++,pos+=4)if(b[pos+3]>12||(b[pos+3]&&!(links[4*i+1]>>4)))return false;
+  }
+  bool labels=b[3]>='5'&&(!extras||pos<end);
+  if(labels){
    if(w<384||h<=576)return false;
    for(u32 i=0;i<num;i++){
     if(pos>=end||b[pos]>64||pos+1+b[pos]>end||rd(b+28+48*i+8)<=576)return false;
@@ -134,13 +145,14 @@ struct SpriteSheet {
     u32 len=b[pos++],lines=1;
     for(u32 j=0;j<len;j++){
      u8 c=b[pos++];
-     if(c==10&&b[3]=='6'){if(++lines>4)return false;continue;}
+     if(extras&&(c==9||c==11||c==12))continue;
+     if(c==10&&b[3]>='6'){if(++lines>4)return false;continue;}
      if(!c||(c>8&&c<32)||c==127)return false;
      if(c==2||c==3)vitals=true;
     }
    }
   }
-  if(b[3]=='6'){
+  if(labels&&b[3]>='6'){
    if(pos+4*num!=end)return false;
    captionStyle=b+pos;
    for(u32 i=0;i<num;i++,pos+=4)if(b[pos+3]>2)return false;

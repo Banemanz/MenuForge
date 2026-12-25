@@ -20,11 +20,13 @@ func dispatchable(a int) bool {
 
 // Literal glyphs use ASCII indices or page-local codes. The low 32
 // values are reserved for typed substitutions. No expressions are evaluated.
-var tokens39 = map[string]byte{"value": 1, "health": 2, "armour": 3, "clock": 4, "page": 5, "slot": 6, "seconds": 7, "waypoint": 8}
+var tokens39 = map[string]byte{"value": 1, "health": 2, "armour": 3, "clock": 4, "page": 5, "slot": 6, "seconds": 7, "waypoint": 8, "accent": 9, "bold": 11, "reset": 12}
 
 type templatePlan struct {
 	rows   []byte
 	styled bool
+	rich   bool
+	extras []byte
 	glyphs [256]string
 }
 
@@ -55,6 +57,9 @@ func (p *templatePlan) compile(s string) bool {
 			key, tail, ok := strings.Cut(s[1:], "}")
 			if !ok || tokens39[key] == 0 {
 				return false
+			}
+			if tokens39[key] >= 9 {
+				p.rich = true
 			}
 			row = append(row, tokens39[key])
 			s = tail
@@ -96,6 +101,12 @@ func planFor(v VisualPage, ids []int) (templatePlan, error) {
 		}
 		a := v.Layers[id-256].Animation
 		s := a.Template
+		if a.Order < 0 || a.Order > 12 || !optionalColor(a.Accent) {
+			return templatePlan{}, errors.New("invalid focus order or accent")
+		}
+		if a.Order > 0 && a.Click != 0 || a.Accent != "" && s != "" {
+			p.rich = true
+		}
 		if !optionalColor(a.Ink) || !(a.Align == "" || a.Align == "center" || a.Align == "left" || a.Align == "right") {
 			return templatePlan{}, errors.New("invalid caption appearance")
 		}
@@ -106,6 +117,25 @@ func planFor(v VisualPage, ids []int) (templatePlan, error) {
 		if !p.compile(s) {
 			return templatePlan{}, errors.New("invalid template token, length or glyph count")
 		}
+	}
+	if p.rich {
+		p.styled = true
+		for _, id := range ids {
+			a := v.Layers[id-256].Animation
+			ink := uint32(0x83e5bc)
+			if a.Accent != "" {
+				n, _ := strconv.ParseUint(a.Accent[1:], 16, 24)
+				ink = uint32(n)
+			}
+			if a.Click != 0 {
+				ink |= uint32(a.Order) << 24
+			}
+			p.extras = le.AppendUint32(p.extras, ink)
+		}
+	}
+	if !active && p.rich {
+		p.rows = nil
+		return p, nil
 	}
 	if !active {
 		return templatePlan{}, nil

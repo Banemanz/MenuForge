@@ -42,9 +42,9 @@ inline int previewHit(const Surface& s,View v,float x,float y,u32 enabled,View p
 // Reserve 12 for pause-map preview. Distinct press identities prevent
 // dragging between an alias and the original slot from activating either.
 struct ActionBoxes {
- View box[16]{};u32 target[16]{},page=44,used=0;
- void reset(u32 p=44){page=p;used=0;}
- void add(u32 i,u32 one,View r){
+ View box[16]{};u32 target[16]{},page=44,used=0,ordered=0;u8 ranks[12]{};
+ void reset(u32 p=44){page=p;used=ordered=0;}
+ void add(u32 i,u32 one,View r,u32 rank=0){
   if(i>=16||!one||one>12||page>=44)return;
   u32 a=kNativeTable[page*226+10+18*(one-1)];
   switch(a){
@@ -52,7 +52,25 @@ struct ActionBoxes {
    case 46:case 47:case 48:case 49:case 50:case 51:case 52:case 59:case 60:case 63:case 64:case 65:break;
    default:return;
   }
+  if(rank&&rank<=12){
+   u32 bit=1u<<(one-1);
+   if(!(ordered&bit)||rank<ranks[one-1])ranks[one-1]=u8(rank);
+   ordered|=bit;
+  }
   box[i]=r;target[i]=one-1;used|=1u<<i;
+ }
+ // Use the existing direction events. Each enabled native slot occurs
+ // once, even when multiple visual layers alias the same command.
+ int step(u32 p,u32 enabled,int current,bool reverse)const{
+  if(p!=page||!(ordered&enabled)||current<0||current>=12||!(enabled&(1u<<current)))return -1;
+  auto key=[&](int i){return 16*((ordered&(1u<<i))?int(ranks[i]):13)+i;};
+  int here=key(current),best=-1,distance=256;
+  for(int i=0;i<12;i++)if(i!=current&&(enabled&(1u<<i))){
+   int delta=(reverse?here-key(i):key(i)-here);
+   if(delta<0)delta+=256;
+   if(delta<distance){distance=delta;best=i;}
+  }
+  return best;
  }
  int hitAt(u32 p,View clip,float x,float y,u32 mask)const{
   if(page==p&&used&&contains(clip,x,y))for(int i=15;i>=0;i--)
@@ -72,7 +90,12 @@ struct Pointer{u32 page;int pressed,selected;bool wasDown;
   auto valid=[&](int i){return i>=0&&i<12&&(enabled&(1u<<i));};
   if(!valid(selected))selected=valid(nativeSelection)?nativeSelection:firstSlot(enabled);
   if(!focused){pressed=-1;wasDown=now;return {selected,false,false,false,false};}
-  if(!mouseMode){pressed=-1;wasDown=now;if(valid(nativeSelection))selected=nativeSelection;return {selected,down,up,enter&&!exit,exit};}
+  if(!mouseMode){pressed=-1;wasDown=now;if(valid(nativeSelection))selected=nativeSelection;
+   if(boxes&&down!=up&&!exit&&!enter&&valid(nativeSelection)){
+    int next=boxes->step(p,enabled,selected,up);
+    if(next>=0){selected=next;return {selected,false,false,false,false};}
+   }
+   return {selected,down,up,enter&&!exit,exit};}
   int h=previewHit(s,v,float(x),float(y),enabled,preview);
   if(h<0&&boxes)h=boxes->hitAt(p,v,float(x),float(y),enabled);
   if(h>=0&&!down&&!up)selected=pointerSlot(h);

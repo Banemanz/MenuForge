@@ -29,6 +29,10 @@ int main(){
  path.metres=4;
  assert(remainingRoad(path,{0,1})==1&&remainingRoad(path,{50,50})==4&&remainingRoad(path,{0,2})==0);
  auto start=roadStart(path,{0,1});
+ Guide pause{};pause.clip={0,0,200,200};pause.world={-2890,-2890,5980,5980};
+ pause.road=&path;pause.routeNext=start.next;pause.routeHead=start.point;
+ mesh.build(pause);assert(mesh.count==24&&mesh.vertices[0].y>98.99f&&mesh.vertices[0].y<99.01f);
+ pause.routeNext=0;mesh.build(pause);assert(mesh.count==48);
  assert(start.next==2&&start.point.x==0&&start.point.y==1);
  start=roadStart(path,{50,10});assert(start.next==1&&start.point.x==-2);
  RadarAxes axes={{100,100},{180,100},{100,40}};
