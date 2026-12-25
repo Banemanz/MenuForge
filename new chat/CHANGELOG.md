@@ -78,3 +78,7 @@ v0.29 — MenuForge rebrand, exact lossless MFC1 disk envelopes, verified old-wo
 ## v0.42
 
 Spatial custom buttons, italic and dim template spans, stock Options anchors and a separate Mod Loader area, gold route on new stock imports, independent driving GPS with diagnostics and a legacy theme override.
+
+## v0.43
+
+Fresh installs default to independent driving GPS. Added missed-turn and height checks, scissor reset, bounded diagnostics, a radar visibility readout and mission pack layout. Cancelling the map studio no longer creates an empty style.

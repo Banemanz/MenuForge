@@ -507,7 +507,7 @@ function renderElementPicker(){
 
 // The studio camera and demo target never enter the theme or game state.
 function configureMap(){
- const style=q().style??={},dialog=document.createElement('dialog');
+ const style={...q().style},dialog=document.createElement('dialog');
  dialog.id='map-studio';
  dialog.innerHTML='<header><strong>World map</strong><small>PAGE 05  /  PREVIEW</small></header><canvas width="960" height="540" aria-label="Sample world map"></canvas><nav></nav><section></section><footer></footer>';
  const canvas=dialog.querySelector('canvas'),ctx=canvas.getContext('2d'),controls=dialog.querySelector('section');
@@ -571,7 +571,7 @@ function configureMap(){
    ctx.font='bold 17px monospace';ctx.fillText((draft.gps&&demo?'R ':draft.gps&&bends.length?'S ':'D ')+(draft.gps&&metres>=1000?(Math.round(metres/100)/10).toFixed(1)+' km':metres+' m'),l+133,t+41);
    ctx.fillStyle='#eef6ff';ctx.fillText((w/a).toFixed(1)+'×',l+34,t+41);
   }
-  if(draft.gps&&!draft.hide_driving){
+  if(!draft.hide_driving){
    // Editor sample only, matching the independent radar stroke control.
    ctx.save();ctx.translate(l+a-81,t+80);
    ctx.beginPath();ctx.arc(0,0,64,0,Math.PI*2);
@@ -638,7 +638,7 @@ function configureMap(){
  const src=style.main_art||window.HUDI_MAP_PREVIEW||window.HUDI_STARTER_MAPS?.watered;
  if(src)im.src=src;
  const changed=new Set();
- for(const [key,name] of [['full_map','Fullscreen · hide frame'],['gps','GPS · road route'],['hide_driving','Hide driving route'],['driving_width','Radar px · 0 inherits'],['map_info','Zoom and distance'],['route_dash','Dashed line'],['map_terrain_tint','Terrain tint'],['map_water_color','Outer water'],['route_color','Route color'],['route_width','Width (px)'],['route_outline','Outline color'],['route_edge','Outline px'],['route_opacity','Route opacity %']]){
+ for(const [key,name] of [['full_map','Fullscreen · hide frame'],['gps','Pause GPS · road route'],['hide_driving','Hide driving route'],['driving_width','Radar px · 0 inherits'],['map_info','Zoom and distance'],['route_dash','Dashed line'],['map_terrain_tint','Terrain tint'],['map_water_color','Outer water'],['route_color','Route color'],['route_width','Width (px)'],['route_outline','Outline color'],['route_edge','Outline px'],['route_opacity','Route opacity %']]){
   const label=document.createElement('label'),input=document.createElement('input');
   input.type=typeof draft[key]==='boolean'?'checkbox':typeof draft[key]==='number'?'number':'color';
   if(input.type==='number'){input.min=key==='route_width'?1:0;input.max=key==='route_edge'?5:key==='route_opacity'?100:10;input.required=true}
@@ -659,10 +659,19 @@ function configureMap(){
   });
   swatch.style.borderLeft='6px solid '+color;palette.append(swatch);
  }
- controls.after(palette);
+ const status=document.createElement('small');
+ status.setAttribute('role','status');
+ function routeStatus(){
+  const hidden=draft.hide_driving||!draft.route_opacity;
+  status.textContent=(hidden?'Driving line hidden':'Stock radar · '+(draft.driving_width||draft.route_width)+' px')+
+   (draft.route_opacity?'':' · opacity is zero')+' · Preview assumes DrivingGPS=2. Mode 1 follows pause GPS. Mode 0 disables radar routing.';
+ }
+ controls.addEventListener('input',routeStatus);routeStatus();
+ controls.after(palette,status);
  dialog.querySelector('footer').append(button('Cancel' ,()=>dialog.close()),button('Apply map settings',()=>{
   for(const input of controls.querySelectorAll('input'))if(!input.reportValidity())return;
   remember();for(const key of changed)style[key]=draft[key];
+  if(changed.size)q().style=style;
   q().map_widget={...(q().map_widget||{x:7,y:15,w:86,h:69}),enabled:true};dialog.close();render();
  }));
  document.body.append(dialog);dialog.onclose=()=>{im.onload=null;cancelAnimationFrame(frame);dialog.remove()};dialog.showModal();street();

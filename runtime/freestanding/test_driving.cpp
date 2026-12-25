@@ -27,6 +27,11 @@ int main(){
  }
  path.count=3;path.points[0]={-2,0};path.points[1]={0,0};path.points[2]={0,2};
  path.metres=4;
+ assert(!roadRefresh(true,path,499,81,{9,0},0));
+ assert(roadRefresh(true,path,500,81,{9,0},0));
+ assert(!roadRefresh(true,path,500,81,{0,2},0));
+ assert(roadRefresh(true,path,500,0,{0,0},-10));
+ assert(!roadRefresh(true,path,500,0,{0,0},9));
  assert(remainingRoad(path,{0,1})==1&&remainingRoad(path,{50,50})==4&&remainingRoad(path,{0,2})==0);
  auto start=roadStart(path,{0,1});
  Guide pause{};pause.clip={0,0,200,200};pause.world={-2890,-2890,5980,5980};

@@ -89,3 +89,9 @@ Use page 41 and add Vital signs. Verify health and armour after damage and picku
 - Drive outdoors on stock Hoodlum. Set a waypoint across several turns, miss one, change the target and clear it. Compare radar and pause route, check no line persists after leaving the vehicle. Repeat with ExperimentalMapWidget=0, then DrivingGPS=2 on an older theme. Verify off, hide, zero opacity, shared overlay and third-party GPS suppression.
 - Arrange spatial buttons in two columns. Test arrows, D-pad, disabled rows, held directions, native sliders, Back, confirm, window focus loss and mouse takeover.
 - Check combined italic, bold, accent and dim around a live value at both screen edges. Save and reopen. Compare stock page 33 with Mod Loader enabled and disabled. Check reset and alt-tab on both D3D9 paths.
+
+## v0.43
+
+- With the stock radar and clean INI, disable pause GPS, export, place a waypoint and drive. Confirm a visible road line, try a missed turn, a bridge, a cleared waypoint and a replacement target. Repeat after a device reset.
+- Compare mode 1 and mode 0 with the release guide. Check hidden and zero-opacity routes. Confirm Cancel leaves the project unchanged and the radar sample reports inherited width.
+- Import a local installation with multiple mission packs. Verify the prompt, first and last rows, selection and launching. Reopen and repeat.

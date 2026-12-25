@@ -546,7 +546,7 @@ static const RoadPath* findRoad(){
  u32 handle=*(u32*)(manager+0x2c),now=GetTickCount();
  float dx=origin.x-start.x,dy=origin.y-start.y;
  bool same=handle==lastRouteHandle&&destination.x==end.x&&destination.y==end.y;
- if(!routeDue(same,routePath.count!=0,now-lastSearch,dx*dx+dy*dy))return routePath.count?&routePath:nullptr;
+ if(!roadRefresh(same,routePath,now-lastSearch,dx*dx+dy*dy,{origin.x,origin.y},origin.z-start.z))return routePath.count?&routePath:nullptr;
  start=origin;end=destination;lastRouteHandle=handle;lastSearch=now;routePath.count=0;
  const u8 sig[]={0x51,0x8b,0x44,0x24,0x3c,0x85,0xc0,0x53};
  const u8 pool[]={0x8b,0x94,0x8e,4,8,0,0};
@@ -891,16 +891,19 @@ void __fastcall inputHook(void* m,void*,int down,int up,int enter,int exit,int w
  field<int>(m,0x54)=i.selected;int step=visibleRows&&focused(d)?wheel:0;if(field<u8>(m,0xb8)&&hit(surface,view,float(field<int>(m,0xbc)),float(field<int>(m,0xc0)),presentedMask)<0)step=0;if(visibleRows&&field<u8>(m,0xb8)&&(*(u8*)0xB73418||*(u8*)0xB7342C)){step=0;if(i.enter&&i.selected>=0&&sliderAction(rowAction(p,u32(i.selected)))){step=sliderClick(surface,view,i.selected,field<int>(m,0xbc));i.enter=false;}}native(m,i.down,i.up,i.enter,i.exit,i.exit?0:step);if(field<u8>(m,0x15d)!=p||!field<u8>(m,0x5c))hide();else pointer.selected=field<int>(m,0x54);}else{hide();native(m,down,up,enter,exit,wheel);}}
 struct Patch{u32 site;u8 before[5];u32 dest;DWORD prot;};
 // Hoodlum DrawRadarMap. Always forward the game's gang overlay first.
-static bool drivingGPS=true,forceDriving=false;
+static bool drivingGPS=true,forceDriving=true;
 static void reportRadar(u32 state){
- static u32 last=0;
- if(last!=state){last=state;detail("MenuForge: radar GPS ","state",state);}
+ // Streaming boundaries can alternate between visible and clipped every frame.
+ static u32 seen=0;
+ if(!(seen&(1u<<state))){seen|=1u<<state;detail("MenuForge: radar GPS ","state",state);}
 }
 static u32 radarWidth=0;
 void __cdecl drivingOverlay(bool always){
  ((void(__cdecl*)(bool))0x586650)(always);
  if(!drivingGPS||!preview||disabled||!roadRouting||menuActive()||externalGPS||
-    *(u8*)0xba67a1||!*(u32*)(manager+0x2c))return;
+    *(u8*)0xba67a1)return;
+ u32 waypoint=*(u32*)(manager+0x2c);
+ if(!waypoint||waypoint==0xffffffffu){lastRouteHandle=0;return;}
  static bool checked=false;
  if(!checked){
   checked=true;
@@ -1018,4 +1021,4 @@ bool install(){if((u32)GetModuleHandleW(nullptr)!=0x400000||!readable(table,size
  {0x57FD5F,{0xe8,0x9c,0xa9,0x19,0x00},(u32)&specialKeyHelpHook,0}};u32 count=0;for(auto& q:textSites)if((ownMap||q.site!=0x575F89)&&readable(q.site,5)&&equalbytes((void*)q.site,q.before,5)&&VirtualProtect((void*)q.site,5,0x40,&q.prot)){u8 code[5]={0xe8};u32 rel=q.dest-q.site-5;copybytes(code+1,&rel,4);copybytes((void*)q.site,code,5);FlushInstructionCache(GetCurrentProcess(),(void*)q.site,5);DWORD tmp;VirtualProtect((void*)q.site,5,q.prot,&tmp);count++;}detail("MenuForge: special text callsites ","installed",count);}
  return true;}
 }
-extern "C" BOOL WIN DllMain(HINSTANCE h,DWORD reason,void*){if(reason==1){wchar_t module[260];DWORD n=GetModuleFileNameW(h,module,260);if(!n||n>=260)return 1;while(n&&module[n-1]!=L'\\')n--;if(!n)return 1;const wchar_t sub[]=L"menuforge\\";if(n+sizeof(sub)/2>=260)return 1;copybytes(root,module,n*2);copybytes(root+n,sub,sizeof(sub));rootLen=n+sizeof(sub)/2-1;wchar_t ini[260];if(!path(ini,L"menuforge.ini")||!path(logPath,L"MenuForge.log"))return 1;toggleVK=GetPrivateProfileIntW(L"MenuForge",L"ToggleVK",0,ini);if(toggleVK>255)toggleVK=0;cacheEnabled=GetPrivateProfileIntW(L"MenuForge",L"TextureCache",1,ini)!=0;extendedMenus=GetPrivateProfileIntW(L"MenuForge",L"FullStaticMenus",1,ini)!=0;backgroundEnabled=GetPrivateProfileIntW(L"MenuForge",L"NativeContentBackgrounds",0,ini)!=0;liveEnabled=GetPrivateProfileIntW(L"MenuForge",L"LiveNativeStyles",1,ini)!=0;rowEnabled=GetPrivateProfileIntW(L"MenuForge",L"LiveRows",1,ini)!=0;textEnabled=GetPrivateProfileIntW(L"MenuForge",L"LiveTextAtlas",1,ini)!=0;radioDirect=GetPrivateProfileIntW(L"MenuForge",L"DirectRadioSelection",1,ini)!=0;hideOSCursor=GetPrivateProfileIntW(L"MenuForge",L"HideWindowsCursor",1,ini)!=0;keepCursorShadow=GetPrivateProfileIntW(L"MenuForge",L"NativeCursorShadow",0,ini)!=0;previewUpscale=GetPrivateProfileIntW(L"MenuForge",L"PreviewUpscale",1,ini)!=0;u32 driveMode=GetPrivateProfileIntW(L"MenuForge",L"DrivingGPS",1,ini);drivingGPS=driveMode!=0;forceDriving=driveMode==2;radarWidth=GetPrivateProfileIntW(L"MenuForge",L"DrivingGPSWidth",0,ini);if(radarWidth>10)radarWidth=0;roadRouting=GetPrivateProfileIntW(L"MenuForge",L"RoadRouting",1,ini)!=0;ownMap=!GetPrivateProfileIntW(L"MenuForge",L"NativeMap",0,ini);sharedOverlay=GetPrivateProfileIntW(L"MenuForge",L"SharedRadarOverlay",0,ini)!=0;mapEnabled=GetPrivateProfileIntW(L"MenuForge",L"ExperimentalMapWidget",1,ini)!=0;if(GetPrivateProfileIntW(L"MenuForge",L"Enabled",0,ini))debug(install()?"MenuForge: Hoodlum exclusive input + pause preview hooks installed\n":"MenuForge: hook signature or executable mapping mismatch; vanilla retained\n");}return 1;}
+extern "C" BOOL WIN DllMain(HINSTANCE h,DWORD reason,void*){if(reason==1){wchar_t module[260];DWORD n=GetModuleFileNameW(h,module,260);if(!n||n>=260)return 1;while(n&&module[n-1]!=L'\\')n--;if(!n)return 1;const wchar_t sub[]=L"menuforge\\";if(n+sizeof(sub)/2>=260)return 1;copybytes(root,module,n*2);copybytes(root+n,sub,sizeof(sub));rootLen=n+sizeof(sub)/2-1;wchar_t ini[260];if(!path(ini,L"menuforge.ini")||!path(logPath,L"MenuForge.log"))return 1;toggleVK=GetPrivateProfileIntW(L"MenuForge",L"ToggleVK",0,ini);if(toggleVK>255)toggleVK=0;cacheEnabled=GetPrivateProfileIntW(L"MenuForge",L"TextureCache",1,ini)!=0;extendedMenus=GetPrivateProfileIntW(L"MenuForge",L"FullStaticMenus",1,ini)!=0;backgroundEnabled=GetPrivateProfileIntW(L"MenuForge",L"NativeContentBackgrounds",0,ini)!=0;liveEnabled=GetPrivateProfileIntW(L"MenuForge",L"LiveNativeStyles",1,ini)!=0;rowEnabled=GetPrivateProfileIntW(L"MenuForge",L"LiveRows",1,ini)!=0;textEnabled=GetPrivateProfileIntW(L"MenuForge",L"LiveTextAtlas",1,ini)!=0;radioDirect=GetPrivateProfileIntW(L"MenuForge",L"DirectRadioSelection",1,ini)!=0;hideOSCursor=GetPrivateProfileIntW(L"MenuForge",L"HideWindowsCursor",1,ini)!=0;keepCursorShadow=GetPrivateProfileIntW(L"MenuForge",L"NativeCursorShadow",0,ini)!=0;previewUpscale=GetPrivateProfileIntW(L"MenuForge",L"PreviewUpscale",1,ini)!=0;u32 driveMode=GetPrivateProfileIntW(L"MenuForge",L"DrivingGPS",2,ini);drivingGPS=driveMode!=0;forceDriving=driveMode==2;radarWidth=GetPrivateProfileIntW(L"MenuForge",L"DrivingGPSWidth",0,ini);if(radarWidth>10)radarWidth=0;roadRouting=GetPrivateProfileIntW(L"MenuForge",L"RoadRouting",1,ini)!=0;ownMap=!GetPrivateProfileIntW(L"MenuForge",L"NativeMap",0,ini);sharedOverlay=GetPrivateProfileIntW(L"MenuForge",L"SharedRadarOverlay",0,ini)!=0;mapEnabled=GetPrivateProfileIntW(L"MenuForge",L"ExperimentalMapWidget",1,ini)!=0;if(GetPrivateProfileIntW(L"MenuForge",L"Enabled",0,ini))debug(install()?"MenuForge: Hoodlum exclusive input + pause preview hooks installed\n":"MenuForge: hook signature or executable mapping mismatch; vanilla retained\n");}return 1;}

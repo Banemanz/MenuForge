@@ -589,7 +589,7 @@ func under(path, root string) bool {
 	r, e := filepath.Rel(root, path)
 	return e == nil && r != ".." && !strings.HasPrefix(r, ".."+string(os.PathSeparator))
 }
-const defaultINI = "[MenuForge]\nEnabled=1\nToggleVK=120\nTextureCache=1\nFullStaticMenus=1\nNativeContentBackgrounds=0\nLiveNativeStyles=1\nLiveRows=1\nLiveTextAtlas=1\nExperimentalMapWidget=1\nNativeMap=0\nSharedRadarOverlay=0\nRoadRouting=1\nDrivingGPS=1\nDrivingGPSWidth=0\nNativeCursorShadow=0\nHideWindowsCursor=1\nDirectRadioSelection=1\n; F9: toggle custom/vanilla. TextureCache=0 uses transient textures.\n"
+const defaultINI = "[MenuForge]\nEnabled=1\nToggleVK=120\nTextureCache=1\nFullStaticMenus=1\nNativeContentBackgrounds=0\nLiveNativeStyles=1\nLiveRows=1\nLiveTextAtlas=1\nExperimentalMapWidget=1\nNativeMap=0\nSharedRadarOverlay=0\nRoadRouting=1\nDrivingGPS=2\nDrivingGPSWidth=0\nNativeCursorShadow=0\nHideWindowsCursor=1\nDirectRadioSelection=1\n; F9: toggle custom/vanilla. TextureCache=0 uses transient textures.\n"
 
 func exportWorkspace(ctx context.Context, browser, parent string, t Theme, imported Imported, w, h int) (string, error) {
 	return compileWorkspace(ctx, browser, parent, t, imported, w, h, false)

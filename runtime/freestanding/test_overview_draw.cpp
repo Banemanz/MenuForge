@@ -14,7 +14,8 @@ HRESULT apply(Com*){++applies;return failRestore?-3:0;}
 HRESULT rel(Com*){++releases;return 0;}
 HRESULT shader(Com*,void*){return 0;}
 HRESULT fvf(Com*,u32){return 0;}
-HRESULT rs(Com*,u32 k,u32 v){if(k==27)blend=v;if(k==60)factor=v;return 0;}
+bool scissor=true;
+HRESULT rs(Com*,u32 k,u32 v){if(k==174)scissor=v!=0;if(k==27)blend=v;if(k==60)factor=v;return 0;}
 HRESULT tss(Com*,u32 stage,u32 k,u32 v){if(stage==0&&k==1)op=v;if(stage==0&&k==3)arg2=v;return 0;}
 HRESULT tex(Com*,u32,Com*){return 0;}
 HRESULT prim(Com*,u32 type,u32 n,void* verts,u32 stride){
@@ -38,7 +39,7 @@ int main(){
  bool lost=false;int before=draws,restored=applies,freed=releases;
  assert(drawRadarRoad(&dev,mesh,lost)&&!lost&&draws==before);
  mesh.strip(0,0,30,0,0,2,0xffabba11);
- assert(drawRadarRoad(&dev,mesh,lost)&&!lost);
+ scissor=true;assert(drawRadarRoad(&dev,mesh,lost)&&!lost&&!scissor);
  failMarker=1;assert(!drawRadarRoad(&dev,mesh,lost)&&!lost);
  failMarker=0;failRestore=1;assert(!drawRadarRoad(&dev,mesh,lost)&&lost);
  assert(draws==before+3&&applies==restored+3&&releases==freed+3);

@@ -1,3 +1,7 @@
+# v0.43 release gate
+
+Verify a fresh install on stock radar in a vehicle, old INI migration, mission pack labels, controller input and D3D9Ex resets in GTA. Keep the HD files private.
+
 # v0.42 release gate
 
 - Verify stock radar GPS on a real drive including missed turns, tunnels, destination changes and clearing.

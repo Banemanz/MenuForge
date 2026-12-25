@@ -501,6 +501,34 @@ func applyStockAnchors(p Page, v *VisualPage) {
 			v.Entries[k] = a
 		}
 		return
+	case 7:
+		// Keep the prompt independent. Mission names are populated by GTA.
+		y := 0
+		for _, e := range p.Entries {
+			if e.Align != 3 || (e.Action != 5 && e.Action != 11) {
+				continue
+			}
+			if e.Y != 0 {
+				y = e.Y
+			} else if y != 0 && e.Type == 9 {
+				y += 20
+			} else {
+				continue
+			}
+			k := strconv.Itoa(e.Slot)
+			a, ok := v.Entries[k]
+			if !ok {
+				continue
+			}
+			if a.Style == nil {
+				a.Style = &EntryStyle{}
+			}
+			a.X, a.Y, a.W, a.Size = 15, float64(y)*100/448, 70, 1.3
+			a.Style.Align = "center"
+			a.Style.NoFill = true
+			v.Entries[k] = a
+		}
+		return
 	case 2, 9, 10, 16:
 		// Brief Back and file rows have explicit 640 x 448 anchors.
 		// Leave the unpositioned prompt and native slot labels intact.

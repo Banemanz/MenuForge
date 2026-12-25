@@ -119,3 +119,7 @@ Example main menu animation object `{"period_ms":1000,"scale":100,"opacity":100,
 ### v0.42
 
 Use focus_order 13 on multiple click targets for spatial movement by visible center. Use {italic} and {dim} in templates, combine with {bold} and {accent}, then clear all using {reset}.
+
+### v0.43 stock driving radar
+
+The editor previews DrivingGPS=2. The gps field controls pause routing. Use hide_driving to suppress the vehicle line independently. A zero route_opacity hides both. Mode 1 follows gps on both displays.

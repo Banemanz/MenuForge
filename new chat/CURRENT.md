@@ -1,3 +1,7 @@
+# CURRENT v0.43
+
+Read [V043_HANDOFF.md](V043_HANDOFF.md) and FINISHING_QUEUE.md. Patch base 4df8364b7b33805c56fbf985a0b48c206c9f52af. Earlier notes are historical.
+
 # CURRENT v0.42
 
 Read [V042_HANDOFF.md](V042_HANDOFF.md) and FINISHING_QUEUE.md. Source patch base b3a357c57034f7cd662d44550604b0a98ce42ad0. Older notes are historical.

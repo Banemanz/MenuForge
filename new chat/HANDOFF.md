@@ -1,4 +1,4 @@
-# Read CURRENT.md first for v0.42. Historical notes follow.
+# Read CURRENT.md first for v0.43. Historical notes follow.
 
 # MenuForge — active handoff, post-v0.23
 

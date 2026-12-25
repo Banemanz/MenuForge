@@ -217,7 +217,8 @@ inline bool drawRadarRoad(Com* d,GuideMesh& mesh,bool& restoreFailed,bool blend=
  auto set=[&](HRESULT hr){if(failed(hr))ok=false;};
  set(call(d,92,(void*)nullptr));set(call(d,107,(void*)nullptr));set(call(d,89,0x44u));
  set(call(d,65,0u,(Com*)nullptr));
- const u32 rs[][2]={{7,0},{14,0},{137,0},{22,1},{28,0},{15,0},{27,0},{52,0},{168,15},{8,3},{29,0},{206,0}};
+ // The mesh is already clipped to the radar. Discard stale scissor state until Apply.
+ const u32 rs[][2]={{7,0},{14,0},{137,0},{22,1},{28,0},{15,0},{27,0},{52,0},{168,15},{8,3},{29,0},{206,0},{174,0}};
  for(auto& a:rs)set(call(d,57,a[0],a[1]));
  const u32 ts[][3]={{0,1,2},{0,2,0},{0,4,2},{0,5,0},{1,1,1},{1,4,1}};
  for(auto& a:ts)set(call(d,67,a[0],a[1],a[2]));

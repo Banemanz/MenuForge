@@ -52,6 +52,17 @@ inline RoadStart roadStart(const RoadPath& path,RoadPoint player){
  }
  return best;
 }
+// Recheck an apparent missed turn only between the regular search thresholds.
+// At most six cached segments, no native node access. Elevation catches stacked roads.
+inline bool roadRefresh(bool same,const RoadPath& path,u32 elapsed,float moved2,RoadPoint car,float dz){
+ if(routeDue(same,path.count!=0,elapsed,moved2))return true;
+ if(elapsed<500||path.count<2||path.count>RoadPath::Max)return false;
+ if(dz>=10||dz<=-10)return true;
+ if(moved2<64)return false;
+ auto near=roadStart(path,car).point;
+ float x=near.x-car.x,y=near.y-car.y;
+ return x*x+y*y>=64;
+}
 // Keep distance current while the cached path still begins behind the car.
 inline float remainingRoad(const RoadPath& path,RoadPoint player){
  if(path.count<2||path.count>RoadPath::Max)return 0;
