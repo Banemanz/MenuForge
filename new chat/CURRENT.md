@@ -1,3 +1,7 @@
+# CURRENT v0.44.1
+
+Read [V0441_HANDOFF.md](V0441_HANDOFF.md). ASI-only radar hotfix over 587d7be60f17226c5a2f0dea1b6d8bfc07d565ac.
+
 # CURRENT v0.44
 
 Read [V044_HANDOFF.md](V044_HANDOFF.md) and FINISHING_QUEUE.md. Patch base 1c937e5b754e430342b3cdb3e39ec7d12f8fc172. Earlier notes are historical.

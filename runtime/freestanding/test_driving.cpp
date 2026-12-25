@@ -66,5 +66,15 @@ int main(){
  for(u32 i=0;i<path.count;i++)path.points[i]={i%2?2.f:-2.f,0};
  radar.build(path,identity,axes,3,true,0xffff0000,mesh);
  assert(radar.count==RoadPath::Max&&mesh.count==12*RoadPath::Max);
+ // Walking starts between nodes. Keep a visible line even at pedestrian radar range.
+ path.count=4;
+ path.points[0]={45,12};path.points[1]={90,12};path.points[2]={90,45};path.points[3]={220,45};
+ RoadPoint walker={0,0};
+ auto local=[](RoadPoint p){return RoadPoint{p.x/180,p.y/180};};
+ radar.build(path,local,axes,3,false,0xff72eace,mesh,&walker);
+ assert(radar.count==3&&mesh.count==36);
+ walker={65,12};
+ radar.build(path,local,axes,3,false,0xff72eace,mesh,&walker);
+ assert(radar.count==3&&radar.lines[0].a.x>128);
  puts("PASS driving route cadence, misses, crossing segments and 10000 circular radar projections");
 }

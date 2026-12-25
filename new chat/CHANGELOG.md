@@ -86,3 +86,7 @@ Fresh installs default to independent driving GPS. Added missed-turn and height 
 ## v0.44
 
 Corrected file screen footer anchors, added keyboard navigation and pointer ownership in the map studio, optimized radar clipping and line geometry, and subdivided long driving route dashes.
+
+## v0.44.1
+
+Remove the vehicle requirement for the HUD route. Add readable once-per-session diagnostics for HUD entry, configuration, provider conflicts and rendering.

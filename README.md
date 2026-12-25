@@ -1,4 +1,6 @@
-# MenuForge v0.44
+# MenuForge v0.44.1
+
+The v0.44.1 ASI shows the same road route on foot and in vehicles. See [radar troubleshooting](new%20chat/V0441_HANDOFF.md).
 
 See the [release guide](new%20chat/V044_HANDOFF.md) for radar changes, map keyboard controls and vanilla file screen alignment.
 

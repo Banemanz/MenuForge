@@ -895,27 +895,36 @@ static bool drivingGPS=true,forceDriving=true;
 static void reportRadar(u32 state){
  // Streaming boundaries can alternate between visible and clipped every frame.
  static u32 seen=0;
- if(!(seen&(1u<<state))){seen|=1u<<state;detail("MenuForge: radar GPS ","state",state);}
+ static const char* const messages[]={
+  "HUD hook reached","provider or transform conflict","theme hides line","invalid player or waypoint",
+  "no road path","path outside radar","draw submitted","D3D draw failed","no device",
+  "shared overlay or external GPS","disabled by INI","waiting for waypoint","workspace unavailable",
+  "map or menu active","runtime disabled","HUD hook unavailable"
+ };
+ if(state>=sizeof(messages)/sizeof(*messages)||seen&(1u<<state))return;
+ seen|=1u<<state;detail("MenuForge: radar GPS ",messages[state],state);
 }
 static u32 radarWidth=0;
 void __cdecl drivingOverlay(bool always){
  ((void(__cdecl*)(bool))0x586650)(always);
- if(!drivingGPS||!preview||disabled||!roadRouting||menuActive()||externalGPS||
-    *(u8*)0xba67a1)return;
+ reportRadar(0);
+ if(!drivingGPS||!preview||disabled||!roadRouting){reportRadar(14);return;}
+ if(externalGPS){reportRadar(9);return;}
+ if(menuActive()||*(u8*)0xba67a1){reportRadar(13);return;}
  u32 waypoint=*(u32*)(manager+0x2c);
- if(!waypoint||waypoint==0xffffffffu){lastRouteHandle=0;return;}
+ if(!waypoint||waypoint==0xffffffffu){lastRouteHandle=0;reportRadar(11);return;}
  static bool checked=false;
  if(!checked){
   checked=true;
-  const u8 vehicle[]={0x8b,0x44,0x24,4,0x85,0xc0};
   const u8 world[]={0x83,0xec,8,0x8b,0x44,0x24,0x10};
   const u8 screen[]={0xa0,0xa1,0x67,0xba,0,0x8b,0x4c,0x24,4};
-  if(gpsPlugin()||!equalbytes((void*)0x56e0d0,vehicle,sizeof(vehicle))||
+  if(gpsPlugin()||
      !equalbytes((void*)0x583530,world,sizeof(world))||!equalbytes((void*)0x583480,screen,sizeof(screen))){
    drivingGPS=false;reportRadar(1);return;
   }
  }
- if(!((void*(__cdecl*)(int,bool))0x56e0d0)(-1,false)||!workspaceOK())return;
+ // Match the pause map. The live player and waypoint checks below also work on foot.
+ if(!workspaceOK()){reportRadar(12);return;}
  loadStyle(5);auto& style=styles[5];
  if(!radarRouteEnabled(style,forceDriving)){reportRadar(2);return;}
  LiveStyle s{};s.overviewFlags=3;s.overviewSize=1;
@@ -940,7 +949,7 @@ void __cdecl drivingOverlay(bool always){
  RoadPoint player={origin.x,origin.y};
  lines.build(*path,radar,axes,float(width?width:3),(style.mapMode&16)!=0,style.routeColor?style.routeColor:style.selection,mesh,&player,style.routeEdge,style.routeExtended?style.routeOutline:0x09141c,style.routeOpacity);
  if(!mesh.count){reportRadar(5);return;}
- Com* d=getDevice();if(!d)return;
+ Com* d=getDevice();if(!d){reportRadar(8);return;}
  bool restoreFailed=false;
  reportRadar(drawRadarRoad(d,mesh,restoreFailed,style.routeOpacity<100)?6:7);
  if(restoreFailed){drivingGPS=false;debug("MenuForge: driving GPS disabled after state restore failure\n");}
@@ -968,7 +977,9 @@ bool install(){if((u32)GetModuleHandleW(nullptr)!=0x400000||!readable(table,size
  Patch layers[]={{0x5869bf,{0xe8,0x8c,0xfc,0xff,0xff},(u32)&drivingOverlay,0},{0x57BA58,{0xe8,0x43,0xda,0xff,0xff},(u32)&standardHook,0},{0x57BA28,{0xe8,0x03,0x97,0xff,0xff},(u32)&mapHook,0},{0x57BA66,{0xe8,0x95,0x38,0,0},(u32)&controlHook,0}};
  for(auto& q:layers){
   if(q.site==0x5869bf){
-   if(!drivingGPS||!roadRouting||sharedOverlay||externalGPS)continue;
+   if(!drivingGPS||!roadRouting){reportRadar(10);continue;}
+   if(sharedOverlay||externalGPS){reportRadar(9);continue;}
+   if(!readable(q.site,5)||!equalbytes((void*)q.site,q.before,5)){reportRadar(15);continue;}
   }else if(!(backgroundEnabled||liveEnabled||mapEnabled||rowEnabled))continue;
   if(q.site==0x57BA28&&!ownMap)continue;if(readable(q.site,5)&&equalbytes((void*)q.site,q.before,5)&&VirtualProtect((void*)q.site,5,0x40,&q.prot)){u8 code[5]={0xe8};u32 rel=q.dest-q.site-5;copybytes(code+1,&rel,4);copybytes((void*)q.site,code,5);FlushInstructionCache(GetCurrentProcess(),(void*)q.site,5);DWORD tmp;VirtualProtect((void*)q.site,5,q.prot,&tmp);detail("MenuForge: native-content hook ","installed at",q.site);}else detail("MenuForge: native-content hook ","not installed at",q.site);}
  Patch inputs[]={{0x58008D,{0xe8,0x3e,0x73,0xff,0xff},(u32)&mapInputHook,0},{0x58006C,{0xe8,0xdf,0xee,0xff,0xff},(u32)&keyInputHook,0}};for(auto& q:inputs){if(q.site==0x58008D&&!ownMap)continue;if(readable(q.site,5)&&equalbytes((void*)q.site,q.before,5)&&VirtualProtect((void*)q.site,5,0x40,&q.prot)){u8 code[5]={0xe8};u32 rel=q.dest-q.site-5;copybytes(code+1,&rel,4);copybytes((void*)q.site,code,5);FlushInstructionCache(GetCurrentProcess(),(void*)q.site,5);DWORD tmp;VirtualProtect((void*)q.site,5,q.prot,&tmp);if(q.site==0x58008D)mapInputInstalled=true;else keyInputInstalled=true;}}
