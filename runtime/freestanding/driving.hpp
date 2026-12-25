@@ -4,8 +4,12 @@
 // Clip before projection. Clamping each endpoint independently would create
 // phantom chords across the minimap when the road runs outside the circle.
 inline bool radarSegment(RoadPoint& a,RoadPoint& b,float radius){
+ // Most distant nodes are outside the same edge of the bounding square.
+ if((a.x>radius&&b.x>radius)||(a.x<-radius&&b.x<-radius)||
+    (a.y>radius&&b.y>radius)||(a.y<-radius&&b.y<-radius))return false;
  float x=b.x-a.x,y=b.y-a.y,n=x*x+y*y;
  if(!(radius>0&&radius<=1&&n>.00000001f&&n<1.e8f))return false;
+ if(a.x*a.x+a.y*a.y<=radius*radius&&b.x*b.x+b.y*b.y<=radius*radius)return true;
  float t=-(a.x*x+a.y*y)/n;
  if(t<0)t=0;if(t>1)t=1;
  auto inside=[&](float k){
@@ -64,15 +68,18 @@ inline bool roadRefresh(bool same,const RoadPath& path,u32 elapsed,float moved2,
  return x*x+y*y>=64;
 }
 // Keep distance current while the cached path still begins behind the car.
-inline float remainingRoad(const RoadPath& path,RoadPoint player){
- if(path.count<2||path.count>RoadPath::Max)return 0;
- auto start=roadStart(path,player);
+inline float distanceFromHead(const RoadPath& path,RoadStart start){
+ if(!start.next||start.next>=path.count||path.count>RoadPath::Max)return 0;
  float left=path.metres;
  for(u32 i=1;i<=start.next;i++){
   auto a=path.points[i-1],b=i==start.next?start.point:path.points[i];
   left-=guideLength(b.x-a.x,b.y-a.y);
  }
  return left>0?left:0;
+}
+inline float remainingRoad(const RoadPath& path,RoadPoint player){
+ if(path.count<2||path.count>RoadPath::Max)return 0;
+ return distanceFromHead(path,roadStart(path,player));
 }
 struct RadarAxes{
  RoadPoint center,right,up;
@@ -81,7 +88,7 @@ struct RadarAxes{
           center.y+p.x*(right.y-center.y)+p.y*(up.y-center.y)};
  }
 };
-struct RadarLine{RoadPoint a,b;};
+struct RadarLine{RoadPoint a,b,normal;};
 struct RadarRoad {
  RadarLine lines[RoadPath::Max];
  u32 count;
@@ -98,16 +105,27 @@ struct RadarRoad {
   auto prev=radar(start.point);
   for(u32 i=start.next;i<path.count;i++){
    auto a=prev,b=radar(path.points[i]);prev=b;
-   if(radarSegment(a,b,radius))lines[count++]={axes.screen(a),axes.screen(b)};
+   if(!radarSegment(a,b,radius))continue;
+   a=axes.screen(a);b=axes.screen(b);
+   float dx=b.x-a.x,dy=b.y-a.y,len=guideLength(dx,dy);
+   if(!(len>.05f&&len<8192))continue;
+   // Bound gaps on long links while reserving one strip per remaining node.
+   u32 parts=dashed?1+u32(len/15):1;
+   u32 available=RoadPath::Max-count-(path.count-i-1);
+   if(parts>available)parts=available;
+   RoadPoint normal={-dy/len,dx/len};
+   if(!dashed||len<=4){lines[count++]={a,b,normal};continue;}
+   for(u32 j=0;j<parts;j++){
+    float first=float(j)/parts,last=(j+.72f)/parts;
+    lines[count++]={{a.x+dx*first,a.y+dy*first},{a.x+dx*last,a.y+dy*last},normal};
+   }
   }
   for(int pass=edge?0:1;pass<2;pass++){
    float h=.5f*width+(pass?0:edge);
+   u32 ink=routeInk(pass?color:outline,opacity);
    for(u32 i=0;i<count;i++){
-    auto a=lines[i].a,b=lines[i].b;
-    float dx=b.x-a.x,dy=b.y-a.y,len=guideLength(dx,dy);
-    if(!(len>.05f&&len<8192))continue;
-    float t=dashed&&len>4?.72f:1;
-    mesh.strip(a.x,a.y,a.x+dx*t,a.y+dy*t,-dy*h/len,dx*h/len,routeInk(pass?color:outline,opacity));
+    const auto& line=lines[i];
+    mesh.strip(line.a.x,line.a.y,line.b.x,line.b.y,line.normal.x*h,line.normal.y*h,ink);
    }
   }
  }

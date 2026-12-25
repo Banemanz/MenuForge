@@ -46,6 +46,13 @@ int main(){
  assert(mesh.count==12&&routeInk(0xffff0000,50)==0x80ff0000);
  radar.build(path,identity,axes,3,false,0xffff0000,mesh,nullptr,2,0,0);
  assert(!mesh.count);
+ radar.build(path,identity,axes,3,true,0xffff0000,mesh);
+ assert(radar.count>2&&mesh.count==12*radar.count);
+ for(u32 j=0;j<radar.count;j++){
+  auto line=radar.lines[j];
+  assert(guideLength(line.b.x-line.a.x,line.b.y-line.a.y)<11);
+ }
+ assert(distanceFromHead(path,{{0,1},2})==1&&distanceFromHead(path,{{},3})==0);
  for(int i=0;i<10000;i++){
   float offset=(i%200-100)/60.f;
   radar.build(path,[&](RoadPoint p){return RoadPoint{-p.y,p.x+offset};},axes,1+i%10,i%2,0xffff0000,mesh);
@@ -55,5 +62,9 @@ int main(){
    assert(x*x+y*y<=1.00001f);
   }
  }
+ path.count=RoadPath::Max;
+ for(u32 i=0;i<path.count;i++)path.points[i]={i%2?2.f:-2.f,0};
+ radar.build(path,identity,axes,3,true,0xffff0000,mesh);
+ assert(radar.count==RoadPath::Max&&mesh.count==12*RoadPath::Max);
  puts("PASS driving route cadence, misses, crossing segments and 10000 circular radar projections");
 }

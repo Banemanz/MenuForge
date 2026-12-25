@@ -759,7 +759,7 @@ Guide waypointGuide(View src,View dst){
  if(g.info){
   g.zoom10=u32(10*area.w/clip.w+.5f);
   g.target=a.valid&&b.valid;
-  if(g.road)g.metres=u32(remainingRoad(*g.road,{origin.x,origin.y})+.5f);
+  if(g.road)g.metres=u32(distanceFromHead(*g.road,{g.routeHead,g.routeNext})+.5f);
   else if(g.target)g.metres=u32(5980*guideLength((a.x-b.x)/area.w,(a.y-b.y)/area.h)+.5f);
  }
  return g;

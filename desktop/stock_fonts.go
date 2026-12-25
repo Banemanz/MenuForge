@@ -533,7 +533,7 @@ func applyStockAnchors(p Page, v *VisualPage) {
 		// Brief Back and file rows have explicit 640 x 448 anchors.
 		// Leave the unpositioned prompt and native slot labels intact.
 		for _, e := range p.Entries {
-			if e.Action == 0 || e.Y == 0 || e.Align != 1 {
+			if e.Action == 0 || e.Y == 0 || (e.Align != 1 && e.Align != 3) {
 				continue
 			}
 			k := strconv.Itoa(e.Slot)
@@ -549,6 +549,11 @@ func applyStockAnchors(p Page, v *VisualPage) {
 				a.Style = &EntryStyle{}
 			}
 			a.Style.Align = "left"
+			if e.Align == 3 {
+				a.W = math.Min(40, 2*math.Min(a.X, 98-a.X))
+				a.X -= a.W / 2
+				a.Style.Align = "center"
+			}
 			a.Style.NoFill = true
 			v.Entries[k] = a
 		}

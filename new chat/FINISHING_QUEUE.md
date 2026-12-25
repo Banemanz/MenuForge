@@ -1,3 +1,7 @@
+# v0.44 release gate
+
+Verify stock radar with solid and dashed lines, real file lists and long localized text on pages 09, 10 and 16. Retain the v0.43 hardware checks.
+
 # v0.43 release gate
 
 Verify a fresh install on stock radar in a vehicle, old INI migration, mission pack labels, controller input and D3D9Ex resets in GTA. Keep the HD files private.

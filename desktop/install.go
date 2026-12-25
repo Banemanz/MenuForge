@@ -19,7 +19,7 @@ const workspaceInstall = `MENUFORGE — INSTALLING AN EXPORTED WORKSPACE
 
 MFC1 packed private textures require MenuForge v0.29 or newer.
 Page 05 radar overrides, legend icons and moving decorative layers require v0.30 or later.
-v0.43 defaults to DrivingGPS=2 for stock radar. Use 1 to follow pause GPS or 0 to disable. Existing INI settings are preserved on update.
+v0.44 defaults to DrivingGPS=2 for stock radar. Use 1 to follow pause GPS or 0 to disable. Existing INI settings are preserved on update.
 Use v0.32 for timelines, interactive artwork, fullscreen maps and GPS.
 Use at least v0.31 for independent motion, legend resizing and PNG radar icons.
 To migrate an old workspace without rasterizing, use Compact-Workspace.cmd

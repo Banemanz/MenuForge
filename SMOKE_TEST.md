@@ -95,3 +95,9 @@ Use page 41 and add Vital signs. Verify health and armour after damage and picku
 - With the stock radar and clean INI, disable pause GPS, export, place a waypoint and drive. Confirm a visible road line, try a missed turn, a bridge, a cleared waypoint and a replacement target. Repeat after a device reset.
 - Compare mode 1 and mode 0 with the release guide. Check hidden and zero-opacity routes. Confirm Cancel leaves the project unchanged and the radar sample reports inherited width.
 - Import a local installation with multiple mission packs. Verify the prompt, first and last rows, selection and launching. Reopen and repeat.
+
+## v0.44
+
+- Import stock assets into a new project. Compare load, delete and save footers to GTA with a full slot list. Check Back without deleting any files.
+- Focus the preview canvas. Pan with arrows, zoom with plus and minus, use Home, drag, cancel and reopen. Confirm keyboard edits in the inspector still work.
+- Drive a long straight and several switchbacks with dashed then solid radar styling. Check the route stays clipped and distance drops with progress. Repeat after changing resolution and resetting the device.

@@ -82,3 +82,7 @@ Spatial custom buttons, italic and dim template spans, stock Options anchors and
 ## v0.43
 
 Fresh installs default to independent driving GPS. Added missed-turn and height checks, scissor reset, bounded diagnostics, a radar visibility readout and mission pack layout. Cancelling the map studio no longer creates an empty style.
+
+## v0.44
+
+Corrected file screen footer anchors, added keyboard navigation and pointer ownership in the map studio, optimized radar clipping and line geometry, and subdivided long driving route dashes.

@@ -27,7 +27,7 @@ func TestStockLayoutExport39(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, k := range []string{"0", "3", "4", "7", "26", "27", "33", "39", "40"} {
+	for _, k := range []string{"0", "3", "4", "7", "9", "10", "16", "26", "27", "33", "39", "40"} {
 		for slot, entry := range th.Pages[k].Entries {
 			b := got.Pages[k].Entries[slot]
 			if entry.X != b.X || entry.Y != b.Y || entry.W != b.W {
@@ -59,5 +59,15 @@ func TestStock43(t *testing.T) {
 	rows := th.Pages["7"].Entries
 	if rows["0"].Y != prompt.Y || rows["1"].Y != 150.0*100/448 || rows["11"].Y != 350.0*100/448 || rows["2"].Style.Align != "center" {
 		t.Fatal("mission pack anchors", rows)
+	}
+}
+
+func TestFileFooters44(t *testing.T) {
+	th, _ := stockPresentation(referenceTheme(), nil)
+	for k, x := range map[string]float64{"9": 490, "10": 490, "16": 470} {
+		a := th.Pages[k].Entries["9"]
+		if a.X+a.W/2 != x*100/640 || a.Y != 38000.0/448 || a.Style.Align != "center" || a.X+a.W > 100 {
+			t.Fatal(k, a)
+		}
 	}
 }

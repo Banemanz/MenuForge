@@ -69,6 +69,12 @@ try:
             dialog.get_by_role("button",name=action,exact=True).click()
         assert dialog.locator("[data-route]").input_value()=="#ff87b6"
         canvas=dialog.locator("canvas")
+        canvas.press("Home")
+        canvas.press("+")
+        dialog.locator('canvas[aria-label*="125%"]').wait_for()
+        canvas.press("ArrowRight")
+        canvas.press("Home")
+        dialog.locator('canvas[aria-label*="100%"]').wait_for()
         canvas.hover()
         page.mouse.wheel(0,-100)
         canvas.click(position={"x":400,"y":130})

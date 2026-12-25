@@ -528,6 +528,7 @@ function configureMap(){
  function refresh(){if(!frame)frame=requestAnimationFrame(paint)}
  function paint(){
   frame=0;
+  canvas.setAttribute('aria-label','Sample world map, '+Math.round(zoom*100)+'% zoom, '+bends.length+' bends');
   const [w,h]=size(),[l,t,a,b]=aperture();
   cx=Math.min(l+w/2,Math.max(l+a-w/2,cx));cy=Math.min(t+h/2,Math.max(t+b-h/2,cy));
   ctx.fillStyle='#0d171f';ctx.fillRect(0,0,960,540);
@@ -595,21 +596,39 @@ function configureMap(){
   const z=Math.max(1,Math.min(8,zoom*f));
   cx=x+(cx-x)*z/zoom;cy=y+(cy-y)*z/zoom;zoom=z;refresh();
  }
- canvas.onwheel=e=>{e.preventDefault();scale(e.deltaY<0?1.15:1/1.15,...point(e))};
+ canvas.tabIndex=0;
+ const recenter=()=>{cx=480;cy=270;zoom=1;refresh()};
+ canvas.onkeydown=e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||drag)return;
+  switch(e.key){
+   case 'ArrowLeft':cx+=36;break;
+   case 'ArrowRight':cx-=36;break;
+   case 'ArrowUp':cy+=36;break;
+   case 'ArrowDown':cy-=36;break;
+   case '+':case '=':scale(1.25);break;
+   case '-':scale(.8);break;
+   case 'Home':recenter();break;
+   default:return;
+  }
+  e.preventDefault();e.stopPropagation();refresh();
+ };
+ canvas.onwheel=e=>{if(!e.deltaY||drag)return;e.preventDefault();scale(e.deltaY<0?1.15:1/1.15,...point(e))};
  canvas.onpointerdown=e=>{
-  if(e.button)return;
+  if(e.button||drag||!e.isPrimary)return;
   const [x,y]=point(e),[l,t,w,h]=aperture();
   if(x<l||x>l+w||y<t||y>t+h)return;
-  canvas.setPointerCapture(e.pointerId);drag={x,y,cx,cy,moved:false,via:e.shiftKey};
+  canvas.setPointerCapture(e.pointerId);drag={id:e.pointerId,x,y,cx,cy,moved:false,via:e.shiftKey};
  };
  canvas.onpointermove=e=>{
-  if(!drag)return;
+  if(!drag||e.pointerId!==drag.id)return;
   const [x,y]=point(e);
   if(Math.hypot(x-drag.x,y-drag.y)>4)drag.moved=true;
   if(drag.moved){cx=drag.cx+x-drag.x;cy=drag.cy+y-drag.y;refresh()}
  };
- canvas.onpointerup=()=>{
-  if(drag&&!drag.moved){
+ canvas.onpointerup=e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  canvas.onpointermove(e);
+  if(!drag.moved){
    const [w,h]=size(),p=[(drag.x-cx)/w+.5,(drag.y-cy)/h+.5];
    if(demo)bends=[];
    demo=false;
@@ -619,9 +638,11 @@ function configureMap(){
   }
   drag=null;
  };
- canvas.onlostpointercapture=()=>drag=null;
- const hint=document.createElement('small');hint.textContent='Preview only · Click target · Shift+click adds a bend · S sketch / D direct';
- dialog.querySelector('nav').append(button('−',()=>scale(.8)),button('+',()=>scale(1.25)),button('Recenter',()=>{cx=480;cy=270;zoom=1;refresh()}),hint);
+ canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+  if(drag?.id===e.pointerId)drag=null;
+ };
+ const hint=document.createElement('small');hint.textContent='Preview only · Click target · Shift+click adds a bend · Arrows pan · +/− zoom · Home resets view';
+ dialog.querySelector('nav').append(button('−',()=>scale(.8)),button('+',()=>scale(1.25)),button('Recenter',recenter),hint);
  const focus=p=>{
   zoom=3;const [w,h]=size();cx=480-(p[0]-.5)*w;cy=270-(p[1]-.5)*h;refresh();
  };
