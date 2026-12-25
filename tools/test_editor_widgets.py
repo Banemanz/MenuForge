@@ -57,9 +57,28 @@ try:
         tools.get_by_text("Preview widgets",exact=True).click()
         page.locator("#stage .bound-number").filter(has_text="10:04").wait_for()
         page.locator("#edit-art").click()
+        page.locator("#layer-list").select_option(index=len(page.locator("#layer-list option").all())-2)
+        field=tools.get_by_label("Text template")
+        field.fill("{bogus}")
+        assert not field.evaluate("x=>x.checkValidity()")
+        field.fill("CJ · {health}%  ")
+        field.press("End")
+        tools.get_by_label("Insert live value").select_option("page")
+        assert field.input_value()=="CJ · {health}%  {page}"
+        if os.getenv("TEMPLATE_SCREEN"):
+            card=tools.locator(".caption-editor")
+            card.evaluate("el=>el.scrollIntoView({block:'center'})")
+            card.screenshot(path=os.getenv("TEMPLATE_SCREEN"))
+        tools.get_by_text("Preview widgets",exact=True).click()
+        page.locator("#stage .bound-number").filter(has_text="CJ · 42% 34").wait_for()
+        page.locator("#edit-art").click()
         page.locator("#layer-list").select_option(index=len(page.locator("#layer-list option").all())-3)
         tools.get_by_text("Delete",exact=True).click()
         assert page.evaluate("q().layers.slice(-2).every(l=>!l.animation.parent)")
+        tools.get_by_text("+ Live label",exact=True).click()
+        assert tools.get_by_label("Text template").input_value()=="HP {health}%   {clock}"
+        tools.get_by_text("Preview widgets",exact=True).click()
+        page.locator("#stage .bound-number").filter(has_text="HP 42% 17:59").wait_for()
         assert not errors,errors
         print("PASS group drag, simulated health, preview, parent deletion and child detachment")
         browser.close()

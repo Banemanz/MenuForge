@@ -1,12 +1,38 @@
 #pragma once
 // MFQ1/MFQ2 is page-local. Records identify pixels and transforms only.
-// Percentage sources, sampled once per frame only for MFQ3/4. No addresses
+// Percentage sources, sampled once per frame only for MFQ3/4/5. No addresses
 // or executable expressions are read from workspace data.
 struct BindingFrame {
  u32 value[13]{};
  static u32 percent(float amount,u32 maximum){
   if(!maximum||!(amount>0&&amount<100000))return 0;
   return amount>=maximum?100:u32(amount*100/maximum+.5f);
+ }
+};
+// Each of at most 64 input symbols expands to at most seven digits.
+struct LiveCaption {
+ u8 chars[448];u32 size=0;
+ void number(u32 n,u32 digits=1){
+  u32 d=1;while(d<=n/10||digits>1){d*=10;if(digits>1)digits--;}
+  for(;d;d/=10)chars[size++]=u8('0'+(n/d)%10);
+ }
+ void format(const u8* row,const BindingFrame& data,u32 source,u32 minutes,u32 page,int slot,u32 elapsed){
+  size=0;
+  for(u32 i=1;i<=*row;i++){
+   switch(row[i]){
+   case 1:number(source?data.value[source]>100?100:data.value[source]:100);break;
+   case 2:case 3:number(data.value[row[i]+9]);break;
+   case 4:
+    if(minutes<1440){number(minutes/60,2);chars[size++]=':';number(minutes%60,2);}
+    else {chars[size++]='-';chars[size++]='-';chars[size++]=':';chars[size++]='-';chars[size++]='-';}
+    break;
+   case 5:number(page,2);break;
+   case 6:if(slot>=0&&slot<12)number(u32(slot));else chars[size++]='-';break;
+   case 7:number(elapsed/1000);break;
+   case 8:chars[size++]=data.value[3]?'1':'0';break;
+   default:chars[size++]=row[i];
+   }
+  }
  }
 };
 struct SpritePose {View dst{};u32 alpha=0;float fraction=1;u32 fill=0;
@@ -25,7 +51,7 @@ struct SpriteSheet {
  u32 gates=0;bool vitals=false;
  const u8* records=nullptr;
  u32 count=0,cw=0,ch=0;
- const u8* keys[16]{};
+ const u8* keys[16]{};const u8* captions[16]{};
  u8 trigger[16]{};
  u32 started[16]{},playing=0;
  bool active(u32 i,int slot,bool pressed,u32 now,u32& clock){
@@ -38,7 +64,7 @@ struct SpriteSheet {
  u8 index[64]{};
  bool parse(const u8* b,u32 n,u32 p,Surface& s){
   *this={};
-  if(!b||n<28||(rd(b)!=0x3151464d&&rd(b)!=0x3251464d&&rd(b)!=0x3351464d&&rd(b)!=0x3451464d)||p>=44||rd(b+4)!=p)return false;
+  if(!b||n<28||(rd(b)!=0x3151464d&&rd(b)!=0x3251464d&&rd(b)!=0x3351464d&&rd(b)!=0x3451464d&&rd(b)!=0x3551464d)||p>=44||rd(b+4)!=p)return false;
   u32 w=rd(b+8),h=rd(b+12),num=rd(b+24);
   cw=rd(b+16);ch=rd(b+20);
   if(!w||!h||w>4096||h>4096||!num||num>(p==5?63u:16u)||n<28+48*num+4*w*h)return false;
@@ -57,7 +83,7 @@ struct SpriteSheet {
             rd(q+40)<10||rd(q+40)>300||rd(q+44)>100)return false;
   }
   u32 pos=28+48*num,end=n-4*w*h;
-  if(b[3]=='3'||b[3]=='4'){
+  if(b[3]>='3'){
    if(p==5||pos+4*num>end)return false;
    links=b+pos;
    for(u32 i=0;i<num;i++,pos+=4){
@@ -81,6 +107,18 @@ struct SpriteSheet {
      if((j?f[0]<=*(f-6):f[0]!=0)||f[1]>200||f[2]>200||f[3]>100||scale<10||scale>300)return false;
     }
     if(b[pos-6]!=100)return false;
+   }
+  }
+  if(b[3]=='5'){
+   if(w<384||h<=576)return false;
+   for(u32 i=0;i<num;i++){
+    if(pos>=end||b[pos]>64||pos+1+b[pos]>end||rd(b+28+48*i+8)<=576)return false;
+    if(b[pos])captions[i]=b+pos;
+    u32 len=b[pos++];
+    for(u32 j=0;j<len;j++){
+     u8 c=b[pos++];if(!c||(c>8&&c<32)||c==127)return false;
+     if(c==2||c==3)vitals=true;
+    }
    }
   }
   if(pos!=end)return false;

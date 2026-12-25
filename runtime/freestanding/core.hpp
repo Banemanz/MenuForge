@@ -47,7 +47,11 @@ struct ActionBoxes {
  void add(u32 i,u32 one,View r){
   if(i>=16||!one||one>12||page>=44)return;
   u32 a=kNativeTable[page*226+10+18*(one-1)];
-  if(a!=2&&a!=5&&a!=54)return;
+  switch(a){
+   case 2:case 5:case 54:case 24:case 25:case 26:case 33:case 34:case 35:case 43:
+   case 46:case 47:case 48:case 49:case 50:case 51:case 52:case 59:case 60:case 63:case 64:case 65:break;
+   default:return;
+  }
   box[i]=r;target[i]=one-1;used|=1u<<i;
  }
  int hitAt(u32 p,View clip,float x,float y,u32 mask)const{

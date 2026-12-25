@@ -19,6 +19,8 @@ int main(){
   mesh.count=0;mesh.readout(badge,badge,i,false,0xffffffff);assert((mesh.count>0)==(i<=100));
  }
  path.count=3;path.points[0]={-2,0};path.points[1]={0,0};path.points[2]={0,2};
+ path.metres=4;
+ assert(remainingRoad(path,{0,1})==1&&remainingRoad(path,{50,50})==4&&remainingRoad(path,{0,2})==0);
  auto start=roadStart(path,{0,1});
  assert(start.next==2&&start.point.x==0&&start.point.y==1);
  start=roadStart(path,{50,10});assert(start.next==1&&start.point.x==-2);

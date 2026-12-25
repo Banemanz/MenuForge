@@ -124,10 +124,24 @@ struct Artwork {
    auto a=poses[i].alpha;
    poses[i].crop(dst);poses[i].crop(src);
    if(!acquired){begin(d);acquired=true;if(!frame.texture)break;}
+   if(batch.count==batch.Capacity)flush();
+   if(failedFrame)break;
    if(a&&batch.clippedQuad(atlas,dst,src,v,(a<<24)|brightness*0x010101u)&&sheet.links){
     auto link=sheet.links+i*4;u32 mode=link[2]&127,source=link[1]&15;
     widgetActions.add(i,link[1]>>4,dst);
-    if(mode==8||mode==9)text.readout(dst,v,mode==9?minutes:source?data.value[source]:100,mode==9,(a<<24)|brightness*0x010101u);
+    if(sheet.captions[i]){
+     LiveCaption caption;
+     caption.format(sheet.captions[i],data,source,minutes,surface.page,selected,elapsed);
+     float h=dst.h*.91f,w=h*(2.f/3);
+     if(w*caption.size>dst.w*.94f){w=dst.w*.94f/caption.size;h=w*1.5f;}
+     float left=dst.x+(dst.w-w*caption.size)*.5f,top=dst.y+(dst.h-h)*.5f;
+     for(u32 j=0;j<caption.size;j++){
+      u32 c=caption.chars[j];if(c==32)continue;
+      if(batch.count==batch.Capacity)flush();
+      if(failedFrame)break;
+      batch.clippedQuad(atlas,{left+j*w,top,w,h},{float((c%16)*24),float((c/16)*36),24,36},v,(a<<24)|brightness*0x010101u);
+     }
+    }else if(mode==8||mode==9)text.readout(dst,v,mode==9?minutes:source?data.value[source]:100,mode==9,(a<<24)|brightness*0x010101u);
    }
   }
   if(acquired)end();
@@ -710,7 +724,7 @@ Guide waypointGuide(View src,View dst){
  if(g.info){
   g.zoom10=u32(10*area.w/clip.w+.5f);
   g.target=a.valid&&b.valid;
-  if(g.road)g.metres=u32(g.road->metres+.5f);
+  if(g.road)g.metres=u32(remainingRoad(*g.road,{origin.x,origin.y})+.5f);
   else if(g.target)g.metres=u32(5980*guideLength((a.x-b.x)/area.w,(a.y-b.y)/area.h)+.5f);
  }
  return g;

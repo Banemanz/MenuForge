@@ -60,6 +60,38 @@ function artGeometry(el,l){
 }
 const bindingNames=['Constant 100%','Selected slot','Pointer held','Waypoint set','Widescreen','Page time · 10 s','Time of day','Night · 20–06','Minute of hour','Player loaded','Page number','Player health','Player armour'];
 const bindingPreview=new Map();
+const nativeClicks=new Set([2,5,54,24,25,26,33,34,35,43,46,47,48,49,50,51,52,59,60,63,64,65]);
+const captionKeys=['value','health','armour','clock','page','slot','seconds','waypoint'];
+function captionPreview(s,a){
+ const val=n=>bindingPreview.get(n)??75,m=Math.round(val(6)*1439/100),pad=n=>String(n).padStart(2,'0');
+ const fields={value:previewValue(a),health:val(11),armour:val(12),clock:pad(Math.floor(m/60))+':'+pad(m%60),page:pad(pid),slot,seconds:Math.round(val(5)/10),waypoint:+(val(3)>0)};
+ let count=0,invalid=false;
+ const out=s.replace(/\{\{|\{[a-z]+\}|./gu,t=>{
+  count++;if(t==='{{')return '{';
+  if(t.startsWith('{')){const key=t.slice(1,-1);if(!captionKeys.includes(key)){invalid=true;return t}return fields[key]}
+  return t;
+ });
+ return {out,error:invalid?'Unknown token. Use {{ for a literal brace.':count>64?'Limit is 64 characters including tokens.':''};
+}
+function templateField(parent,a){
+ const group=document.createElement('div'),label=document.createElement('label'),input=document.createElement('input'),add=document.createElement('select'),example=document.createElement('output');
+ group.className='caption-editor';example.setAttribute('aria-live','polite');
+ label.textContent='Text template';input.type='text';input.placeholder='HP {health}%   {clock}';input.value=a.template||'';label.append(input);
+ add.setAttribute('aria-label','Insert live value');add.add(new Option('Insert live value…',''));
+ for(const key of captionKeys)add.add(new Option('{'+key+'}',key));
+ let changed=false;
+ function update(commit){
+  const {out,error}=captionPreview(input.value,a);
+  input.setCustomValidity(error);example.classList.toggle('error',!!error);example.textContent=error||out||'Templates replace numeric readouts.';
+  if(commit&&!error){
+   if(!changed)remember();changed=true;
+   if(input.value)a.template=input.value;else delete a.template;
+  }
+ }
+ input.oninput=()=>update(true);input.onblur=()=>{changed=false;if(!input.validity.valid){input.value=a.template||'';update(false)}};
+ add.onchange=()=>{if(add.value){input.setRangeText('{'+add.value+'}',input.selectionStart,input.selectionEnd,'end');add.value='';update(true);input.focus()}};
+ group.append(label,add,example);parent.append(group);update(false);return ()=>update(false);
+}
 function previewValue(a){return a.source||a.effect===9?(bindingPreview.get(a.source)??75):100}
 function hierarchyOK(layers){
  const seen=new Set();
@@ -93,10 +125,10 @@ function paintLayers(stage){
    const a=l.animation,frames=[];
    const value=previewValue(a);
    if((a.effect===1&&value<(a.level||0))||(a.effect===2&&value>=(a.level||0))||(a.effect>=4&&a.effect<=7&&!value)){el.remove();return}
-   if(a.effect===8||a.effect===9){
+   if(a.template||a.effect===8||a.effect===9){
     const mins=Math.round(value*1439/100),digits=n=>String(n).padStart(2,'0');
     const text=document.createElement('span');text.className='bound-number';
-    text.textContent=a.effect===8?value+'%':digits(Math.floor(mins/60))+':'+digits(mins%60);
+    text.style.whiteSpace='pre';text.textContent=a.template?captionPreview(a.template,a).out:a.effect===8?value+'%':digits(Math.floor(mins/60))+':'+digits(mins%60);
     Object.assign(text.style,{position:'absolute',inset:0,display:'grid',placeItems:'center',color:'white',font:'bold '+Math.min(l.h*.43,l.w/text.textContent.length)+'cqw monospace'});
     el.append(text);
    }
@@ -187,13 +219,17 @@ function layerTools(){
  function insert(l){
   if(l.animation){delete l.animation.node;delete l.animation.parent}
   if(l.animation&&(sharedMode||!independentPage()||a.filter(x=>x.animation).length>=16))return alert('Animated artwork needs a supported page with fewer than 16 animated layers.');
-  if(l.animation?.click_slot&&!NATIVE[pid].entries.some(e=>e.slot===l.animation.click_slot-1&&[2,5,54].includes(e.action_id)))return alert('Clear the click action before copying to this page.');
+  if(l.animation?.click_slot&&!NATIVE[pid].entries.some(e=>e.slot===l.animation.click_slot-1&&nativeClicks.has(e.action_id)))return alert('Clear the click action before copying to this page.');
   if(l.animation?.trigger&&!q().entries[Math.abs(l.animation.trigger)-1])return alert('The destination page lacks this native button. Set Play while to Always before copying.');
   if(a.length>=64)return alert('64 layers per page');
   if(l.font?.startsWith('custom')&&(sharedMode||!fontSource(q(),l.font)))return alert('Import the matching font slot first.');
   remember();if(sharedMode)theme.shared_layers=a;else{delete l.pages;q().layers=a}artIndex=a.push(l)-1;render()
  }
  for(const kind of artKinds)d.append(button('+ '+kind,()=>insert({kind,name:kind+' '+(a.length+1),x:15,y:25,w:35,h:18,opacity:1,color:kind==='text'?'#ffffff':'#435770',...(kind==='text'?{text:'New heading',size:3,weight:700}:{})})));
+ if(!sharedMode&&independentPage())d.append(button('+ Live label',()=>insert({
+  kind:'panel',name:'Live label',front:true,x:64,y:8,w:29,h:6,opacity:1,color:'#132631',
+  animation:{period_ms:1000,dx:0,dy:0,scale:100,opacity:100,source:11,template:'HP {health}%   {clock}'}
+ })));
  if(!sharedMode&&independentPage())d.append(button('+ Vital signs',()=>{
   if(a.length>61||a.filter(x=>x.animation).length>13)return alert('Free three animated layer slots first.');
   let node=1;while(a.some(x=>x.animation?.node===node))node++;
@@ -250,17 +286,18 @@ function layerTools(){
    };
    hierarchy.append(parent);
    makeStyleFields(hierarchy,l.animation,[['source','Bind to','select',0,bindingNames.map((_,i)=>i),bindingNames],['effect','Response','select',0,[0,1,2,3,4,5,6,7,8,9],['None','Play at or above','Play below','Opacity','Fill from left','Fill from bottom','Fill from right','Fill from top','Text · percentage','Text · game clock']],['level','Threshold %','number',0,0,100],['once','Play once per activation','checkbox',false]]);
+   const refreshCaption=templateField(hierarchy,l.animation);
    if(l.animation.source||l.animation.effect===9){
     const lab=document.createElement('label'),slider=document.createElement('input');
     slider.type='range';slider.min=0;slider.max=100;slider.value=previewValue(l.animation);
     lab.textContent='Simulated value '+slider.value+'%';
-    slider.oninput=()=>{bindingPreview.set(l.animation.source,+slider.value);lab.firstChild.textContent='Simulated value '+slider.value+'%'};
+    slider.oninput=()=>{bindingPreview.set(l.animation.source,+slider.value);refreshCaption();lab.firstChild.textContent='Simulated value '+slider.value+'%'};
     lab.append(slider);hierarchy.append(lab);
    }
    hierarchy.append(button('Preview widgets',()=>{artPanel.open=false}));d.append(hierarchy);
    const targets=[0],labels=['No action'];
    for(const entry of NATIVE[pid].entries){
-    if(entry.slot<12&&[2,5,54].includes(entry.action_id)&&q().entries[entry.slot]){
+    if(entry.slot<12&&nativeClicks.has(entry.action_id)&&q().entries[entry.slot]){
      targets.push(entry.slot+1);labels.push(entry.slot+' · '+(q().entries[entry.slot].label||entry.gxt_key));
     }
    }

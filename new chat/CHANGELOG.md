@@ -4,6 +4,7 @@ Detailed original release notes and old handoffs remain in [the v0.23 source sna
 
 | Version | Main change |
 |---|---|
+| 0.39 | Live template labels, native settings aliases, stock option anchors and remaining route distance |
 | 0.38 | Percentage and clock readouts, navigation actions, legend reflow, file and Brief anchors, earlier GPS retries |
 | 0.37 | Independent marker visibility, route outline and opacity, four widget fill directions |
 | 0.36 | Nested visual layers, live bindings, one-shot triggers, stock language fallback and route trimming |

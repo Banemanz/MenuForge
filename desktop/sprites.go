@@ -23,20 +23,21 @@ type MotionKey struct {
 	Opacity int `json:"opacity"`
 }
 type ElementMotion struct {
-	Node    int         `json:"node,omitempty"`
-	Parent  int         `json:"parent,omitempty"`
-	Source  int         `json:"source,omitempty"`
-	Effect  int         `json:"effect,omitempty"`
-	Level   int         `json:"level,omitempty"`
-	Once    bool        `json:"once,omitempty"`
-	Click   int         `json:"click_slot,omitempty"`
-	Trigger int         `json:"trigger,omitempty"`
-	Keys    []MotionKey `json:"keys,omitempty"`
-	DX      int         `json:"dx"`
-	DY      int         `json:"dy"`
-	Period  int         `json:"period_ms"`
-	Scale   int         `json:"scale"`
-	Opacity int         `json:"opacity"`
+	Node     int         `json:"node,omitempty"`
+	Parent   int         `json:"parent,omitempty"`
+	Source   int         `json:"source,omitempty"`
+	Effect   int         `json:"effect,omitempty"`
+	Level    int         `json:"level,omitempty"`
+	Once     bool        `json:"once,omitempty"`
+	Template string      `json:"template,omitempty"`
+	Click    int         `json:"click_slot,omitempty"`
+	Trigger  int         `json:"trigger,omitempty"`
+	Keys     []MotionKey `json:"keys,omitempty"`
+	DX       int         `json:"dx"`
+	DY       int         `json:"dy"`
+	Period   int         `json:"period_ms"`
+	Scale    int         `json:"scale"`
+	Opacity  int         `json:"opacity"`
 }
 
 func (a ElementMotion) valid() bool {
@@ -83,7 +84,7 @@ func links(v VisualPage, ids []int) []byte {
 		if a.Once {
 			effect |= 128
 		}
-		enabled = enabled || a.Click != 0 || a.Parent != 0 || a.Source != 0 || effect != 0
+		enabled = enabled || a.Template != "" || a.Click != 0 || a.Parent != 0 || a.Source != 0 || effect != 0
 		b = append(b, nodes[a.Parent], byte(a.Source|a.Click<<4), effect, byte(a.Level))
 		if a.Node != 0 {
 			nodes[a.Node] = byte(i + 1)
@@ -171,7 +172,7 @@ func (v VisualPage) validSprites(page int) bool {
 			}
 			ok := false
 			for _, entry := range native.Pages[page].Entries {
-				if entry.Slot == a.Click-1 && (entry.Action == 2 || entry.Action == 5 || entry.Action == 54) {
+				if entry.Slot == a.Click-1 && (dispatchable(entry.Action)) {
 					ok = true
 				}
 			}
@@ -194,7 +195,8 @@ func (v VisualPage) validSprites(page int) bool {
 			return false
 		}
 	}
-	return true
+	_, err := planFor(v, spriteIDs(v))
+	return err == nil
 }
 
 type spriteTile struct {
@@ -301,10 +303,21 @@ func exportSprites(c *cdp, p Page, v VisualPage, doc, dir string, w, h int) (str
 		}
 		tiles = append(tiles, tile)
 	}
+	plan, err := planFor(v, ids)
+	if err != nil {
+		return "", err
+	}
+	top := 0
+	if len(plan.rows) > 0 {
+		top = 576
+		if width < 512 {
+			width = 512
+		}
+	}
 	var height int
 	for {
-		x, y := 0, 0
-		height = 0
+		x, y := 0, top
+		height = top
 		for i := range tiles {
 			t := &tiles[i]
 			sw, sh := t.pixels.Rect.Dx()+2, t.pixels.Rect.Dy()+2
@@ -346,12 +359,21 @@ func exportSprites(c *cdp, p Page, v VisualPage, doc, dir string, w, h int) (str
 			}
 		}
 	}
+	if len(plan.rows) > 0 {
+		if err := plan.paint(c, pixels, width); err != nil {
+			return "", err
+		}
+	}
 	if keys := timelines(v, ids); keys != nil {
 		raw[3] = '2'
 		if b := links(v, ids); b != nil {
 			raw[3] = linkVersion(b)
 		}
 		raw = append(raw, keys...)
+		if len(plan.rows) > 0 {
+			raw[3] = '5'
+			raw = append(raw, plan.rows...)
+		}
 	}
 	if len(raw)+len(pixels) > int(packedLimit) {
 		return "", errors.New("sprite atlas exceeds storage limit")
@@ -381,12 +403,23 @@ func verifySprites(v VisualPage, page int, dir, sum string) error {
 			magic = "MFQ" + string(linkVersion(rows))
 		}
 	}
+	plan, err := planFor(v, ids)
+	if err != nil {
+		return bad
+	}
+	if len(plan.rows) > 0 {
+		magic = "MFQ5"
+		keys = append(keys, plan.rows...)
+	}
 	off := 28 + 48*len(ids)
 	if e != nil || len(b) < off+len(keys) || !bytes.Equal(b[off:off+len(keys)], keys) || hash(b) != sum || string(b[:4]) != magic {
 		return bad
 	}
 	get := func(i int) int { return int(le.Uint32(b[i:])) }
 	w, h := get(8), get(12)
+	if magic == "MFQ5" && (w < 384 || h <= 576) {
+		return bad
+	}
 	if get(4) != page || get(24) != len(ids) || w < 1 || h < 1 || w > 4096 || h > 4096 || len(b) != off+len(keys)+4*w*h {
 		return bad
 	}
@@ -400,6 +433,9 @@ func verifySprites(v VisualPage, page int, dir, sum string) error {
 	}
 	for i, id := range ids {
 		off := 28 + i*48
+		if magic == "MFQ5" && get(off+8) <= 576 {
+			return bad
+		}
 		if get(off) != id || get(off+4) < 1 || get(off+8) < 1 || get(off+12) < 1 || get(off+16) < 1 || get(off+4)+get(off+12) >= w || get(off+8)+get(off+16) >= h {
 			return bad
 		}

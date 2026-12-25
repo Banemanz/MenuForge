@@ -62,3 +62,10 @@ Use page 41 and add Vital signs. Verify health and armour after damage and picku
 3. Hide first and consecutive rows across a legend column boundary. Toggle compaction, panel scale and position. Check special negative IDs and native panel restoration.
 4. Reimport stock data and compare Brief and populated file rows against native 4:3 and widescreen captures. Verify prompts, dates, buttons and hit boxes.
 5. Test a waypoint near a streaming boundary while parked, driving, turning away, clearing and replacing it. Confirm road recovery and no second route when an external GPS provider is active.
+
+## v0.39 live checks still required
+
+1. Export a live label containing a literal brace, accented word, health, armour, time and elapsed seconds. Check clipping at 4:3 and widescreen, fade, parent motion, focus and device reset. Compare to game values.
+2. Try an alias for Subtitles on Display. Verify a matching click changes it once if native Enter supports it. Drag onto the native row and confirm cancellation. Retest keyboard, controller, disabled slots and a modified options table.
+3. Compare imported pages 03, 04 and 27 with the same stock installation at 640 by 448. Inspect slider/value spacing, station icons and Back. Verify no writes to GTA source assets.
+4. Pause after driving partway along a cached road. Compare the remaining distance before and after rerouting and waypoint removal. Test near parallel roads and overpasses.

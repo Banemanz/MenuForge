@@ -1,3 +1,7 @@
+# CURRENT v0.39
+
+Start with [V039_HANDOFF.md](V039_HANDOFF.md) and FINISHING_QUEUE.md. Base revision for the v0.39 patch is bf6675c217b3c1b427e722d927bded340d8523fe. Earlier notes are historical.
+
 # CURRENT v0.38
 
 Read [V038_HANDOFF.md](V038_HANDOFF.md) and FINISHING_QUEUE.md. The v0.38 patch applies to v0.37 at 198d0b625a894b0328fb683e9dd50ae578a6a8b2. Older entries are historical.

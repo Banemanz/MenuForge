@@ -61,7 +61,21 @@ int main(){
  inputs.value[11]=95;assert(sheet.resolve(0,v,0,false,3070,inputs,layer)&&layer[0].alpha==255);
  puts("MFQ3 health gate, exact terminal opacity and reactivation passed");
  puts("MFQ2 interpolation, wrap, truncation and malformed keys passed");
+ u8 longest[65]={64};for(u32 n=1;n<=64;n++)longest[n]=7;
+ LiveCaption maximum;maximum.format(longest,inputs,0,0,0,0,0xffffffff);
+ assert(maximum.size==448);
  if(auto root=std::getenv("MENUFORGE_SPRITE_FIXTURES")){
+  std::ifstream fresh(std::string(root)+"/34.mfq",std::ios::binary);
+  if(fresh){
+   std::vector<u8> bytes{std::istreambuf_iterator<char>(fresh),{}};
+   assert(sheet.parse(bytes.data(),bytes.size(),34,s)&&sheet.vitals&&sheet.captions[0]);
+   LiveCaption result;inputs.value[11]=42;
+   auto caption=sheet.captions[0];result.format(caption,inputs,0,605,34,0,0);
+   assert(std::string((char*)result.chars,result.size)==std::string("CJ ") + char(128) + " 10:05  HP 42%");
+   auto offset=caption-bytes.data();bytes[offset]=65;assert(!sheet.parse(bytes.data(),bytes.size(),34,s));
+   bytes[offset]=1;bytes[offset+1]=9;assert(!sheet.parse(bytes.data(),bytes.size(),34,s));
+   puts("MFQ5 Go caption, live clock, Unicode glyph and invalid records passed");
+  }
   for(u32 page:{1u,5u}){
    std::ifstream file(std::string(root)+(page==1?"/01.mfq":"/05.mfq"),std::ios::binary);
    std::vector<u8> data{std::istreambuf_iterator<char>(file),{}};

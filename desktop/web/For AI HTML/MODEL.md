@@ -105,3 +105,6 @@ Page 5 style example `{"gps":true,"map_radar_hidden":[1,32],"map_legend_hidden":
 
 ### Live readouts and navigation in v0.38
 Example animated front panel motion object `{"period_ms":1000,"scale":100,"opacity":100,"source":11,"effect":8,"click_slot":2}` on page 34. Response 8 prints the normalized source as a percentage. Response 9 prints 24-hour game time and ignores the source. Use a dark, unrotated panel with space for white digits. Click slot is one-based, 0 disables. Only same-page Back, open-menu or Resume entries are accepted. Native controls win overlaps. Use `"compact_legend":true` in page 05 style to reuse hidden row positions.
+
+### v0.39 text templates
+Use a visible animated front panel. Example animation object on Display page 04 for the subtitles slot is `{"period_ms":1000,"scale":100,"opacity":100,"click_slot":5,"template":"HP {health}%  •  {clock}"}`. Template values are {value}, {health}, {armour}, {clock}, {page}, {slot}, {seconds} and {waypoint}. Use {{ for a literal opening brace. Each placeholder counts once toward the 64-symbol single-line limit. Templates supersede numeric readouts. Only use click_slot for actions listed by the editor. Omit it for passive text.

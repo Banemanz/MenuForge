@@ -70,3 +70,7 @@ The optional page 05 HST1 extension is 688 bytes. It includes the 672-byte prefi
 ## v0.38
 
 MFQ4 keeps the MFQ3 layout. The link source byte holds source 0–12 in the low nibble and click_slot 0–12 in the high nibble. Zero disables the alias. Subtract one for the native slot. Response 8 displays percentage and 9 displays HH:MM. Bit 7 of the response still selects one-shot playback. Only the new features emit MFQ4. MFQ3 retains strict legacy source and response bounds. The HST1 688-byte page 05 record uses bit 7 of byte 684 for compact_legend. Bits 0–6 hold route edge width and remain limited to 0–5. Existing records default to original spacing. No texture format changes.
+
+## v0.39
+
+Only pages containing a visible nonempty animation.template emit MFQ5. The MFQ4 records and keyframes are followed by a length byte and 0–64 symbols for each tile in order. Bytes 1–8 represent value, health, armour, clock, page, slot, seconds and waypoint. Printable ASCII is stored directly. 128–255 address page-local glyphs. Other values are rejected. The first 576 rows of the existing sprite atlas reserve a 16 by 16 grid of 24 by 36 glyph cells at the left. Animated tiles start below it. Export rasterizes the glyphs once. The runtime expands at most 448 bytes per label and emits clipped quads through the existing texture batch, flushing at capacity. No second device, separate font texture or per-frame text rasterization. Pages without templates retain the older layouts. Keep rollback copies before upgrading.

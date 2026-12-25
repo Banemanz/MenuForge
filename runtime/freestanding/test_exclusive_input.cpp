@@ -20,6 +20,8 @@ int main(){
  click(210,20,true);assert(!click(300,200,false).enter);
  click(210,20,true);assert(!click(210,90,false).enter);
  click(210,20,true);assert(!click(210,20,false,false).enter);
+ links.reset(4);links.add(1,5,v);assert(links.hitAt(4,v,100,100,16)==36);
+ links.reset(4);links.add(1,1,v);assert(!links.used);
  links.reset(9);links.add(0,2,v);assert(!links.used);
  // Test every press/release pair across a fine screen grid, with spurious native
  // enter signals set on both frames as they were with the stock hit rectangles.

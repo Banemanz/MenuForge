@@ -50,6 +50,17 @@ inline RoadStart roadStart(const RoadPath& path,RoadPoint player){
  }
  return best;
 }
+// Keep distance current while the cached path still begins behind the car.
+inline float remainingRoad(const RoadPath& path,RoadPoint player){
+ if(path.count<2||path.count>RoadPath::Max)return 0;
+ auto start=roadStart(path,player);
+ float left=path.metres;
+ for(u32 i=1;i<=start.next;i++){
+  auto a=path.points[i-1],b=i==start.next?start.point:path.points[i];
+  left-=guideLength(b.x-a.x,b.y-a.y);
+ }
+ return left>0?left:0;
+}
 struct RadarAxes{
  RoadPoint center,right,up;
  RoadPoint screen(RoadPoint p)const{

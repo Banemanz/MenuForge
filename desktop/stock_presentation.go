@@ -58,7 +58,7 @@ func stockPresentation(t Theme, assets []Asset) (Theme, string) {
 		}
 	}
 	if len(v.RadioIcons) > 0 && v.Radio == nil {
-		v.Radio = &MapWidget{X: 5, Y: 87, W: 90, H: 10, Enabled: true}
+		v.Radio = &MapWidget{X: 5, Y: 67, W: 90, H: 10, Enabled: true}
 	}
 	t.Pages["3"] = v
 	return t, fmt.Sprintf("%d backgrounds · %d/12 stations · %s", backgrounds, len(v.RadioIcons), cursor)

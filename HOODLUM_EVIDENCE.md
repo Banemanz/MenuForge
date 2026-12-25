@@ -133,3 +133,7 @@ No additional hook or patch site. The existing sprite draw bridge compares the o
 Rechecked supplied Part07 at 005761C8–005761F9. ESI starts at zero. The signed ID at 00BA8318 + ESI*2, EBX (Y) and EBP (X) are pushed for 005761EB. The caller releases 12 bytes and compares ESI with its column split after the call. Record the original coordinate pair on every existing row interception. Consume one pair per visible row, resetting at the window call. No list, counter, stack argument count or native loop changes. The 175-pair buffer falls back to original coordinates on overflow.
 
 Click aliases reuse the existing ProcessUserInput bridge, compatible live page check, presented mask and normal selection/enter path. Only command IDs 2, 5 and 54 in the compiled native table qualify. No new patch or native address. Clock digits reuse the v0.36 clock samples.
+
+## v0.39
+
+No additional native patch sites or memory addresses. Template inputs reuse existing bindings and the page clock. The existing compatible-page and presented-slot checks still gate mouse aliases. The added action IDs are 24–26, 33–35, 43, 46–52, 59, 60 and 63–65 from the native table. They request native Enter. The response of each setting to Enter remains an in-game check. The route readout only inspects the copied vehicle node path.

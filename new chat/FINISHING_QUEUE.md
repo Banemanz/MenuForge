@@ -1,3 +1,12 @@
+# v0.39 status
+
+- Connected locally — template authoring and rendering, MFQ5 export and reopen, selected setting aliases, three stock option layouts and remaining route distance.
+- Runtime only — live page age, waypoint candidate and cached road projection.
+- Partial — single-line templates, export-host font coverage, native Enter semantics and estimated stock spacing.
+- Requires GTA — settings behavior, real route readout, D3D9Ex reset, controller navigation and comparison against populated stock pages.
+- Open — rich text, bidirectional shaping, custom controller focus and complete stock layout parity.
+- Missing native evidence — additional stat readers and arbitrary callbacks.
+
 # v0.38 status
 
 - Connected — numeric live readouts, navigation aliases on animated layers, optional legend compaction, selected stock page anchors, GPS miss recovery.
