@@ -35,6 +35,23 @@ struct LiveCaption {
   }
  }
 };
+struct CaptionLayout {
+ u32 lines=1,length[4]{},longest=1;
+ float w,h,top;
+ void fit(const LiveCaption& label,View box){
+  for(u32 i=0;i<label.size;i++){
+   if(label.chars[i]==10){if(lines<4)lines++;continue;}
+   u32 n=++length[lines-1];if(n>longest)longest=n;
+  }
+  h=box.h*.91f/lines;w=h*(2.f/3);
+  if(w*longest>box.w*.94f){w=box.w*.94f/longest;h=w*1.5f;}
+  top=box.y+(box.h-h*lines)*.5f;
+ }
+ float left(View box,u32 line,u32 align)const{
+  float gap=box.w-w*length[line];
+  return box.x+(align==1?box.w*.03f:align==2?gap-box.w*.03f:gap*.5f);
+ }
+};
 struct SpritePose {View dst{};u32 alpha=0;float fraction=1;u32 fill=0;
  void crop(View& box)const{
   if(fraction==1)return;
@@ -51,7 +68,7 @@ struct SpriteSheet {
  u32 gates=0;bool vitals=false;
  const u8* records=nullptr;
  u32 count=0,cw=0,ch=0;
- const u8* keys[16]{};const u8* captions[16]{};
+ const u8* keys[16]{};const u8* captions[16]{};const u8* captionStyle=nullptr;
  u8 trigger[16]{};
  u32 started[16]{},playing=0;
  bool active(u32 i,int slot,bool pressed,u32 now,u32& clock){
@@ -64,7 +81,7 @@ struct SpriteSheet {
  u8 index[64]{};
  bool parse(const u8* b,u32 n,u32 p,Surface& s){
   *this={};
-  if(!b||n<28||(rd(b)!=0x3151464d&&rd(b)!=0x3251464d&&rd(b)!=0x3351464d&&rd(b)!=0x3451464d&&rd(b)!=0x3551464d)||p>=44||rd(b+4)!=p)return false;
+  if(!b||n<28||(rd(b)!=0x3151464d&&rd(b)!=0x3251464d&&rd(b)!=0x3351464d&&rd(b)!=0x3451464d&&rd(b)!=0x3551464d&&rd(b)!=0x3651464d)||p>=44||rd(b+4)!=p)return false;
   u32 w=rd(b+8),h=rd(b+12),num=rd(b+24);
   cw=rd(b+16);ch=rd(b+20);
   if(!w||!h||w>4096||h>4096||!num||num>(p==5?63u:16u)||n<28+48*num+4*w*h)return false;
@@ -109,17 +126,24 @@ struct SpriteSheet {
     if(b[pos-6]!=100)return false;
    }
   }
-  if(b[3]=='5'){
+  if(b[3]>='5'){
    if(w<384||h<=576)return false;
    for(u32 i=0;i<num;i++){
     if(pos>=end||b[pos]>64||pos+1+b[pos]>end||rd(b+28+48*i+8)<=576)return false;
     if(b[pos])captions[i]=b+pos;
-    u32 len=b[pos++];
+    u32 len=b[pos++],lines=1;
     for(u32 j=0;j<len;j++){
-     u8 c=b[pos++];if(!c||(c>8&&c<32)||c==127)return false;
+     u8 c=b[pos++];
+     if(c==10&&b[3]=='6'){if(++lines>4)return false;continue;}
+     if(!c||(c>8&&c<32)||c==127)return false;
      if(c==2||c==3)vitals=true;
     }
    }
+  }
+  if(b[3]=='6'){
+   if(pos+4*num!=end)return false;
+   captionStyle=b+pos;
+   for(u32 i=0;i<num;i++,pos+=4)if(b[pos+3]>2)return false;
   }
   if(pos!=end)return false;
   records=b+28;count=num;s.page=p;s.w=w;s.h=h;s.pixels=b+pos;

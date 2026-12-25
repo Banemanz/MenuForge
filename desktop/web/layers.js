@@ -60,23 +60,23 @@ function artGeometry(el,l){
 }
 const bindingNames=['Constant 100%','Selected slot','Pointer held','Waypoint set','Widescreen','Page time · 10 s','Time of day','Night · 20–06','Minute of hour','Player loaded','Page number','Player health','Player armour'];
 const bindingPreview=new Map();
-const nativeClicks=new Set([2,5,54,24,25,26,33,34,35,43,46,47,48,49,50,51,52,59,60,63,64,65]);
+const nativeClicks=new Set([2,5,7,8,9,30,31,58,54,24,25,26,33,34,35,43,46,47,48,49,50,51,52,59,60,63,64,65]);
 const captionKeys=['value','health','armour','clock','page','slot','seconds','waypoint'];
 function captionPreview(s,a){
  const val=n=>bindingPreview.get(n)??75,m=Math.round(val(6)*1439/100),pad=n=>String(n).padStart(2,'0');
  const fields={value:previewValue(a),health:val(11),armour:val(12),clock:pad(Math.floor(m/60))+':'+pad(m%60),page:pad(pid),slot,seconds:Math.round(val(5)/10),waypoint:+(val(3)>0)};
  let count=0,invalid=false;
- const out=s.replace(/\{\{|\{[a-z]+\}|./gu,t=>{
+ const out=s.replace(/\{\{|\{[a-z]+\}|./gsu,t=>{
   count++;if(t==='{{')return '{';
   if(t.startsWith('{')){const key=t.slice(1,-1);if(!captionKeys.includes(key)){invalid=true;return t}return fields[key]}
   return t;
  });
- return {out,error:invalid?'Unknown token. Use {{ for a literal brace.':count>64?'Limit is 64 characters including tokens.':''};
+ return {out,error:invalid?'Unknown token. Use {{ for a literal brace.':s.split('\n').length>4?'Use up to four lines.':count>64?'Limit is 64 characters including tokens.':''};
 }
 function templateField(parent,a){
- const group=document.createElement('div'),label=document.createElement('label'),input=document.createElement('input'),add=document.createElement('select'),example=document.createElement('output');
+ const group=document.createElement('div'),label=document.createElement('label'),input=document.createElement('textarea'),add=document.createElement('select'),example=document.createElement('output');
  group.className='caption-editor';example.setAttribute('aria-live','polite');
- label.textContent='Text template';input.type='text';input.placeholder='HP {health}%   {clock}';input.value=a.template||'';label.append(input);
+ label.textContent='Text template';input.rows=3;input.placeholder='HP {health}%   {clock}';input.value=a.template||'';label.append(input);
  add.setAttribute('aria-label','Insert live value');add.add(new Option('Insert live value…',''));
  for(const key of captionKeys)add.add(new Option('{'+key+'}',key));
  let changed=false;
@@ -90,7 +90,12 @@ function templateField(parent,a){
  }
  input.oninput=()=>update(true);input.onblur=()=>{changed=false;if(!input.validity.valid){input.value=a.template||'';update(false)}};
  add.onchange=()=>{if(add.value){input.setRangeText('{'+add.value+'}',input.selectionStart,input.selectionEnd,'end');add.value='';update(true);input.focus()}};
- group.append(label,add,example);parent.append(group);update(false);return ()=>update(false);
+ group.append(label,add);
+ const appearance=document.createElement('div');appearance.className='caption-style';
+ makeStyleFields(appearance,a,[['caption_color','Text tint','color','#ffffff'],['caption_align','Text alignment','select','center',['left','center','right'],['Left','Center','Right']]]);
+ example.style.textAlign=a.caption_align||'center';
+ if(a.caption_color)example.style.color=a.caption_color;
+ group.append(appearance,example);parent.append(group);update(false);return ()=>update(false);
 }
 function previewValue(a){return a.source||a.effect===9?(bindingPreview.get(a.source)??75):100}
 function hierarchyOK(layers){
@@ -129,7 +134,8 @@ function paintLayers(stage){
     const mins=Math.round(value*1439/100),digits=n=>String(n).padStart(2,'0');
     const text=document.createElement('span');text.className='bound-number';
     text.style.whiteSpace='pre';text.textContent=a.template?captionPreview(a.template,a).out:a.effect===8?value+'%':digits(Math.floor(mins/60))+':'+digits(mins%60);
-    Object.assign(text.style,{position:'absolute',inset:0,display:'grid',placeItems:'center',color:'white',font:'bold '+Math.min(l.h*.43,l.w/text.textContent.length)+'cqw monospace'});
+    const lines=text.textContent.split('\n'),cols=Math.max(1,...lines.map(x=>Array.from(x).length));
+    Object.assign(text.style,{position:'absolute',inset:'0 3%',display:'flex',alignItems:'center',justifyContent:a.caption_align||'center',textAlign:a.caption_align||'center',color:a.caption_color||'white',font:'bold '+Math.min(l.h*.43/lines.length,l.w/cols)+'cqw/1.2 monospace'});
     el.append(text);
    }
    if(a.effect>=4&&a.effect<=7){

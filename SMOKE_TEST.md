@@ -69,3 +69,10 @@ Use page 41 and add Vital signs. Verify health and armour after damage and picku
 2. Try an alias for Subtitles on Display. Verify a matching click changes it once if native Enter supports it. Drag onto the native row and confirm cancellation. Retest keyboard, controller, disabled slots and a modified options table.
 3. Compare imported pages 03, 04 and 27 with the same stock installation at 640 by 448. Inspect slider/value spacing, station icons and Back. Verify no writes to GTA source assets.
 4. Pause after driving partway along a cached road. Compare the remaining distance before and after rerouting and waypoint removal. Test near parallel roads and overpasses.
+
+## v0.40 pending in-game checks
+
+1. Compare an existing MFQ5 caption to a four-line MFQ6 panel with a blank line, long values, each alignment and an active page fade. Resize and test D3D9Ex reset.
+2. Try EQ, retune and controller aliases with native Enter, mouse, keyboard and gamepad. Cancel a drag over the original slot. Confirm the settings screens remain usable with a modified menu table.
+3. Compare imported user track, mouse and joypad screens at 4:3 and widescreen. Check prompts, right-hand values and Back hit zones.
+4. Cross 1 km on a road route, compare the readout with the driving radar and change position by over 60 m. Verify no double drawing or continuous searches when stopped.

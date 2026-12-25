@@ -5,6 +5,8 @@
 #include "driving.hpp"
 int main(){
  assert(!routeDue(true,false,749,900)&&!routeDue(true,false,750,899)&&routeDue(true,false,750,900));
+ assert(!routeDue(true,true,249,3600)&&routeDue(true,true,250,3600));
+ assert(!routeDue(true,true,250,3599)&&!routeDue(true,false,250,3600));
  assert(routeDue(false,false,0,0));
  assert(!routeDue(true,true,499,500)&&routeDue(true,true,500,144));
  assert(!routeDue(true,true,60000,143)&&!routeDue(true,false,2499,500));
@@ -13,6 +15,11 @@ int main(){
  assert(radarSegment(a,b,.9f)&&a.x<-.899f&&b.x>.899f);
  a={-2,1};b={2,1};assert(!radarSegment(a,b,.9f));
  static RadarRoad radar{};static GuideMesh mesh{};static RoadPath path{};
+ Guide display{};display.info=true;display.target=true;display.road=&path;display.clip={0,0,640,360};
+ display.metres=1000;mesh.build(display);auto km=mesh.count;
+ display.metres=1049;mesh.build(display);assert(mesh.count==km);
+ display.metres=1050;mesh.build(display);assert(mesh.count!=km);
+ display.metres=999;mesh.build(display);assert(mesh.count!=km);
  View badge{0,0,210,70};
  for(u32 i=0;i<=1440;i++){
   mesh.count=0;mesh.readout(badge,badge,i,true,0xffffffff);assert((mesh.count>0)==(i<1440));

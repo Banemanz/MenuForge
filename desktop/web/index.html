@@ -34,9 +34,11 @@ body.focus-canvas main>aside{display:none}
 #command-list button[aria-selected=true]{background:#2c524e;color:#d2fff0}
 #command-input{width:100%;font-size:16px;padding:12px}
 .caption-editor{display:grid;gap:7px;min-width:0;background:#131e28;border:1px solid #3a5262;padding:10px;border-radius:7px;margin:10px 0}
+.caption-editor textarea{display:block;box-sizing:border-box;width:100%;resize:vertical;background:#202d3a;color:#f3f7ff;border:1px solid #42596b;border-radius:5px;padding:7px;line-height:1.35}
+.caption-style{display:grid;grid-template-columns:1fr 1.5fr;gap:10px}
 .caption-editor label{margin:0}.caption-editor input,.caption-editor select{max-width:100%;min-width:0}
 .caption-editor output{display:block;font:600 13px/1.45 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#95e2c4;padding:8px;background:#0d161d;border-radius:4px}
-.caption-editor output.error{color:#ffa897}
+.caption-editor output.error{color:#ffa897!important}
 #marker-filters{width:min(620px,94vw);max-height:94vh;background:#101c24;color:#eef5f4;padding:18px;border:1px solid #3b5a62;border-radius:12px}
 #marker-filters header,#marker-filters nav,#marker-filters footer{display:flex;align-items:center;flex-wrap:wrap;gap:8px;background:none;border:0;padding:8px 0}
 #marker-filters header strong{font-size:18px}

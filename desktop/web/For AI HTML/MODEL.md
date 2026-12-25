@@ -108,3 +108,6 @@ Example animated front panel motion object `{"period_ms":1000,"scale":100,"opaci
 
 ### v0.39 text templates
 Use a visible animated front panel. Example animation object on Display page 04 for the subtitles slot is `{"period_ms":1000,"scale":100,"opacity":100,"click_slot":5,"template":"HP {health}%  •  {clock}"}`. Template values are {value}, {health}, {armour}, {clock}, {page}, {slot}, {seconds} and {waypoint}. Use {{ for a literal opening brace. Each placeholder counts once toward the 64-symbol single-line limit. Templates supersede numeric readouts. Only use click_slot for actions listed by the editor. Omit it for passive text.
+
+### v0.40 live labels
+Use up to four lines and 64 symbols total, counting a newline or a token once. Example animation object `{"period_ms":1000,"scale":100,"opacity":100,"template":"HP {health}%\\n{clock}","caption_color":"#8ee3c8","caption_align":"right"}`. The tint uses six hex digits. Alignment accepts left, center (default) or right. All lines use one fitted size. Omit style fields for the older single-line format.

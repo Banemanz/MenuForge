@@ -6,12 +6,13 @@ import (
 	"encoding/json"
 	"errors"
 	"image/png"
+	"strconv"
 	"strings"
 )
 
 func dispatchable(a int) bool {
 	switch a {
-	case 2, 5, 54, 24, 25, 26, 33, 34, 35, 43, 46, 47, 48, 49, 50, 51, 52, 59, 60, 63, 64, 65:
+	case 2, 5, 7, 8, 9, 30, 31, 58, 54, 24, 25, 26, 33, 34, 35, 43, 46, 47, 48, 49, 50, 51, 52, 59, 60, 63, 64, 65:
 		return true
 	}
 	return false
@@ -23,6 +24,7 @@ var tokens39 = map[string]byte{"value": 1, "health": 2, "armour": 3, "clock": 4,
 
 type templatePlan struct {
 	rows   []byte
+	styled bool
 	glyphs [256]string
 }
 
@@ -30,6 +32,9 @@ func (p *templatePlan) compile(s string) bool {
 	if s == "" {
 		p.rows = append(p.rows, 0)
 		return true
+	}
+	if strings.Count(s, "\n") > 3 {
+		return false
 	}
 	var row []byte
 	if p.glyphs[32] == "" {
@@ -56,7 +61,9 @@ func (p *templatePlan) compile(s string) bool {
 			continue
 		}
 		for _, r := range s {
-			if r < 32 || r == 127 {
+			if r == '\n' {
+				p.styled = true
+			} else if r < 32 || r == 127 {
 				return false
 			}
 			n := int(r)
@@ -87,7 +94,14 @@ func planFor(v VisualPage, ids []int) (templatePlan, error) {
 		if id < 256 {
 			return templatePlan{}, nil
 		}
-		s := v.Layers[id-256].Animation.Template
+		a := v.Layers[id-256].Animation
+		s := a.Template
+		if !optionalColor(a.Ink) || !(a.Align == "" || a.Align == "center" || a.Align == "left" || a.Align == "right") {
+			return templatePlan{}, errors.New("invalid caption appearance")
+		}
+		if s != "" && (a.Ink != "" || a.Align != "") {
+			p.styled = true
+		}
 		active = active || s != ""
 		if !p.compile(s) {
 			return templatePlan{}, errors.New("invalid template token, length or glyph count")
@@ -95,6 +109,22 @@ func planFor(v VisualPage, ids []int) (templatePlan, error) {
 	}
 	if !active {
 		return templatePlan{}, nil
+	}
+	if p.styled {
+		for _, id := range ids {
+			a := v.Layers[id-256].Animation
+			bits := uint32(0xffffff)
+			if a.Ink != "" {
+				n, _ := strconv.ParseUint(a.Ink[1:], 16, 24)
+				bits = uint32(n)
+			}
+			if a.Align == "left" {
+				bits |= 1 << 24
+			} else if a.Align == "right" {
+				bits |= 2 << 24
+			}
+			p.rows = le.AppendUint32(p.rows, bits)
+		}
 	}
 	return p, nil
 }

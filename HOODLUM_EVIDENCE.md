@@ -137,3 +137,7 @@ Click aliases reuse the existing ProcessUserInput bridge, compatible live page c
 ## v0.39
 
 No additional native patch sites or memory addresses. Template inputs reuse existing bindings and the page clock. The existing compatible-page and presented-slot checks still gate mouse aliases. The added action IDs are 24–26, 33–35, 43, 46–52, 59, 60 and 63–65 from the native table. They request native Enter. The response of each setting to Enter remains an in-game check. The route readout only inspects the copied vehicle node path.
+
+## v0.40
+
+No added native calls, hooks, memory offsets or patch sites. The existing page check and slot dispatch now accept table actions 7, 8, 9, 30, 31 and 58. They use the same native Enter path. Actual game responses remain to be verified. The GPS changes use the existing copied path, player displacement and elapsed ticks.

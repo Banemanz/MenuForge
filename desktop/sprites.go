@@ -29,6 +29,8 @@ type ElementMotion struct {
 	Effect   int         `json:"effect,omitempty"`
 	Level    int         `json:"level,omitempty"`
 	Once     bool        `json:"once,omitempty"`
+	Ink      string      `json:"caption_color,omitempty"`
+	Align    string      `json:"caption_align,omitempty"`
 	Template string      `json:"template,omitempty"`
 	Click    int         `json:"click_slot,omitempty"`
 	Trigger  int         `json:"trigger,omitempty"`
@@ -372,6 +374,9 @@ func exportSprites(c *cdp, p Page, v VisualPage, doc, dir string, w, h int) (str
 		raw = append(raw, keys...)
 		if len(plan.rows) > 0 {
 			raw[3] = '5'
+			if plan.styled {
+				raw[3] = '6'
+			}
 			raw = append(raw, plan.rows...)
 		}
 	}
@@ -409,6 +414,9 @@ func verifySprites(v VisualPage, page int, dir, sum string) error {
 	}
 	if len(plan.rows) > 0 {
 		magic = "MFQ5"
+		if plan.styled {
+			magic = "MFQ6"
+		}
 		keys = append(keys, plan.rows...)
 	}
 	off := 28 + 48*len(ids)
@@ -417,7 +425,7 @@ func verifySprites(v VisualPage, page int, dir, sum string) error {
 	}
 	get := func(i int) int { return int(le.Uint32(b[i:])) }
 	w, h := get(8), get(12)
-	if magic == "MFQ5" && (w < 384 || h <= 576) {
+	if len(plan.rows) > 0 && (w < 384 || h <= 576) {
 		return bad
 	}
 	if get(4) != page || get(24) != len(ids) || w < 1 || h < 1 || w > 4096 || h > 4096 || len(b) != off+len(keys)+4*w*h {
@@ -433,7 +441,7 @@ func verifySprites(v VisualPage, page int, dir, sum string) error {
 	}
 	for i, id := range ids {
 		off := 28 + i*48
-		if magic == "MFQ5" && get(off+8) <= 576 {
+		if len(plan.rows) > 0 && get(off+8) <= 576 {
 			return bad
 		}
 		if get(off) != id || get(off+4) < 1 || get(off+8) < 1 || get(off+12) < 1 || get(off+16) < 1 || get(off+4)+get(off+12) >= w || get(off+8)+get(off+16) >= h {

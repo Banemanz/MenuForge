@@ -1,3 +1,12 @@
+# v0.40 status
+
+- Connected locally — multiline captions, tint and alignment, six more eligible native actions, imported settings rows and GPS thresholds.
+- Runtime only — displacement-triggered route refresh.
+- Partial — 64 symbols per caption, one style per label, estimated stock spacing and native Enter semantics.
+- Requires GTA — real station controls, focus and transitions, mouse and joypad layouts, live route changes and GPU state.
+- Open — mixed typography, complex script shaping, custom keyboard focus and full visual parity.
+- Missing native evidence — additional stat readers and direct arbitrary callbacks.
+
 # v0.39 status
 
 - Connected locally — template authoring and rendering, MFQ5 export and reopen, selected setting aliases, three stock option layouts and remaining route distance.

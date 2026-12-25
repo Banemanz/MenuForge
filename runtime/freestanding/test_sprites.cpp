@@ -71,10 +71,20 @@ int main(){
    assert(sheet.parse(bytes.data(),bytes.size(),34,s)&&sheet.vitals&&sheet.captions[0]);
    LiveCaption result;inputs.value[11]=42;
    auto caption=sheet.captions[0];result.format(caption,inputs,0,605,34,0,0);
-   assert(std::string((char*)result.chars,result.size)==std::string("CJ ") + char(128) + " 10:05  HP 42%");
-   auto offset=caption-bytes.data();bytes[offset]=65;assert(!sheet.parse(bytes.data(),bytes.size(),34,s));
+   assert(std::string((char*)result.chars,result.size)==std::string("CJ ") + char(128) + " 10:05\nHP 42%");
+   assert(sheet.captionStyle&&rd(sheet.captionStyle)==0x0233bbff);
+   CaptionLayout fit{};View box{10,10,200,100};fit.fit(result,box);
+   assert(fit.lines==2&&fit.left(box,1,2)>fit.left(box,0,2)&&fit.left(box,0,1)==16);
+   auto styleOffset=sheet.captionStyle-bytes.data();
+   bytes[styleOffset+3]=3;assert(!sheet.parse(bytes.data(),bytes.size(),34,s));bytes[styleOffset+3]=2;
+   auto offset=caption-bytes.data();
+   auto old=bytes;old[3]='5';old.erase(old.begin()+styleOffset,old.begin()+styleOffset+4);
+   assert(!sheet.parse(old.data(),old.size(),34,s));
+   for(u32 j=1;j<=old[offset];j++)if(old[offset+j]==10)old[offset+j]=32;
+   assert(sheet.parse(old.data(),old.size(),34,s)&&!sheet.captionStyle);
+   bytes[offset]=65;assert(!sheet.parse(bytes.data(),bytes.size(),34,s));
    bytes[offset]=1;bytes[offset+1]=9;assert(!sheet.parse(bytes.data(),bytes.size(),34,s));
-   puts("MFQ5 Go caption, live clock, Unicode glyph and invalid records passed");
+   puts("MFQ6 Go caption, live clock, Unicode glyph and invalid records passed");
   }
   for(u32 page:{1u,5u}){
    std::ifstream file(std::string(root)+(page==1?"/01.mfq":"/05.mfq"),std::ios::binary);

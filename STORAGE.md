@@ -74,3 +74,7 @@ MFQ4 keeps the MFQ3 layout. The link source byte holds source 0–12 in the low 
 ## v0.39
 
 Only pages containing a visible nonempty animation.template emit MFQ5. The MFQ4 records and keyframes are followed by a length byte and 0–64 symbols for each tile in order. Bytes 1–8 represent value, health, armour, clock, page, slot, seconds and waypoint. Printable ASCII is stored directly. 128–255 address page-local glyphs. Other values are rejected. The first 576 rows of the existing sprite atlas reserve a 16 by 16 grid of 24 by 36 glyph cells at the left. Animated tiles start below it. Export rasterizes the glyphs once. The runtime expands at most 448 bytes per label and emits clipped quads through the existing texture batch, flushing at capacity. No second device, separate font texture or per-frame text rasterization. Pages without templates retain the older layouts. Keep rollback copies before upgrading.
+
+## v0.40
+
+The editor still emits MFQ5 for plain single-line templates. Any visible template with line breaks, an explicit tint or explicit alignment selects MFQ6 for the page. The existing length-prefixed caption stream permits byte 10 for line feeds (maximum three per row). A final little-endian 32-bit word per tile follows all captions before the atlas. Low 24 bits are RGB, default white. The high byte encodes 0 center, 1 left or 2 right. The reader rejects unknown alignment, truncated style tables and excess lines. Old records retain their former validation. Color and layout use the same glyphs and texture batching as MFQ5.

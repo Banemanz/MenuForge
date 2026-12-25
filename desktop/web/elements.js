@@ -568,7 +568,7 @@ function configureMap(){
    ctx.fillStyle=draft.route_color;ctx.fillRect(l+25,t+b-27,span,3);
    ctx.fillStyle='#111e27';ctx.fillRect(l+14,t+14,240,42);
    ctx.fillStyle=draft.route_color;ctx.fillRect(l+14,t+14,3,42);
-   ctx.font='bold 17px monospace';ctx.fillText((draft.gps&&demo?'R ':draft.gps&&bends.length?'S ':'D ')+metres+' m',l+133,t+41);
+   ctx.font='bold 17px monospace';ctx.fillText((draft.gps&&demo?'R ':draft.gps&&bends.length?'S ':'D ')+(draft.gps&&metres>=1000?(Math.round(metres/100)/10).toFixed(1)+' km':metres+' m'),l+133,t+41);
    ctx.fillStyle='#eef6ff';ctx.fillText((w/a).toFixed(1)+'×',l+34,t+41);
   }
   if(draft.gps&&!draft.hide_driving){

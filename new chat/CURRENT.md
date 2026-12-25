@@ -1,3 +1,7 @@
+# CURRENT v0.40
+
+Read [V040_HANDOFF.md](V040_HANDOFF.md) and FINISHING_QUEUE.md. Apply the v0.40 patch over 8c9de1eaf7e83d8d2f3c160ce0337225709cadb7. Previous notes are historical.
+
 # CURRENT v0.39
 
 Start with [V039_HANDOFF.md](V039_HANDOFF.md) and FINISHING_QUEUE.md. Base revision for the v0.39 patch is bf6675c217b3c1b427e722d927bded340d8523fe. Earlier notes are historical.

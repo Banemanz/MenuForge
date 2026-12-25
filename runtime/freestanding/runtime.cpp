@@ -132,14 +132,18 @@ struct Artwork {
     if(sheet.captions[i]){
      LiveCaption caption;
      caption.format(sheet.captions[i],data,source,minutes,surface.page,selected,elapsed);
-     float h=dst.h*.91f,w=h*(2.f/3);
-     if(w*caption.size>dst.w*.94f){w=dst.w*.94f/caption.size;h=w*1.5f;}
-     float left=dst.x+(dst.w-w*caption.size)*.5f,top=dst.y+(dst.h-h)*.5f;
+     CaptionLayout layout{};layout.fit(caption,dst);
+     u32 style=sheet.captionStyle?rd(sheet.captionStyle+4*i):0xffffff;
+     u32 ink=a<<24;
+     for(u32 shift=0;shift<24;shift+=8)ink|=((((style>>shift)&255)*brightness+127)/255)<<shift;
+     u32 line=0,start=0;
+     float left=layout.left(dst,0,style>>24);
      for(u32 j=0;j<caption.size;j++){
       u32 c=caption.chars[j];if(c==32)continue;
+      if(c==10){start=j+1;left=layout.left(dst,++line,style>>24);continue;}
       if(batch.count==batch.Capacity)flush();
       if(failedFrame)break;
-      batch.clippedQuad(atlas,{left+j*w,top,w,h},{float((c%16)*24),float((c/16)*36),24,36},v,(a<<24)|brightness*0x010101u);
+      batch.clippedQuad(atlas,{left+(j-start)*layout.w,layout.top+line*layout.h,layout.w,layout.h},{float((c%16)*24),float((c/16)*36),24,36},v,ink);
      }
     }else if(mode==8||mode==9)text.readout(dst,v,mode==9?minutes:source?data.value[source]:100,mode==9,(a<<24)|brightness*0x010101u);
    }

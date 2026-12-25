@@ -108,8 +108,8 @@ struct GuideMesh {
   box(x,y,(g.target?62:32)*s,11*s,0xff111e27);
   box(x,y,1*s,11*s,g.color);
   x+=4*s;y+=3*s;
-  // Five rows of three pixels. Last three glyphs are decimal, x and m.
-  static const u32 glyphs[]={075557,026227,071747,071717,055711,074717,074757,071111,075757,075717,000002,005250,000755,065556,075765};
+  // Five rows of three pixels. Additional glyphs cover decimal, x, m, D, R and k.
+  static const u32 glyphs[]={075557,026227,071747,071717,055711,074717,074757,071111,075757,075717,000002,005250,000755,065556,075765,055655};
   auto glyph=[&](u32 id,u32 c){
    for(int j=0;j<15;j++)if(glyphs[id]&(1u<<(14-j)))box(x+(j%3)*s,y+(j/3)*s,s,s,c);
    x+=4*s;
@@ -120,7 +120,11 @@ struct GuideMesh {
    for(;d;d/=10)glyph((n/d)%10,c);
   };
   number(g.zoom10/10,0xffeef6ff);glyph(10,0xffeef6ff);glyph(g.zoom10%10,0xffeef6ff);glyph(11,0xffeef6ff);
-  if(g.target){x=g.clip.x+30*s;glyph(g.road?14:13,g.color);x+=s;number(g.metres,g.color);glyph(12,g.color);}
+  if(g.target){x=g.clip.x+30*s;glyph(g.road?14:13,g.color);x+=s;if(g.road&&g.metres>=1000){
+    u32 tenth=(g.metres+50)/100;
+    number(tenth/10,g.color);glyph(10,g.color);glyph(tenth%10,g.color);glyph(15,g.color);
+   }else number(g.metres,g.color);
+   glyph(12,g.color);}
   if(g.metresPerPixel>0){
    u32 metres=1;
    while(metres<10000&&metres/g.metresPerPixel<23*s)metres*=10;

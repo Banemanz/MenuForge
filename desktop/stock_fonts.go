@@ -434,12 +434,12 @@ func applyStockAppearance(t Theme, imp Imported) (Theme, error) {
 func applyStockAnchors(p Page, v *VisualPage) {
 	// Dialog prompts are separate from the centered choice anchors.
 	switch p.ID {
-	case 3, 4, 27:
+	case 3, 4, 26, 27, 39, 40:
 		// Settings pages alternate left-aligned option rows and centered links.
 		// Native zero anchors continue the previous row.
 		x, y := 57, 100
 		for _, e := range p.Entries {
-			if e.Action == 0 {
+			if e.Action == 0 || e.Action == 1 {
 				continue
 			}
 			if e.Y != 0 {
@@ -459,6 +459,9 @@ func applyStockAnchors(p Page, v *VisualPage) {
 			a.Y = float64(y) * 100 / 448
 			a.Size = 1.55
 			a.W = 82
+			if x == 40 {
+				a.W = 87.5
+			}
 			a.Style.NoFill = true
 			a.Style.Align = "left"
 			if e.Align == 3 {

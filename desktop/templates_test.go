@@ -6,7 +6,7 @@ import (
 )
 
 func TestTemplates39(t *testing.T) {
-	for _, s := range []string{"{invalid}", "{", "a\nb", strings.Repeat("x", 65)} {
+	for _, s := range []string{"{invalid}", "{", "a\nb\nc\nd\ne", strings.Repeat("x", 65)} {
 		var p templatePlan
 		if p.compile(s) {
 			t.Fatal(s)
@@ -32,5 +32,34 @@ func TestTemplates39(t *testing.T) {
 	a.Click = 1
 	if v.validSprites(4) {
 		t.Fatal("slider allowed")
+	}
+}
+
+func TestCaptionCompatibility40(t *testing.T) {
+	a := &ElementMotion{Template: "{health}%", Period: 1000, Scale: 100, Click: 3}
+	v := referenceTheme().Pages["3"]
+	v.Layers = []Layer{{Animation: a, Front: true}}
+	if !v.validSprites(3) {
+		t.Fatal("radio EQ")
+	}
+	plan, err := planFor(v, []int{256})
+	if err != nil || plan.styled || len(plan.rows) != 3 {
+		t.Fatal("legacy", err)
+	}
+	a.Template = "a\nb\nc\nd"
+	a.Align = "left"
+	a.Ink = "#112233"
+	plan, err = planFor(v, []int{256})
+	if err != nil || !plan.styled || le.Uint32(plan.rows[8:]) != 0x01112233 {
+		t.Fatal("style", err)
+	}
+	a.Align = "invalid"
+	if v.validSprites(3) {
+		t.Fatal("alignment")
+	}
+	a.Align = "right"
+	a.Ink = "not a colour"
+	if v.validSprites(3) {
+		t.Fatal("color")
 	}
 }
