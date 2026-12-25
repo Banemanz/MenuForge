@@ -1,6 +1,6 @@
-# MenuForge v0.41
+# MenuForge v0.42
 
-See [v0.41 handoff](new%20chat/V041_HANDOFF.md) for inline styling, ordered custom buttons, Stats import and route trimming.
+See the [release handoff](new%20chat/V042_HANDOFF.md) for driving GPS, spatial navigation, label styling and stock import.
 
 Formerly Hudimizer. MenuForge is a native GTA San Andreas classic frontend replacement and visual authoring tool, not an in-game browser. It targets the Hoodlum 1.0 US x86 executable and keeps GTA's native action and state machine while replacing presentation. The editor compiles HTML/CSS offline with Chromium; the ASI draws private textures and native live content on the existing D3D9 device.
 

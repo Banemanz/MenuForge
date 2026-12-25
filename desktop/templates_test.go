@@ -78,6 +78,13 @@ func TestRichLabels41(t *testing.T) {
 		t.Fatal("focus-only alias")
 	}
 	a.Order = 13
+	a.Template = "{italic}{dim}{clock}{reset}"
+	p, err = planFor(v, []int{256})
+	if err != nil || p.extras[3] != 13 || p.rows[1] != 13 || p.rows[2] != 14 {
+		t.Fatal("spatial and styling", err)
+	}
+	a.Template = ""
+	a.Order = 14
 	if v.validSprites(34) {
 		t.Fatal("order overflow")
 	}

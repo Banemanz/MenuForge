@@ -20,7 +20,7 @@ func dispatchable(a int) bool {
 
 // Literal glyphs use ASCII indices or page-local codes. The low 32
 // values are reserved for typed substitutions. No expressions are evaluated.
-var tokens39 = map[string]byte{"value": 1, "health": 2, "armour": 3, "clock": 4, "page": 5, "slot": 6, "seconds": 7, "waypoint": 8, "accent": 9, "bold": 11, "reset": 12}
+var tokens39 = map[string]byte{"value": 1, "health": 2, "armour": 3, "clock": 4, "page": 5, "slot": 6, "seconds": 7, "waypoint": 8, "accent": 9, "bold": 11, "reset": 12, "italic": 13, "dim": 14}
 
 type templatePlan struct {
 	rows   []byte
@@ -101,7 +101,7 @@ func planFor(v VisualPage, ids []int) (templatePlan, error) {
 		}
 		a := v.Layers[id-256].Animation
 		s := a.Template
-		if a.Order < 0 || a.Order > 12 || !optionalColor(a.Accent) {
+		if a.Order < 0 || a.Order > 13 || !optionalColor(a.Accent) {
 			return templatePlan{}, errors.New("invalid focus order or accent")
 		}
 		if a.Order > 0 && a.Click != 0 || a.Accent != "" && s != "" {

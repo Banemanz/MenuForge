@@ -9,6 +9,10 @@
 #include "guide.hpp"
 static void put(u8* b,u32 off,u32 v){for(unsigned i=0;i<4;++i)b[off+i]=u8(v>>(i*8));}
 int main(){
+ LiveStyle hud{};assert(!radarRouteEnabled(hud,false)&&radarRouteEnabled(hud,true));
+ hud.mapMode=2;assert(radarRouteEnabled(hud,false));
+ hud.mapMode=66;assert(!radarRouteEnabled(hud,true));
+ hud.mapMode=2;hud.routeOpacity=0;assert(!radarRouteEnabled(hud,true));
  u8 b[672]{};put(b,0,0x31545348);put(b,4,5);put(b,8,0xffffffff);put(b,20,100);put(b,24,0xffffff);put(b,28,1);put(b,40,10000);put(b,44,10000);put(b,56,100);put(b,84,100);put(b,88,0xffffff);put(b,96,0xffffffff);put(b,100,0xffffffff);put(b,112,0xffffff);
  RadarTable table{};LiveStyle extended{};
  put(b,128,25);put(b,132,2);put(b,136,0x80000001);put(b,140,85);put(b,144,60);put(b,148,0x1144ee);

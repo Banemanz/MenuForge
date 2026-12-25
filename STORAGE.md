@@ -82,3 +82,7 @@ The editor still emits MFQ5 for plain single-line templates. Any visible templat
 ## v0.41
 
 MFQ7 retains the MFQ4 link and timeline layout. After the timelines, one little-endian word per tile holds accent RGB in bits 0–23 and focus order 0–12 in the high byte. A nonzero order requires a click target. If pixels follow immediately, no glyph sheet is required. Otherwise the existing MFQ6 caption rows, style words and atlas follow. Only MFQ7 accepts caption codes 9 for accent, 11 for bold and 12 for reset. They consume no glyph positions. Style flags propagate across expanded values. Existing unstyled pages retain their earlier formats. Restore backups before downgrading.
+
+## v0.42
+
+MFQ7 reserves focus value 13 for spatial selection. Values 0–12 retain their previous meanings. Template codes 13 and 14 set italic and dim respectively until reset (12). Focus and template values occupy separate fields. No bitmap conversion or recompression is required for previous projects.

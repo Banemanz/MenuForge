@@ -115,3 +115,7 @@ Use up to four lines and 64 symbols total, counting a newline or a token once. E
 ### v0.41 rich labels and keyboard/controller focus
 
 Example main menu animation object `{"period_ms":1000,"scale":100,"opacity":100,"click_slot":2,"focus_order":1,"caption_accent":"#83e5bc","template":"{accent}{bold}OPTIONS{reset}  {clock}"}`. Accent and bold apply until reset, including across lines. Each directive costs one symbol. Use a six-digit hex accent. Order 0 preserves default navigation. Orders 1–12 place visible clickable aliases first, sorted by order then native slot. Repeated slots share one stop. Focus follows native selection. Choose eligible slots in the editor before exporting.
+
+### v0.42
+
+Use focus_order 13 on multiple click targets for spatial movement by visible center. Use {italic} and {dim} in templates, combine with {bold} and {accent}, then clear all using {reset}.

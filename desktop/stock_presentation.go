@@ -25,6 +25,13 @@ func stockPresentation(t Theme, assets []Asset) (Theme, string) {
 			v.Style = &PageStyle{}
 		}
 		v.Style.Selection = "#ffffff"
+		// Give stock imports a visible route against both water and bright roads.
+		if p.ID == 5 {
+			v.Style.GPS = true
+			v.Style.RouteColor = "#ffd65a"
+			v.Style.RouteWidth = 4
+			v.Style.DrivingWidth = 3
+		}
 		for key, a := range v.Entries {
 			if a.Style == nil {
 				a.Style = &EntryStyle{}
@@ -41,6 +48,9 @@ func stockPresentation(t Theme, assets []Asset) (Theme, string) {
 	cursor := "native cursor"
 	for _, a := range assets {
 		if len(a.PNG) == 0 || len(a.PNG) > 512*1024 {
+			continue
+		}
+		if !strings.EqualFold(a.Source, "fronten1.txd") && !strings.EqualFold(a.Source, "fronten_pc.txd") {
 			continue
 		}
 		data := "data:image/png;base64," + base64.StdEncoding.EncodeToString(a.PNG)

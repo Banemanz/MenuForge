@@ -83,3 +83,9 @@ Use page 41 and add Vital signs. Verify health and armour after damage and picku
 2. Compare a mixed-tint, bold percentage and normal clock across four lines. Check reset, clipping, scale, device reset, page fades and legacy MFQ5/6 labels.
 3. Compare populated Stats against stock at 4:3 and widescreen. Check the first and last list rows, Back and right-side detail text.
 4. Pause after passing a junction. Check that the road starts near the car and follows the same upcoming turn as the radar. Repeat at a crossing, on a bridge and after rerouting.
+
+## v0.42 pre-release
+
+- Drive outdoors on stock Hoodlum. Set a waypoint across several turns, miss one, change the target and clear it. Compare radar and pause route, check no line persists after leaving the vehicle. Repeat with ExperimentalMapWidget=0, then DrivingGPS=2 on an older theme. Verify off, hide, zero opacity, shared overlay and third-party GPS suppression.
+- Arrange spatial buttons in two columns. Test arrows, D-pad, disabled rows, held directions, native sliders, Back, confirm, window focus loss and mouse takeover.
+- Check combined italic, bold, accent and dim around a live value at both screen edges. Save and reopen. Compare stock page 33 with Mod Loader enabled and disabled. Check reset and alt-tab on both D3D9 paths.

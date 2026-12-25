@@ -8,6 +8,15 @@
 int main(){
  Surface s{};s.page=41;s.w=640;s.h=360;s.count=3;s.regions[0]={0,30,40,180,80};s.regions[1]={2,280,150,500,310};s.regions[2]={4,30,100,180,140};
  const View v{0,0,640,360};const u32 mask=0x15;unsigned cases=0;
+ ActionBoxes grid{};grid.reset(41);
+ grid.add(0,1,{10,10,40,40},13);grid.add(1,3,{130,10,40,40},13);grid.add(2,5,{12,90,40,40},13);
+ assert(grid.neighbor(41,mask,0,1,0)==2&&grid.neighbor(41,mask,2,-1,0)==0);
+ assert(grid.neighbor(41,mask,0,0,1)==4&&grid.neighbor(41,mask,4,0,-1)==0);
+ assert(grid.neighbor(41,1,0,0,1)<0&&grid.neighbor(34,mask,0,1,0)<0);
+ Pointer spatial{};
+ auto movedSpatial=spatial.apply(41,s,v,0,0,false,false,false,true,0,true,false,false,false,mask,{},&grid);
+ assert(movedSpatial.selected==4&&!movedSpatial.down&&!movedSpatial.enter);
+ grid.reset(41);assert(grid.neighbor(41,mask,0,1,0)<0);
  ActionBoxes links{};links.reset(41);
  links.add(0,3,{200,10,50,50});links.add(1,3,{200,80,50,50});
  assert(links.hitAt(41,v,210,20,mask)==18&&links.hitAt(41,v,210,20,1)==-1&&links.hitAt(34,v,210,20,mask)==-1);

@@ -75,6 +75,8 @@ function captionPreview(s,a){
   count++;if(t==='{{')return emit('{');
   if(t==='{accent}'){flags|=1;return ''}
   if(t==='{bold}'){flags|=2;return ''}
+  if(t==='{italic}'){flags|=4;return ''}
+  if(t==='{dim}'){flags|=8;return ''}
   if(t==='{reset}'){flags=0;return ''}
   if(t.startsWith('{')){const key=t.slice(1,-1);if(!captionKeys.includes(key)){invalid=true;return t}return emit(String(fields[key]))}
   return emit(t);
@@ -87,6 +89,8 @@ function showCaption(target,runs,a){
   const part=document.createElement('span');part.textContent=run.text;
   if(run.flags&1)part.style.color=a.caption_accent||'#83e5bc';
   if(run.flags&2)part.style.textShadow='.045em 0 currentColor';
+  if(run.flags&4)part.style.fontStyle='italic';
+  if(run.flags&8)part.style.filter='brightness(60%)';
   block.append(part);
  }
  target.replaceChildren(block);
@@ -110,7 +114,7 @@ function templateField(parent,a){
  input.oninput=()=>update(true);input.onblur=()=>{changed=false;if(!input.validity.valid){input.value=a.template||'';update(false)}};
  add.onchange=()=>{if(add.value){input.setRangeText('{'+add.value+'}',input.selectionStart,input.selectionEnd,'end');add.value='';update(true);input.focus()}};
  const toolbar=document.createElement('div');toolbar.className='caption-toolbar';
- for(const key of ['accent','bold','reset']){
+ for(const key of ['accent','bold','italic','dim','reset']){
   const control=button(key[0].toUpperCase()+key.slice(1),()=>{
    const start=input.selectionStart,end=input.selectionEnd;
    const selected=input.value.slice(start,end),prefix='{'+key+'}';
@@ -340,8 +344,8 @@ function layerTools(){
    }
    if(targets.length>1)makeStyleFields(d,l.animation,[['click_slot','Click action','select',0,targets,labels]]);
    if(l.animation.click_slot){
-    makeStyleFields(d,l.animation,[['focus_order','Focus order · keyboard / controller','select',0,Array.from({length:13},(_,i)=>i),['Native',...Array.from({length:12},(_,i)=>String(i+1))]]]);
-    const hint=document.createElement('small');hint.textContent='Up / Down visits numbered buttons first. The accent underlines the selected slot.';d.append(hint);
+    makeStyleFields(d,l.animation,[['focus_order','Focus order · keyboard / controller','select',0,Array.from({length:14},(_,i)=>i),['Native',...Array.from({length:12},(_,i)=>String(i+1)),'Spatial']]]);
+    const hint=document.createElement('small');hint.textContent='Choose Spatial on each button to move by position. Left / Right keeps native value controls. Up / Down follows numbered order at the edge.';d.append(hint);
    }
    if(l.animation.effect===9)hierarchy.append('Clock uses game time. The preview slider simulates a day.');
    const triggers=[0],names=['Always'];

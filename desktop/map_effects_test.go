@@ -39,7 +39,7 @@ func TestMapEffectsExport(t *testing.T) {
  for _,id:=range []int{34,41} {
   k:=strconv.Itoa(id);v:=theme.Pages[k];i:=0
   for _,e:=range native.Pages[id].Entries {if e.Action==0 {continue};key:=strconv.Itoa(e.Slot);a:=v.Entries[key];a.X=7;a.Y=19+float64(i)*9;a.W=49;a.Size=2.4;v.Entries[key]=a;i++}
-  if id==34 {v.Layers=append(v.Layers,Layer{Kind:"panel",X:65,Y:1,W:20,H:8,Opacity:1,Color:"#131c24",Front:true,Animation:&ElementMotion{Period:1000,Scale:100,Opacity:100,Click:2,Order:3,Accent:"#ffbb66",Ink:"#33bbff",Align:"right",Template:"CJ · {clock}\nHP {accent}{bold}{health}%{reset}"}})}
+  if id==34 {v.Layers=append(v.Layers,Layer{Kind:"panel",X:65,Y:1,W:20,H:8,Opacity:1,Color:"#131c24",Front:true,Animation:&ElementMotion{Period:1000,Scale:100,Opacity:100,Click:2,Order:3,Accent:"#ffbb66",Ink:"#33bbff",Align:"right",Template:"CJ · {clock}\nHP {accent}{bold}{italic}{dim}{health}%{reset}"}})}
   v.PauseMap=&PauseMapWidget{MapWidget:MapWidget{X:65,Y:18,W:30,H:60,Enabled:true},Player:true};v.MapEffects=&MapEffects{Viewport:true,Zoom:180,KeyWater:true,ReplacementColor:"#123456",Left:15,Right:12};theme.Pages[k]=v
  }
  v:=theme.Pages["5"];v.Map=&MapWidget{X:7,Y:15,W:86,H:69,Enabled:true};v.MapEffects=&MapEffects{Stretch:true,Top:20,Bottom:12,ReplacementColor:"#112233"};v.Style=radarExample();v.Style.MainArt=testMapPNG(128,128);v.Style.FullMap=true;v.Style.GPS=true;v.Style.RouteColor="#fcb445";v.Style.RouteWidth=7;v.Style.CompactLegend=true;v.Style.RouteOutline="#222222";v.Style.MapRadarHidden=[]int{1,63};v.Style.RouteDash=true;v.Style.MapInfo=true;v.Style.MapLegendScale=130;v.Style.RadarArt=map[string]string{"41":testMapPNG(32,32)};theme.Pages["5"]=v

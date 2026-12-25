@@ -42,8 +42,8 @@ inline int previewHit(const Surface& s,View v,float x,float y,u32 enabled,View p
 // Reserve 12 for pause-map preview. Distinct press identities prevent
 // dragging between an alias and the original slot from activating either.
 struct ActionBoxes {
- View box[16]{};u32 target[16]{},page=44,used=0,ordered=0;u8 ranks[12]{};
- void reset(u32 p=44){page=p;used=ordered=0;}
+ View box[16]{};u32 target[16]{},page=44,used=0,ordered=0,spatial=0;u8 ranks[12]{};
+ void reset(u32 p=44){page=p;used=ordered=spatial=0;}
  void add(u32 i,u32 one,View r,u32 rank=0){
   if(i>=16||!one||one>12||page>=44)return;
   u32 a=kNativeTable[page*226+10+18*(one-1)];
@@ -52,6 +52,7 @@ struct ActionBoxes {
    case 46:case 47:case 48:case 49:case 50:case 51:case 52:case 59:case 60:case 63:case 64:case 65:break;
    default:return;
   }
+  if(rank==13)spatial|=1u<<i;
   if(rank&&rank<=12){
    u32 bit=1u<<(one-1);
    if(!(ordered&bit)||rank<ranks[one-1])ranks[one-1]=u8(rank);
@@ -61,6 +62,27 @@ struct ActionBoxes {
  }
  // Use the existing direction events. Each enabled native slot occurs
  // once, even when multiple visual layers alias the same command.
+ // Choose from the current frame only. The topmost alias anchors a shared slot.
+ int neighbor(u32 p,u32 enabled,int current,int dx,int dy)const{
+  if(!spatial||page!=p||current<0||current>=12||!(enabled&(1u<<current)))return -1;
+  if(dx){
+   u32 a=kNativeTable[p*226+10+18*current];
+   if(a!=2&&a!=5&&a!=54)return -1;
+  }
+  int from=15;
+  while(from>=0&&(!(spatial&(1u<<from))||target[from]!=u32(current)))--from;
+  if(from<0)return -1;
+  View r=box[from];float best=0;int next=-1;
+  for(int j=15;j>=0;--j){
+   if(!(spatial&(1u<<j))||target[j]==u32(current)||!(enabled&(1u<<target[j])))continue;
+   View b=box[j];float x=b.x-r.x+(b.w-r.w)*.5f,y=b.y-r.y+(b.h-r.h)*.5f;
+   float along=x*dx+y*dy,across=y*dx-x*dy;
+   if(along<=0)continue;
+   float cost=along*along+4*across*across;
+   if(next<0||cost<best){next=int(target[j]);best=cost;}
+  }
+  return next;
+ }
  int step(u32 p,u32 enabled,int current,bool reverse)const{
   if(p!=page||!(ordered&enabled)||current<0||current>=12||!(enabled&(1u<<current)))return -1;
   auto key=[&](int i){return 16*((ordered&(1u<<i))?int(ranks[i]):13)+i;};
@@ -92,7 +114,8 @@ struct Pointer{u32 page;int pressed,selected;bool wasDown;
   if(!focused){pressed=-1;wasDown=now;return {selected,false,false,false,false};}
   if(!mouseMode){pressed=-1;wasDown=now;if(valid(nativeSelection))selected=nativeSelection;
    if(boxes&&down!=up&&!exit&&!enter&&valid(nativeSelection)){
-    int next=boxes->step(p,enabled,selected,up);
+    int next=boxes->neighbor(p,enabled,selected,0,up?-1:1);
+    if(next<0)next=boxes->step(p,enabled,selected,up);
     if(next>=0){selected=next;return {selected,false,false,false,false};}
    }
    return {selected,down,up,enter&&!exit,exit};}

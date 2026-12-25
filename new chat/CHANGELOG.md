@@ -74,3 +74,7 @@ v0.28 — supplied transparent and watered 2048² starter art, clickable pause m
 
 
 v0.29 — MenuForge rebrand, exact lossless MFC1 disk envelopes, verified old-workspace compact-copy migration, shared portable browser fallback, detailed current finishing queue. No changes to native hooks, layout or rendering fidelity.
+
+## v0.42
+
+Spatial custom buttons, italic and dim template spans, stock Options anchors and a separate Mod Loader area, gold route on new stock imports, independent driving GPS with diagnostics and a legacy theme override.

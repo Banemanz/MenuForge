@@ -23,6 +23,9 @@ struct LiveStyle {
  }
  bool pulse=false;u32 mapMode=0,routeColor=0,routeWidth=0;
 };
+inline bool radarRouteEnabled(const LiveStyle& style,bool force){
+ return style.routeOpacity&&!(style.mapMode&64)&&(force||(style.mapMode&2));
+}
 inline bool readStyle(const u8* b,u32 n,u32 p,LiveStyle& out,RadarTable* table=nullptr){
  if(!b||(n!=64&&n!=80&&n!=96&&n!=112&&n!=128&&n!=656&&n!=672&&n!=688&&n!=664&&n!=660&&n!=144)||p>=44||rd(b)!=0x31545348||rd(b+4)!=p||rd(b+60)>1)return false;
  LiveStyle s{rd(b+8),rd(b+12),rd(b+16),rd(b+20),rd(b+24),rd(b+28),rd(b+32),rd(b+36),rd(b+40),rd(b+44),rd(b+48),rd(b+52),rd(b+56),rd(b+60)};

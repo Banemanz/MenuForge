@@ -34,6 +34,8 @@ struct LiveCaption {
    case 9:flags|=1;break;
    case 11:flags|=2;break;
    case 12:flags=0;break;
+   case 13:flags|=4;break;
+   case 14:flags|=8;break;
    default:chars[size++]=row[i];
    }
    while(first<size)emphasis[first++]=flags;
@@ -134,7 +136,7 @@ struct SpriteSheet {
   if(b[3]=='7'){
    if(pos+num*4>end)return false;
    extras=b+pos;
-   for(u32 i=0;i<num;i++,pos+=4)if(b[pos+3]>12||(b[pos+3]&&!(links[4*i+1]>>4)))return false;
+   for(u32 i=0;i<num;i++,pos+=4)if(b[pos+3]>13||(b[pos+3]&&!(links[4*i+1]>>4)))return false;
   }
   bool labels=b[3]>='5'&&(!extras||pos<end);
   if(labels){
@@ -145,7 +147,7 @@ struct SpriteSheet {
     u32 len=b[pos++],lines=1;
     for(u32 j=0;j<len;j++){
      u8 c=b[pos++];
-     if(extras&&(c==9||c==11||c==12))continue;
+     if(extras&&(c==9||(c>=11&&c<=14)))continue;
      if(c==10&&b[3]>='6'){if(++lines>4)return false;continue;}
      if(!c||(c>8&&c<32)||c==127)return false;
      if(c==2||c==3)vitals=true;

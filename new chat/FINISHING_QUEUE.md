@@ -1,3 +1,9 @@
+# v0.42 release gate
+
+- Verify stock radar GPS on a real drive including missed turns, tunnels, destination changes and clearing.
+- Check physical controller navigation, Options with Mod Loader, font clipping and reset on D3D9 and Ex.
+- Continue comparison of stock layouts and address shared focus for aliases.
+
 # v0.41 status
 
 - Connected locally — inline accent and emphasis, native-slot focus ordering and underline, Stats anchors, pause route clipping from player progress.

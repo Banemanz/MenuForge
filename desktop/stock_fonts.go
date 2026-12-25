@@ -542,8 +542,12 @@ func applyStockAnchors(p Page, v *VisualPage) {
 		}
 		return
 	}
-	if !oneOf(strconv.Itoa(p.ID), "1", "28", "34", "36", "37", "39", "40", "41") {
+	if !oneOf(strconv.Itoa(p.ID), "1", "28", "33", "34", "36", "37", "39", "40", "41") {
 		return
+	}
+	if p.ID == 33 {
+		// Reserve the left column below the options, clear of the native Back row.
+		v.Content = &MapWidget{X: 3, Y: 74, W: 60, H: 10, Enabled: true}
 	}
 	x, y := 320, 130
 	for _, e := range p.Entries {

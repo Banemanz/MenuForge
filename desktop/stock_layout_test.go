@@ -26,12 +26,24 @@ func TestStockLayoutExport39(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, k := range []string{"0", "3", "4", "26", "27", "39", "40"} {
+	for _, k := range []string{"0", "3", "4", "26", "27", "33", "39", "40"} {
 		for slot, entry := range th.Pages[k].Entries {
 			b := got.Pages[k].Entries[slot]
 			if entry.X != b.X || entry.Y != b.Y || entry.W != b.W {
 				t.Fatal(k, slot)
 			}
 		}
+	}
+}
+
+func TestStock42(t *testing.T) {
+	th, _ := stockPresentation(referenceTheme(), nil)
+	opts := th.Pages["33"].Entries
+	if opts["0"].X != 2.8125 || opts["1"].Y != 182.0*100/448 || opts["4"].X != 76.5625 || opts["4"].Style.Align != "left" {
+		t.Fatal(opts)
+	}
+	s := th.Pages["5"].Style
+	if !s.GPS || s.DrivingWidth != 3 || s.RouteColor == "" {
+		t.Fatal("missing stock GPS")
 	}
 }
