@@ -30,6 +30,11 @@ func TestMapEffectsExport(t *testing.T) {
  scene.Motion=&SceneMotion{Mode:"horizontal",Period:10,Amount:5}
  scene.Layers=[]Layer{{Name:"moving",Kind:"panel",W:5,H:5,Opacity:1,Color:"#ff0000",MoveWithScene:true},{Name:"fixed",Kind:"panel",X:5,W:5,H:5,Opacity:1,Color:"#00ff00"}}
  scene.Layers=append(scene.Layers,Layer{Kind:"panel",X:10,W:5,H:5,Opacity:1,Front:true,Color:"#0000ff",Animation:&ElementMotion{Trigger:1,Keys:[]MotionKey{{0,0,0,100,100},{35,12,-8,150,50},{100,0,0,100,100}},DX:10,Period:1500,Scale:130,Opacity:50}},Layer{Kind:"ellipse",X:20,W:4,H:4,Opacity:0.8,Front:true,Color:"#ffffff",Animation:&ElementMotion{DY:-8,Period:3000,Scale:80,Opacity:0}})
+ scene.Layers[2].Animation.Node=19
+ scene.Layers[3].Animation.Parent=19
+ scene.Layers[3].Animation.Source=6
+ scene.Layers[3].Animation.Effect=4
+ scene.Layers[3].Animation.Once=true
  theme.Pages["1"]=scene
  for _,id:=range []int{34,41} {
   k:=strconv.Itoa(id);v:=theme.Pages[k];i:=0

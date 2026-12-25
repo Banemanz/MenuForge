@@ -129,6 +129,22 @@ func gxtMenuText(b []byte) (map[string]TextRecord, error) {
 	}
 	return out, nil
 }
+
+// Keep all successfully decoded translations, including intentionally blank
+// labels. Only the derived theme uses fallback text. Raw GXT stays untouched.
+func fillMissingLabels(primary, english map[string]TextRecord) int {
+	used := 0
+	for k, r := range english {
+		if old, ok := primary[k]; ok && (old.Decoded || old.ASCII) {
+			continue
+		}
+		if r.Decoded || r.ASCII {
+			primary[k] = r
+			used++
+		}
+	}
+	return used
+}
 func applyText(t Theme, records map[string]TextRecord) Theme {
 	for _, p := range native.Pages {
 		pid := fmt.Sprint(p.ID)

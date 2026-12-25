@@ -30,6 +30,24 @@ inline bool routeDue(bool same,bool valid,u32 elapsed,float moved2){
  if(!valid)return elapsed>=2500;
  return elapsed>=500&&moved2>=144;
 }
+// Trim only near the beginning of the cached route. A distant overpass
+// crossing the same XY must never skip a later portion of the trip.
+struct RoadStart {RoadPoint point;u32 next;};
+inline RoadStart roadStart(const RoadPath& path,RoadPoint player){
+ RoadStart best{path.points[0],1};float nearest=225,travelled=0;
+ for(u32 i=1;i<path.count&&i<=6&&travelled<45;i++){
+  auto a=path.points[i-1],b=path.points[i];
+  float dx=b.x-a.x,dy=b.y-a.y,n=dx*dx+dy*dy;
+  if(n<.001f)continue;
+  float t=((player.x-a.x)*dx+(player.y-a.y)*dy)/n;
+  if(t<0)t=0;if(t>1)t=1;
+  RoadPoint p={a.x+t*dx,a.y+t*dy};
+  float x=player.x-p.x,y=player.y-p.y,d=x*x+y*y;
+  if(d<nearest){nearest=d;best={p,i};}
+  travelled+=guideLength(dx,dy);
+ }
+ return best;
+}
 struct RadarAxes{
  RoadPoint center,right,up;
  RoadPoint screen(RoadPoint p)const{
@@ -42,7 +60,7 @@ struct RadarRoad {
  RadarLine lines[RoadPath::Max];
  u32 count;
  template<class Transform>
- void build(const RoadPath& path,Transform radar,const RadarAxes& axes,float width,bool dashed,u32 color,GuideMesh& mesh){
+ void build(const RoadPath& path,Transform radar,const RadarAxes& axes,float width,bool dashed,u32 color,GuideMesh& mesh,const RoadPoint* player=nullptr){
   count=mesh.count=0;
   if(path.count<2||path.count>RoadPath::Max||!(width>=1&&width<=10))return;
   float rx=guideLength(axes.right.x-axes.center.x,axes.right.y-axes.center.y);
@@ -50,8 +68,9 @@ struct RadarRoad {
   float r=rx<ry?rx:ry;
   if(!(r>=12&&r<4096))return;
   float radius=1-(width*.5f+2)/r;
-  auto prev=radar(path.points[0]);
-  for(u32 i=1;i<path.count;i++){
+  auto start=player?roadStart(path,*player):RoadStart{path.points[0],1};
+  auto prev=radar(start.point);
+  for(u32 i=start.next;i<path.count;i++){
    auto a=prev,b=radar(path.points[i]);prev=b;
    if(radarSegment(a,b,radius))lines[count++]={axes.screen(a),axes.screen(b)};
   }

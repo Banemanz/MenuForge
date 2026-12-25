@@ -1,3 +1,7 @@
+# CURRENT v0.36 local candidate
+
+Read [V036_HANDOFF.md](V036_HANDOFF.md) first. v0.35 is published at 469f7cb28417201250d113ea74c5936e5af2e97f. Apply the v0.36 patch over that revision. Older notes are historical.
+
 # CURRENT v0.35
 
 Read [V035_HANDOFF.md](V035_HANDOFF.md) and the status checklist in FINISHING_QUEUE.md. v0.34 source is 6d82b4c450541d4f4e43da0069388b6debcdbbda. Earlier entries are historical.

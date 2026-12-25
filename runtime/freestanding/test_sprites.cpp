@@ -10,6 +10,8 @@
 #include <vector>
 static void put(u8* b,int off,u32 value){copybytes(b+off,&value,4);}
 int main(){
+ assert(BindingFrame::percent(75,150)==50&&BindingFrame::percent(120,100)==100);
+ assert(!BindingFrame::percent(12,0)&&!BindingFrame::percent(-5,100));
  u8 bytes[76+4*16*16]{};
  u32 fields[]={0x3151464d,1,16,16,640,360,1,256,1,1,14,14,10,20,110,90,2000,150,0};
  copybytes(bytes,fields,sizeof(fields));
@@ -47,6 +49,17 @@ int main(){
  for(int i:{0,1,2,3,4,5,7,8,14}){
   seq[76+i]=255;assert(!sheet.parse(seq,sizeof(seq),1,s));seq[76+i]=keys[i];
  }
+ u8 live[sizeof(seq)+4]{};
+ copybytes(live,seq,76);live[3]='3';live[77]=11;live[78]=129;live[79]=50;
+ copybytes(live+80,keys,20);live[80]=0;live[80+17]=80;
+ assert(sheet.parse(live,sizeof(live),1,s)&&sheet.vitals);
+ BindingFrame inputs{};SpritePose layer[16]{};
+ inputs.value[11]=49;assert(!sheet.resolve(0,v,0,false,0,inputs,layer));
+ inputs.value[11]=50;assert(sheet.resolve(0,v,0,false,50,inputs,layer));
+ assert(sheet.resolve(0,v,0,false,3050,inputs,layer)&&layer[0].alpha==204);
+ inputs.value[11]=0;assert(!sheet.resolve(0,v,0,false,3060,inputs,layer));
+ inputs.value[11]=95;assert(sheet.resolve(0,v,0,false,3070,inputs,layer)&&layer[0].alpha==255);
+ puts("MFQ3 health gate, exact terminal opacity and reactivation passed");
  puts("MFQ2 interpolation, wrap, truncation and malformed keys passed");
  if(auto root=std::getenv("MENUFORGE_SPRITE_FIXTURES")){
   for(u32 page:{1u,5u}){
@@ -56,6 +69,21 @@ int main(){
    if(page==1){
     assert(sheet.count==2&&rd(sheet.records+36)==1500&&rd(sheet.records+84)==3000);
     assert(!sheet.icon(0xbaa250+41*4));
+    assert(sheet.links&&sheet.links[4]==1&&sheet.links[5]==6);
+    BindingFrame values{};values.value[6]=50;SpritePose poses[16]{};
+    assert(!sheet.resolve(0,v,1,false,0,values,poses));
+    assert(!sheet.resolve(1,v,1,false,0,values,poses));
+    for(u32 t:{1u,526u}){
+     assert(sheet.resolve(0,v,0,false,t,values,poses));
+     assert(sheet.resolve(1,v,0,false,t,values,poses));
+     assert(poses[1].fraction==.5f&&poses[1].alpha<=poses[0].alpha);
+    }
+    assert(poses[1].dst.x>200);
+    auto offset=sheet.links-data.data();
+    for(int f=0;f<4;f++){
+     auto old=data[offset+f];data[offset+f]=127;
+     assert(!sheet.parse(data.data(),data.size(),page,s));data[offset+f]=old;
+    }
    }else{
     auto tile=sheet.icon(0xbaa250+41*4);
     assert(tile&&rd(tile)==41&&rd(s.pixels+4*(s.w+1))==0x80112233);

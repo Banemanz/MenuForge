@@ -3,7 +3,7 @@ package main
 // Base sprite reconstruction only. Hoodlum DrawBackground selects these slots
 // and rectangles before it draws text, special widgets and overlay fragments.
 // Coordinates below are in 640x448 reference space, transformed to the editor's
-// current 16:9 surface. This is not a native pixel-equivalence claim.
+// current surface at presentation time. This is not a native pixel-equivalence claim.
 import (
 	"bytes"
 	"encoding/base64"
@@ -61,9 +61,15 @@ func applyNativeBackgrounds(t Theme, assets []Asset) Theme {
 		}
 		data, ok := cache[spec]
 		if !ok {
-			canvas := image.NewRGBA(image.Rect(0, 0, 640, 360))
+			// Preserve all rows of ordinary 256px sprites. Use a double-size
+			// canvas for high-resolution replacements within the import budget.
+			scale := 1
+			if im.Bounds().Dx() > spec.W || im.Bounds().Dy() > spec.H {
+				scale = 2
+			}
+			canvas := image.NewRGBA(image.Rect(0, 0, 640*scale, 448*scale))
 			draw.Draw(canvas, canvas.Bounds(), image.NewUniform(color.RGBA{0, 0, 0, 255}), image.Point{}, draw.Src)
-			r := image.Rect(spec.X, spec.Y*360/448, spec.X+spec.W, (spec.Y+spec.H)*360/448)
+			r := image.Rect(spec.X*scale, spec.Y*scale, (spec.X+spec.W)*scale, (spec.Y+spec.H)*scale)
 			b := im.Bounds()
 			scaled := image.NewNRGBA(image.Rect(0, 0, r.Dx(), r.Dy()))
 			for y := 0; y < r.Dy(); y++ {
@@ -83,6 +89,10 @@ func applyNativeBackgrounds(t Theme, assets []Asset) Theme {
 		v := t.Pages[key]
 		v.Background = "#000000"
 		v.Image = data
+		if v.Style == nil {
+			v.Style = &PageStyle{}
+		}
+		v.Style.ImageFit = "stretch"
 		t.Pages[key] = v
 	}
 	return t

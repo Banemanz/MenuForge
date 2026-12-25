@@ -58,6 +58,18 @@ function paintMarker(stage){
 function artGeometry(el,l){
  Object.assign(el.style,{left:l.x+'%',top:l.y+'%',width:l.w+'%',height:l.h+'%',transform:'rotate('+(l.rotate||0)+'deg)'})
 }
+const bindingNames=['Constant 100%','Selected slot','Pointer held','Waypoint set','Widescreen','Page time · 10 s','Time of day','Night · 20–06','Minute of hour','Player loaded','Page number','Player health','Player armour'];
+const bindingPreview=new Map();
+function previewValue(a){return a.source?(bindingPreview.get(a.source)??75):100}
+function hierarchyOK(layers){
+ const seen=new Set();
+ for(const l of layers){
+  const a=l.animation;if(!a)continue;
+  if(a.parent&&!seen.has(a.parent))return false;
+  if(a.node){if(seen.has(a.node))return false;seen.add(a.node)}
+ }
+ return true;
+}
 function paintLayers(stage){
  stage.classList.toggle('art-mode',artPanel.open);
  const shared=theme.shared_layers||[];
@@ -79,13 +91,37 @@ function paintLayers(stage){
   stage.append(el);
   if(l.animation&&!artPanel.open){
    const a=l.animation,frames=[];
+   const value=previewValue(a);
+   if((a.effect===1&&value<(a.level||0))||(a.effect===2&&value>=(a.level||0))||(a.effect===4&&!value)){el.remove();return}
+   if(a.effect===4)el.style.clipPath='inset(0 '+(100-value)+'% 0 0)';
+   if(a.effect===3)el.style.filter='opacity('+value+'%)';
+   let outer=el,parent=a.parent;
+   for(let depth=0;parent&&depth<16;depth++){
+    const owner=q().layers.slice(0,i).find(x=>x.animation?.node===parent);
+    const motion=owner?.animation;
+    if(!motion||owner.hidden){outer.remove();return}
+    const n=previewValue(motion);
+    if((motion.effect===1&&n<(motion.level||0))||(motion.effect===2&&n>=(motion.level||0))||((motion.effect===3||motion.effect===4)&&!n)){outer.remove();return}
+    const group=document.createElement('div');
+    group.className='art motion-group';
+    Object.assign(group.style,{position:'absolute',inset:'0',pointerEvents:'none',zIndex:3,transformOrigin:(owner.x+owner.w/2)+'% '+(owner.y+owner.h/2)+'%'});
+    if(motion.effect===3)group.style.filter='opacity('+n+'%)';
+    outer.replaceWith(group);group.append(outer);outer=group;
+    const path=motion.keys||Array.from({length:61},(_,j)=>{
+     let t=1-Math.abs(1-j/30);t=t*t*(3-2*t);
+     return {at:j*100/60,dx:t*motion.dx,dy:t*motion.dy,scale:100+t*(motion.scale-100),opacity:100+t*(motion.opacity-100)}
+    });
+    group.playMotion=()=>group.animate(path.map(k=>({offset:k.at/100,transform:'translate('+k.dx+'%,'+k.dy+'%) scale('+k.scale/100+')',opacity:k.opacity/100})),{duration:motion.period_ms,iterations:motion.once?1:Infinity,fill:'forwards'});
+    if(motion.trigger){group.dataset.trigger=motion.trigger;group.hidden=true;group.style.display='none'}else group.playMotion();
+    parent=motion.parent;
+   }
    if(a.keys?.length)for(const k of a.keys){
     frames.push({offset:k.at/100,transform:'translate('+(100*k.dx/l.w)+'%,'+(100*k.dy/l.h)+'%) rotate('+(l.rotate||0)+'deg) scale('+(k.scale/100)+')',opacity:l.opacity*k.opacity/100});
    }else for(let j=0;j<=60;j++){
     let t=1-Math.abs(1-j/30);t=t*t*(3-2*t);
     frames.push({transform:'translate('+(100*a.dx*t/l.w)+'%,'+(100*a.dy*t/l.h)+'%) rotate('+(l.rotate||0)+'deg) scale('+(1+t*(a.scale/100-1))+')',opacity:l.opacity*(1+t*(a.opacity/100-1))});
    }
-   el.playMotion=()=>el.animate(frames,{duration:a.period_ms,iterations:Infinity});
+   el.playMotion=()=>el.animate(frames,{duration:a.period_ms,iterations:a.once?1:Infinity,fill:"forwards"});
    if(a.trigger){el.dataset.trigger=a.trigger;el.hidden=true;el.style.display='none'}else el.playMotion();
   }
   if(global!==sharedMode||!artPanel.open||i!==artIndex||l.locked)return;
@@ -94,6 +130,15 @@ function paintLayers(stage){
    if(ev.button!==0)return;
    let moved=false;
    ev.preventDefault();box.setPointerCapture(ev.pointerId);
+   const children=[],nodes=new Set();
+   if(!global&&l.animation?.node){
+    nodes.add(l.animation.node);
+    q().layers.forEach((child,j)=>{
+     if(!nodes.has(child.animation?.parent))return;
+     if(child.animation.node)nodes.add(child.animation.node);
+     children.push([child,clone(child),stage.querySelector('.art[data-scope="page"][data-layer="'+j+'"]')]);
+    });
+   }
    const start=clone(l),s=stage.getBoundingClientRect(),angle=(l.rotate||0)*Math.PI/180;
    const cap=(n,min,max)=>Math.max(min,Math.min(max,Math.round(n*100)/100));
    box.onpointermove=e=>{
@@ -110,6 +155,12 @@ function paintLayers(stage){
     }else{
      l.x=cap(start.x+dx*100/s.width,-150,150);l.y=cap(start.y+dy*100/s.height,-150,150)
     }
+    for(const [child,orig,element] of children){
+     child.x=cap(l.x+(orig.x-start.x)*l.w/start.w,-150,150);
+     child.y=cap(l.y+(orig.y-start.y)*l.h/start.h,-150,150);
+     child.w=cap(orig.w*l.w/start.w,.05,250);child.h=cap(orig.h*l.h/start.h,.05,250);
+     if(element)artGeometry(element,child);
+    }
     artGeometry(el,l);artGeometry(box,l)
    };
    box.onpointerup=box.onpointercancel=()=>{box.onpointermove=null;render()}
@@ -124,6 +175,7 @@ function layerTools(){
  $('edit-art').textContent=artPanel.open?'Finish layers':'Edit layers';
  artIndex=Math.max(0,Math.min(artIndex,a.length-1));
  function insert(l){
+  if(l.animation){delete l.animation.node;delete l.animation.parent}
   if(l.animation&&(sharedMode||!independentPage()||a.filter(x=>x.animation).length>=16))return alert('Animated artwork needs a supported page with fewer than 16 animated layers.');
   if(l.animation?.trigger&&!q().entries[Math.abs(l.animation.trigger)-1])return alert('The destination page lacks this native button. Set Play while to Always before copying.');
   if(a.length>=64)return alert('64 layers per page');
@@ -131,6 +183,17 @@ function layerTools(){
   remember();if(sharedMode)theme.shared_layers=a;else{delete l.pages;q().layers=a}artIndex=a.push(l)-1;render()
  }
  for(const kind of artKinds)d.append(button('+ '+kind,()=>insert({kind,name:kind+' '+(a.length+1),x:15,y:25,w:35,h:18,opacity:1,color:kind==='text'?'#ffffff':'#435770',...(kind==='text'?{text:'New heading',size:3,weight:700}:{})})));
+ if(!sharedMode&&independentPage())d.append(button('+ Vital signs',()=>{
+  if(a.length>61||a.filter(x=>x.animation).length>13)return alert('Free three animated layer slots first.');
+  let node=1;while(a.some(x=>x.animation?.node===node))node++;
+  const motion={period_ms:1400,dx:0,dy:0,scale:100,opacity:100};
+  const shape={kind:'panel',x:71,y:9,w:23,h:7,opacity:1,front:true};
+  remember();q().layers=a;artIndex=a.length;
+  a.push({...shape,name:'Vitals',color:'#10222d',animation:{...motion,node}},
+   {...shape,name:'Health',x:72,y:10.5,w:21,h:1.5,color:'#71e3b2',animation:{...motion,parent:node,source:11,effect:4}},
+   {...shape,name:'Armour',x:72,y:13,w:21,h:1.5,color:'#8abaff',animation:{...motion,parent:node,source:12,effect:4}});
+  render();
+ }));
  if(artClip)d.append(button('Paste layer',()=>insert(clone(artClip))));
  if(!a.length)return;
  const list=document.createElement('select');list.size=Math.min(a.length+1,6);list.style.width='100%';list.id='layer-list';
@@ -150,12 +213,40 @@ function layerTools(){
  }
  function move(delta){
   const j=artIndex+delta;if(j<0||j>=a.length)return;
+  const trial=a.slice();trial.splice(artIndex,1);trial.splice(j,0,l);
+  if(!hierarchyOK(trial))return alert('Keep parents before children or detach the child first.');
   remember();a.splice(artIndex,1);a.splice(j,0,l);artIndex=j;render()
  }
- d.append(button('Back',()=>move(-1)),button('Forward',()=>move(1)),button('Duplicate',()=>insert(clone(l))),button('Copy layer',()=>{artClip=clone(l);layerTools()}),button('Delete',()=>{remember();a.splice(artIndex,1);render()}));
+ function detach(){if(l.animation?.node)for(const child of a)if(child.animation?.parent===l.animation.node)delete child.animation.parent}
+ d.append(button('Back',()=>move(-1)),button('Forward',()=>move(1)),button('Duplicate',()=>insert(clone(l))),button('Copy layer',()=>{artClip=clone(l);layerTools()}),button('Delete',()=>{remember();detach();a.splice(artIndex,1);render()}));
  makeStyleFields(d,l,[['name','Layer name','text',''],['hidden','Hide','checkbox',false],['locked','Lock canvas position','checkbox',false]]);
  if(!sharedMode&&independentPage()){
   if(l.animation){
+   const hierarchy=document.createElement('fieldset'),legend=document.createElement('legend'),parent=document.createElement('select');
+   legend.textContent='Live widget';hierarchy.append(legend);parent.setAttribute('aria-label','Parent widget');
+   parent.add(new Option('No parent',-1));
+   a.slice(0,artIndex).forEach((x,i)=>{
+    if(x.animation)parent.add(new Option((i+1)+' · '+x.name,i,false,!!l.animation.parent&&x.animation.node===l.animation.parent));
+   });
+   parent.onchange=()=>{
+    remember();const target=a[Number(parent.value)]?.animation;
+    if(!target)delete l.animation.parent;
+    else{
+     if(!target.node){let id=1;while(a.some(x=>x.animation?.node===id))id++;target.node=id}
+     l.animation.parent=target.node;
+    }
+    render();
+   };
+   hierarchy.append(parent);
+   makeStyleFields(hierarchy,l.animation,[['source','Bind to','select',0,bindingNames.map((_,i)=>i),bindingNames],['effect','Response','select',0,[0,1,2,3,4],['None','Play at or above','Play below','Opacity','Fill from left']],['level','Threshold %','number',0,0,100],['once','Play once per activation','checkbox',false]]);
+   if(l.animation.source){
+    const lab=document.createElement('label'),slider=document.createElement('input');
+    slider.type='range';slider.min=0;slider.max=100;slider.value=previewValue(l.animation);
+    lab.textContent='Simulated value '+slider.value+'%';
+    slider.oninput=()=>{bindingPreview.set(l.animation.source,+slider.value);lab.firstChild.textContent='Simulated value '+slider.value+'%'};
+    lab.append(slider);hierarchy.append(lab);
+   }
+   hierarchy.append(button('Preview widgets',()=>{artPanel.open=false}));d.append(hierarchy);
    const triggers=[0],names=['Always'];
    for(const [id,v] of Object.entries(q().entries)){
     triggers.push(+id+1,-id-1);names.push('Focus · '+id+' '+v.label,'Mouse held · '+id+' '+v.label);
@@ -164,7 +255,7 @@ function layerTools(){
    makeStyleFields(d,l.animation,[[ 'period_ms','Loop duration (ms)','number',2500,250,120000],['dx','Travel X % of page','number',0,-100,100],['dy','Travel Y % of page','number',0,-100,100],['scale','End scale %','number',100,10,300],['opacity','End opacity % of start','number',100,0,100]].slice(0,l.animation.keys?1:5));
    d.append(button('Edit keyframes',()=>editMotionKeys(l.animation)));
    if(l.animation.keys)d.append(button('Return to simple motion',()=>{remember();delete l.animation.keys;render()}));
-   d.append(button('Remove animation',()=>{remember();delete l.animation;render()}));
+   d.append(button('Remove animation',()=>{remember();detach();delete l.animation;render()}));
    const note=document.createElement('small');note.textContent='Close Visual layers to play. Animated artwork sits above baked buttons and returns to its starting position.';d.append(note);
   }else d.append(button('Animate independently',()=>{
    if(a.filter(x=>x.animation).length>=16)return alert('Maximum 16 animated layers per page.');

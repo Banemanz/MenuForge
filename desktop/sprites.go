@@ -23,6 +23,12 @@ type MotionKey struct {
 	Opacity int `json:"opacity"`
 }
 type ElementMotion struct {
+	Node    int         `json:"node,omitempty"`
+	Parent  int         `json:"parent,omitempty"`
+	Source  int         `json:"source,omitempty"`
+	Effect  int         `json:"effect,omitempty"`
+	Level   int         `json:"level,omitempty"`
+	Once    bool        `json:"once,omitempty"`
 	Trigger int         `json:"trigger,omitempty"`
 	Keys    []MotionKey `json:"keys,omitempty"`
 	DX      int         `json:"dx"`
@@ -33,6 +39,9 @@ type ElementMotion struct {
 }
 
 func (a ElementMotion) valid() bool {
+	if a.Node < 0 || a.Node > 65535 || a.Parent < 0 || a.Parent > 65535 || a.Source < 0 || a.Source > 12 || a.Effect < 0 || a.Effect > 4 || a.Level < 0 || a.Level > 100 {
+		return false
+	}
 	if n := len(a.Keys); n != 0 {
 		if n < 2 || n > 32 || a.Keys[0].At != 0 || a.Keys[n-1].At != 100 {
 			return false
@@ -49,9 +58,36 @@ func (a ElementMotion) valid() bool {
 }
 
 // MFQ2 appends a compact timeline per tile before the pixels.
+// Parent IDs are stable while editing. Export resolves them to preceding
+// tiles, so the ASI can evaluate the hierarchy in one bounded pass.
+func links(v VisualPage, ids []int) []byte {
+	var b []byte
+	nodes := map[int]byte{}
+	enabled := false
+	for i, id := range ids {
+		if id < 256 {
+			return nil
+		}
+		a := v.Layers[id-256].Animation
+		effect := byte(a.Effect)
+		if a.Once {
+			effect |= 128
+		}
+		enabled = enabled || a.Parent != 0 || a.Source != 0 || effect != 0
+		b = append(b, nodes[a.Parent], byte(a.Source), effect, byte(a.Level))
+		if a.Node != 0 {
+			nodes[a.Node] = byte(i + 1)
+		}
+	}
+	if !enabled {
+		return nil
+	}
+	return b
+}
 func timelines(v VisualPage, ids []int) []byte {
 	var b []byte
-	anyKeys := false
+	b = links(v, ids)
+	anyKeys := len(b) > 0
 	for _, id := range ids {
 		if id < 256 {
 			return nil
@@ -105,12 +141,20 @@ func (v VisualPage) validSprites(page int) bool {
 			}
 		}
 	}
+	nodes := map[int]bool{}
 	n := 0
 	for _, l := range v.Layers {
 		if l.Animation == nil {
 			continue
 		}
 		n++
+		a := l.Animation
+		if a.Parent != 0 && !nodes[a.Parent] || a.Node != 0 && nodes[a.Node] {
+			return false
+		}
+		if a.Node != 0 {
+			nodes[a.Node] = true
+		}
 		if t := l.Animation.Trigger; t != 0 {
 			if t < -13 || t > 13 {
 				return false
@@ -144,8 +188,16 @@ func spriteIDs(v VisualPage) []int {
 			}
 		}
 	}
+	hidden := map[int]bool{}
 	for i, l := range v.Layers {
-		if l.Animation != nil && !l.Hidden {
+		if l.Animation == nil {
+			continue
+		}
+		off := l.Hidden || hidden[l.Animation.Parent]
+		if l.Animation.Node != 0 {
+			hidden[l.Animation.Node] = off
+		}
+		if !off {
 			ids = append(ids, 256+i)
 		}
 	}
@@ -272,6 +324,9 @@ func exportSprites(c *cdp, p Page, v VisualPage, doc, dir string, w, h int) (str
 	}
 	if keys := timelines(v, ids); keys != nil {
 		raw[3] = '2'
+		if links(v, ids) != nil {
+			raw[3] = '3'
+		}
 		raw = append(raw, keys...)
 	}
 	if len(raw)+len(pixels) > int(packedLimit) {
@@ -298,6 +353,9 @@ func verifySprites(v VisualPage, page int, dir, sum string) error {
 	magic := "MFQ1"
 	if keys != nil {
 		magic = "MFQ2"
+		if links(v, ids) != nil {
+			magic = "MFQ3"
+		}
 	}
 	off := 28 + 48*len(ids)
 	if e != nil || len(b) < off+len(keys) || !bytes.Equal(b[off:off+len(keys)], keys) || hash(b) != sum || string(b[:4]) != magic {

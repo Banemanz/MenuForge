@@ -88,14 +88,38 @@ struct Artwork {
  void end(){flush();frame.finish();device=nullptr;}
  void animate(Com* d,View v,u32 elapsed,u32 brightness,int selected,bool pressed){
   if(!sheet.count||surface.page==5)return;
+  BindingFrame data{};
+  if(sheet.links){
+   data.value[1]=selected<0?0:u32(selected)*100/11;
+   data.value[2]=pressed?100:0;
+   auto handle=*(u32*)(manager+0x2c);
+   data.value[3]=handle&&handle!=0xffffffffu&&(handle&65535)<175?100:0;
+   data.value[4]=v.w*3>v.h*4?100:0;
+   data.value[5]=elapsed>=10000?100:elapsed/100;
+   u32 hour=*(u8*)0xb70153,minute=*(u8*)0xb70152;
+   if(hour<24&&minute<60){
+    data.value[6]=(hour*60+minute)*100/1439;
+    data.value[7]=hour>=20||hour<6?100:0;
+    data.value[8]=minute*100/59;
+   }
+   u32 ped=*(u32*)0xb7cd98;
+   data.value[9]=ped?100:0;
+   // Same player-zero HUD ratios as Hoodlum 5892F1 and 589109.
+   if(sheet.vitals&&ped>=0x10000&&ped<0xfffff000&&readable(ped+0x540,12)){
+    data.value[11]=BindingFrame::percent(*(float*)(ped+0x540),*(u8*)0xb7cee7);
+    data.value[12]=BindingFrame::percent(*(float*)(ped+0x548),*(u8*)0xb7cee8);
+   }
+   data.value[10]=surface.page*100/43;
+  }
+  SpritePose poses[16]{};
   bool acquired=false;
   for(u32 i=0;i<sheet.count;i++){
-   auto q=sheet.records+48*i;u32 a,clock;
-   if(!sheet.active(i,selected,pressed,elapsed,clock))continue;
-   View dst=sheet.pose(q,v,clock,a);
-   if(!a)continue;
+   if(!sheet.resolve(i,v,selected,pressed,elapsed,data,poses))continue;
+   auto q=sheet.records+48*i;auto dst=poses[i].dst,src=SpriteSheet::src(q);
+   auto a=poses[i].alpha;
+   dst.w*=poses[i].fraction;src.w*=poses[i].fraction;
    if(!acquired){begin(d);acquired=true;if(!frame.texture)break;}
-   if(a)batch.clippedQuad(atlas,dst,SpriteSheet::src(q),v,(a<<24)|brightness*0x010101u);
+   if(a)batch.clippedQuad(atlas,dst,src,v,(a<<24)|brightness*0x010101u);
   }
   if(acquired)end();
  }
@@ -829,7 +853,8 @@ void __cdecl drivingOverlay(bool always){
   return RoadPoint{zero.x+((east.x-zero.x)*p.x+(north.x-zero.x)*p.y)/1024,
                    zero.y+((east.y-zero.y)*p.x+(north.y-zero.y)*p.y)/1024};
  };
- lines.build(*path,radar,axes,float(width?width:3),(style.mapMode&16)!=0,style.routeColor?style.routeColor:style.selection,mesh);
+ RoadPoint player={origin.x,origin.y};
+ lines.build(*path,radar,axes,float(width?width:3),(style.mapMode&16)!=0,style.routeColor?style.routeColor:style.selection,mesh,&player);
  if(!mesh.count)return;
  Com* d=getDevice();if(!d)return;
  bool restoreFailed=false;

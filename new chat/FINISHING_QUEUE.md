@@ -1,3 +1,11 @@
+# v0.36 status
+
+- Connected and locally tested — page-local visual parents, normalized bindings, fill and opacity, threshold activation, one-shot timelines, editor simulation, group drag, language fallback and cached road trimming.
+- Runtime only — player-zero health and armour values, live clock and player flags. The editor simulates their percentages.
+- Partial — visual nesting covers motion and visibility. Numeric inspector coordinates are absolute. General native action dispatch, custom button ownership and text interpolation remain open.
+- Requires GTA — HUD value accuracy, actual route continuity, controller behavior and stock pixel comparisons.
+- Missing evidence — isolated player preview and additional native stat accessors.
+
 # v0.35 implementation checklist
 
 | State | Feature and next verification |

@@ -1,6 +1,18 @@
 #pragma once
 // MFQ1/MFQ2 is page-local. Records identify pixels and transforms only.
+// Percentage sources, sampled once per frame only for MFQ3. No addresses
+// or executable expressions are read from workspace data.
+struct BindingFrame {
+ u32 value[13]{};
+ static u32 percent(float amount,u32 maximum){
+  if(!maximum||!(amount>0&&amount<100000))return 0;
+  return amount>=maximum?100:u32(amount*100/maximum+.5f);
+ }
+};
+struct SpritePose {View dst{};u32 alpha=0;float fraction=1;};
 struct SpriteSheet {
+ const u8* links=nullptr;
+ u32 gates=0;bool vitals=false;
  const u8* records=nullptr;
  u32 count=0,cw=0,ch=0;
  const u8* keys[16]{};
@@ -16,7 +28,7 @@ struct SpriteSheet {
  u8 index[64]{};
  bool parse(const u8* b,u32 n,u32 p,Surface& s){
   *this={};
-  if(!b||n<28||(rd(b)!=0x3151464d&&rd(b)!=0x3251464d)||p>=44||rd(b+4)!=p)return false;
+  if(!b||n<28||(rd(b)!=0x3151464d&&rd(b)!=0x3251464d&&rd(b)!=0x3351464d)||p>=44||rd(b+4)!=p)return false;
   u32 w=rd(b+8),h=rd(b+12),num=rd(b+24);
   cw=rd(b+16);ch=rd(b+20);
   if(!w||!h||w>4096||h>4096||!num||num>(p==5?63u:16u)||n<28+48*num+4*w*h)return false;
@@ -35,7 +47,15 @@ struct SpriteSheet {
             rd(q+40)<10||rd(q+40)>300||rd(q+44)>100)return false;
   }
   u32 pos=28+48*num,end=n-4*w*h;
-  if(b[3]=='2'){
+  if(b[3]=='3'){
+   if(p==5||pos+4*num>end)return false;
+   links=b+pos;
+   for(u32 i=0;i<num;i++,pos+=4){
+    if(b[pos+1]>=11)vitals=true;
+    if(b[pos]>i||b[pos+1]>12||(b[pos+2]&127)>4||b[pos+3]>100)return false;
+   }
+  }
+  if(b[3]=='2'||links){
    if(p==5)return false;
    for(u32 i=0;i<num;i++){
     if(pos+2>end)return false;
@@ -62,10 +82,41 @@ struct SpriteSheet {
   if(!count||off>=256||off%4||!index[off/4])return nullptr;
   return records+48*(index[off/4]-1);
  }
- View pose(const u8* q,View v,u32 elapsed,u32& alpha)const{
+ bool resolve(u32 i,View v,int slot,bool pressed,u32 elapsed,const BindingFrame& data,SpritePose* poses){
+  auto& out=poses[i];out.alpha=0;out.fraction=1;
+  u32 bit=1u<<i,clock=0;
+  auto q=records+48*i;
+  auto link=links?links+4*i:nullptr;
+  u32 parent=link?link[0]:0,mode=link?link[2]&127:0;
+  u32 value=link&&link[1]?data.value[link[1]]:100;
+  if(value>100)value=100;
+  if((parent&&!poses[parent-1].alpha)||(mode==1&&value<link[3])||(mode==2&&value>=link[3])||
+     !active(i,slot,pressed,elapsed,clock)){
+   gates&=~bit;playing&=~bit;return false;
+  }
+  if(link){
+   if(!(gates&bit)){started[i]=elapsed;gates|=bit;}
+   clock=elapsed-started[i];
+   if((link[2]&128)&&clock>=rd(q+36))clock=rd(q+36);
+  }
+  out.dst=pose(q,v,clock,out.alpha,link&&(link[2]&128)&&clock==rd(q+36));
+  if(parent){
+   auto& p=poses[parent-1];auto base=records+48*(parent-1);
+   float w=rd(base+12)*v.w/cw,h=rd(base+16)*v.h/ch;
+   if(!(w>0&&h>0)){out.alpha=0;return false;}
+   float sx=p.dst.w/w,sy=p.dst.h/h;
+   out.dst={p.dst.x+(out.dst.x-v.x-rd(base+20)*v.w/cw)*sx,
+            p.dst.y+(out.dst.y-v.y-rd(base+24)*v.h/ch)*sy,out.dst.w*sx,out.dst.h*sy};
+   out.alpha=(out.alpha*p.alpha+127)/255;
+  }
+  if(mode==3)out.alpha=(out.alpha*value+50)/100;
+  if(mode==4){out.fraction=value*.01f;if(!value)out.alpha=0;}
+  return out.alpha!=0;
+ }
+ View pose(const u8* q,View v,u32 elapsed,u32& alpha,bool finalFrame=false)const{
   u32 ms=rd(q+36);
   if(auto f=keys[(q-records)/48]){
-   float at=100.f*(elapsed%ms)/ms;
+   float at=finalFrame?100.f:100.f*(elapsed%ms)/ms;
    while(f[6]<at)f+=6;
    float u=(at-f[0])/(f[6]-f[0]);
    auto mix=[&](int j){return float(f[j])+(int(f[j+6])-f[j])*u;};

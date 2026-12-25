@@ -13,6 +13,9 @@ int main(){
  a={-2,1};b={2,1};assert(!radarSegment(a,b,.9f));
  static RadarRoad radar{};static GuideMesh mesh{};static RoadPath path{};
  path.count=3;path.points[0]={-2,0};path.points[1]={0,0};path.points[2]={0,2};
+ auto start=roadStart(path,{0,1});
+ assert(start.next==2&&start.point.x==0&&start.point.y==1);
+ start=roadStart(path,{50,10});assert(start.next==1&&start.point.x==-2);
  RadarAxes axes={{100,100},{180,100},{100,40}};
  for(int i=0;i<10000;i++){
   float offset=(i%200-100)/60.f;

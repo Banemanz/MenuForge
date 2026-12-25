@@ -1,0 +1,55 @@
+"""Exercise the real embedded page-05 inspector with Chromium."""
+from pathlib import Path
+import os
+from io import BytesIO
+from PIL import Image
+import subprocess
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+chrome = os.getenv("MENUFORGE_BROWSER", "/usr/bin/chromium")
+proc = subprocess.Popen([root / "dist/MenuForgeEditor-linux", "--serve-only", "--browser", chrome],
+                        stdout=subprocess.PIPE, text=True)
+try:
+    url = proc.stdout.readline().strip()
+    assert url.startswith("http://127.0.0.1:")
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=chrome, args=["--no-sandbox"])
+        page = browser.new_page(viewport={"width": 1600, "height": 960})
+        page.set_default_timeout(4000)
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(url)
+        page.locator("#edit-art").click()
+        tools=page.locator("#art-tools")
+        tools.get_by_text("+ Vital signs",exact=True).click()
+        assert page.evaluate("hierarchyOK(q().layers)")
+        old=page.evaluate("q().layers.slice(-3).map(l=>l.x)")
+        box=page.locator("#stage .art-box").last
+        box.scroll_into_view_if_needed()
+        r=box.bounding_box()
+        x,y=r["x"]+r["width"]/2,r["y"]+r["height"]/2
+        page.mouse.move(x,y)
+        page.mouse.down()
+        page.mouse.move(x-25,y+5,steps=4)
+        page.mouse.up()
+        new=page.evaluate("q().layers.slice(-3).map(l=>l.x)")
+        assert new[0]<old[0] and all(abs(new[i]-old[i]-new[0]+old[0])<.02 for i in range(3)),(old,new)
+        page.locator("#layer-list").select_option(index=len(page.locator("#layer-list option").all())-2)
+        assert tools.get_by_label("Bind to").input_value()=="11"
+        tools.locator("input[type=range]").last.evaluate("(s)=>{s.value=42;s.dispatchEvent(new Event('input'))}")
+        tools.get_by_text("Preview widgets",exact=True).click()
+        page.wait_for_function("document.querySelectorAll('#stage .motion-group').length===2")
+        assert page.evaluate("Array.from(document.querySelectorAll('#stage .motion-group .art')).some(el=>el.style.clipPath.includes('58%'))")
+        if os.getenv("WIDGET_SCREEN"):
+            page.locator("#stage").screenshot(path=os.getenv("WIDGET_SCREEN"))
+        page.locator("#edit-art").click()
+        page.locator("#layer-list").select_option(index=len(page.locator("#layer-list option").all())-3)
+        tools.get_by_text("Delete",exact=True).click()
+        assert page.evaluate("q().layers.slice(-2).every(l=>!l.animation.parent)")
+        assert not errors,errors
+        print("PASS group drag, simulated health, preview, parent deletion and child detachment")
+        browser.close()
+finally:
+    proc.terminate()
+    proc.wait(timeout=10)

@@ -94,3 +94,8 @@ With gps enabled the ASI asks GTA for vehicle nodes on page 05. R reports road l
 
 ### v0.35 driving radar
 The page 05 GPS switch also controls the driving radar. hide_driving suppresses only the driving overlay. driving_width accepts 0 for inherited width or 1–10 pixels. RoadRouting and DrivingGPS in the INI can disable the driving overlay globally. Existing radar owners take precedence. The editor street example is illustrative and does not run the game solver.
+
+### v0.36 live visual widgets
+Page-local animated layers support node (unique positive integer up to 65535), parent (an earlier animated node, 0 for root), source, effect, level (0–100) and once. All are optional fields on animation. Sources 0 through 10 are constant 100, slot position, mouse held over a button, waypoint handle present, wider than 4:3, first ten seconds, time of day, night, minute, player loaded and page position. Effects 0 through 4 are none, activate at or above level, activate below level, opacity and horizontal fill. A hidden or inactive parent hides descendants. Author in page space. Parent motion, scale and animation opacity carry to descendants. This is a visual tree with native input retained. Editor percentages are simulated, never saved. Use the matching ASI for new MFQ3 records.
+
+Sources 11 and 12 read player-zero health and armour as percentages of their respective HUD maxima. The Vital signs preset creates a parent with two editable fill layers. Drag the parent in the canvas to move or resize the group.

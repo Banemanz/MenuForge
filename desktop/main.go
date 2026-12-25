@@ -191,6 +191,20 @@ func importLanguage(path, language string) (Imported, error) {
 			}
 			out.SourceFiles[name] = b
 			out.Text, e = gxtMenuText(b)
+			if out.GameRoot != "" && name != "american.gxt" {
+				if fallback, err := stockGXT(out.GameRoot, "american"); err == nil {
+					if raw, err := boundedFile(fallback, 32<<20); err == nil {
+						if english, err := gxtMenuText(raw); err == nil {
+							if out.Text == nil {
+								out.Text = map[string]TextRecord{}
+							}
+							if used := fillMissingLabels(out.Text, english); used > 0 {
+								out.Warnings = append(out.Warnings, fmt.Sprintf("%d missing labels filled from American English", used))
+							}
+						}
+					}
+				}
+			}
 			if e != nil {
 				out.Warnings = append(out.Warnings, "GXT preview unavailable: "+e.Error())
 			}
@@ -379,8 +393,8 @@ func serve(browser string, listener net.Listener, token string, stop chan struct
 		if v.Verified {
 			t := applyNativeBackgrounds(applyText(referenceTheme(), imp.Text), imp.Assets)
 			t, assigned := stockPresentation(t, imp.Assets)
-            result["stock_summary"]=assigned
-            if stock, err := applyStockAppearance(t, imp); err == nil {
+			result["stock_summary"] = assigned
+			if stock, err := applyStockAppearance(t, imp); err == nil {
 				t = stock
 				result["warnings"] = append(append([]string{}, imp.Warnings...), "Original bitmap fonts reconstructed from your game; layout and overlays are still approximate.")
 			} else {
