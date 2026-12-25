@@ -54,3 +54,8 @@ Optional HST1 length 672 extends the 664-byte form. At 660 the flags add 8 for m
 
 ## v0.34
 Page 05 uses the existing HST1 GPS bit. No graph files or new texture formats are generated. RoadRouting=1 under [MenuForge] is the default when absent. Set 0 to restore the v0.33 straight guide for existing GPS-enabled themes. Unchecked GPS remains off. Sample bends, road nodes and camera state are transient.
+
+## v0.35
+HST1 page 05 length 672 retains extension flag 32 at offset 660. Bit 6 means hide the route during driving. Bits 8–11 store width 0 (inherit) or 1–10 pixels. Bit 7, higher bits and widths above ten fail validation. Legacy files still load. Upgrade the editor and ASI together before exporting these settings.
+
+The offline MFC1 encoder optionally tries a second match table pass for assets of at least 16 KiB. It indexes up to twelve trailing positions of each matched run and retains the shorter result. The fast encoding wins ties. This increases offline CPU work. There is no new decoder, texture conversion, runtime search table or extra texture upload. The 44-page test corpus produced 59,030,119 packed bytes from 557,305,552 original bytes. This is the generated asset size, separate from ZIP overhead.

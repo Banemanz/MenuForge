@@ -16,7 +16,16 @@ import (
 const packedLimit = (64 << 20) + 512
 func packedHash(b []byte) uint32 { h:=uint32(2166136261);for _,v:=range b{h=(h^uint32(v))*16777619};return h }
 func packedLength(out []byte,n int) []byte { for n>=255 {out=append(out,255);n-=255};return append(out,byte(n)) }
+// Keep the smaller exact encoding. The second pass indexes the tail of
+// matched runs, retaining useful pixel patterns skipped by the fast parser.
 func packAsset(src []byte) []byte {
+ fast:=packPass(src,false)
+ if len(src)<16384||len(src)>packedLimit||len(fast)<len(src)/128{return fast}
+ dense:=packPass(src,true)
+ if len(dense)<len(fast){return dense}
+ return fast
+}
+func packPass(src []byte,dense bool) []byte {
  if len(src)<64||len(src)>packedLimit{return src}
  table:=make([]int,1<<16);out:=make([]byte,16, len(src)/8+16);anchor,i:=0,0
  emit:=func(end,offset,match int){
@@ -28,7 +37,12 @@ func packAsset(src []byte) []byte {
   word:=le.Uint32(src[i:]);k:=(word*2654435761)>>16;prev:=table[k]-1;table[k]=i+1
   if prev<0||i-prev>65535||le.Uint32(src[prev:])!=word{i++;continue}
   m:=4;for i+m<len(src)&&src[prev+m]==src[i+m]{m++}
-  emit(i,i-prev,m);i+=m;anchor=i
+  emit(i,i-prev,m)
+  if dense{
+   j:=i+m-12;if j<=i{j=i+1}
+   for ;j<i+m&&j+4<=len(src);j++{table[(le.Uint32(src[j:])*2654435761)>>16]=j+1}
+  }
+  i+=m;anchor=i
   if len(out)>=len(src)-16{return src}
  }
  emit(len(src),0,0)

@@ -91,3 +91,6 @@ Use the map configuration dialog for previewing pan, zoom and a sample target. T
 
 ### v0.34 navigation
 With gps enabled the ASI asks GTA for vehicle nodes on page 05. R reports road length and D reports direct distance when no route is available. The sample path in the editor demonstrates styling only. RoadRouting=0 in the INI restores the previous straight line. Set route_width and route_color for visibility against the terrain. Native targeting remains unchanged.
+
+### v0.35 driving radar
+The page 05 GPS switch also controls the driving radar. hide_driving suppresses only the driving overlay. driving_width accepts 0 for inherited width or 1–10 pixels. RoadRouting and DrivingGPS in the INI can disable the driving overlay globally. Existing radar owners take precedence. The editor street example is illustrative and does not run the game solver.

@@ -201,3 +201,23 @@ inline bool draw(Com* d,Com* gpu,View v,const Surface& s,int selected,int mx,int
  (void)mx;(void)my;} // Cursor is handled by the deferred native cursor hook.
  hr=call(state,5);if(failed(hr)){ok=false;if(status)status->restoreFailed=true;failure("StateBlock Apply",hr);}release(state);return ok;
 }
+
+// The driving overlay has no menu texture or render target.
+inline bool drawRadarRoad(Com* d,GuideMesh& mesh,bool& restoreFailed){
+ restoreFailed=false;if(!mesh.count)return true;
+ Com* state=nullptr;
+ if(failed(call(d,59,1u,&state))||!state)return false;
+ if(failed(call(state,4))){release(state);return false;}
+ bool ok=true;
+ auto set=[&](HRESULT hr){if(failed(hr))ok=false;};
+ set(call(d,92,(void*)nullptr));set(call(d,107,(void*)nullptr));set(call(d,89,0x44u));
+ set(call(d,65,0u,(Com*)nullptr));
+ const u32 rs[][2]={{7,0},{14,0},{137,0},{22,1},{28,0},{15,0},{27,0},{52,0},{168,15},{8,3},{29,0},{206,0}};
+ for(auto& a:rs)set(call(d,57,a[0],a[1]));
+ const u32 ts[][3]={{0,1,2},{0,2,0},{0,4,2},{0,5,0},{1,1,1},{1,4,1}};
+ for(auto& a:ts)set(call(d,67,a[0],a[1],a[2]));
+ if(ok)set(call(d,83,4u,mesh.count/3,(void*)mesh.vertices,u32(sizeof(MapMarkerVertex))));
+ restoreFailed=failed(call(state,5));
+ release(state);
+ return ok&&!restoreFailed;
+}

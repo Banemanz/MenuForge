@@ -40,6 +40,8 @@ try:
         dialog=page.locator("dialog[open]")
         dialog.get_by_label("Fullscreen",exact=False).check()
         dialog.get_by_label("GPS",exact=False).check()
+        dialog.get_by_label("Radar px",exact=False).fill("4")
+        dialog.get_by_label("Hide driving route").check()
         dialog.get_by_label("Dashed line").check()
         dialog.get_by_label("Zoom and distance").check()
         dialog.get_by_label("Width (px)").fill("6")
@@ -54,10 +56,13 @@ try:
         dialog.get_by_text("Undo bend",exact=True).click()
         dialog.get_by_text("Street example",exact=True).click()
         page.wait_for_timeout(180)
+        dialog.get_by_label("Hide driving route").uncheck()
+        page.wait_for_timeout(100)
         if os.getenv("MAP_SCREEN"):
             dialog.screenshot(path=os.getenv("MAP_SCREEN"))
+        dialog.get_by_label("Hide driving route").check()
         dialog.get_by_text("Apply map settings").click()
-        assert page.evaluate("q().style.map_info && q().style.route_dash && q().style.route_width===6 && q().style.full_map && q().style.gps && q().map_widget.enabled")
+        assert page.evaluate("q().style.driving_width===4 && q().style.hide_driving && q().style.map_info && q().style.route_dash && q().style.route_width===6 && q().style.full_map && q().style.gps && q().map_widget.enabled")
         with page.expect_file_chooser() as pick:
             panel.get_by_text("Import world PNG",exact=True).click()
         pick.value.set_files({"name":"world.png","mimeType":"image/png","buffer":png.getvalue()})

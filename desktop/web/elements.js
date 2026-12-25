@@ -511,7 +511,7 @@ function configureMap(){
  dialog.id='map-studio';
  dialog.innerHTML='<header><strong>World map</strong><small>PAGE 05  /  PREVIEW</small></header><canvas width="960" height="540" aria-label="Sample world map"></canvas><nav></nav><section></section><footer></footer>';
  const canvas=dialog.querySelector('canvas'),ctx=canvas.getContext('2d'),controls=dialog.querySelector('section');
- const draft={full_map:!!style.full_map,gps:!!style.gps,map_info:!!style.map_info,route_dash:!!style.route_dash,route_width:style.route_width||3,route_color:style.route_color||style.selection||'#ffcc66',map_terrain_tint:style.map_terrain_tint||'#ffffff',map_water_color:style.map_water_color||'#728cb0'};
+ const draft={full_map:!!style.full_map,gps:!!style.gps,hide_driving:!!style.hide_driving,driving_width:style.driving_width||0,map_info:!!style.map_info,route_dash:!!style.route_dash,route_width:style.route_width||3,route_color:style.route_color||style.selection||'#ffcc66',map_terrain_tint:style.map_terrain_tint||'#ffffff',map_water_color:style.map_water_color||'#728cb0'};
  const im=new Image();
  // A fixed street example, never guess a drivable road from image colours.
  const example=[[110,938],[110,863],[163,863],[163,748],[255,748],[255,710],[342,710]].map(p=>p.map(v=>v/2048));
@@ -570,6 +570,23 @@ function configureMap(){
    ctx.font='bold 17px monospace';ctx.fillText((draft.gps&&demo?'R ':draft.gps&&bends.length?'S ':'D ')+metres+' m',l+133,t+41);
    ctx.fillStyle='#eef6ff';ctx.fillText((w/a).toFixed(1)+'×',l+34,t+41);
   }
+  if(draft.gps&&!draft.hide_driving){
+   // Editor sample only, matching the independent radar stroke control.
+   ctx.save();ctx.translate(l+a-81,t+80);
+   ctx.beginPath();ctx.arc(0,0,64,0,Math.PI*2);
+   ctx.fillStyle='#101e2a';ctx.fill();ctx.strokeStyle='#e2ecea';ctx.lineWidth=4;ctx.stroke();ctx.clip();
+   const span=1290,stroke=draft.driving_width||draft.route_width;
+   if(im.naturalWidth)ctx.drawImage(im,-player[0]*span,-player[1]*span,span,span);
+   ctx.beginPath();ctx.moveTo(0,0);
+   for(const [u,v] of sample().slice(1))ctx.lineTo((u-player[0])*span,(v-player[1])*span);
+   if(draft.route_dash)ctx.setLineDash([10,5]);
+   for(const [colour,weight] of [['#09141c',stroke+2],[draft.route_color,stroke]]){
+    ctx.strokeStyle=colour;ctx.lineWidth=weight;ctx.stroke();
+   }
+   ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(8,9);ctx.lineTo(0,5);ctx.lineTo(-8,9);ctx.closePath();
+   ctx.fillStyle='white';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#081521';ctx.stroke();
+   ctx.restore();
+  }
   ctx.restore();
  }
  function scale(f,x=480,y=270){
@@ -619,10 +636,10 @@ function configureMap(){
  const src=style.main_art||window.HUDI_MAP_PREVIEW||window.HUDI_STARTER_MAPS?.watered;
  if(src)im.src=src;
  const changed=new Set();
- for(const [key,name] of [['full_map','Fullscreen · hide frame'],['gps','GPS · road route'],['map_info','Zoom and distance'],['route_dash','Dashed line'],['map_terrain_tint','Terrain tint'],['map_water_color','Outer water'],['route_color','Route color'],['route_width','Width (px)']]){
+ for(const [key,name] of [['full_map','Fullscreen · hide frame'],['gps','GPS · road route'],['hide_driving','Hide driving route'],['driving_width','Radar px · 0 inherits'],['map_info','Zoom and distance'],['route_dash','Dashed line'],['map_terrain_tint','Terrain tint'],['map_water_color','Outer water'],['route_color','Route color'],['route_width','Width (px)']]){
   const label=document.createElement('label'),input=document.createElement('input');
-  input.type=typeof draft[key]==='boolean'?'checkbox':key==='route_width'?'number':'color';
-  if(input.type==='number'){input.min=1;input.max=10;input.required=true}
+  input.type=typeof draft[key]==='boolean'?'checkbox':key.endsWith('_width')?'number':'color';
+  if(input.type==='number'){input.min=key==='driving_width'?0:1;input.max=10;input.required=true}
   const prop=input.type==='checkbox'?'checked':'value';input[prop]=draft[key];
   input.oninput=()=>{
    if(!input.validity.valid)return;

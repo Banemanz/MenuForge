@@ -221,7 +221,20 @@ function endJob(){
     $('pages').children[id]?.scrollIntoView({block:'nearest'});
    }]);
   }
-  matches=items.filter(([label])=>label.toLowerCase().includes(needle));
+  // Expose immutable native identities without running any game action.
+  if(needle)for(const page of pages){
+   for(const entry of page.entries){
+    const {action_id,slot:s,gxt_key,target_page}=entry,id=page.page_id;
+    const visual=theme.pages[id].entries[s];
+    if(!action_id||!visual)continue;
+    const label=String(id).padStart(2,'0')+' / Slot '+s+'   ·   '+visual.label+'   ·   '+gxt_key+'   ·   Action '+action_id+'   ·   Target '+target_page;
+    items.push([label,()=>{
+     $('find-page').value='';setPage(id);slot=s;render();
+     $('pages').children[id]?.scrollIntoView({block:'nearest'});
+    }]);
+   }
+  }
+  matches=items.filter(([label])=>label.toLowerCase().replaceAll('_',' ').includes(needle));
   list.replaceChildren();input.removeAttribute('aria-activedescendant');
   matches.forEach(([label,run],i)=>{
    const b=button(label,()=>{dlg.close();run()});

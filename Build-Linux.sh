@@ -11,7 +11,7 @@ if [[ ! -f menuforge/menu_table.bin ]]; then
  mv "$tmp/menuforge" ./menuforge
  rmdir "$tmp"
 fi
-for test in core d3d live rows widgets dynamic text key_rows map_components overview_blips overview_draw map_terrain overview_crop; do
+for test in core d3d live rows widgets dynamic text key_rows map_components overview_blips overview_draw driving map_terrain overview_crop; do
  "$CXX" -std=c++17 -O1 -g -fsanitize=address,undefined "runtime/freestanding/test_$test.cpp" -o "$b/test_$test"
  "$b/test_$test" menuforge
 done

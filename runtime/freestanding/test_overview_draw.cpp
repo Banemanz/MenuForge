@@ -19,6 +19,7 @@ HRESULT tss(Com*,u32 stage,u32 k,u32 v){if(stage==0&&k==1)op=v;if(stage==0&&k==3
 HRESULT tex(Com*,u32,Com*){return 0;}
 HRESULT prim(Com*,u32 type,u32 n,void* verts,u32 stride){
  ++draws;assert(verts);
+ if(type==4&&n==2){assert(stride==sizeof(MapMarkerVertex)&&op==2&&!blend);return failMarker?-2:0;}
  if(type==4){++markers;assert(n==MapMarkerBatch::Capacity/3&&stride==sizeof(MapMarkerVertex));auto* v=(const MapMarkerVertex*)verts;assert(v[0].color==0xff080b10&&v[n*3-1].color==0xff22aabb);return failMarker?-2:0;}
  assert(type==5&&n==2&&stride==24);if(testFade){assert(!blend);if(expectedFade<255){assert(op==4&&arg2==3&&factor==(0xff000000u|expectedFade*0x010101u));}else assert(op==2);}return 0;
 }
@@ -33,5 +34,14 @@ int main(){
  failMarker=0;failRestore=1;DrawStatus c{};assert(!render(c,255)&&c.restoreFailed&&c.hr==-3&&applies==3&&releases==3);
  failRestore=0;DrawStatus d{};assert(render(d,127)&&draws==7&&markers==3&&applies==4&&releases==4);
  testFade=true;for(u32 a=0;a<=255;a++){expectedFade=a;DrawStatus st{};assert(draw(&dev,&gpu,{0,0,640,360},s,-1,-1,-1,&st,0xffffffff,a));}std::puts("PASS: all 256 fade levels opaque (no native backbuffer blending)");
+ static GuideMesh mesh{};
+ bool lost=false;int before=draws,restored=applies,freed=releases;
+ assert(drawRadarRoad(&dev,mesh,lost)&&!lost&&draws==before);
+ mesh.strip(0,0,30,0,0,2,0xffabba11);
+ assert(drawRadarRoad(&dev,mesh,lost)&&!lost);
+ failMarker=1;assert(!drawRadarRoad(&dev,mesh,lost)&&!lost);
+ failMarker=0;failRestore=1;assert(!drawRadarRoad(&dev,mesh,lost)&&lost);
+ assert(draws==before+3&&applies==restored+3&&releases==freed+3);
+ puts("PASS driving overlay empty, draw, failure, restore and release");
  std::puts("PASS: one batched marker draw for 177 markers, fade suppression, draw failure, state restoration and release");
 }

@@ -53,7 +53,7 @@ inline bool readStyle(const u8* b,u32 n,u32 p,LiveStyle& out,RadarTable* table=n
  if(n>=656){
   if(n==672){
    s.mapMode=rd(b+660);s.routeColor=rd(b+664);s.routeWidth=rd(b+668);
-   if(s.mapMode<32||s.mapMode>63||s.routeWidth>10||(s.routeColor&&s.routeColor>>24!=255))return false;
+   if(!(s.mapMode&32)||(s.mapMode&128)||(s.mapMode>>8)>10||s.routeWidth>10||(s.routeColor&&s.routeColor>>24!=255))return false;
   }
   if(n==664){s.mapMode=rd(b+660);if(!s.mapMode||s.mapMode>7)return false;}
   if(n>=660){s.legendPanel=rd(b+656);if(s.legendPanel<50||s.legendPanel>175)return false;}

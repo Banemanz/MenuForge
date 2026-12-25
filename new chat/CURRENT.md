@@ -1,3 +1,7 @@
+# CURRENT v0.35
+
+Read [V035_HANDOFF.md](V035_HANDOFF.md) and the status checklist in FINISHING_QUEUE.md. v0.34 source is 6d82b4c450541d4f4e43da0069388b6debcdbbda. Earlier entries are historical.
+
 # CURRENT v0.34 local candidate
 
 GitHub main now includes v0.32 and v0.33. Apply the v0.34 patch over a26228a9a1bda198f10c842380d0e2fcefe3375f. Start with [V034_HANDOFF.md](V034_HANDOFF.md). Earlier entries are historical.

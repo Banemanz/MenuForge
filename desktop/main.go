@@ -378,7 +378,9 @@ func serve(browser string, listener net.Listener, token string, stop chan struct
 		result := map[string]any{"verified": imp.Verified, "new_game_import": v.Verified, "assets": imp.Assets, "warnings": imp.Warnings, "exe_sha256": imp.ExeHash}
 		if v.Verified {
 			t := applyNativeBackgrounds(applyText(referenceTheme(), imp.Text), imp.Assets)
-			if stock, err := applyStockAppearance(t, imp); err == nil {
+			t, assigned := stockPresentation(t, imp.Assets)
+            result["stock_summary"]=assigned
+            if stock, err := applyStockAppearance(t, imp); err == nil {
 				t = stock
 				result["warnings"] = append(append([]string{}, imp.Warnings...), "Original bitmap fonts reconstructed from your game; layout and overlays are still approximate.")
 			} else {
@@ -393,7 +395,7 @@ func serve(browser string, listener net.Listener, token string, stop chan struct
 					n++
 				}
 			}
-			result["summary"] = fmt.Sprintf("%d localized keys · %d original files", n, len(v.SourceFiles))
+			result["summary"] = fmt.Sprintf("%d localized keys · %d original files", n, len(v.SourceFiles)) + " · " + result["stock_summary"].(string)
 		}
 		if v.Text != nil {
 			result["text"] = v.Text

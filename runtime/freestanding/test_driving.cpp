@@ -1,0 +1,27 @@
+#include <cassert>
+#include <cstdio>
+#include "core.hpp"
+#include "map_overview.hpp"
+#include "driving.hpp"
+int main(){
+ assert(routeDue(false,false,0,0));
+ assert(!routeDue(true,true,499,500)&&routeDue(true,true,500,144));
+ assert(!routeDue(true,true,60000,143)&&!routeDue(true,false,2499,500));
+ assert(routeDue(true,false,2500,0));
+ RoadPoint a{-2,0},b{2,0};
+ assert(radarSegment(a,b,.9f)&&a.x<-.899f&&b.x>.899f);
+ a={-2,1};b={2,1};assert(!radarSegment(a,b,.9f));
+ static RadarRoad radar{};static GuideMesh mesh{};static RoadPath path{};
+ path.count=3;path.points[0]={-2,0};path.points[1]={0,0};path.points[2]={0,2};
+ RadarAxes axes={{100,100},{180,100},{100,40}};
+ for(int i=0;i<10000;i++){
+  float offset=(i%200-100)/60.f;
+  radar.build(path,[&](RoadPoint p){return RoadPoint{-p.y,p.x+offset};},axes,1+i%10,i%2,0xffff0000,mesh);
+  if(!offset)assert(mesh.count==24);
+  for(u32 j=0;j<mesh.count;j++){
+   auto v=mesh.vertices[j];float x=(v.x-100)/80,y=(v.y-100)/60;
+   assert(x*x+y*y<=1.00001f);
+  }
+ }
+ puts("PASS driving route cadence, misses, crossing segments and 10000 circular radar projections");
+}

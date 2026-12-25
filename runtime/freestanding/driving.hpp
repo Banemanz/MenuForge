@@ -1,0 +1,69 @@
+#pragma once
+#include "guide.hpp"
+
+// Clip before projection. Clamping each endpoint independently would create
+// phantom chords across the minimap when the road runs outside the circle.
+inline bool radarSegment(RoadPoint& a,RoadPoint& b,float radius){
+ float x=b.x-a.x,y=b.y-a.y,n=x*x+y*y;
+ if(!(radius>0&&radius<=1&&n>.00000001f&&n<1.e8f))return false;
+ float t=-(a.x*x+a.y*y)/n;
+ if(t<0)t=0;if(t>1)t=1;
+ auto inside=[&](float k){
+  float u=a.x+k*x,v=a.y+k*y;return u*u+v*v<=radius*radius;
+ };
+ if(!inside(t))return false;
+ auto clip=[&](float k){
+  if(inside(k))return k;
+  float p=t;
+  for(int j=0;j<18;j++){
+   float m=(k+p)*.5f;
+   if(inside(m))p=m;else k=m;
+  }
+  return p;
+ };
+ float lo=clip(0),hi=clip(1);
+ b={a.x+hi*x,a.y+hi*y};a={a.x+lo*x,a.y+lo*y};
+ return hi>lo;
+}
+inline bool routeDue(bool same,bool valid,u32 elapsed,float moved2){
+ if(!same)return true;
+ if(!valid)return elapsed>=2500;
+ return elapsed>=500&&moved2>=144;
+}
+struct RadarAxes{
+ RoadPoint center,right,up;
+ RoadPoint screen(RoadPoint p)const{
+  return {center.x+p.x*(right.x-center.x)+p.y*(up.x-center.x),
+          center.y+p.x*(right.y-center.y)+p.y*(up.y-center.y)};
+ }
+};
+struct RadarLine{RoadPoint a,b;};
+struct RadarRoad {
+ RadarLine lines[RoadPath::Max];
+ u32 count;
+ template<class Transform>
+ void build(const RoadPath& path,Transform radar,const RadarAxes& axes,float width,bool dashed,u32 color,GuideMesh& mesh){
+  count=mesh.count=0;
+  if(path.count<2||path.count>RoadPath::Max||!(width>=1&&width<=10))return;
+  float rx=guideLength(axes.right.x-axes.center.x,axes.right.y-axes.center.y);
+  float ry=guideLength(axes.up.x-axes.center.x,axes.up.y-axes.center.y);
+  float r=rx<ry?rx:ry;
+  if(!(r>=12&&r<4096))return;
+  float radius=1-(width*.5f+2)/r;
+  auto prev=radar(path.points[0]);
+  for(u32 i=1;i<path.count;i++){
+   auto a=prev,b=radar(path.points[i]);prev=b;
+   if(radarSegment(a,b,radius))lines[count++]={axes.screen(a),axes.screen(b)};
+  }
+  for(int pass=0;pass<2;pass++){
+   float h=.5f*width+(pass?0:1);
+   for(u32 i=0;i<count;i++){
+    auto a=lines[i].a,b=lines[i].b;
+    float dx=b.x-a.x,dy=b.y-a.y,len=guideLength(dx,dy);
+    if(!(len>.05f&&len<8192))continue;
+    float t=dashed&&len>4?.72f:1;
+    mesh.strip(a.x,a.y,a.x+dx*t,a.y+dy*t,-dy*h/len,dx*h/len,pass?color:0xff09141c);
+   }
+  }
+ }
+};

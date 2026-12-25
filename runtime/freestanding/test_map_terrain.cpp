@@ -16,6 +16,9 @@ int main(){
  assert(readStyle(b,656,5,extended,&table)&&extended.legendScale==85&&extended.mapIconOpacity==25);
  put(b,656,100);put(b,660,7);put(b,76,0x800000a0);
  assert(readStyle(b,664,5,extended,&table)&&extended.mapMode==7&&extended.pulse&&extended.revealMS==160);
+ put(b,660,1122);assert(readStyle(b,672,5,extended)&&extended.mapMode==1122);
+ put(b,660,32|(11<<8));assert(!readStyle(b,672,5,extended));
+ put(b,660,32|128);assert(!readStyle(b,672,5,extended));
  put(b,660,63);put(b,664,0xff88ee44);put(b,668,8);
  assert(readStyle(b,672,5,extended)&&extended.routeWidth==8&&extended.routeColor==0xff88ee44);
  put(b,668,11);assert(!readStyle(b,672,5,extended));put(b,668,3);

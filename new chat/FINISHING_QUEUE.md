@@ -1,3 +1,14 @@
+# v0.35 implementation checklist
+
+| State | Feature and next verification |
+| --- | --- |
+| Connected and locally exercised | Page 05 driving visibility and width, style serialization, editor street and radar preview, native action lookup and slot selection, lossless packing, station and cursor reconstruction from synthetic inputs |
+| Implemented without editor control | DrivingGPS master switch, DrivingGPSWidth override and RoadRouting compatibility mode in menuforge.ini |
+| Partial | Native action registry is a searchable view of the existing table. No new dispatch. Vanilla reconstruction still approximates geometry, text scale, background fragments, helper placement and conditional screens. Existing independent motion, map widgets and legend styling need further live review. |
+| Requires GTA | Driving call timing, native search results, actual rerouting, live overlay depth and reset, player/target validity, controller and F9 behavior, mod load order, original multilingual assets |
+| Not implemented in this revision | Generalized binding expressions, nested widget ownership, arbitrary action dispatch, additional animation triggers, sound editor, turn announcements, ETA and detached routes beyond the stock graph |
+| Missing verified native evidence | Isolated live 3D character preview and safe accessors for additional player and save data. Verify each calling convention and ownership boundary before integration. |
+
 # v0.34 live checks
 
 Validate vehicle node coverage, one-way roads and cross-city limits in GTA. Check other path providers and map replacements separately. Gameplay minimap navigation remains open.
