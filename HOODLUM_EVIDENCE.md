@@ -109,3 +109,7 @@ No new native patches. In the supplied part07, PrintMap's terrain paths join at 
 
 ## v0.33 map ownership
 Hoodlum PrintMap at 57526E loads the scale (D9 05 34 8B 85 00) and 575BF6 calls DrawRect (E8 65 1F 1B 00). Changed bytes relinquish page 05. For a shared overlay, leave 5759E4 alone. The alternate join at 5759CE loads AL from BA8270 (A0 70 82 BA 00), followed by 84 C0 75 0B. Preserve flags and general registers, mirror the skip when the flag is zero and [EDI+78h] is set, replay the load and return to 5759D3. This assumes the singleton manager. Verify with a debugger on a live game before release.
+
+## v0.34 native vehicle routing
+The supplied Hoodlum disassembly identifies CPathFind::DoPathSearch at 4515D0 (51 8B 44 24 3C 85 C0 53). ThePaths is 96F050 (408A85). The compiled x86 ASI loads this in ECX and calls 4515D0 with 19 stack words. Hoodlum returns with C2 4C 00 at 4516F2 and 451B60. Argument 1 is the vehicle type 0, then origin XYZ, invalid start node, destination XYZ, result buffer, short count pointer, capacity, distance pointer, radius, null destination hint, search limit, direction flag, invalid forbidden node and two false flags. Native CODEWAY uses Z zero at 5775BE.
+4515FA and 4515FD select low-word area and pointer table +804h. 451A66 and 451A69 select the high-word node index and 28-byte stride. 451A8F reads the ID at +12h. 420A11–420A1D load signed compressed coordinates from 12, 10 and 8. No path code, streaming markers or search capacity have been patched.

@@ -43,10 +43,16 @@ try:
         dialog.get_by_label("Dashed line").check()
         dialog.get_by_label("Zoom and distance").check()
         dialog.get_by_label("Width (px)").fill("6")
+        for action in ["Player","Waypoint","Recenter","Rose"]:
+            dialog.get_by_role("button",name=action,exact=True).click()
+        assert dialog.locator("[data-route]").input_value()=="#ff87b6"
         canvas=dialog.locator("canvas")
         canvas.hover()
         page.mouse.wheel(0,-100)
         canvas.click(position={"x":400,"y":130})
+        canvas.click(position={"x":310,"y":210},modifiers=["Shift"])
+        dialog.get_by_text("Undo bend",exact=True).click()
+        dialog.get_by_text("Street example",exact=True).click()
         page.wait_for_timeout(180)
         if os.getenv("MAP_SCREEN"):
             dialog.screenshot(path=os.getenv("MAP_SCREEN"))

@@ -1,3 +1,7 @@
+# CURRENT v0.34 local candidate
+
+GitHub main now includes v0.32 and v0.33. Apply the v0.34 patch over a26228a9a1bda198f10c842380d0e2fcefe3375f. Start with [V034_HANDOFF.md](V034_HANDOFF.md). Earlier entries are historical.
+
 # CURRENT v0.33 local candidate
 
 Read [V033_HANDOFF.md](V033_HANDOFF.md) first. Apply v0.33 over v0.32. Earlier entries are historical.

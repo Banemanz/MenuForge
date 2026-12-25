@@ -1,3 +1,7 @@
+# v0.34 live checks
+
+Validate vehicle node coverage, one-way roads and cross-city limits in GTA. Check other path providers and map replacements separately. Gameplay minimap navigation remains open.
+
 # v0.33 live priorities
 
 Check both GPS load orders, modified map projection fallback, distance near edges, stock multilingual imports and hardware D3D9Ex uploads. Road pathfinding remains external.

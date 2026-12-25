@@ -51,3 +51,6 @@ A page containing radar PNGs or independent animation gets sprites.mfq in the sa
 
 ## v0.33 page 05
 Optional HST1 length 672 extends the 664-byte form. At 660 the flags add 8 for map information, 16 for dashes and 32 for this extension. At 664 use opaque ARGB or zero for selection color. At 668 use width 1–10 or zero for three pixels. All three words are little endian. Earlier records remain readable. Upgrade both binaries before re-exporting. MFC1 lossless texture storage is unchanged.
+
+## v0.34
+Page 05 uses the existing HST1 GPS bit. No graph files or new texture formats are generated. RoadRouting=1 under [MenuForge] is the default when absent. Set 0 to restore the v0.33 straight guide for existing GPS-enabled themes. Unchecked GPS remains off. Sample bends, road nodes and camera state are transient.

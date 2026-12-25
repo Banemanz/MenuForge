@@ -44,6 +44,13 @@ inline MapDot mapOverviewDot(const Surface& s,View v,float worldX,float worldY,u
 }
 
 // At most 175 native traces, plus the separately styled player and waypoint.
+struct RoadPoint {float x,y;};
+struct RoadPath {
+ static constexpr u32 Max=1024;
+ RoadPoint points[Max];
+ u32 count;
+ float metres;
+};
 struct Guide {
  MapDot a{},b{};u32 color=0;
  View clip{};
@@ -51,6 +58,9 @@ struct Guide {
  bool dashed=false,info=false;
  u32 metres=0,zoom10=0;
  bool target=false;
+ const RoadPath* road=nullptr;
+ View world{};
+ float metresPerPixel=0;
 };
 // Clip in projected space, including routes with both ends outside.
 inline Guide clipGuide(MapDot a,MapDot b,View v,u32 color){

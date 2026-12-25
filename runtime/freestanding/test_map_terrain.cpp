@@ -29,6 +29,41 @@ int main(){
  }
  mesh.build({});assert(mesh.count==0);
  assert(guideLength(3,4)>4.999f&&guideLength(3,4)<5.001f);
+ {
+  u8 nodes[3][28]{};
+  u32 ids[]={1,65537,131073};
+  for(int i=0;i<3;i++){put(nodes[i],18,ids[i]);put(nodes[i],8,(i?800:0)|(i==2?600u<<16:0));}
+  auto lookup=[&](u32 a,u32 i)->const u8*{return a==1&&i<3?nodes[i]:nullptr;};
+  RoadPath path{};
+  assert(decodeRoad(path,ids,3,lookup)&&path.count==3&&path.metres==175);
+  Guide route{};route.road=&path;route.world={-2890,-2890,5980,5980};route.clip={0,0,300,300};
+  mesh.build(route);assert(mesh.count==48);
+  for(u32 j=0;j<mesh.count;j++){
+   auto v=mesh.vertices[j];assert((v.y>=97&&v.y<=103)||(v.x>=197&&v.x<=203));
+  }
+  route.clip={130,70,50,50};mesh.build(route);assert(mesh.count==24);
+  route.clip={0,0,20,20};mesh.build(route);assert(!mesh.count);
+  assert(!decodeRoad(path,ids,1024,lookup)&&!path.count);
+  ids[2]=64;assert(!decodeRoad(path,ids,3,lookup));
+  ids[2]=3;assert(!decodeRoad(path,ids,3,lookup));
+  ids[2]=131073;nodes[2][18]=2;assert(!decodeRoad(path,ids,3,lookup));
+  nodes[2][18]=1;
+  assert(decodeRoad(path,ids,3,lookup));
+  route.info=false;
+  for(u32 i=0;i<4096;i++){
+   float scale=1+(i%23)*.25f;
+   route.world={float(int(i%97)*3)-2990*scale,float(int(i%167)*2)-2990*scale,5980*scale,5980*scale};
+   route.clip={40,50,160,120};route.width=1+i%10;route.dashed=i&1;
+   mesh.build(route);
+   assert(mesh.count<=GuideMesh::Capacity&&mesh.count%6==0);
+   for(u32 j=0;j<mesh.count;j++){
+    auto v=mesh.vertices[j];
+    assert(v.x>=39.999f&&v.x<=200.001f&&v.y>=49.999f&&v.y<=170.001f);
+   }
+  }
+  puts("4096 route width, dash and viewport clipping cases passed");
+  puts("Vehicle route bend, clipped segments, stale IDs and distance passed");
+ }
  puts("Map readout, route batch and style limits passed");
  put(b,660,8);assert(!readStyle(b,664,5,extended));put(b,76,0);
  for(float width:{800.f,1280.f,1920.f,2560.f,3440.f,3840.f}){
