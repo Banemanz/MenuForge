@@ -1,3 +1,12 @@
+# v0.38 status
+
+- Connected — numeric live readouts, navigation aliases on animated layers, optional legend compaction, selected stock page anchors, GPS miss recovery.
+- Runtime only — sampling game time, motion-dependent route retry.
+- Partial — text supports percentages and game time. Action targets are native Back, menu and Resume only. Reflow preserves original panel dimensions.
+- Requires GTA — controller coexistence, actual transitions, two-column legend, live route recovery, stock comparisons and driver state.
+- Open — string templates, editable text format and typography, controller focus on custom-only controls and complete stock parity.
+- Missing evidence — additional gameplay stat readers and safe native callbacks beyond existing slot dispatch.
+
 # v0.37 status
 
 - Connected locally — page 05 map and legend masks, category editing, route opacity and outline, directional binding fills.

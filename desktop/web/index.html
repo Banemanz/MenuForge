@@ -37,12 +37,13 @@ body.focus-canvas main>aside{display:none}
 #marker-filters header,#marker-filters nav,#marker-filters footer{display:flex;align-items:center;flex-wrap:wrap;gap:8px;background:none;border:0;padding:8px 0}
 #marker-filters header strong{font-size:18px}
 #marker-filters nav>*{width:auto;min-width:95px;flex:1}
-#marker-filters section{height:47vh;overflow:auto;display:block}
+#marker-filters section{max-height:47vh;min-height:100px;overflow:auto;display:block}
 #marker-filters .filter-head,#marker-filters section>div{display:grid;grid-template-columns:1fr 84px 84px;padding:8px;align-items:center;border-bottom:1px solid #2b3c47}
 #marker-filters section>div:hover{background:#223c43}
 #marker-filters label{display:flex;flex-direction:row;align-items:center;gap:5px;margin:0}
 #marker-filters input[type=checkbox]{width:17px;height:17px;accent-color:#8cdec4;justify-self:center}
-#marker-filters footer small{flex:1;min-width:120px}
+#marker-filters footer small{flex:0 0 100%}
+#marker-filters footer label{margin-right:auto}
 #marker-filters footer button:last-child{color:#0c2223;background:#90e0bc}
 #map-studio{width:min(900px,94vw);max-width:94vw;max-height:95vh;overflow:auto;background:#101c24;border:1px solid #3b5a62;color:#e0eee8;padding:16px;border-radius:14px}
 #map-studio header,#map-studio footer,#map-studio nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:9px 0;background:none;border:0}

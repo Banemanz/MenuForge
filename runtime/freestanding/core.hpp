@@ -39,20 +39,38 @@ inline int previewHit(const Surface& s,View v,float x,float y,u32 enabled,View p
  int h=hit(s,v,x,y,enabled);if(h>=0)return h;
  return s.page==41&&(enabled&4)&&contains(preview,x,y)?12:-1;
 }
-inline int pointerSlot(int target){return target==12?2:target;}
+// Reserve 12 for pause-map preview. Distinct press identities prevent
+// dragging between an alias and the original slot from activating either.
+struct ActionBoxes {
+ View box[16]{};u32 target[16]{},page=44,used=0;
+ void reset(u32 p=44){page=p;used=0;}
+ void add(u32 i,u32 one,View r){
+  if(i>=16||!one||one>12||page>=44)return;
+  u32 a=kNativeTable[page*226+10+18*(one-1)];
+  if(a!=2&&a!=5&&a!=54)return;
+  box[i]=r;target[i]=one-1;used|=1u<<i;
+ }
+ int hitAt(u32 p,View clip,float x,float y,u32 mask)const{
+  if(page==p&&used&&contains(clip,x,y))for(int i=15;i>=0;i--)
+   if((used&(1u<<i))&&(mask&(1u<<target[i]))&&contains(box[i],x,y))return 16+i*16+int(target[i]);
+  return -1;
+ }
+};
+inline int pointerSlot(int target){return target>=16?target&15:target==12?2:target;}
 inline int firstSlot(u32 bits){for(int i=0;i<12;i++)if(bits&(1u<<i))return i;return -1;}
 struct Input{int selected;bool down,up,enter,exit;};
 struct Pointer{u32 page;int pressed,selected;bool wasDown;
  void clear(){page=44;pressed=selected=-1;wasDown=false;}
  // The original UserInput hover loop is bypassed when this page owns input.
  // Mouse activation is generated only by a fresh press/release on the same authored slot.
- Input apply(u32 p,const Surface& s,View v,int x,int y,bool mouseMode,bool now,bool old,bool focused,int nativeSelection,bool down,bool up,bool enter,bool exit,u32 enabled=0,View preview={}){
+ Input apply(u32 p,const Surface& s,View v,int x,int y,bool mouseMode,bool now,bool old,bool focused,int nativeSelection,bool down,bool up,bool enter,bool exit,u32 enabled=0,View preview={},const ActionBoxes* boxes=nullptr){
   if(!enabled)enabled=mask(p);if(page!=p){clear();page=p;selected=nativeSelection;}
   auto valid=[&](int i){return i>=0&&i<12&&(enabled&(1u<<i));};
   if(!valid(selected))selected=valid(nativeSelection)?nativeSelection:firstSlot(enabled);
   if(!focused){pressed=-1;wasDown=now;return {selected,false,false,false,false};}
   if(!mouseMode){pressed=-1;wasDown=now;if(valid(nativeSelection))selected=nativeSelection;return {selected,down,up,enter&&!exit,exit};}
   int h=previewHit(s,v,float(x),float(y),enabled,preview);
+  if(h<0&&boxes)h=boxes->hitAt(p,v,float(x),float(y),enabled);
   if(h>=0&&!down&&!up)selected=pointerSlot(h);
   enter=false; // native mouse enter is never authoritative
   if(now&&!old&&!wasDown)pressed=h;

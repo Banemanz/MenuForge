@@ -60,7 +60,7 @@ function artGeometry(el,l){
 }
 const bindingNames=['Constant 100%','Selected slot','Pointer held','Waypoint set','Widescreen','Page time · 10 s','Time of day','Night · 20–06','Minute of hour','Player loaded','Page number','Player health','Player armour'];
 const bindingPreview=new Map();
-function previewValue(a){return a.source?(bindingPreview.get(a.source)??75):100}
+function previewValue(a){return a.source||a.effect===9?(bindingPreview.get(a.source)??75):100}
 function hierarchyOK(layers){
  const seen=new Set();
  for(const l of layers){
@@ -92,8 +92,15 @@ function paintLayers(stage){
   if(l.animation&&!artPanel.open){
    const a=l.animation,frames=[];
    const value=previewValue(a);
-   if((a.effect===1&&value<(a.level||0))||(a.effect===2&&value>=(a.level||0))||(a.effect>=4&&!value)){el.remove();return}
-   if(a.effect>=4){
+   if((a.effect===1&&value<(a.level||0))||(a.effect===2&&value>=(a.level||0))||(a.effect>=4&&a.effect<=7&&!value)){el.remove();return}
+   if(a.effect===8||a.effect===9){
+    const mins=Math.round(value*1439/100),digits=n=>String(n).padStart(2,'0');
+    const text=document.createElement('span');text.className='bound-number';
+    text.textContent=a.effect===8?value+'%':digits(Math.floor(mins/60))+':'+digits(mins%60);
+    Object.assign(text.style,{position:'absolute',inset:0,display:'grid',placeItems:'center',color:'white',font:'bold '+Math.min(l.h*.43,l.w/text.textContent.length)+'cqw monospace'});
+    el.append(text);
+   }
+   if(a.effect>=4&&a.effect<=7){
     const inset=[0,0,0,0];inset[[1,0,3,2][a.effect-4]]=100-value;
     el.style.clipPath='inset('+inset.map(n=>n+'%').join(' ')+')';
    }
@@ -104,7 +111,7 @@ function paintLayers(stage){
     const motion=owner?.animation;
     if(!motion||owner.hidden){outer.remove();return}
     const n=previewValue(motion);
-    if((motion.effect===1&&n<(motion.level||0))||(motion.effect===2&&n>=(motion.level||0))||((motion.effect===3||motion.effect>=4)&&!n)){outer.remove();return}
+    if((motion.effect===1&&n<(motion.level||0))||(motion.effect===2&&n>=(motion.level||0))||((motion.effect===3||motion.effect>=4&&motion.effect<=7)&&!n)){outer.remove();return}
     const group=document.createElement('div');
     group.className='art motion-group';
     Object.assign(group.style,{position:'absolute',inset:'0',pointerEvents:'none',zIndex:3,transformOrigin:(owner.x+owner.w/2)+'% '+(owner.y+owner.h/2)+'%'});
@@ -180,6 +187,7 @@ function layerTools(){
  function insert(l){
   if(l.animation){delete l.animation.node;delete l.animation.parent}
   if(l.animation&&(sharedMode||!independentPage()||a.filter(x=>x.animation).length>=16))return alert('Animated artwork needs a supported page with fewer than 16 animated layers.');
+  if(l.animation?.click_slot&&!NATIVE[pid].entries.some(e=>e.slot===l.animation.click_slot-1&&[2,5,54].includes(e.action_id)))return alert('Clear the click action before copying to this page.');
   if(l.animation?.trigger&&!q().entries[Math.abs(l.animation.trigger)-1])return alert('The destination page lacks this native button. Set Play while to Always before copying.');
   if(a.length>=64)return alert('64 layers per page');
   if(l.font?.startsWith('custom')&&(sharedMode||!fontSource(q(),l.font)))return alert('Import the matching font slot first.');
@@ -241,8 +249,8 @@ function layerTools(){
     render();
    };
    hierarchy.append(parent);
-   makeStyleFields(hierarchy,l.animation,[['source','Bind to','select',0,bindingNames.map((_,i)=>i),bindingNames],['effect','Response','select',0,[0,1,2,3,4,5,6,7],['None','Play at or above','Play below','Opacity','Fill from left','Fill from bottom','Fill from right','Fill from top']],['level','Threshold %','number',0,0,100],['once','Play once per activation','checkbox',false]]);
-   if(l.animation.source){
+   makeStyleFields(hierarchy,l.animation,[['source','Bind to','select',0,bindingNames.map((_,i)=>i),bindingNames],['effect','Response','select',0,[0,1,2,3,4,5,6,7,8,9],['None','Play at or above','Play below','Opacity','Fill from left','Fill from bottom','Fill from right','Fill from top','Text · percentage','Text · game clock']],['level','Threshold %','number',0,0,100],['once','Play once per activation','checkbox',false]]);
+   if(l.animation.source||l.animation.effect===9){
     const lab=document.createElement('label'),slider=document.createElement('input');
     slider.type='range';slider.min=0;slider.max=100;slider.value=previewValue(l.animation);
     lab.textContent='Simulated value '+slider.value+'%';
@@ -250,6 +258,14 @@ function layerTools(){
     lab.append(slider);hierarchy.append(lab);
    }
    hierarchy.append(button('Preview widgets',()=>{artPanel.open=false}));d.append(hierarchy);
+   const targets=[0],labels=['No action'];
+   for(const entry of NATIVE[pid].entries){
+    if(entry.slot<12&&[2,5,54].includes(entry.action_id)&&q().entries[entry.slot]){
+     targets.push(entry.slot+1);labels.push(entry.slot+' · '+(q().entries[entry.slot].label||entry.gxt_key));
+    }
+   }
+   if(targets.length>1)makeStyleFields(d,l.animation,[['click_slot','Click action','select',0,targets,labels]]);
+   if(l.animation.effect===9)hierarchy.append('Clock uses game time. The preview slider simulates a day.');
    const triggers=[0],names=['Always'];
    for(const [id,v] of Object.entries(q().entries)){
     triggers.push(+id+1,-id-1);names.push('Focus · '+id+' '+v.label,'Mouse held · '+id+' '+v.label);

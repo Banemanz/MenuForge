@@ -434,6 +434,30 @@ func applyStockAppearance(t Theme, imp Imported) (Theme, error) {
 func applyStockAnchors(p Page, v *VisualPage) {
 	// Dialog prompts are separate from the centered choice anchors.
 	switch p.ID {
+	case 2, 9, 10, 16:
+		// Brief Back and file rows have explicit 640 x 448 anchors.
+		// Leave the unpositioned prompt and native slot labels intact.
+		for _, e := range p.Entries {
+			if e.Action == 0 || e.Y == 0 || e.Align != 1 {
+				continue
+			}
+			k := strconv.Itoa(e.Slot)
+			a, ok := v.Entries[k]
+			if !ok {
+				continue
+			}
+			a.X = float64(e.X) * 100 / 640
+			a.Y = float64(e.Y) * 100 / 448
+			a.W = math.Min(75, 98-a.X)
+			a.Size = 1.45
+			if a.Style == nil {
+				a.Style = &EntryStyle{}
+			}
+			a.Style.Align = "left"
+			a.Style.NoFill = true
+			v.Entries[k] = a
+		}
+		return
 	case 6, 8, 11, 12, 15, 17, 19, 20, 21, 22, 23, 24, 25, 35:
 		for _, e := range p.Entries {
 			if e.Action == 0 || e.Align != 3 || e.Y == 0 {

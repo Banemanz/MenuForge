@@ -66,3 +66,7 @@ MFQ1 and MFQ2 are still emitted for old content. MFQ3 inserts four bytes per ani
 ## v0.37
 
 The optional page 05 HST1 extension is 688 bytes. It includes the 672-byte prefix with mode bit 32 set. Bytes 672–679 hold a little-endian 64-bit hidden marker mask, bit zero reserved. Offset 680 is RGB24 in a 32-bit word. At 684 the low byte holds outline width 0–5, and the remaining bits hold opacity 0–100. Omission retains earlier lengths and styling. The legend mask remains separate. MFQ3 response codes 4–7 fill from left, bottom, right or top. Old readers may reject new records. Restore a backup before downgrading. Stored PNGs and lossless pack codecs are unchanged.
+
+## v0.38
+
+MFQ4 keeps the MFQ3 layout. The link source byte holds source 0–12 in the low nibble and click_slot 0–12 in the high nibble. Zero disables the alias. Subtract one for the native slot. Response 8 displays percentage and 9 displays HH:MM. Bit 7 of the response still selects one-shot playback. Only the new features emit MFQ4. MFQ3 retains strict legacy source and response bounds. The HST1 688-byte page 05 record uses bit 7 of byte 684 for compact_legend. Bits 0–6 hold route edge width and remain limited to 0–5. Existing records default to original spacing. No texture format changes.

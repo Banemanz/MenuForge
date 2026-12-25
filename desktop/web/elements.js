@@ -349,7 +349,7 @@ function renderElements(){
   makeStyleFields(terrain,style,[['map_terrain_tint','Terrain tint','color','#ffffff'],['map_water_color','Surround water color','color','#6f89aa'],['map_unrevealed_color','Unrevealed overlay','color','#6f89aa'],['map_unrevealed_opacity','Unrevealed opacity %','number',78,0,100]]);
   terrain.append(button('Native terrain colors',()=>{remember();for(const k of ['map_terrain_tint','map_water_color','map_unrevealed_color','map_unrevealed_opacity'])delete style[k];render()}));
   const terrainNote=document.createElement('small');terrainNote.textContent='Native capture only. Tint multiplies the tiled and overview artwork; water color changes the surround, not baked water pixels. Overlay opacity is cosmetic.';terrain.append(terrainNote);appearance.append(terrain);
-  appearance.append(button('Reset map appearance',()=>{remember();for(const key of ['map_radar_hidden','map_hide_legend','map_hide_blips','map_hide_gangs','map_legend_scale','map_legend_icon','map_radar_art','map_radar_icons','map_icon_scale','map_icon_opacity','map_legend_hidden','map_icon_tint','map_background','map_legend_x','map_legend_y','map_legend_fill','map_legend_opacity','map_terrain_tint','map_water_color','map_unrevealed_color','map_unrevealed_opacity'])delete style[key];render()}));
+  appearance.append(button('Reset map appearance',()=>{remember();for(const key of ['compact_legend','map_radar_hidden','map_hide_legend','map_hide_blips','map_hide_gangs','map_legend_scale','map_legend_icon','map_radar_art','map_radar_icons','map_icon_scale','map_icon_opacity','map_legend_hidden','map_icon_tint','map_background','map_legend_x','map_legend_y','map_legend_fill','map_legend_opacity','map_terrain_tint','map_water_color','map_unrevealed_color','map_unrevealed_opacity'])delete style[key];render()}));
   const note=document.createElement('small');note.textContent='Applies only to the live Map viewport. Icon scaling/tint affects native radar sprites, not triangle markers or the player arrow. Preview artwork is static.';appearance.append(note);
   d.append(appearance)
  }
@@ -712,8 +712,11 @@ function markerFilters(style){
   update();
  }
  search.oninput=category.onchange=order.onchange=paint;
+ const compact=document.createElement('input'),label=document.createElement('label');
+ compact.type='checkbox';compact.checked=!!style.compact_legend;
+ label.append(compact,'Close legend gaps');foot.append(label);
  foot.append(button('Restore all',()=>{draft.forEach(s=>s.clear());paint()}),button('Cancel',()=>dialog.close()),button('Apply filters',()=>{
-  remember();keys.forEach((k,i)=>{if(draft[i].size)style[k]=[...draft[i]].sort((a,b)=>a-b);else delete style[k]});
+  remember();if(compact.checked)style.compact_legend=true;else delete style.compact_legend;keys.forEach((k,i)=>{if(draft[i].size)style[k]=[...draft[i]].sort((a,b)=>a-b);else delete style[k]});
   dialog.close();render();
  }));
  dialog.onclose=()=>dialog.remove();document.body.append(dialog);paint();dialog.showModal();search.focus();

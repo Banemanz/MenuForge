@@ -8,6 +8,19 @@
 int main(){
  Surface s{};s.page=41;s.w=640;s.h=360;s.count=3;s.regions[0]={0,30,40,180,80};s.regions[1]={2,280,150,500,310};s.regions[2]={4,30,100,180,140};
  const View v{0,0,640,360};const u32 mask=0x15;unsigned cases=0;
+ ActionBoxes links{};links.reset(41);
+ links.add(0,3,{200,10,50,50});links.add(1,3,{200,80,50,50});
+ assert(links.hitAt(41,v,210,20,mask)==18&&links.hitAt(41,v,210,20,1)==-1&&links.hitAt(34,v,210,20,mask)==-1);
+ Pointer button{44,-1,-1,false};
+ auto click=[&](int x,int y,bool held,bool focus=true){
+  return button.apply(41,s,v,x,y,true,held,!held,focus,0,false,false,true,false,mask,{},&links);
+ };
+ assert(!click(210,20,true).enter);auto fired=click(210,20,false);
+ assert(fired.enter&&fired.selected==2);
+ click(210,20,true);assert(!click(300,200,false).enter);
+ click(210,20,true);assert(!click(210,90,false).enter);
+ click(210,20,true);assert(!click(210,20,false,false).enter);
+ links.reset(9);links.add(0,2,v);assert(!links.used);
  // Test every press/release pair across a fine screen grid, with spurious native
  // enter signals set on both frames as they were with the stock hit rectangles.
  for(int x=0;x<=640;x+=20)for(int y=0;y<=360;y+=20){

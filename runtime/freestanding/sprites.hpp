@@ -1,6 +1,6 @@
 #pragma once
 // MFQ1/MFQ2 is page-local. Records identify pixels and transforms only.
-// Percentage sources, sampled once per frame only for MFQ3. No addresses
+// Percentage sources, sampled once per frame only for MFQ3/4. No addresses
 // or executable expressions are read from workspace data.
 struct BindingFrame {
  u32 value[13]{};
@@ -38,7 +38,7 @@ struct SpriteSheet {
  u8 index[64]{};
  bool parse(const u8* b,u32 n,u32 p,Surface& s){
   *this={};
-  if(!b||n<28||(rd(b)!=0x3151464d&&rd(b)!=0x3251464d&&rd(b)!=0x3351464d)||p>=44||rd(b+4)!=p)return false;
+  if(!b||n<28||(rd(b)!=0x3151464d&&rd(b)!=0x3251464d&&rd(b)!=0x3351464d&&rd(b)!=0x3451464d)||p>=44||rd(b+4)!=p)return false;
   u32 w=rd(b+8),h=rd(b+12),num=rd(b+24);
   cw=rd(b+16);ch=rd(b+20);
   if(!w||!h||w>4096||h>4096||!num||num>(p==5?63u:16u)||n<28+48*num+4*w*h)return false;
@@ -57,12 +57,13 @@ struct SpriteSheet {
             rd(q+40)<10||rd(q+40)>300||rd(q+44)>100)return false;
   }
   u32 pos=28+48*num,end=n-4*w*h;
-  if(b[3]=='3'){
+  if(b[3]=='3'||b[3]=='4'){
    if(p==5||pos+4*num>end)return false;
    links=b+pos;
    for(u32 i=0;i<num;i++,pos+=4){
-    if(b[pos+1]>=11)vitals=true;
-    if(b[pos]>i||b[pos+1]>12||(b[pos+2]&127)>7||b[pos+3]>100)return false;
+    if(b[3]=='3'&&(b[pos+1]>12||(b[pos+2]&127)>7))return false;
+    if((b[pos+1]&15)>=11)vitals=true;
+    if(b[pos]>i||(b[pos+1]&15)>12||(b[pos+1]>>4)>12||(b[pos+2]&127)>9||b[pos+3]>100)return false;
    }
   }
   if(b[3]=='2'||links){
@@ -98,7 +99,7 @@ struct SpriteSheet {
   auto q=records+48*i;
   auto link=links?links+4*i:nullptr;
   u32 parent=link?link[0]:0,mode=link?link[2]&127:0;
-  u32 value=link&&link[1]?data.value[link[1]]:100;
+  u32 value=link&&(link[1]&15)?data.value[link[1]&15]:100;
   if(value>100)value=100;
   if((parent&&!poses[parent-1].alpha)||(mode==1&&value<link[3])||(mode==2&&value>=link[3])||
      !active(i,slot,pressed,elapsed,clock)){
@@ -120,7 +121,7 @@ struct SpriteSheet {
    out.alpha=(out.alpha*p.alpha+127)/255;
   }
   if(mode==3)out.alpha=(out.alpha*value+50)/100;
-  if(mode>=4){out.fill=mode;out.fraction=value*.01f;if(!value)out.alpha=0;}
+  if(mode>=4&&mode<=7){out.fill=mode;out.fraction=value*.01f;if(!value)out.alpha=0;}
   return out.alpha!=0;
  }
  View pose(const u8* q,View v,u32 elapsed,u32& alpha,bool finalFrame=false)const{

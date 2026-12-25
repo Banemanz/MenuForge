@@ -27,7 +27,9 @@ inline bool radarSegment(RoadPoint& a,RoadPoint& b,float radius){
 }
 inline bool routeDue(bool same,bool valid,u32 elapsed,float moved2){
  if(!same)return true;
- if(!valid)return elapsed>=2500;
+ // A failed search near a streaming boundary should recover promptly
+ // once the car has moved 30 m. Stationary misses keep the longer backoff.
+ if(!valid)return elapsed>=2500||(elapsed>=750&&moved2>=900);
  return elapsed>=500&&moved2>=144;
 }
 // Trim only near the beginning of the cached route. A distant overpass

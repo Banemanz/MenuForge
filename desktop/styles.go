@@ -91,7 +91,8 @@ type PageStyle struct {
 	MapHideBlips  bool    `json:"map_hide_blips,omitempty"`
 	MapHideGangs  bool    `json:"map_hide_gangs,omitempty"`
 	MapIconOpacity *int `json:"map_icon_opacity,omitempty"`
-	MapLegendHidden []int `json:"map_legend_hidden,omitempty"`
+	CompactLegend bool `json:"compact_legend,omitempty"`
+ MapLegendHidden []int `json:"map_legend_hidden,omitempty"`
 	MapIconScale  int     `json:"map_icon_scale,omitempty"`
 	MapIconTint   string  `json:"map_icon_tint,omitempty"`
 	Hover       string   `json:"hover,omitempty"`
@@ -259,7 +260,7 @@ func (s *PageStyle) hasMapLegend() bool {
 }
 
 func (s *PageStyle) routeExtras() bool {
- return len(s.MapRadarHidden)>0||s.RouteOutline!=""||s.RouteEdge!=nil||s.RouteOpacity!=nil
+ return s.CompactLegend||len(s.MapRadarHidden)>0||s.RouteOutline!=""||s.RouteEdge!=nil||s.RouteOpacity!=nil
 }
 func (s *PageStyle) legendMask() (uint64, bool) {return iconMask(s.MapLegendHidden)}
 func iconMask(ids []int)(uint64,bool){
@@ -514,6 +515,7 @@ func styleRecord(p int, v VisualPage) []byte {
      edge,opacity:=1,100
      if s.RouteEdge!=nil{edge=*s.RouteEdge}
      if s.RouteOpacity!=nil{opacity=*s.RouteOpacity}
+     if s.CompactLegend{edge|=128}
      b=le.AppendUint32(b,uint32(edge|opacity<<8))
     }
    }

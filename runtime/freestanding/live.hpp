@@ -15,7 +15,7 @@ struct LiveStyle {
  RadarStyle legendIconDefault()const{return {legendScale,legendOpacity,legendTint};}
 
  u32 selection=0xffffcc66,fade=0,font=0,scale=100,tint=0xffffff,map=0,x=0,y=0,w=0,h=0,fill=0,empty=0,sliderHeight=100,bakedTitle=0,marker=0,hover=0,pressed=0,focusTint=0,revealMS=0,mapFlags=0,mapIconScale=100,mapIconTint=0xffffff,mapBackground=0,overviewSize=0,overviewColor=0x4deeff,overviewBorder=0,overviewFlags=0,overviewWaypointColor=0xffb44d,legendX=0xffffffffu,legendY=0xffffffffu,legendFill=0,legendFlags=0,terrainTint=0xffffff,waterColor=0,unrevealedColor=0,terrainFlags=0,overviewBlipColor=0xd9e7ef,overviewBlipSize=2,overviewMaskLow=0xfffffffeu,overviewMaskHigh=0xfffffdffu,overviewZoom=100,overviewPanX=50,overviewPanY=50,mapIconOpacity=100,legendHiddenLow=0,legendHiddenHigh=0,legendPanel=100,legendScale=100,legendOpacity=100,legendTint=0xffffff;
- bool routeExtended=false;u32 hiddenRadar[2]{},routeOutline=0x0a141e,routeEdge=1,routeOpacity=100;
+ bool compactLegend=false,routeExtended=false;u32 hiddenRadar[2]{},routeOutline=0x0a141e,routeEdge=1,routeOpacity=100;
  bool hidesRadar(u32 sprite)const{
   u32 offset=sprite-0xbaa250u;
   if(offset>=256||offset%4)return false;
@@ -59,7 +59,7 @@ inline bool readStyle(const u8* b,u32 n,u32 p,LiveStyle& out,RadarTable* table=n
  if(n>=656){
   if(n==688){
    s.routeExtended=true;s.hiddenRadar[0]=rd(b+672);s.hiddenRadar[1]=rd(b+676);s.routeOutline=rd(b+680);
-   s.routeEdge=rd(b+684)&255;s.routeOpacity=rd(b+684)>>8;
+   s.compactLegend=(b[684]&128)!=0;s.routeEdge=b[684]&127;s.routeOpacity=rd(b+684)>>8;
    if(p!=5||(s.hiddenRadar[0]&1)||s.routeOutline>0xffffff||s.routeEdge>5||s.routeOpacity>100)return false;
   }
   if(n>=672){
@@ -107,6 +107,18 @@ inline u32 focusColor(const LiveStyle& s,bool hovered,bool down){
  if(hovered&&down&&s.pressed)return s.pressed;
  return hovered&&s.hover?s.hover:s.selection;
 }
+// Each intercepted call donates one native position, including hidden rows.
+// The next visible ID consumes the oldest free position across column breaks.
+struct LegendFlow {
+ int px[175],py[175];u32 seen=0,used=0;
+ void reset(){seen=used=0;}
+ bool place(int& x,int& y,bool hidden){
+  if(seen>=175)return !hidden;
+  px[seen]=x;py[seen++]=y;
+  if(hidden)return false;
+  x=px[used];y=py[used++];return true;
+ }
+};
 inline bool hiddenLegendRow(const LiveStyle& s,int id){
  return id>0&&id<64&&((id<32?s.legendHiddenLow:s.legendHiddenHigh)&(1u<<(id&31)));
 }

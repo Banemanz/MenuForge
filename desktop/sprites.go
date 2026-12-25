@@ -29,6 +29,7 @@ type ElementMotion struct {
 	Effect  int         `json:"effect,omitempty"`
 	Level   int         `json:"level,omitempty"`
 	Once    bool        `json:"once,omitempty"`
+	Click   int         `json:"click_slot,omitempty"`
 	Trigger int         `json:"trigger,omitempty"`
 	Keys    []MotionKey `json:"keys,omitempty"`
 	DX      int         `json:"dx"`
@@ -39,7 +40,7 @@ type ElementMotion struct {
 }
 
 func (a ElementMotion) valid() bool {
-	if a.Node < 0 || a.Node > 65535 || a.Parent < 0 || a.Parent > 65535 || a.Source < 0 || a.Source > 12 || a.Effect < 0 || a.Effect > 7 || a.Level < 0 || a.Level > 100 {
+	if a.Node < 0 || a.Node > 65535 || a.Parent < 0 || a.Parent > 65535 || a.Source < 0 || a.Source > 12 || a.Effect < 0 || a.Effect > 9 || a.Click < 0 || a.Click > 12 || a.Level < 0 || a.Level > 100 {
 		return false
 	}
 	if n := len(a.Keys); n != 0 {
@@ -60,6 +61,15 @@ func (a ElementMotion) valid() bool {
 // MFQ2 appends a compact timeline per tile before the pixels.
 // Parent IDs are stable while editing. Export resolves them to preceding
 // tiles, so the ASI can evaluate the hierarchy in one bounded pass.
+// Do not reinterpret malformed MFQ3 source bytes as commands.
+func linkVersion(b []byte) byte {
+	for i := 0; i+3 < len(b); i += 4 {
+		if b[i+1] > 15 || b[i+2]&127 > 7 {
+			return '4'
+		}
+	}
+	return '3'
+}
 func links(v VisualPage, ids []int) []byte {
 	var b []byte
 	nodes := map[int]byte{}
@@ -73,8 +83,8 @@ func links(v VisualPage, ids []int) []byte {
 		if a.Once {
 			effect |= 128
 		}
-		enabled = enabled || a.Parent != 0 || a.Source != 0 || effect != 0
-		b = append(b, nodes[a.Parent], byte(a.Source), effect, byte(a.Level))
+		enabled = enabled || a.Click != 0 || a.Parent != 0 || a.Source != 0 || effect != 0
+		b = append(b, nodes[a.Parent], byte(a.Source|a.Click<<4), effect, byte(a.Level))
 		if a.Node != 0 {
 			nodes[a.Node] = byte(i + 1)
 		}
@@ -154,6 +164,20 @@ func (v VisualPage) validSprites(page int) bool {
 		}
 		if a.Node != 0 {
 			nodes[a.Node] = true
+		}
+		if a.Click != 0 {
+			if page < 0 || page >= len(native.Pages) {
+				return false
+			}
+			ok := false
+			for _, entry := range native.Pages[page].Entries {
+				if entry.Slot == a.Click-1 && (entry.Action == 2 || entry.Action == 5 || entry.Action == 54) {
+					ok = true
+				}
+			}
+			if _, exists := v.Entries[strconv.Itoa(a.Click-1)]; !ok || !exists {
+				return false
+			}
 		}
 		if t := l.Animation.Trigger; t != 0 {
 			if t < -13 || t > 13 {
@@ -324,8 +348,8 @@ func exportSprites(c *cdp, p Page, v VisualPage, doc, dir string, w, h int) (str
 	}
 	if keys := timelines(v, ids); keys != nil {
 		raw[3] = '2'
-		if links(v, ids) != nil {
-			raw[3] = '3'
+		if b := links(v, ids); b != nil {
+			raw[3] = linkVersion(b)
 		}
 		raw = append(raw, keys...)
 	}
@@ -353,8 +377,8 @@ func verifySprites(v VisualPage, page int, dir, sum string) error {
 	magic := "MFQ1"
 	if keys != nil {
 		magic = "MFQ2"
-		if links(v, ids) != nil {
-			magic = "MFQ3"
+		if rows := links(v, ids); rows != nil {
+			magic = "MFQ" + string(linkVersion(rows))
 		}
 	}
 	off := 28 + 48*len(ids)

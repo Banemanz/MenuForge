@@ -1,6 +1,7 @@
 #pragma once
 #include "map_overview.hpp"
 #include "guide.hpp"
+inline GuideMesh& overlayScratch(){static GuideMesh scratch{};return scratch;}
 #include "map_effects.hpp"
 // COM vtable slot numbers correspond to IDirect3DDevice9 (also inherited by Ex).
 // Each call uses stdcall on x86, with explicit interface pointer first.
@@ -188,7 +189,7 @@ inline bool draw(Com* d,Com* gpu,View v,const Surface& s,int selected,int mx,int
 }}
  if(ok&&bars&&segments)for(u32 i=0;i<s.count;i++){auto& q=s.regions[i];if(segments[q.slot]!=16)continue;float x=v.x+q.l*v.w/s.w,y=v.y+q.t*v.h/s.h,w=(q.r-q.l)*v.w/s.w,h=(q.b-q.t)*v.h/s.h;for(u32 j=0;j<16;j++){float l=x+w*.56f+w*.025f*j,r=l+w*.019f,t=y+h*.32f,b=y+h*.68f;DWORD c=j<bars[q.slot]?(fill?fill:0xffaccbf1):(empty?empty:0xff4a5a6b);CV a[]={{l,t,0,1,c},{r,t,0,1,c},{l,b,0,1,c},{r,b,0,1,c}};set(call(d,83,5u,2u,(void*)a,u32(sizeof(CV))));}}
  if(ok&&(guide.road||guide.a.valid||guide.info)){
-  static GuideMesh route{};
+  auto& route=overlayScratch();
   route.build(guide);
   if(guide.opacity<100){
    set(call(d,57,19u,5u));set(call(d,57,20u,6u));set(call(d,57,27u,1u));

@@ -29,6 +29,13 @@ int main(){
   assert(!extended.hidesRadar(0xbaa251+i*4));
  }
  assert(!readStyle(ext,687,5,extended));
+ put(ext,684,128|(70<<8));assert(readStyle(ext,688,5,extended)&&extended.compactLegend&&extended.routeOpacity==70&&extended.routeEdge==0);
+ LegendFlow flow{};int x=10,y=1;
+ assert(!flow.place(x,y,true));y=2;assert(flow.place(x,y,false)&&y==1);
+ x=20;y=1;assert(flow.place(x,y,false)&&x==10&&y==2);
+ x=20;y=2;assert(flow.place(x,y,false)&&x==20&&y==1);
+ for(int i=0;i<200;i++)assert(flow.place(x,y,false));
+ flow.reset();assert(!flow.used&&!flow.seen);
  put(ext,684,6);assert(!readStyle(ext,688,5,extended));
  put(ext,684,101<<8);assert(!readStyle(ext,688,5,extended));put(ext,684,0);
  put(ext,680,0x1000000);assert(!readStyle(ext,688,5,extended));put(ext,680,0);

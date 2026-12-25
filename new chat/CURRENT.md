@@ -1,3 +1,7 @@
+# CURRENT v0.38
+
+Read [V038_HANDOFF.md](V038_HANDOFF.md) and FINISHING_QUEUE.md. The v0.38 patch applies to v0.37 at 198d0b625a894b0328fb683e9dd50ae578a6a8b2. Older entries are historical.
+
 # CURRENT v0.37
 
 Start with [V037_HANDOFF.md](V037_HANDOFF.md) and FINISHING_QUEUE.md. The v0.37 patch applies to v0.36 at 83bc88e04fe22fb46f054da65835b8bc4bf00b6c. Entries below are historical.

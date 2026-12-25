@@ -85,6 +85,14 @@ int main(){
      assert(box.w==(mode%2?80:40)&&box.h==(mode%2?20:40));
     }
     auto offset=sheet.links-data.data();
+    auto saved=data[offset+6];
+    data[offset+5]=0x26;data[offset+6]=8;
+    assert(!sheet.parse(data.data(),data.size(),page,s));
+    data[3]='4';assert(sheet.parse(data.data(),data.size(),page,s));
+    assert(sheet.resolve(0,v,0,false,0,values,poses)&&sheet.resolve(1,v,0,false,0,values,poses));
+    assert(poses[1].fraction==1);
+    data[offset+5]=0xd6;assert(!sheet.parse(data.data(),data.size(),page,s));
+    data[3]='3';data[offset+5]=6;data[offset+6]=saved;
     for(int f=0;f<4;f++){
      auto old=data[offset+f];data[offset+f]=127;
      assert(!sheet.parse(data.data(),data.size(),page,s));data[offset+f]=old;

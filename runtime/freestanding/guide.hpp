@@ -42,6 +42,27 @@ struct GuideMesh {
  void box(float x,float y,float w,float h,u32 color){
   strip(x,y+h*.5f,x+w,y+h*.5f,0,h*.5f,color);
  }
+ // Readouts reuse the solid-colour route pipeline and its scratch memory.
+ void readout(View r,View clip,u32 value,bool clock,u32 color){
+  static const u32 glyphs[]={075557,026227,071747,071717,055711,074717,074757,071111,075757,075717,002020,051245};
+  u32 ids[5],n=0;
+  if(clock){
+   if(value>=1440)return;
+   ids[n++]=value/600;ids[n++]=value/60%10;ids[n++]=10;ids[n++]=value%60/10;ids[n++]=value%10;
+  }else{
+   if(value>100)return;
+   if(value==100)ids[n++]=1;
+   if(value>=10)ids[n++]=value/10%10;
+   ids[n++]=value%10;ids[n++]=11;
+  }
+  float s=r.h/7;if(s>r.w/(4*n+1))s=r.w/(4*n+1);
+  if(s<.5f)return;
+  float x=r.x+(r.w-(4*n-1)*s)*.5f,y=r.y+(r.h-5*s)*.5f;
+  for(u32 i=0;i<n;i++)for(u32 j=0;j<15;j++)if(glyphs[ids[i]]&(1u<<(14-j))){
+   float l=x+(4*i+j%3)*s,t=y+(j/3)*s;
+   if(l>=clip.x&&t>=clip.y&&l+s<=clip.x+clip.w&&t+s<=clip.y+clip.h)box(l,t,s,s,color);
+  }
+ }
  void build(const Guide& g){
   count=0;
   if(g.opacity&&g.road&&g.road->count>=2&&g.road->count<=RoadPath::Max){

@@ -54,3 +54,11 @@ Use page 41 and add Vital signs. Verify health and armour after damage and picku
 1. Hide a discovered shop only on Map. Confirm the legend and driving radar retain it. Reverse the two columns, test a replacement icon, then restore all. Check native legend toggle, zoom, mouse placement, gamepad and Back.
 2. Drive away from a route and cross a streaming boundary. Check rerouting, target removal, 0/50/100 percent opacity, zero and five pixel edges, and overlapping strokes. Repeat on D3D9 and Ex after a reset. Inspect the following HUD draws for leaked blending.
 3. Compare a bound meter at empty, half and full health against all four editor fill directions. Move the parent and verify child alignment. Reopen a v0.36 workspace without edits and compare its original appearance.
+
+## v0.38 pending gameplay
+
+1. Compare a clock panel against GTA at 00:00, 09:05, 12:00 and 23:59. Check zero and full health, opacity, movement, device reset and F9 fallback.
+2. Place two aliases for one menu command away from the native slot. Release across them, the original slot and outside the viewport. Only a matching click should activate. Repeat after focus loss and with keyboard/controller navigation. Check Back and Resume.
+3. Hide first and consecutive rows across a legend column boundary. Toggle compaction, panel scale and position. Check special negative IDs and native panel restoration.
+4. Reimport stock data and compare Brief and populated file rows against native 4:3 and widescreen captures. Verify prompts, dates, buttons and hit boxes.
+5. Test a waypoint near a streaming boundary while parked, driving, turning away, clearing and replacing it. Confirm road recovery and no second route when an external GPS provider is active.

@@ -102,3 +102,6 @@ Sources 11 and 12 read player-zero health and armour as percentages of their res
 
 ### Map and meter extensions in v0.37
 Page 5 style example `{"gps":true,"map_radar_hidden":[1,32],"map_legend_hidden":[2],"route_outline":"#172131","route_edge":2,"route_opacity":85}`. Use unique sprite IDs 1–63. Edge accepts 0–5 and opacity accepts 0–100. Omit these keys to inherit defaults. Animated layer response codes 4 through 7 fill from left, bottom, right and top respectively. The full parent rectangle anchors descendants even when cropped.
+
+### Live readouts and navigation in v0.38
+Example animated front panel motion object `{"period_ms":1000,"scale":100,"opacity":100,"source":11,"effect":8,"click_slot":2}` on page 34. Response 8 prints the normalized source as a percentage. Response 9 prints 24-hour game time and ignores the source. Use a dark, unrotated panel with space for white digits. Click slot is one-based, 0 disables. Only same-page Back, open-menu or Resume entries are accepted. Native controls win overlaps. Use `"compact_legend":true` in page 05 style to reuse hidden row positions.

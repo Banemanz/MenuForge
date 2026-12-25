@@ -127,3 +127,9 @@ In the supplied Hoodlum listing, 005892F1 and 005892F7 load the player ped from 
 ## v0.37 marker identity
 
 No additional hook or patch site. The existing sprite draw bridge compares the object address to the aligned 64-entry array at 00BAA250 documented above. Masking excludes index zero, misaligned pointers and objects outside the array. The separate legend call retains its row mask. Names follow the [Plugin-SDK radar enumeration](https://github.com/DK22Pac/plugin-sdk/blob/master/plugin_sa/game_sa/CRadar.h). Grouping is an editor convention. Native input and discovery are untouched.
+
+## v0.38
+
+Rechecked supplied Part07 at 005761C8–005761F9. ESI starts at zero. The signed ID at 00BA8318 + ESI*2, EBX (Y) and EBP (X) are pushed for 005761EB. The caller releases 12 bytes and compares ESI with its column split after the call. Record the original coordinate pair on every existing row interception. Consume one pair per visible row, resetting at the window call. No list, counter, stack argument count or native loop changes. The 175-pair buffer falls back to original coordinates on overflow.
+
+Click aliases reuse the existing ProcessUserInput bridge, compatible live page check, presented mask and normal selection/enter path. Only command IDs 2, 5 and 54 in the compiled native table qualify. No new patch or native address. Clock digits reuse the v0.36 clock samples.

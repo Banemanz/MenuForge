@@ -34,10 +34,11 @@ void clearText(){textCache.clear();freebuf(textPixels);textPixels=nullptr;textPa
 SpecialPresentation specialShown{};Com* specialTexture=nullptr;View specialSource{},specialDest{};u32 specialCaptured=44;bool mapInputInstalled=false,keyInputInstalled=false;
 FocusMotion motion{};
 bool previewUpscale=true;
+ActionBoxes widgetActions{};
 View presentedPreview{};
 void resetPreviewKey();
 MapDrag mapDrag{};
-void hide(){mapDrag={};presentedPreview={};if(visible<44)resetPreviewKey();motion.page=44;radioTargets.clear();radioClick.clear();specialShown.clear();presentedDynamic=false;presentedMask=0;visibleRows=false;visible=44;pointer.clear();}
+void hide(){widgetActions.reset();mapDrag={};presentedPreview={};if(visible<44)resetPreviewKey();motion.page=44;radioTargets.clear();radioClick.clear();specialShown.clear();presentedDynamic=false;presentedMask=0;visibleRows=false;visible=44;pointer.clear();}
 struct SceneCache {
  SceneSpec spec{};
  TextureCache bgCache{},fgCache{};
@@ -70,10 +71,12 @@ struct Artwork {
   batch.reset();device=d;
   if(sheet.count)frame=cache.acquire(d,surface,nullptr,cacheEnabled);
  }
+ bool failedFrame=false;
  void flush(){
   if(!batch.count)return;
   DrawStatus st{};
   if(!drawTextBatch(device,frame.texture,batch,&st)){
+   failedFrame=true;
    if(st.restoreFailed)disabled=true;
    else if(surface.page==5){
     auto native=(void(__thiscall*)(void*,const LiveRect*,const u32*))0x728350;
@@ -87,7 +90,9 @@ struct Artwork {
  }
  void end(){flush();frame.finish();device=nullptr;}
  void animate(Com* d,View v,u32 elapsed,u32 brightness,int selected,bool pressed){
+  widgetActions.reset(surface.page);failedFrame=false;
   if(!sheet.count||surface.page==5)return;
+  u32 minutes=1440;auto& text=overlayScratch();text.count=0;
   BindingFrame data{};
   if(sheet.links){
    data.value[1]=selected<0?0:u32(selected)*100/11;
@@ -98,7 +103,7 @@ struct Artwork {
    data.value[5]=elapsed>=10000?100:elapsed/100;
    u32 hour=*(u8*)0xb70153,minute=*(u8*)0xb70152;
    if(hour<24&&minute<60){
-    data.value[6]=(hour*60+minute)*100/1439;
+    minutes=hour*60+minute;data.value[6]=(hour*60+minute)*100/1439;
     data.value[7]=hour>=20||hour<6?100:0;
     data.value[8]=minute*100/59;
    }
@@ -119,9 +124,15 @@ struct Artwork {
    auto a=poses[i].alpha;
    poses[i].crop(dst);poses[i].crop(src);
    if(!acquired){begin(d);acquired=true;if(!frame.texture)break;}
-   if(a)batch.clippedQuad(atlas,dst,src,v,(a<<24)|brightness*0x010101u);
+   if(a&&batch.clippedQuad(atlas,dst,src,v,(a<<24)|brightness*0x010101u)&&sheet.links){
+    auto link=sheet.links+i*4;u32 mode=link[2]&127,source=link[1]&15;
+    widgetActions.add(i,link[1]>>4,dst);
+    if(mode==8||mode==9)text.readout(dst,v,mode==9?minutes:source?data.value[source]:100,mode==9,(a<<24)|brightness*0x010101u);
+   }
   }
   if(acquired)end();
+  if(failedFrame||disabled){widgetActions.reset();return;}
+  if(text.count){bool restore=false;drawRadarRoad(d,text,restore,true);if(restore)disabled=true;}
  }
 } artwork;
 void invalidate(){hide();artwork.clear();loaded=44;scene.clear();textureCache.clear();clearText();lastPresented=44;}
@@ -349,7 +360,7 @@ void __cdecl specialKeyHelpHook(float x,float y,char* t){specialPrint(x,y,t,.65f
 void fallbackSpecialText(){u8 prev[fontBytes];copybytes(prev,(void*)fontState,fontBytes);for(u32 i=0;i<specialText.count;i++){auto& q=specialText.saved[i];copybytes((void*)fontState,q.font,fontBytes);((Print)0x71A700)(q.x,q.y,q.text);}((Flush)0x71A210)();copybytes((void*)fontState,prev,fontBytes);}
 // Only the verified PrintMap capture may enable these presentation changes.
 const LiveStyle* mapAppearance=nullptr;
-LegendOffset legendShift{};bool legendWindowInstalled=false,legendRowsInstalled=false;
+LegendFlow legendFlow{};LegendOffset legendShift{};bool legendWindowInstalled=false,legendRowsInstalled=false;
 struct ScopedMapAppearance{
  void* m;u8 legend;const LiveStyle* prev;
  ScopedMapAppearance(void* self,const LiveStyle* style):m(self),legend(field<u8>(self,0x4a)),prev(mapAppearance){
@@ -434,7 +445,7 @@ void __fastcall mapLegendWindowHook(void* m,void*,const LiveRect* r,char* title,
  auto native=(Native)0x573EE0;
  if(!mapAppearance||!legendWindowInstalled||!legendRowsInstalled||!r){native(m,r,title,fade,color,mode,drawBox);return;}
  artwork.flush();
- legendShift=legendOffset(*r,specialText.bounds,mapAppearance->legendX,mapAppearance->legendY);
+ legendFlow.reset();legendShift=legendOffset(*r,specialText.bounds,mapAppearance->legendX,mapAppearance->legendY);
  scaleRows=legendSites==9&&legendTransform.fit(*r,specialText.bounds,mapAppearance->legendPanel,mapAppearance->legendX,mapAppearance->legendY,(mapAppearance->mapMode&1)!=0);
  LiveRect shifted=scaleRows?legendTransform.rect(*r):shiftLegend(*r,legendShift);
  if(mapAppearance->legendFlags&0x100)color=rgbToRGBA(mapAppearance->legendFill,color);
@@ -442,7 +453,9 @@ void __fastcall mapLegendWindowHook(void* m,void*,const LiveRect* r,char* title,
  inLegendWindow=scaleRows;native(m,&shifted,title,fade,color,mode,drawBox);inLegendWindow=false;
 }
 void __cdecl mapLegendRowHook(int x,int y,int id){
- if(mapAppearance&&legendWindowInstalled&&legendRowsInstalled&&legendShift.valid){if(hiddenLegendRow(*mapAppearance,id))return;
+ if(mapAppearance&&legendWindowInstalled&&legendRowsInstalled&&legendShift.valid){bool hidden=hiddenLegendRow(*mapAppearance,id);
+  if(mapAppearance->compactLegend){if(!legendFlow.place(x,y,hidden))return;}
+  else if(hidden)return;
   if(scaleRows)inLegendRow=true;
   else{x+=legendShift.x;y+=legendShift.y;}}
  ((void(__cdecl*)(int,int,int))0x5828A0)(x,y,id);inLegendRow=false;
@@ -687,7 +700,7 @@ Guide waypointGuide(View src,View dst){
  Guide g{};
  if(!a.valid||!b.valid)lastRouteHandle=0;
  else if((style.mapMode&2)&&!externalGPS){
-  if(roadRouting){g.road=findRoad();g.world=area;}
+  if(roadRouting){if(style.routeOpacity||(style.mapMode&8))g.road=findRoad();g.world=area;}
   else g=clipGuide(a,b,clip,color);
  }
  g.metresPerPixel=5980/area.w;
@@ -726,6 +739,11 @@ char __fastcall drawHook(void* m,void*){OSCursorFrame os(m);cursorFrame.custom=f
  Com* d=getDevice();auto probeResult=probe(d);if(probeResult.error){reportHR(probeResult.error,probeResult.hr);hide();return result;}VP vp=probeResult.viewport;
  if(d!=lastDevice||probeResult.creation.flags!=lastFlags){lastDevice=d;lastFlags=probeResult.creation.flags;detail("MenuForge: ","D3D9 creation flags",lastFlags);if(lastFlags&0x10)debug("MenuForge: pure device accepted (state block required)\n");}
  ((Flush)0x71A210)();View v{float(vp.X),float(vp.Y),float(vp.Width),float(vp.Height)};int selected=field<int>(m,0x54);bool mouse=field<u8>(m,0xb8)!=0;int hover=mouse?hit(surface,v,float(field<int>(m,0xbc)),float(field<int>(m,0xc0)),useRows?required:0xfffu):-1;
+ // Sample the last published widget bounds, just as the input hook does.
+ if(mouse&&hover<0&&widgetActions.used&&compatible(menuTable(),p)){
+  int alias=widgetActions.hitAt(p,v,float(field<int>(m,0xbc)),float(field<int>(m,0xc0)),useRows?required:mask(p));
+  if(alias>=0)hover=pointerSlot(alias);
+ }
  if(hover>=0){selected=hover;field<int>(m,0x54)=hover;}
  const auto& appearance=styles[p];
  bool over=hover>=0&&hover==selected;
@@ -813,7 +831,7 @@ void __fastcall inputHook(void* m,void*,int down,int up,int enter,int exit,int w
    native(m,0,0,0,0,0);if(field<u8>(m,0x15d)!=p||!field<u8>(m,0x5c))hide();return;
   }
  }else radioClick.clear();
- auto i=pointer.apply(p,surface,view,field<int>(m,0xbc),field<int>(m,0xc0),field<u8>(m,0xb8)!=0,*(u8*)0xB73418!=0,*(u8*)0xB7342C!=0,focused(d),field<int>(m,0x54),u8(down)!=0,u8(up)!=0,u8(enter)!=0,u8(exit)!=0,presentedMask,p==41?presentedPreview:View{});field<int>(m,0x54)=i.selected;int step=visibleRows&&focused(d)?wheel:0;if(field<u8>(m,0xb8)&&hit(surface,view,float(field<int>(m,0xbc)),float(field<int>(m,0xc0)),presentedMask)<0)step=0;if(visibleRows&&field<u8>(m,0xb8)&&(*(u8*)0xB73418||*(u8*)0xB7342C)){step=0;if(i.enter&&i.selected>=0&&sliderAction(rowAction(p,u32(i.selected)))){step=sliderClick(surface,view,i.selected,field<int>(m,0xbc));i.enter=false;}}native(m,i.down,i.up,i.enter,i.exit,i.exit?0:step);if(field<u8>(m,0x15d)!=p||!field<u8>(m,0x5c))hide();else pointer.selected=field<int>(m,0x54);}else{hide();native(m,down,up,enter,exit,wheel);}}
+ auto i=pointer.apply(p,surface,view,field<int>(m,0xbc),field<int>(m,0xc0),field<u8>(m,0xb8)!=0,*(u8*)0xB73418!=0,*(u8*)0xB7342C!=0,focused(d),field<int>(m,0x54),u8(down)!=0,u8(up)!=0,u8(enter)!=0,u8(exit)!=0,presentedMask,p==41?presentedPreview:View{},widgetActions.used&&compatible(menuTable(),p)?&widgetActions:nullptr);field<int>(m,0x54)=i.selected;int step=visibleRows&&focused(d)?wheel:0;if(field<u8>(m,0xb8)&&hit(surface,view,float(field<int>(m,0xbc)),float(field<int>(m,0xc0)),presentedMask)<0)step=0;if(visibleRows&&field<u8>(m,0xb8)&&(*(u8*)0xB73418||*(u8*)0xB7342C)){step=0;if(i.enter&&i.selected>=0&&sliderAction(rowAction(p,u32(i.selected)))){step=sliderClick(surface,view,i.selected,field<int>(m,0xbc));i.enter=false;}}native(m,i.down,i.up,i.enter,i.exit,i.exit?0:step);if(field<u8>(m,0x15d)!=p||!field<u8>(m,0x5c))hide();else pointer.selected=field<int>(m,0x54);}else{hide();native(m,down,up,enter,exit,wheel);}}
 struct Patch{u32 site;u8 before[5];u32 dest;DWORD prot;};
 // Hoodlum DrawRadarMap. Always forward the game's gang overlay first.
 static bool drivingGPS=true;
